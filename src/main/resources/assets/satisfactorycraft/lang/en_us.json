@@ -1,0 +1,13 @@
+{
+  "itemGroup.satisfactorycraft": "Example Mod Tab",
+  "block.satisfactorycraft.example_block": "Example Block",
+  "item.satisfactorycraft.example_item": "Example Item",
+
+  "satisfactorycraft.configuration.title": "Satisfactory Craft Configs",
+  "satisfactorycraft.configuration.section.satisfactorycraft.common.toml": "Satisfactory Craft Configs",
+  "satisfactorycraft.configuration.section.satisfactorycraft.common.toml.title": "Satisfactory Craft Configs",
+  "satisfactorycraft.configuration.items": "Item List",
+  "satisfactorycraft.configuration.logDirtBlock": "Log Dirt Block",
+  "satisfactorycraft.configuration.magicNumberIntroduction": "Magic Number Text",
+  "satisfactorycraft.configuration.magicNumber": "Magic Number"
+}
