@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "satisfactorycraft:sam_ore",
+    "satisfactorycraft:deepslate_sam_ore",
+    "satisfactorycraft:sam_resource_node"
+  ]
+}

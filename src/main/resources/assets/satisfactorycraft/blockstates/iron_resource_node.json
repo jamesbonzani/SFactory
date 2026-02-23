@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "purity=impure": { "model": "satisfactorycraft:block/iron_resource_node" },
+    "purity=normal": { "model": "satisfactorycraft:block/iron_resource_node" },
+    "purity=pure":   { "model": "satisfactorycraft:block/iron_resource_node" }
+  }
+}

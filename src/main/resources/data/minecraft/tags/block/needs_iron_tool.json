@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "satisfactorycraft:bauxite_ore",
+    "satisfactorycraft:deepslate_bauxite_ore",
+    "satisfactorycraft:sulfur_ore",
+    "satisfactorycraft:deepslate_sulfur_ore",
+    "satisfactorycraft:caterium_resource_node",
+    "satisfactorycraft:bauxite_resource_node",
+    "satisfactorycraft:raw_quartz_resource_node",
+    "satisfactorycraft:sulfur_resource_node"
+  ]
+}

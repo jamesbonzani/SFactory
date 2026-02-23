@@ -1,0 +1,9 @@
+{
+  "feature": "satisfactorycraft:coal_resource_node",
+  "placement": [
+    { "type": "minecraft:rarity_filter", "chance": 20 },
+    { "type": "minecraft:in_square" },
+    { "type": "minecraft:height_range", "height": { "type": "minecraft:uniform", "min_inclusive": { "absolute": 35 }, "max_inclusive": { "absolute": 75 } } },
+    { "type": "minecraft:biome" }
+  ]
+}

@@ -1,0 +1,1 @@
+{ "parent": "minecraft:block/cube_all", "textures": { "all": "satisfactorycraft:block/bauxite_resource_node" } }

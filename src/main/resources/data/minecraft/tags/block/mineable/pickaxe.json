@@ -1,0 +1,24 @@
+{
+  "replace": false,
+  "values": [
+    "satisfactorycraft:caterium_ore",
+    "satisfactorycraft:deepslate_caterium_ore",
+    "satisfactorycraft:bauxite_ore",
+    "satisfactorycraft:deepslate_bauxite_ore",
+    "satisfactorycraft:raw_quartz_ore",
+    "satisfactorycraft:deepslate_raw_quartz_ore",
+    "satisfactorycraft:sulfur_ore",
+    "satisfactorycraft:deepslate_sulfur_ore",
+    "satisfactorycraft:sam_ore",
+    "satisfactorycraft:deepslate_sam_ore",
+    "satisfactorycraft:iron_resource_node",
+    "satisfactorycraft:copper_resource_node",
+    "satisfactorycraft:limestone_resource_node",
+    "satisfactorycraft:coal_resource_node",
+    "satisfactorycraft:caterium_resource_node",
+    "satisfactorycraft:bauxite_resource_node",
+    "satisfactorycraft:raw_quartz_resource_node",
+    "satisfactorycraft:sulfur_resource_node",
+    "satisfactorycraft:sam_resource_node"
+  ]
+}
