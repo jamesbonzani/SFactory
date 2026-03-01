@@ -19,6 +19,7 @@
     "satisfactorycraft:bauxite_resource_node",
     "satisfactorycraft:raw_quartz_resource_node",
     "satisfactorycraft:sulfur_resource_node",
-    "satisfactorycraft:sam_resource_node"
+    "satisfactorycraft:sam_resource_node",
+    "satisfactorycraft:miner_mk1"
   ]
 }

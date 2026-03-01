@@ -1,0 +1,20 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "corner_top": "satisfactorycraft:block/conveyor_mk1_corner_left_top",
+    "side":       "satisfactorycraft:block/conveyor_mk1_side",
+    "particle":   "#side"
+  },
+  "elements": [{
+    "from": [0, 0, 0],
+    "to":   [16, 4, 16],
+    "faces": {
+      "down":  { "texture": "#side", "cullface": "down" },
+      "up":    { "texture": "#corner_top" },
+      "north": { "texture": "#side", "cullface": "north" },
+      "south": { "texture": "#side", "cullface": "south" },
+      "west":  { "texture": "#side", "cullface": "west" },
+      "east":  { "texture": "#side", "cullface": "east" }
+    }
+  }]
+}

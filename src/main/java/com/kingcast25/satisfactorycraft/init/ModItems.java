@@ -62,123 +62,136 @@ public class ModItems {
     // =========================================================================
 
     public static final DeferredItem<Item> RAW_CATERIUM =
-            ITEMS.register("raw_caterium", () -> new Item(new Item.Properties()));
+            ITEMS.registerSimpleItem("raw_caterium");
     public static final DeferredItem<Item> RAW_BAUXITE =
-            ITEMS.register("raw_bauxite", () -> new Item(new Item.Properties()));
+            ITEMS.registerSimpleItem("raw_bauxite");
     public static final DeferredItem<Item> RAW_QUARTZ =
-            ITEMS.register("raw_quartz", () -> new Item(new Item.Properties()));
+            ITEMS.registerSimpleItem("raw_quartz");
     public static final DeferredItem<Item> SULFUR_CRYSTAL =
-            ITEMS.register("sulfur_crystal", () -> new Item(new Item.Properties()));
+            ITEMS.registerSimpleItem("sulfur_crystal");
     public static final DeferredItem<Item> SAM_FRAGMENT =
-            ITEMS.register("sam_fragment", () -> new Item(new Item.Properties()));
-    /** Produced by Miner on Limestone Resource Node; crafted from stone as an early-game bootstrap. */
+            ITEMS.registerSimpleItem("sam_fragment");
+    // Produced by Miner on Limestone Resource Node; crafted from stone as an early-game bootstrap.
     public static final DeferredItem<Item> LIMESTONE =
-            ITEMS.register("limestone", () -> new Item(new Item.Properties()));
+            ITEMS.registerSimpleItem("limestone");
 
     // =========================================================================
     // IRON CHAIN  (iron ingot → plate → rod → screw → reinforced plate → frame)
     // =========================================================================
 
     public static final DeferredItem<Item> IRON_PLATE =
-            ITEMS.register("iron_plate", () -> new Item(new Item.Properties()));
+            ITEMS.registerSimpleItem("iron_plate");
     public static final DeferredItem<Item> IRON_ROD =
-            ITEMS.register("iron_rod", () -> new Item(new Item.Properties()));
+            ITEMS.registerSimpleItem("iron_rod");
     public static final DeferredItem<Item> SCREW =
-            ITEMS.register("screw", () -> new Item(new Item.Properties()));
+            ITEMS.registerSimpleItem("screw");
     public static final DeferredItem<Item> REINFORCED_IRON_PLATE =
-            ITEMS.register("reinforced_iron_plate", () -> new Item(new Item.Properties()));
+            ITEMS.registerSimpleItem("reinforced_iron_plate");
     public static final DeferredItem<Item> MODULAR_FRAME =
-            ITEMS.register("modular_frame", () -> new Item(new Item.Properties()));
+            ITEMS.registerSimpleItem("modular_frame");
 
     // =========================================================================
     // COPPER CHAIN  (copper ingot → wire → cable / copper sheet → rotor → motor)
     // =========================================================================
 
     public static final DeferredItem<Item> WIRE =
-            ITEMS.register("wire", () -> new Item(new Item.Properties()));
+            ITEMS.registerSimpleItem("wire");
     public static final DeferredItem<Item> CABLE =
-            ITEMS.register("cable", () -> new Item(new Item.Properties()));
+            ITEMS.registerSimpleItem("cable");
     public static final DeferredItem<Item> COPPER_SHEET =
-            ITEMS.register("copper_sheet", () -> new Item(new Item.Properties()));
+            ITEMS.registerSimpleItem("copper_sheet");
     public static final DeferredItem<Item> ROTOR =
-            ITEMS.register("rotor", () -> new Item(new Item.Properties()));
+            ITEMS.registerSimpleItem("rotor");
     public static final DeferredItem<Item> STATOR =
-            ITEMS.register("stator", () -> new Item(new Item.Properties()));
+            ITEMS.registerSimpleItem("stator");
     public static final DeferredItem<Item> MOTOR =
-            ITEMS.register("motor", () -> new Item(new Item.Properties()));
+            ITEMS.registerSimpleItem("motor");
 
     // =========================================================================
     // STEEL CHAIN  (iron + coal → steel ingot → beam / pipe → frames)
     // =========================================================================
 
     public static final DeferredItem<Item> STEEL_INGOT =
-            ITEMS.register("steel_ingot", () -> new Item(new Item.Properties()));
+            ITEMS.registerSimpleItem("steel_ingot");
     public static final DeferredItem<Item> STEEL_BEAM =
-            ITEMS.register("steel_beam", () -> new Item(new Item.Properties()));
+            ITEMS.registerSimpleItem("steel_beam");
     public static final DeferredItem<Item> STEEL_PIPE =
-            ITEMS.register("steel_pipe", () -> new Item(new Item.Properties()));
+            ITEMS.registerSimpleItem("steel_pipe");
     public static final DeferredItem<Item> VERSATILE_FRAMEWORK =
-            ITEMS.register("versatile_framework", () -> new Item(new Item.Properties()));
+            ITEMS.registerSimpleItem("versatile_framework");
     public static final DeferredItem<Item> ENCASED_INDUSTRIAL_BEAM =
-            ITEMS.register("encased_industrial_beam", () -> new Item(new Item.Properties()));
+            ITEMS.registerSimpleItem("encased_industrial_beam");
     public static final DeferredItem<Item> HEAVY_MODULAR_FRAME =
-            ITEMS.register("heavy_modular_frame", () -> new Item(new Item.Properties()));
+            ITEMS.registerSimpleItem("heavy_modular_frame");
 
     // =========================================================================
     // CONCRETE CHAIN  (limestone → concrete)
     // =========================================================================
 
     public static final DeferredItem<Item> CONCRETE =
-            ITEMS.register("concrete", () -> new Item(new Item.Properties()));
+            ITEMS.registerSimpleItem("concrete");
 
     // =========================================================================
     // CATERIUM CHAIN  (raw caterium → caterium ingot → quickwire → AI limiter)
     // =========================================================================
 
     public static final DeferredItem<Item> CATERIUM_INGOT =
-            ITEMS.register("caterium_ingot", () -> new Item(new Item.Properties()));
+            ITEMS.registerSimpleItem("caterium_ingot");
     public static final DeferredItem<Item> QUICKWIRE =
-            ITEMS.register("quickwire", () -> new Item(new Item.Properties()));
+            ITEMS.registerSimpleItem("quickwire");
     public static final DeferredItem<Item> AI_LIMITER =
-            ITEMS.register("ai_limiter", () -> new Item(new Item.Properties()));
+            ITEMS.registerSimpleItem("ai_limiter");
 
     // =========================================================================
     // QUARTZ CHAIN  (raw quartz → quartz crystal / silica → crystal oscillator)
     // =========================================================================
 
     public static final DeferredItem<Item> QUARTZ_CRYSTAL =
-            ITEMS.register("quartz_crystal", () -> new Item(new Item.Properties()));
+            ITEMS.registerSimpleItem("quartz_crystal");
     public static final DeferredItem<Item> SILICA =
-            ITEMS.register("silica", () -> new Item(new Item.Properties()));
+            ITEMS.registerSimpleItem("silica");
     public static final DeferredItem<Item> CRYSTAL_OSCILLATOR =
-            ITEMS.register("crystal_oscillator", () -> new Item(new Item.Properties()));
+            ITEMS.registerSimpleItem("crystal_oscillator");
 
     // =========================================================================
     // ELECTRONICS  (copper sheet + wire → circuit board → computer / HSC)
     // =========================================================================
 
     public static final DeferredItem<Item> CIRCUIT_BOARD =
-            ITEMS.register("circuit_board", () -> new Item(new Item.Properties()));
+            ITEMS.registerSimpleItem("circuit_board");
     public static final DeferredItem<Item> HIGH_SPEED_CONNECTOR =
-            ITEMS.register("high_speed_connector", () -> new Item(new Item.Properties()));
+            ITEMS.registerSimpleItem("high_speed_connector");
     public static final DeferredItem<Item> COMPUTER =
-            ITEMS.register("computer", () -> new Item(new Item.Properties()));
+            ITEMS.registerSimpleItem("computer");
 
     // =========================================================================
     // ALUMINUM CHAIN  (raw bauxite → aluminum ingot → alclad sheet / casing)
     // =========================================================================
 
     public static final DeferredItem<Item> ALUMINUM_INGOT =
-            ITEMS.register("aluminum_ingot", () -> new Item(new Item.Properties()));
+            ITEMS.registerSimpleItem("aluminum_ingot");
     public static final DeferredItem<Item> ALCLAD_ALUMINUM_SHEET =
-            ITEMS.register("alclad_aluminum_sheet", () -> new Item(new Item.Properties()));
+            ITEMS.registerSimpleItem("alclad_aluminum_sheet");
     public static final DeferredItem<Item> ALUMINUM_CASING =
-            ITEMS.register("aluminum_casing", () -> new Item(new Item.Properties()));
+            ITEMS.registerSimpleItem("aluminum_casing");
 
     // =========================================================================
     // SAM CHAIN  (sam fragment → sam fluctuator)
     // =========================================================================
 
     public static final DeferredItem<Item> SAM_FLUCTUATOR =
-            ITEMS.register("sam_fluctuator", () -> new Item(new Item.Properties()));
+            ITEMS.registerSimpleItem("sam_fluctuator");
+
+    // =========================================================================
+    // MACHINES
+    // =========================================================================
+
+    public static final DeferredItem<BlockItem> MINER_MK1 =
+            ITEMS.registerSimpleBlockItem("miner_mk1", ModBlocks.MINER_MK1);
+
+    public static final DeferredItem<BlockItem> CONVEYOR_MK1 =
+            ITEMS.registerSimpleBlockItem("conveyor_mk1", ModBlocks.CONVEYOR_MK1);
+
+    public static final DeferredItem<BlockItem> CONVEYOR_MK2 =
+            ITEMS.registerSimpleBlockItem("conveyor_mk2", ModBlocks.CONVEYOR_MK2);
 }

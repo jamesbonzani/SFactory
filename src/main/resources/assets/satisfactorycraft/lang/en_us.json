@@ -67,5 +67,11 @@
   "item.satisfactorycraft.alclad_aluminum_sheet": "Alclad Aluminum Sheet",
   "item.satisfactorycraft.aluminum_casing": "Aluminum Casing",
 
-  "item.satisfactorycraft.sam_fluctuator": "SAM Fluctuator"
+  "item.satisfactorycraft.sam_fluctuator": "SAM Fluctuator",
+
+  "block.satisfactorycraft.miner_mk1": "Miner Mk.1",
+  "menu.satisfactorycraft.miner": "Miner Mk.1",
+
+  "block.satisfactorycraft.conveyor_mk1": "Conveyor Belt Mk.1",
+  "block.satisfactorycraft.conveyor_mk2": "Conveyor Belt Mk.2"
 }

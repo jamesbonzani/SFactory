@@ -1,7 +1,9 @@
 package com.kingcast25.satisfactorycraft;
 
+import com.kingcast25.satisfactorycraft.init.ModBlockEntities;
 import com.kingcast25.satisfactorycraft.init.ModBlocks;
 import com.kingcast25.satisfactorycraft.init.ModItems;
+import com.kingcast25.satisfactorycraft.init.ModMenuTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
@@ -9,7 +11,6 @@ import net.minecraft.world.item.CreativeModeTabs;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
-import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import org.slf4j.Logger;
@@ -98,14 +99,19 @@ public class SatisfactoryCraft {
                         output.accept(ModItems.ALUMINUM_CASING.get());
                         // --- SAM Chain ---
                         output.accept(ModItems.SAM_FLUCTUATOR.get());
+                        // --- Machines ---
+                        output.accept(ModItems.MINER_MK1.get());
+                        // --- Conveyors ---
+                        output.accept(ModItems.CONVEYOR_MK1.get());
+                        output.accept(ModItems.CONVEYOR_MK2.get());
                     })
                     .build());
 
-    public SatisfactoryCraft(IEventBus modEventBus, ModContainer modContainer) {
+    public SatisfactoryCraft(IEventBus modEventBus) {
         ModBlocks.BLOCKS.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
+        ModBlockEntities.BLOCK_ENTITY_TYPES.register(modEventBus);
+        ModMenuTypes.MENU_TYPES.register(modEventBus);
         CREATIVE_MODE_TABS.register(modEventBus);
-
-        modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
     }
 }

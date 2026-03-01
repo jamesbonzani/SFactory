@@ -1,5 +1,9 @@
 package com.kingcast25.satisfactorycraft;
 
+import com.kingcast25.satisfactorycraft.client.renderer.ConveyorBER;
+import com.kingcast25.satisfactorycraft.init.ModBlockEntities;
+import com.kingcast25.satisfactorycraft.init.ModMenuTypes;
+import com.kingcast25.satisfactorycraft.screen.MinerScreen;
 import net.minecraft.client.Minecraft;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -7,6 +11,8 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 
@@ -24,8 +30,17 @@ public class SatisfactoryCraftClient {
 
     @SubscribeEvent
     static void onClientSetup(FMLClientSetupEvent event) {
-        // Some client setup code
         SatisfactoryCraft.LOGGER.info("HELLO FROM CLIENT SETUP");
         SatisfactoryCraft.LOGGER.info("MINECRAFT NAME >> {}", Minecraft.getInstance().getUser().getName());
+    }
+
+    @SubscribeEvent
+    static void registerScreens(RegisterMenuScreensEvent event) {
+        event.register(ModMenuTypes.MINER_MENU.get(), MinerScreen::new);
+    }
+
+    @SubscribeEvent
+    static void registerBER(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(ModBlockEntities.CONVEYOR.get(), ConveyorBER::new);
     }
 }

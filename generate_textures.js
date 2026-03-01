@@ -411,6 +411,281 @@ function crystalItem(mainRgb, seed) {
 }
 
 // ---------------------------------------------------------------------------
+// Sized PNG writer (for GUI textures that aren't 16x16)
+// ---------------------------------------------------------------------------
+function writePngSized(filePath, pixels, w, h) {
+    const sig = Buffer.from([0x89,0x50,0x4E,0x47,0x0D,0x0A,0x1A,0x0A]);
+    const ihdrData = Buffer.alloc(13);
+    ihdrData.writeUInt32BE(w, 0); ihdrData.writeUInt32BE(h, 4);
+    ihdrData[8]=8; ihdrData[9]=6;
+    const ihdr = pngChunk('IHDR', ihdrData);
+    const rows = pixels.map(row => {
+        const buf = Buffer.alloc(1 + w * 4); buf[0] = 0;
+        for (let x = 0; x < w; x++) {
+            const [r,g,b,a] = row[x];
+            buf[1+x*4]=r; buf[2+x*4]=g; buf[3+x*4]=b; buf[4+x*4]=a;
+        }
+        return buf;
+    });
+    const compressed = zlib.deflateSync(Buffer.concat(rows), { level: 9 });
+    const idat = pngChunk('IDAT', compressed);
+    const iend = pngChunk('IEND', Buffer.alloc(0));
+    fs.mkdirSync(path.dirname(filePath), { recursive: true });
+    fs.writeFileSync(filePath, Buffer.concat([sig, ihdr, idat, iend]));
+}
+
+// ---------------------------------------------------------------------------
+// Machine block face generators
+// ---------------------------------------------------------------------------
+
+/** Miner side face — dark steel panel with horizontal rivet lines. */
+function minerSide(_, seed) {
+    const rng = makePrng(seed + 7000);
+    return Array.from({length:16}, (_, y) =>
+        Array.from({length:16}, (_, x) => {
+            const isRivetRow = (y === 4 || y === 11);
+            const isRivet = isRivetRow && (x === 3 || x === 12);
+            const isBorder = (x === 0 || x === 15 || y === 0 || y === 15);
+            if (isBorder) return [clamp(38 + rng.gauss(0,3)), clamp(40 + rng.gauss(0,3)), clamp(45 + rng.gauss(0,3)), 255];
+            if (isRivet) return [200, 198, 195, 255];
+            const n = rng.gauss(0, 5);
+            const stripe = Math.floor(y / 4) % 2 === 0 ? 3 : -3;
+            return [clamp(72+stripe+n), clamp(76+stripe+n), clamp(85+stripe+n), 255];
+        })
+    );
+}
+
+/** Miner top face — steel grate with circular drill hole. */
+function minerTop(_, seed) {
+    const rng = makePrng(seed + 7001);
+    const cx = 7.5, cy = 7.5, r = 4.2;
+    return Array.from({length:16}, (_, y) =>
+        Array.from({length:16}, (_, x) => {
+            const dx = x - cx, dy = y - cy;
+            const dist = Math.sqrt(dx*dx + dy*dy);
+            const isBorder = (x === 0 || x === 15 || y === 0 || y === 15);
+            if (isBorder) return [38, 40, 45, 255];
+            if (dist < r - 1.0) return [22, 20, 18, 255]; // drill hole
+            if (dist < r)       return [55, 52, 48, 255]; // hole edge
+            // Grate pattern
+            const grate = (x % 3 === 0 || y % 3 === 0);
+            const n = rng.gauss(0, 5);
+            if (grate) return [clamp(55+n), clamp(58+n), clamp(65+n), 255];
+            return [clamp(78+n), clamp(82+n), clamp(92+n), 255];
+        })
+    );
+}
+
+/** Miner front face — steel panel with orange output arrow/vent. */
+function minerFront(_, seed) {
+    const rng = makePrng(seed + 7002);
+    return Array.from({length:16}, (_, y) =>
+        Array.from({length:16}, (_, x) => {
+            const isBorder = (x === 0 || x === 15 || y === 0 || y === 15);
+            if (isBorder) return [38, 40, 45, 255];
+            // Orange output vent band across middle
+            if (y >= 6 && y <= 9) {
+                if (x >= 3 && x <= 12) {
+                    const bright = (y === 7 || y === 8) ? 1.2 : 0.8;
+                    return [clamp(210*bright), clamp(120*bright), clamp(20*bright), 255];
+                }
+            }
+            // Arrow chevron pointing down in vent
+            if (y === 7 && (x === 7 || x === 8)) return [255, 255, 200, 255];
+            if (y === 8 && (x === 6 || x === 9)) return [255, 255, 200, 255];
+            const n = rng.gauss(0, 5);
+            const stripe = Math.floor(y / 4) % 2 === 0 ? 3 : -3;
+            return [clamp(72+stripe+n), clamp(76+stripe+n), clamp(85+stripe+n), 255];
+        })
+    );
+}
+
+/** 176×166 Miner GUI background texture. */
+function minerGui() {
+    const W = 176, H = 166;
+    // Slot positions: 4 cols × 2 rows, starting at (52, 22), each 18px apart
+    const SLOT_COL = 52, SLOT_ROW1 = 22, SLOT_ROW2 = 40;
+    // Progress bar: x=70, y=63, w=36, h=7
+    const BAR_X = 70, BAR_Y = 63, BAR_W = 36, BAR_H = 7;
+    // Player inv: 9 cols at x=8, rows at y=84, 102, 120; hotbar at y=142
+
+    function isSlotArea(x, y) {
+        for (let col = 0; col < 4; col++) {
+            const sx = SLOT_COL + col * 18;
+            if (x >= sx && x < sx + 16 && y >= SLOT_ROW1 && y < SLOT_ROW1 + 16) return true;
+            if (x >= sx && x < sx + 16 && y >= SLOT_ROW2 && y < SLOT_ROW2 + 16) return true;
+        }
+        // Player inv slots
+        for (let row = 0; row < 3; row++) {
+            for (let col = 0; col < 9; col++) {
+                const sx = 8 + col * 18, sy = 84 + row * 18;
+                if (x >= sx && x < sx + 16 && y >= sy && y < sy + 16) return true;
+            }
+        }
+        // Hotbar
+        for (let col = 0; col < 9; col++) {
+            const sx = 8 + col * 18, sy = 142;
+            if (x >= sx && x < sx + 16 && y >= sy && y < sy + 16) return true;
+        }
+        return false;
+    }
+
+    function isSlotBorder(x, y) {
+        // 1-px dark border around each slot hole
+        for (let col = 0; col < 4; col++) {
+            const sx = SLOT_COL + col * 18 - 1;
+            for (const sy of [SLOT_ROW1 - 1, SLOT_ROW2 - 1]) {
+                if (x >= sx && x <= sx + 17 && y >= sy && y <= sy + 17) {
+                    if (x === sx || x === sx+17 || y === sy || y === sy+17) return true;
+                }
+            }
+        }
+        for (let row = 0; row < 3; row++) {
+            for (let col = 0; col < 9; col++) {
+                const sx = 8 + col * 18 - 1, sy = 84 + row * 18 - 1;
+                if (x >= sx && x <= sx+17 && y >= sy && y <= sy+17) {
+                    if (x === sx || x === sx+17 || y === sy || y === sy+17) return true;
+                }
+            }
+        }
+        for (let col = 0; col < 9; col++) {
+            const sx = 8 + col * 18 - 1, sy = 141;
+            if (x >= sx && x <= sx+17 && y >= sy && y <= sy+17) {
+                if (x === sx || x === sx+17 || y === sy || y === sy+17) return true;
+            }
+        }
+        return false;
+    }
+
+    return {
+        w: W, h: H,
+        pixels: Array.from({length: H}, (_, y) =>
+            Array.from({length: W}, (_, x) => {
+                // Outer border
+                if (x === 0 || x === W-1 || y === 0 || y === H-1)
+                    return [55, 55, 55, 255];
+                // Main panel background
+                const bg = [198, 198, 198, 255];
+                if (isSlotArea(x, y)) return [139, 139, 139, 255]; // slot interior
+                if (isSlotBorder(x, y)) return [85, 85, 85, 255];
+                // Progress bar outline
+                if (x >= BAR_X-1 && x <= BAR_X+BAR_W && y >= BAR_Y-1 && y <= BAR_Y+BAR_H) {
+                    if (x === BAR_X-1 || x === BAR_X+BAR_W || y === BAR_Y-1 || y === BAR_Y+BAR_H)
+                        return [85, 85, 85, 255];
+                    return [50, 50, 50, 255]; // empty bar background
+                }
+                // Divider line above player inventory
+                if (y === 80 && x >= 7 && x <= 169) return [128, 128, 128, 255];
+                return bg;
+            })
+        )
+    };
+}
+
+// ---------------------------------------------------------------------------
+// Conveyor block texture generators
+// ---------------------------------------------------------------------------
+
+/** Conveyor belt top face — coloured belt with transverse slat lines and a centre arrow. */
+function conveyorTop(mainRgb, seed) {
+    const rng = makePrng(seed + 3100);
+    const [r0, g0, b0] = mainRgb;
+    return Array.from({length:16}, (_, y) =>
+        Array.from({length:16}, (_, x) => {
+            const n = rng.gauss(0, 8);
+            // Transverse slat lines every 4 pixels (perpendicular to direction of travel)
+            const isSlat = (y % 4 === 0);
+            // Outer edge rails (1px wide) are darker
+            const isRail = (x === 0 || x === 15);
+            // Centre arrow chevrons pointing "north" (toward lower y = output direction)
+            const arrowRow1 = (y === 6  && (x === 7 || x === 8));
+            const arrowRow2 = (y === 7  && (x === 6 || x === 9));
+            const arrowRow3 = (y === 8  && (x === 5 || x === 10));
+            const isArrow = arrowRow1 || arrowRow2 || arrowRow3;
+
+            if (isArrow)  return [255, 255, 220, 220];
+            if (isRail)   return [clamp(r0*0.55+n), clamp(g0*0.55+n), clamp(b0*0.55+n), 255];
+            if (isSlat)   return [clamp(r0*0.70+n), clamp(g0*0.70+n), clamp(b0*0.70+n), 255];
+            return [clamp(r0+n), clamp(g0+n), clamp(b0+n), 255];
+        })
+    );
+}
+
+/** Conveyor corner-left top face.
+ *  Belt enters from WEST (x=0) and exits NORTH (y=0) when facing=NORTH.
+ *  "/" diagonal slats + 2-px-thick L-shaped arrow with northward exit chevron. */
+function conveyorCornerLeftTop(mainRgb, seed) {
+    const rng = makePrng(seed + 3300);
+    const [r0, g0, b0] = mainRgb;
+    return Array.from({length:16}, (_, y) =>
+        Array.from({length:16}, (_, x) => {
+            const n = rng.gauss(0, 8);
+            // "/" diagonal slats: x+y = multiple of 4 (run SW→NE)
+            const isSlat = ((x + y) % 4 === 0);
+            // Rails on the WEST entry face and NORTH exit face
+            const isRail = (x === 0 || y === 0);
+            // 2-px-thick L-arrow: → arm along y=7-8 from x=1..8, ↑ arm along x=7-8 from y=3..8
+            const isArrow = (y >= 7 && y <= 8 && x >= 1 && x <= 8)
+                         || (x >= 7 && x <= 8 && y >= 3 && y <= 8);
+            // Northward exit chevron (↑ arrowhead) centred at x=7-8
+            const isHead  = (y === 2 && (x === 6 || x === 9))
+                         || (y === 1 && (x === 7 || x === 8));
+
+            if (isRail)  return [clamp(r0*0.55+n), clamp(g0*0.55+n), clamp(b0*0.55+n), 255];
+            if (isHead)  return [255, 255, 220, 220];
+            if (isArrow) return [255, 255, 220, 180];
+            if (isSlat)  return [clamp(r0*0.70+n), clamp(g0*0.70+n), clamp(b0*0.70+n), 255];
+            return [clamp(r0+n), clamp(g0+n), clamp(b0+n), 255];
+        })
+    );
+}
+
+/** Conveyor corner-right top face.
+ *  Belt enters from EAST (x=15) and exits NORTH (y=0) when facing=NORTH.
+ *  "\" diagonal slats + mirrored L-shaped arrow with northward exit chevron. */
+function conveyorCornerRightTop(mainRgb, seed) {
+    const rng = makePrng(seed + 3400);
+    const [r0, g0, b0] = mainRgb;
+    return Array.from({length:16}, (_, y) =>
+        Array.from({length:16}, (_, x) => {
+            const n = rng.gauss(0, 8);
+            // "\" diagonal slats: x-y = multiple of 4 (run NW→SE)
+            const isSlat = (((x - y + 32) % 4) === 0);
+            // Rails on the EAST entry face and NORTH exit face
+            const isRail = (x === 15 || y === 0);
+            // 2-px-thick L-arrow: ← arm along y=7-8 from x=7..14, ↑ arm along x=7-8 from y=3..8
+            const isArrow = (y >= 7 && y <= 8 && x >= 7 && x <= 14)
+                         || (x >= 7 && x <= 8 && y >= 3 && y <= 8);
+            // Northward exit chevron (↑ arrowhead) centred at x=7-8
+            const isHead  = (y === 2 && (x === 6 || x === 9))
+                         || (y === 1 && (x === 7 || x === 8));
+
+            if (isRail)  return [clamp(r0*0.55+n), clamp(g0*0.55+n), clamp(b0*0.55+n), 255];
+            if (isHead)  return [255, 255, 220, 220];
+            if (isArrow) return [255, 255, 220, 180];
+            if (isSlat)  return [clamp(r0*0.70+n), clamp(g0*0.70+n), clamp(b0*0.70+n), 255];
+            return [clamp(r0+n), clamp(g0+n), clamp(b0+n), 255];
+        })
+    );
+}
+
+/** Conveyor belt side face — thin dark metal panel. */
+function conveyorSide(_, seed) {
+    const rng = makePrng(seed + 3200);
+    return Array.from({length:16}, (_, y) =>
+        Array.from({length:16}, (_, x) => {
+            // The side is only 4px tall in the world; top edge is brighter
+            const isTopEdge = (y === 0 || y === 1);
+            const isBotEdge = (y === 14 || y === 15);
+            const n = rng.gauss(0, 5);
+            if (isTopEdge) return [clamp(95+n), clamp(98+n), clamp(108+n), 255];
+            if (isBotEdge) return [clamp(40+n), clamp(42+n), clamp(48+n), 255];
+            return [clamp(68+n), clamp(72+n), clamp(80+n), 255];
+        })
+    );
+}
+
+// ---------------------------------------------------------------------------
 // Texture specs  [generator, subdir, name, [R,G,B]]
 // ---------------------------------------------------------------------------
 const SPECS = [
@@ -491,6 +766,26 @@ const SPECS = [
 
     // ---- SAM chain ----
     [crystalItem,  'item',  'sam_fluctuator',             [148, 42,195]],
+
+    // ---- Miner Mk.1 block faces ----
+    [minerSide,     'block', 'miner_mk1_side',            null],
+    [minerTop,      'block', 'miner_mk1_top',             null],
+    [minerFront,    'block', 'miner_mk1_front',           null],
+
+    // ---- Conveyor belt block faces ----
+    [conveyorTop,            'block', 'conveyor_mk1_top',                [204, 120,  30]],  // orange
+    [conveyorSide,           'block', 'conveyor_mk1_side',               null],
+    [conveyorCornerLeftTop,  'block', 'conveyor_mk1_corner_left_top',    [204, 120,  30]],
+    [conveyorCornerRightTop, 'block', 'conveyor_mk1_corner_right_top',   [204, 120,  30]],
+    [conveyorTop,            'block', 'conveyor_mk2_top',                [ 30, 155, 175]],  // teal
+    [conveyorSide,           'block', 'conveyor_mk2_side',               null],
+    [conveyorCornerLeftTop,  'block', 'conveyor_mk2_corner_left_top',    [ 30, 155, 175]],
+    [conveyorCornerRightTop, 'block', 'conveyor_mk2_corner_right_top',   [ 30, 155, 175]],
+];
+
+// GUI textures — special-cased (non-16×16)
+const GUI_SPECS = [
+    { name: 'miner', gen: minerGui },
 ];
 
 // ---------------------------------------------------------------------------
@@ -505,4 +800,13 @@ for (const [gen, subdir, name, color] of SPECS) {
     process.stdout.write(`  ${subdir}/${name}.png\n`);
     count++;
 }
+
+for (const { name, gen } of GUI_SPECS) {
+    const result = gen();
+    const filePath = path.join(BASE, 'gui', `${name}.png`);
+    writePngSized(filePath, result.pixels, result.w, result.h);
+    process.stdout.write(`  gui/${name}.png\n`);
+    count++;
+}
+
 console.log(`\nDone — ${count} textures written.`);
