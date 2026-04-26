@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "satisfactorycraft:block/splitter_front",
+    "side":  "satisfactorycraft:block/splitter_side",
+    "top":   "satisfactorycraft:block/splitter_top"
+  }
+}

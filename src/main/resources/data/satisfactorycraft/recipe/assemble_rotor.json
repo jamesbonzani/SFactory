@@ -1,0 +1,7 @@
+{
+  "type": "satisfactorycraft:assembler",
+  "ingredient1": "satisfactorycraft:iron_rod",
+  "ingredient2": "satisfactorycraft:screw",
+  "result": { "id": "satisfactorycraft:rotor", "count": 1 },
+  "duration": 400
+}

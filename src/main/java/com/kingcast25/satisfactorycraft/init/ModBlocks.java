@@ -1,9 +1,23 @@
 package com.kingcast25.satisfactorycraft.init;
 
 import com.kingcast25.satisfactorycraft.SatisfactoryCraft;
+import com.kingcast25.satisfactorycraft.block.AssemblerBlock;
+import com.kingcast25.satisfactorycraft.block.BiomassBurnerBlock;
+import com.kingcast25.satisfactorycraft.block.CoalGeneratorBlock;
 import com.kingcast25.satisfactorycraft.block.ConveyorBlock;
+import com.kingcast25.satisfactorycraft.block.ConstructorBlock;
+import com.kingcast25.satisfactorycraft.block.FluidExtractorBlock;
+import com.kingcast25.satisfactorycraft.block.MachineTier;
+import com.kingcast25.satisfactorycraft.block.MachineFrameBlock;
+import com.kingcast25.satisfactorycraft.block.MergerBlock;
 import com.kingcast25.satisfactorycraft.block.MinerBlock;
+import com.kingcast25.satisfactorycraft.block.PipeBlock;
+import com.kingcast25.satisfactorycraft.block.PowerPoleBlock;
+import com.kingcast25.satisfactorycraft.block.PumpBlock;
 import com.kingcast25.satisfactorycraft.block.ResourceNodeBlock;
+import com.kingcast25.satisfactorycraft.block.SmelterBlock;
+import com.kingcast25.satisfactorycraft.block.SolarPanelBlock;
+import com.kingcast25.satisfactorycraft.block.SplitterBlock;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
@@ -223,6 +237,86 @@ public class ModBlocks {
             );
 
     // -------------------------------------------------------------------------
+    // MULTIBLOCK MACHINES
+    // -------------------------------------------------------------------------
+
+    public static final DeferredBlock<MachineFrameBlock> MACHINE_FRAME =
+            BLOCKS.registerBlock("machine_frame",
+                    props -> new MachineFrameBlock(props, MachineTier.BASIC), () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .requiresCorrectToolForDrops()
+                            .strength(5f, 10f)
+                            .sound(SoundType.METAL)
+            );
+
+    public static final DeferredBlock<MachineFrameBlock> MACHINE_FRAME_REINFORCED =
+            BLOCKS.registerBlock("machine_frame_reinforced",
+                    props -> new MachineFrameBlock(props, MachineTier.REINFORCED), () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .requiresCorrectToolForDrops()
+                            .strength(5f, 10f)
+                            .sound(SoundType.METAL)
+            );
+
+    public static final DeferredBlock<MachineFrameBlock> MACHINE_FRAME_STEEL =
+            BLOCKS.registerBlock("machine_frame_steel",
+                    props -> new MachineFrameBlock(props, MachineTier.STEEL), () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .requiresCorrectToolForDrops()
+                            .strength(5f, 10f)
+                            .sound(SoundType.METAL)
+            );
+
+    public static final DeferredBlock<MachineFrameBlock> MACHINE_FRAME_ALUMINUM =
+            BLOCKS.registerBlock("machine_frame_aluminum",
+                    props -> new MachineFrameBlock(props, MachineTier.ALUMINUM), () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .requiresCorrectToolForDrops()
+                            .strength(5f, 10f)
+                            .sound(SoundType.METAL)
+            );
+
+    public static Block frameBlockForTier(MachineTier tier) {
+        return switch (tier) {
+            case BASIC      -> MACHINE_FRAME.get();
+            case REINFORCED -> MACHINE_FRAME_REINFORCED.get();
+            case STEEL      -> MACHINE_FRAME_STEEL.get();
+            case ALUMINUM   -> MACHINE_FRAME_ALUMINUM.get();
+        };
+    }
+
+    public static final DeferredBlock<SmelterBlock> SMELTER_MK1 =
+            BLOCKS.registerBlock("smelter", SmelterBlock::new, () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .requiresCorrectToolForDrops()
+                            .strength(5f, 10f)
+                            .sound(SoundType.METAL)
+            );
+
+    public static final DeferredBlock<ConstructorBlock> CONSTRUCTOR_MK1 =
+            BLOCKS.registerBlock("constructor", ConstructorBlock::new, () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .requiresCorrectToolForDrops()
+                            .strength(5f, 10f)
+                            .sound(SoundType.METAL)
+            );
+
+    public static final DeferredBlock<AssemblerBlock> ASSEMBLER_MK1 =
+            BLOCKS.registerBlock("assembler", AssemblerBlock::new, () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .requiresCorrectToolForDrops()
+                            .strength(5f, 10f)
+                            .sound(SoundType.METAL)
+            );
+
+    // -------------------------------------------------------------------------
     // MACHINES
     // -------------------------------------------------------------------------
 
@@ -236,8 +330,102 @@ public class ModBlocks {
             );
 
     // -------------------------------------------------------------------------
+    // POWER
+    // -------------------------------------------------------------------------
+
+    public static final DeferredBlock<PowerPoleBlock> POWER_POLE =
+            BLOCKS.registerBlock("power_pole", PowerPoleBlock::new, () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.WOOD)
+                            .requiresCorrectToolForDrops()
+                            .strength(1f)
+                            .sound(SoundType.WOOD)
+                            .noOcclusion()
+            );
+
+    public static final DeferredBlock<BiomassBurnerBlock> BIOMASS_BURNER =
+            BLOCKS.registerBlock("biomass_burner", BiomassBurnerBlock::new, () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .requiresCorrectToolForDrops()
+                            .strength(3f, 8f)
+                            .sound(SoundType.METAL)
+            );
+
+    public static final DeferredBlock<SolarPanelBlock> SOLAR_PANEL =
+            BLOCKS.registerBlock("solar_panel", SolarPanelBlock::new, () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.COLOR_BLUE)
+                            .requiresCorrectToolForDrops()
+                            .strength(2f, 6f)
+                            .sound(SoundType.METAL)
+                            .noOcclusion()
+            );
+
+    // -------------------------------------------------------------------------
+    // FLUID
+    // -------------------------------------------------------------------------
+
+    public static final DeferredBlock<PipeBlock> PIPE =
+            BLOCKS.registerBlock("pipe", PipeBlock::new, () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .strength(1f)
+                            .sound(SoundType.METAL)
+                            .noOcclusion()
+            );
+
+    public static final DeferredBlock<PumpBlock> PUMP =
+            BLOCKS.registerBlock("pump", PumpBlock::new, () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .strength(2f)
+                            .sound(SoundType.METAL)
+                            .noOcclusion()
+            );
+
+    public static final DeferredBlock<FluidExtractorBlock> FLUID_EXTRACTOR =
+            BLOCKS.registerBlock("fluid_extractor", FluidExtractorBlock::new, () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .requiresCorrectToolForDrops()
+                            .strength(3f)
+                            .sound(SoundType.METAL)
+            );
+
+    public static final DeferredBlock<CoalGeneratorBlock> COAL_GENERATOR =
+            BLOCKS.registerBlock("coal_generator", CoalGeneratorBlock::new, () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .requiresCorrectToolForDrops()
+                            .strength(3f)
+                            .sound(SoundType.METAL)
+                            .lightLevel(s -> s.getValue(CoalGeneratorBlock.LIT) ? 13 : 0)
+            );
+
+    // -------------------------------------------------------------------------
     // CONVEYORS
     // -------------------------------------------------------------------------
+
+    public static final DeferredBlock<SplitterBlock> SPLITTER =
+            BLOCKS.registerBlock("splitter", SplitterBlock::new, () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .requiresCorrectToolForDrops()
+                            .strength(2f, 6f)
+                            .sound(SoundType.METAL)
+                            .noOcclusion()
+            );
+
+    public static final DeferredBlock<MergerBlock> MERGER =
+            BLOCKS.registerBlock("merger", MergerBlock::new, () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .requiresCorrectToolForDrops()
+                            .strength(2f, 6f)
+                            .sound(SoundType.METAL)
+                            .noOcclusion()
+            );
 
     public static final DeferredBlock<ConveyorBlock> CONVEYOR_MK1 =
             BLOCKS.registerBlock("conveyor_mk1",

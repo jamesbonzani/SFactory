@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "satisfactorycraft:block/merger_front",
+    "side":  "satisfactorycraft:block/merger_side",
+    "top":   "satisfactorycraft:block/merger_top"
+  }
+}

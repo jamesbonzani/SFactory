@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "S S",
+    "SFS",
+    "S S"
+  ],
+  "key": {
+    "S": { "item": "satisfactorycraft:steel_beam" },
+    "F": { "item": "satisfactorycraft:machine_frame_reinforced" }
+  },
+  "result": { "id": "satisfactorycraft:machine_frame_steel", "count": 1 }
+}

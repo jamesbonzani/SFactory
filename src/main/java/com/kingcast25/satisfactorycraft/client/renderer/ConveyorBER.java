@@ -51,9 +51,8 @@ public class ConveyorBER implements BlockEntityRenderer<ConveyorBlockEntity, Con
         Direction facing = state.facing;
         ConveyorShape shape = state.shape;
         BlockPos outputPos = switch (shape) {
-            case ASCENDING  -> be.getBlockPos().relative(facing).above();
-            case DESCENDING -> be.getBlockPos().relative(facing).below();
-            default         -> be.getBlockPos().relative(facing);
+            case ASCENDING -> be.getBlockPos().relative(facing).above();
+            default        -> be.getBlockPos().relative(facing);
         };
         Level level = be.getLevel();
         state.hasNextBelt = (level != null && level.getBlockEntity(outputPos) instanceof ConveyorBlockEntity);
@@ -97,7 +96,9 @@ public class ConveyorBER implements BlockEntityRenderer<ConveyorBlockEntity, Con
             float dx, dz, dy;
             float baseY = 0.32f;
 
-            // Yaw angle: corner shapes interpolate between entry and exit direction
+            // Yaw angle: corner shapes interpolate between entry and exit direction.
+            // Ascending/descending: the XP tilt compounds with XP(90°) and flips the apparent
+            // facing, so add 180° to compensate.
             float yaw;
             if (shape == ConveyorShape.CORNER_LEFT || shape == ConveyorShape.CORNER_RIGHT) {
                 Direction entryDir = (shape == ConveyorShape.CORNER_LEFT)
@@ -106,6 +107,8 @@ public class ConveyorBER implements BlockEntityRenderer<ConveyorBlockEntity, Con
                 float entryYaw = entryDir.toYRot();
                 float delta = Mth.wrapDegrees(facing.toYRot() - entryYaw);
                 yaw = entryYaw + delta * progress;
+            } else if (shape == ConveyorShape.ASCENDING || shape == ConveyorShape.DESCENDING) {
+                yaw = Mth.wrapDegrees(facing.toYRot() + 180f);
             } else {
                 yaw = facing.toYRot();
             }
@@ -165,11 +168,11 @@ public class ConveyorBER implements BlockEntityRenderer<ConveyorBlockEntity, Con
             if (shape == ConveyorShape.ASCENDING) {
                 poseStack.mulPose(Axis.XP.rotationDegrees(45.0f));
             } else if (shape == ConveyorShape.DESCENDING) {
-                poseStack.mulPose(Axis.XP.rotationDegrees(-45.0f));
+                poseStack.mulPose(Axis.XP.rotationDegrees(-135.0f));
             }
             poseStack.mulPose(Axis.XP.rotationDegrees(90.0f));
 
-            // Scale items to 75% size (25% smaller)
+            // Scale to 50% of GROUND context size — keeps items well within MIN_SPACING (0.25 blocks)
             poseStack.scale(0.5f, 0.5f, 0.5f);
 
             beltItem.renderState().submit(poseStack, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);

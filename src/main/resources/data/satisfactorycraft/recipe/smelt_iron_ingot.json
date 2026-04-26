@@ -1,0 +1,6 @@
+{
+  "type": "satisfactorycraft:smelter",
+  "ingredient": "minecraft:raw_iron",
+  "result": { "id": "minecraft:iron_ingot", "count": 1 },
+  "duration": 200
+}

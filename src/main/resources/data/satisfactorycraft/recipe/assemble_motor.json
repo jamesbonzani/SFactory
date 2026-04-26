@@ -1,0 +1,7 @@
+{
+  "type": "satisfactorycraft:assembler",
+  "ingredient1": "satisfactorycraft:rotor",
+  "ingredient2": "satisfactorycraft:stator",
+  "result": { "id": "satisfactorycraft:motor", "count": 1 },
+  "duration": 400
+}

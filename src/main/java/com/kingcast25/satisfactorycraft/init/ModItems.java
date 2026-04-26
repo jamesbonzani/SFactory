@@ -1,6 +1,10 @@
 package com.kingcast25.satisfactorycraft.init;
 
 import com.kingcast25.satisfactorycraft.SatisfactoryCraft;
+import com.kingcast25.satisfactorycraft.block.MachineTier;
+import com.kingcast25.satisfactorycraft.item.BuildGunItem;
+import com.kingcast25.satisfactorycraft.item.ConveyorPlannerItem;
+import com.kingcast25.satisfactorycraft.item.WireItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -183,15 +187,97 @@ public class ModItems {
             ITEMS.registerSimpleItem("sam_fluctuator");
 
     // =========================================================================
+    // MULTIBLOCK MACHINES
+    // =========================================================================
+
+    public static final DeferredItem<BlockItem> MACHINE_FRAME =
+            ITEMS.registerSimpleBlockItem("machine_frame", ModBlocks.MACHINE_FRAME);
+
+    public static final DeferredItem<BlockItem> MACHINE_FRAME_REINFORCED =
+            ITEMS.registerSimpleBlockItem("machine_frame_reinforced", ModBlocks.MACHINE_FRAME_REINFORCED);
+
+    public static final DeferredItem<BlockItem> MACHINE_FRAME_STEEL =
+            ITEMS.registerSimpleBlockItem("machine_frame_steel", ModBlocks.MACHINE_FRAME_STEEL);
+
+    public static final DeferredItem<BlockItem> MACHINE_FRAME_ALUMINUM =
+            ITEMS.registerSimpleBlockItem("machine_frame_aluminum", ModBlocks.MACHINE_FRAME_ALUMINUM);
+
+    public static Item frameItemForTier(MachineTier tier) {
+        return switch (tier) {
+            case BASIC      -> MACHINE_FRAME.get();
+            case REINFORCED -> MACHINE_FRAME_REINFORCED.get();
+            case STEEL      -> MACHINE_FRAME_STEEL.get();
+            case ALUMINUM   -> MACHINE_FRAME_ALUMINUM.get();
+        };
+    }
+
+    public static final DeferredItem<BlockItem> SMELTER_MK1 =
+            ITEMS.registerSimpleBlockItem("smelter", ModBlocks.SMELTER_MK1);
+
+    public static final DeferredItem<BlockItem> CONSTRUCTOR_MK1 =
+            ITEMS.registerSimpleBlockItem("constructor", ModBlocks.CONSTRUCTOR_MK1);
+
+    public static final DeferredItem<BlockItem> ASSEMBLER_MK1 =
+            ITEMS.registerSimpleBlockItem("assembler", ModBlocks.ASSEMBLER_MK1);
+
+    public static final DeferredItem<BuildGunItem> BUILD_GUN =
+            ITEMS.registerItem("build_gun", BuildGunItem::new);
+
+    // =========================================================================
     // MACHINES
     // =========================================================================
 
     public static final DeferredItem<BlockItem> MINER_MK1 =
             ITEMS.registerSimpleBlockItem("miner_mk1", ModBlocks.MINER_MK1);
 
+    public static final DeferredItem<BlockItem> SPLITTER =
+            ITEMS.registerSimpleBlockItem("splitter", ModBlocks.SPLITTER);
+
+    public static final DeferredItem<BlockItem> MERGER =
+            ITEMS.registerSimpleBlockItem("merger", ModBlocks.MERGER);
+
     public static final DeferredItem<BlockItem> CONVEYOR_MK1 =
             ITEMS.registerSimpleBlockItem("conveyor_mk1", ModBlocks.CONVEYOR_MK1);
 
     public static final DeferredItem<BlockItem> CONVEYOR_MK2 =
             ITEMS.registerSimpleBlockItem("conveyor_mk2", ModBlocks.CONVEYOR_MK2);
+
+    public static final DeferredItem<ConveyorPlannerItem> CONVEYOR_PLANNER =
+            ITEMS.registerItem("conveyor_planner", ConveyorPlannerItem::new);
+
+    // =========================================================================
+    // POWER
+    // =========================================================================
+
+    // =========================================================================
+    // FLUID
+    // =========================================================================
+
+    public static final DeferredItem<BlockItem> PIPE =
+            ITEMS.registerSimpleBlockItem("pipe", ModBlocks.PIPE);
+
+    public static final DeferredItem<BlockItem> PUMP =
+            ITEMS.registerSimpleBlockItem("pump", ModBlocks.PUMP);
+
+    public static final DeferredItem<BlockItem> FLUID_EXTRACTOR =
+            ITEMS.registerSimpleBlockItem("fluid_extractor", ModBlocks.FLUID_EXTRACTOR);
+
+    public static final DeferredItem<BlockItem> COAL_GENERATOR =
+            ITEMS.registerSimpleBlockItem("coal_generator", ModBlocks.COAL_GENERATOR);
+
+    // =========================================================================
+    // POWER
+    // =========================================================================
+
+    public static final DeferredItem<BlockItem> POWER_POLE =
+            ITEMS.registerSimpleBlockItem("power_pole", ModBlocks.POWER_POLE);
+
+    public static final DeferredItem<BlockItem> BIOMASS_BURNER =
+            ITEMS.registerSimpleBlockItem("biomass_burner", ModBlocks.BIOMASS_BURNER);
+
+    public static final DeferredItem<BlockItem> SOLAR_PANEL =
+            ITEMS.registerSimpleBlockItem("solar_panel", ModBlocks.SOLAR_PANEL);
+
+    public static final DeferredItem<WireItem> POWER_WIRE =
+            ITEMS.registerItem("power_wire", WireItem::new);
 }

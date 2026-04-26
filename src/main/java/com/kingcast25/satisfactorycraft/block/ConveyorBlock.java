@@ -5,6 +5,9 @@ import com.kingcast25.satisfactorycraft.init.ModBlockEntities;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -12,6 +15,7 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -19,16 +23,19 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
-import net.minecraft.world.level.redstone.Orientation;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 public class ConveyorBlock extends BaseEntityBlock {
 
-    public static final EnumProperty<Direction>      FACING = BlockStateProperties.HORIZONTAL_FACING;
-    public static final EnumProperty<ConveyorShape>  SHAPE  = EnumProperty.create("shape", ConveyorShape.class);
+    public static final EnumProperty<Direction>      FACING    = BlockStateProperties.HORIZONTAL_FACING;
+    public static final EnumProperty<ConveyorShape>  SHAPE     = EnumProperty.create("shape", ConveyorShape.class);
+    public static final BooleanProperty              IMPORTING = BooleanProperty.create("importing");
 
     private static final VoxelShape SHAPE_FLAT  = box(0, 0, 0, 16,  4, 16);
     private static final VoxelShape SHAPE_SLOPE = box(0, 0, 0, 16, 16, 16);
@@ -50,7 +57,8 @@ public class ConveyorBlock extends BaseEntityBlock {
         this.tier = tier;
         this.registerDefaultState(this.stateDefinition.any()
                 .setValue(FACING, Direction.NORTH)
-                .setValue(SHAPE, ConveyorShape.STRAIGHT));
+                .setValue(SHAPE, ConveyorShape.STRAIGHT)
+                .setValue(IMPORTING, false));
     }
 
     @Override
@@ -60,7 +68,19 @@ public class ConveyorBlock extends BaseEntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, SHAPE);
+        builder.add(FACING, SHAPE, IMPORTING);
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
+                                               Player player, BlockHitResult hitResult) {
+        if (!level.isClientSide()) {
+            boolean now = !state.getValue(IMPORTING);
+            level.setBlockAndUpdate(pos, state.setValue(IMPORTING, now));
+            player.displayClientMessage(
+                    Component.literal("Belt import: " + (now ? "ON" : "OFF")), true);
+        }
+        return InteractionResult.SUCCESS;
     }
 
     @Override
@@ -71,22 +91,53 @@ public class ConveyorBlock extends BaseEntityBlock {
     }
 
     @Override
-    public void neighborChanged(BlockState state, Level level, BlockPos pos,
-                                Block block, @Nullable Orientation orientation, boolean movedByPiston) {
-        super.neighborChanged(state, level, pos, block, orientation, movedByPiston);
-        if (level.isClientSide()) return;
-        Direction facing = state.getValue(FACING);
-        ConveyorShape newShape = determineShape(level, pos, facing);
-        if (newShape != state.getValue(SHAPE)) {
-            level.setBlockAndUpdate(pos, state.setValue(SHAPE, newShape));
+    public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+        super.onPlace(state, level, pos, oldState, movedByPiston);
+        // Only when a new belt is placed (not a shape change within same block type)
+        if (!level.isClientSide() && !oldState.is(this)) {
+            notifyDiagonalBelts(state, level, pos);
         }
+    }
+
+    /**
+     * setBlockAndUpdate only fires updateShape on the 6 directly adjacent blocks.
+     * Belt slope relationships are diagonal (one-forward-one-down/up), so those belts
+     * are missed. Notify them explicitly so their shapes update correctly.
+     *
+     * When a belt is placed at {@code pos}:
+     *   - The belt behind-and-above may need to become DESCENDING
+     *   - The belt behind-and-below may need to become ASCENDING
+     *   - The belt forward-and-below may need to become SLOPE_RECEIVE
+     */
+    private void notifyDiagonalBelts(BlockState state, Level level, BlockPos pos) {
+        Direction facing = state.getValue(FACING);
+        BlockPos behindAbove = pos.relative(facing.getOpposite()).above();
+        BlockPos behindBelow = pos.relative(facing.getOpposite()).below();
+        BlockPos forwardBelow = pos.relative(facing).below();
+        for (BlockPos diag : new BlockPos[]{behindAbove, behindBelow, forwardBelow}) {
+            BlockState diagState = level.getBlockState(diag);
+            if (diagState.getBlock() instanceof ConveyorBlock) {
+                ConveyorShape newShape = determineShape(level, diag, diagState.getValue(FACING));
+                if (newShape != diagState.getValue(SHAPE)) {
+                    level.setBlockAndUpdate(diag, diagState.setValue(SHAPE, newShape));
+                }
+            }
+        }
+    }
+
+    @Override
+    public BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess scheduledTickAccess,
+                                  BlockPos pos, Direction direction, BlockPos neighborPos,
+                                  BlockState neighborState, RandomSource random) {
+        BlockState updated = super.updateShape(state, level, scheduledTickAccess, pos, direction, neighborPos, neighborState, random);
+        return updated.setValue(SHAPE, determineShape(level, pos, updated.getValue(FACING)));
     }
 
     // -------------------------------------------------------------------------
     // Shape auto-detection
     // -------------------------------------------------------------------------
 
-    private static ConveyorShape determineShape(LevelReader level, BlockPos pos, Direction facing) {
+    public static ConveyorShape determineShape(LevelReader level, BlockPos pos, Direction facing) {
         // --- Corner detection (priority over slope) ---
         BlockState left = level.getBlockState(pos.relative(facing.getCounterClockWise()));
         if (left.getBlock() instanceof ConveyorBlock && left.getValue(FACING) == facing.getClockWise()) {
@@ -97,17 +148,21 @@ public class ConveyorBlock extends BaseEntityBlock {
             return ConveyorShape.CORNER_RIGHT;
         }
 
-        // --- Slope detection (only when the direct-front slot is free) ---
+        // --- Ascending: only when the direct-front slot is free ---
         BlockState frontSame = level.getBlockState(pos.relative(facing));
         if (!(frontSame.getBlock() instanceof ConveyorBlock)) {
             BlockState frontUp = level.getBlockState(pos.relative(facing).above());
             if (frontUp.getBlock() instanceof ConveyorBlock && frontUp.getValue(FACING) == facing) {
                 return ConveyorShape.ASCENDING;
             }
-            BlockState frontDown = level.getBlockState(pos.relative(facing).below());
-            if (frontDown.getBlock() instanceof ConveyorBlock && frontDown.getValue(FACING) == facing) {
-                return ConveyorShape.DESCENDING;
-            }
+        }
+
+        // --- Descending: a same-facing belt above-behind feeds into this position ---
+        // Symmetric with ASCENDING: items arrive from the higher belt (Y+1 behind) and
+        // exit at the same Y level as this belt.
+        BlockState backUp = level.getBlockState(pos.relative(facing.getOpposite()).above());
+        if (backUp.getBlock() instanceof ConveyorBlock && backUp.getValue(FACING) == facing) {
+            return ConveyorShape.DESCENDING;
         }
 
         return ConveyorShape.STRAIGHT;
@@ -120,7 +175,8 @@ public class ConveyorBlock extends BaseEntityBlock {
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
         ConveyorShape shape = state.getValue(SHAPE);
-        return (shape == ConveyorShape.ASCENDING || shape == ConveyorShape.DESCENDING)
+        return (shape == ConveyorShape.ASCENDING || shape == ConveyorShape.DESCENDING
+                || shape == ConveyorShape.SLOPE_RECEIVE)
                 ? SHAPE_SLOPE : SHAPE_FLAT;
     }
 

@@ -1,20 +1,29 @@
 package com.kingcast25.satisfactorycraft;
 
-import com.kingcast25.satisfactorycraft.init.ModBlockEntities;
-import com.kingcast25.satisfactorycraft.init.ModBlocks;
-import com.kingcast25.satisfactorycraft.init.ModItems;
-import com.kingcast25.satisfactorycraft.init.ModMenuTypes;
+import com.kingcast25.satisfactorycraft.block.entity.IMultiblockController;
+import com.kingcast25.satisfactorycraft.block.entity.MachineFrameBlockEntity;
+import com.kingcast25.satisfactorycraft.init.*;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import com.kingcast25.satisfactorycraft.network.CycleMachinePayload;
+import com.kingcast25.satisfactorycraft.network.CycleMachineTierPayload;
+import com.kingcast25.satisfactorycraft.network.CyclePlannerTierPayload;
+import com.kingcast25.satisfactorycraft.network.SetAssemblerRecipePayload;
+import com.kingcast25.satisfactorycraft.network.SetConstructorRecipePayload;
+import com.kingcast25.satisfactorycraft.network.TogglePlannerModePayload;
+import com.mojang.logging.LogUtils;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import org.slf4j.Logger;
-import com.mojang.logging.LogUtils;
 
 @Mod(SatisfactoryCraft.MODID)
 public class SatisfactoryCraft {
@@ -99,19 +108,96 @@ public class SatisfactoryCraft {
                         output.accept(ModItems.ALUMINUM_CASING.get());
                         // --- SAM Chain ---
                         output.accept(ModItems.SAM_FLUCTUATOR.get());
+                        // --- Multiblock Machines ---
+                        output.accept(ModItems.MACHINE_FRAME.get());
+                        output.accept(ModItems.MACHINE_FRAME_REINFORCED.get());
+                        output.accept(ModItems.MACHINE_FRAME_STEEL.get());
+                        output.accept(ModItems.MACHINE_FRAME_ALUMINUM.get());
+                        output.accept(ModItems.SMELTER_MK1.get());
+                        output.accept(ModItems.CONSTRUCTOR_MK1.get());
+                        output.accept(ModItems.ASSEMBLER_MK1.get());
+                        output.accept(ModItems.BUILD_GUN.get());
                         // --- Machines ---
                         output.accept(ModItems.MINER_MK1.get());
-                        // --- Conveyors ---
+                        // --- Conveyors & Logistics ---
+                        output.accept(ModItems.SPLITTER.get());
+                        output.accept(ModItems.MERGER.get());
                         output.accept(ModItems.CONVEYOR_MK1.get());
                         output.accept(ModItems.CONVEYOR_MK2.get());
+                        output.accept(ModItems.CONVEYOR_PLANNER.get());
+                        // --- Power ---
+                        output.accept(ModItems.POWER_POLE.get());
+                        output.accept(ModItems.BIOMASS_BURNER.get());
+                        output.accept(ModItems.SOLAR_PANEL.get());
+                        output.accept(ModItems.POWER_WIRE.get());
+                        // --- Fluid ---
+                        output.accept(ModItems.PIPE.get());
+                        output.accept(ModItems.PUMP.get());
+                        output.accept(ModItems.FLUID_EXTRACTOR.get());
+                        output.accept(ModItems.COAL_GENERATOR.get());
                     })
                     .build());
 
     public SatisfactoryCraft(IEventBus modEventBus) {
         ModBlocks.BLOCKS.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
+        ModDataComponents.DATA_COMPONENT_TYPES.register(modEventBus);
         ModBlockEntities.BLOCK_ENTITY_TYPES.register(modEventBus);
         ModMenuTypes.MENU_TYPES.register(modEventBus);
+        ModRecipeTypes.RECIPE_TYPES.register(modEventBus);
+        ModRecipeSerializers.RECIPE_SERIALIZERS.register(modEventBus);
+        ModRecipeBookCategories.CATEGORIES.register(modEventBus);
         CREATIVE_MODE_TABS.register(modEventBus);
+        modEventBus.addListener(SatisfactoryCraft::onRegisterPayloads);
+        modEventBus.addListener(SatisfactoryCraft::onRegisterCapabilities);
+    }
+
+    private static void onRegisterCapabilities(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.SMELTER.get(),        (be, side) -> be.energyCap);
+        event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.CONSTRUCTOR.get(),    (be, side) -> be.energyCap);
+        event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.ASSEMBLER.get(),      (be, side) -> be.energyCap);
+        event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.MINER.get(),          (be, side) -> be.energyCap);
+        event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.POWER_POLE.get(),     (be, side) -> be.energyCap);
+        event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.BIOMASS_BURNER.get(),    (be, side) -> be.energyCap);
+        event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.SOLAR_PANEL.get(),       (be, side) -> be.energyCap);
+        event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.FLUID_EXTRACTOR.get(),   (be, side) -> be.energyCap);
+        event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.COAL_GENERATOR.get(),    (be, side) -> be.energyCap);
+        event.registerBlockEntity(Capabilities.Fluid.BLOCK,  ModBlockEntities.FLUID_EXTRACTOR.get(),  (be, side) -> be.fluidCap);
+        event.registerBlockEntity(Capabilities.Fluid.BLOCK,  ModBlockEntities.COAL_GENERATOR.get(),   (be, side) -> be.fluidCap);
+        // Machine frames delegate to their controller's energy handler, so a pole placed
+        // against any frame block (including the top of the machine) can deliver power.
+        event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.MACHINE_FRAME.get(), (be, side) -> {
+            if (be.controllerPos.equals(net.minecraft.core.BlockPos.ZERO) || be.getLevel() == null) return null;
+            BlockEntity ctrl = be.getLevel().getBlockEntity(be.controllerPos);
+            return ctrl instanceof IMultiblockController mc ? mc.getEnergyHandler() : null;
+        });
+    }
+
+    private static void onRegisterPayloads(RegisterPayloadHandlersEvent event) {
+        PayloadRegistrar registrar = event.registrar(MODID);
+        registrar.playToServer(
+                CycleMachinePayload.TYPE,
+                CycleMachinePayload.CODEC,
+                CycleMachinePayload::handle);
+        registrar.playToServer(
+                CycleMachineTierPayload.TYPE,
+                CycleMachineTierPayload.CODEC,
+                CycleMachineTierPayload::handle);
+        registrar.playToServer(
+                SetConstructorRecipePayload.TYPE,
+                SetConstructorRecipePayload.CODEC,
+                SetConstructorRecipePayload::handle);
+        registrar.playToServer(
+                SetAssemblerRecipePayload.TYPE,
+                SetAssemblerRecipePayload.CODEC,
+                SetAssemblerRecipePayload::handle);
+        registrar.playToServer(
+                CyclePlannerTierPayload.TYPE,
+                CyclePlannerTierPayload.CODEC,
+                CyclePlannerTierPayload::handle);
+        registrar.playToServer(
+                TogglePlannerModePayload.TYPE,
+                TogglePlannerModePayload.CODEC,
+                TogglePlannerModePayload::handle);
     }
 }

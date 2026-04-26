@@ -20,9 +20,14 @@
     "facing=east,shape=ascending":      { "model": "satisfactorycraft:block/conveyor_mk2_ascending", "y": 90 },
     "facing=west,shape=ascending":      { "model": "satisfactorycraft:block/conveyor_mk2_ascending", "y": 270 },
 
-    "facing=north,shape=descending":    { "model": "satisfactorycraft:block/conveyor_mk2_ascending", "y": 180 },
-    "facing=south,shape=descending":    { "model": "satisfactorycraft:block/conveyor_mk2_ascending" },
-    "facing=east,shape=descending":     { "model": "satisfactorycraft:block/conveyor_mk2_ascending", "y": 270 },
-    "facing=west,shape=descending":     { "model": "satisfactorycraft:block/conveyor_mk2_ascending", "y": 90 }
+    "facing=north,shape=descending":     { "model": "satisfactorycraft:block/conveyor_mk2_descending" },
+    "facing=south,shape=descending":     { "model": "satisfactorycraft:block/conveyor_mk2_descending", "y": 180 },
+    "facing=east,shape=descending":      { "model": "satisfactorycraft:block/conveyor_mk2_descending", "y": 90 },
+    "facing=west,shape=descending":      { "model": "satisfactorycraft:block/conveyor_mk2_descending", "y": 270 },
+
+    "facing=north,shape=slope_receive":  { "model": "satisfactorycraft:block/conveyor_mk2_ascending", "y": 180 },
+    "facing=south,shape=slope_receive":  { "model": "satisfactorycraft:block/conveyor_mk2_ascending" },
+    "facing=east,shape=slope_receive":   { "model": "satisfactorycraft:block/conveyor_mk2_ascending", "y": 270 },
+    "facing=west,shape=slope_receive":   { "model": "satisfactorycraft:block/conveyor_mk2_ascending", "y": 90 }
   }
 }

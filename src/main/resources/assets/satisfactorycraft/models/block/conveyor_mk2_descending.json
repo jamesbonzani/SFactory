@@ -1,0 +1,58 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "top":      "satisfactorycraft:block/conveyor_mk2_top",
+    "side":     "satisfactorycraft:block/conveyor_mk2_side",
+    "particle": "#side"
+  },
+  "elements": [
+    {
+      "comment": "step 1 – south (high entry)",
+      "from": [0, 12, 12], "to": [16, 16, 16],
+      "faces": {
+        "up":    { "texture": "#top",  "uv": [0, 12, 16, 16] },
+        "south": { "texture": "#side", "cullface": "south" },
+        "north": { "texture": "#side" },
+        "east":  { "texture": "#side", "cullface": "east" },
+        "west":  { "texture": "#side", "cullface": "west" },
+        "down":  { "texture": "#side" }
+      }
+    },
+    {
+      "comment": "step 2",
+      "from": [0, 8, 8], "to": [16, 12, 12],
+      "faces": {
+        "up":    { "texture": "#top",  "uv": [0, 8, 16, 12] },
+        "south": { "texture": "#side" },
+        "north": { "texture": "#side" },
+        "east":  { "texture": "#side", "cullface": "east" },
+        "west":  { "texture": "#side", "cullface": "west" },
+        "down":  { "texture": "#side" }
+      }
+    },
+    {
+      "comment": "step 3",
+      "from": [0, 4, 4], "to": [16, 8, 8],
+      "faces": {
+        "up":    { "texture": "#top",  "uv": [0, 4, 16, 8] },
+        "south": { "texture": "#side" },
+        "north": { "texture": "#side" },
+        "east":  { "texture": "#side", "cullface": "east" },
+        "west":  { "texture": "#side", "cullface": "west" },
+        "down":  { "texture": "#side" }
+      }
+    },
+    {
+      "comment": "step 4 – north (low exit)",
+      "from": [0, 0, 0], "to": [16, 4, 4],
+      "faces": {
+        "up":    { "texture": "#top",  "uv": [0, 0, 16, 4] },
+        "south": { "texture": "#side" },
+        "north": { "texture": "#side", "cullface": "north" },
+        "east":  { "texture": "#side", "cullface": "east" },
+        "west":  { "texture": "#side", "cullface": "west" },
+        "down":  { "texture": "#side", "cullface": "down" }
+      }
+    }
+  ]
+}

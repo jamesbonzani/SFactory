@@ -1,0 +1,6 @@
+{
+  "type": "satisfactorycraft:constructor",
+  "ingredient": "satisfactorycraft:iron_rod",
+  "result": { "id": "satisfactorycraft:screw", "count": 4 },
+  "duration": 60
+}

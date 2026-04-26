@@ -435,6 +435,269 @@ function writePngSized(filePath, pixels, w, h) {
 }
 
 // ---------------------------------------------------------------------------
+// Multiblock machine texture generators
+// ---------------------------------------------------------------------------
+
+/** Machine Frame — dark metallic block with a raised grid of cross-hatched lines and corner rivets. */
+function machineFrame(_, seed) {
+    const rng = makePrng(seed + 5000);
+    return Array.from({length:16}, (_, y) =>
+        Array.from({length:16}, (_, x) => {
+            const n = rng.gauss(0, 5);
+            const isBorder = (x === 0 || x === 15 || y === 0 || y === 15);
+            const isGrid = (x % 4 === 0 || y % 4 === 0);
+            const isRivet = ((x === 2 || x === 13) && (y === 2 || y === 13));
+            if (isBorder) return [clamp(30+n), clamp(32+n), clamp(36+n), 255];
+            if (isRivet)  return [clamp(190+n), clamp(188+n), clamp(185+n), 255];
+            if (isGrid)   return [clamp(52+n), clamp(55+n), clamp(62+n), 255];
+            return [clamp(78+n), clamp(82+n), clamp(90+n), 255];
+        })
+    );
+}
+
+/** Machine Frame Input Port — same base as machineFrame but with a cyan ↓ arrow indicating items flow in. */
+function machineFrameInput(_, seed) {
+    const rng = makePrng(seed + 5010);
+    function isArrow(x, y) {
+        if (y >= 3 && y <= 8 && x >= 7 && x <= 8) return true; // stem
+        if (y === 9  && x >= 5 && x <= 10) return true;         // arrowhead wing
+        if (y === 10 && x >= 6 && x <=  9) return true;         // arrowhead body
+        if (y === 11 && x >= 7 && x <=  8) return true;         // tip
+        return false;
+    }
+    return Array.from({length:16}, (_, y) =>
+        Array.from({length:16}, (_, x) => {
+            const n = rng.gauss(0, 5);
+            const isBorder = (x === 0 || x === 15 || y === 0 || y === 15);
+            const isRivet  = ((x === 2 || x === 13) && (y === 2 || y === 13));
+            const isGrid   = (x % 4 === 0 || y % 4 === 0);
+            if (isBorder)       return [clamp(30+n),  clamp(32+n),  clamp(36+n),  255];
+            if (isRivet)        return [clamp(190+n), clamp(188+n), clamp(185+n), 255];
+            if (isArrow(x, y))  return [clamp(20+n),  clamp(190+n), clamp(220+n), 255]; // cyan
+            if (isGrid)         return [clamp(52+n),  clamp(55+n),  clamp(62+n),  255];
+            return [clamp(78+n), clamp(82+n), clamp(90+n), 255];
+        })
+    );
+}
+
+/** Machine Frame Output Port — same base as machineFrame but with an orange ↑ arrow indicating items flow out. */
+function machineFrameOutput(_, seed) {
+    const rng = makePrng(seed + 5020);
+    function isArrow(x, y) {
+        if (y === 4  && x >= 7 && x <= 8) return true;          // tip
+        if (y === 5  && x >= 6 && x <= 9) return true;          // arrowhead body
+        if (y === 6  && x >= 5 && x <= 10) return true;         // arrowhead wing
+        if (y >= 7  && y <= 12 && x >= 7 && x <= 8) return true; // stem
+        return false;
+    }
+    return Array.from({length:16}, (_, y) =>
+        Array.from({length:16}, (_, x) => {
+            const n = rng.gauss(0, 5);
+            const isBorder = (x === 0 || x === 15 || y === 0 || y === 15);
+            const isRivet  = ((x === 2 || x === 13) && (y === 2 || y === 13));
+            const isGrid   = (x % 4 === 0 || y % 4 === 0);
+            if (isBorder)       return [clamp(30+n),  clamp(32+n),  clamp(36+n),  255];
+            if (isRivet)        return [clamp(190+n), clamp(188+n), clamp(185+n), 255];
+            if (isArrow(x, y))  return [clamp(230+n), clamp(110+n), clamp(20+n),  255]; // orange
+            if (isGrid)         return [clamp(52+n),  clamp(55+n),  clamp(62+n),  255];
+            return [clamp(78+n), clamp(82+n), clamp(90+n), 255];
+        })
+    );
+}
+
+/** Smelter front face — dark panel with an orange glowing furnace circle. */
+function smelterFront(_, seed) {
+    const rng = makePrng(seed + 5100);
+    const cx = 7.5, cy = 7.5, r = 4.5;
+    return Array.from({length:16}, (_, y) =>
+        Array.from({length:16}, (_, x) => {
+            const n = rng.gauss(0, 8);
+            const isBorder = (x === 0 || x === 15 || y === 0 || y === 15);
+            if (isBorder) return [clamp(30+n), clamp(32+n), clamp(36+n), 255];
+            const dx = x - cx, dy = y - cy;
+            const dist = Math.sqrt(dx*dx + dy*dy);
+            // Outer ring
+            if (dist <= r && dist >= r - 1.5) {
+                return [clamp(190+n), clamp(145+n), clamp(30+n), 255];
+            }
+            // Inner glow — orange core with radial falloff
+            if (dist < r - 1.5) {
+                const glow = 1.0 - 0.45 * (dist / (r - 1.5));
+                return [clamp(230*glow+n), clamp(100*glow+n), clamp(10*glow+n), 255];
+            }
+            // Panel rivet/bolt dots at corners
+            const isRivet = ((x === 2 || x === 13) && (y === 2 || y === 13));
+            if (isRivet) return [clamp(150+n), clamp(148+n), clamp(145+n), 255];
+            const stripe = Math.floor(y / 4) % 2 === 0 ? 4 : -4;
+            return [clamp(68+stripe+n), clamp(72+stripe+n), clamp(80+stripe+n), 255];
+        })
+    );
+}
+
+/** Smelter side / top face — dark industrial steel panel matching the frame style. */
+function smelterSide(_, seed) {
+    const rng = makePrng(seed + 5200);
+    return Array.from({length:16}, (_, y) =>
+        Array.from({length:16}, (_, x) => {
+            const n = rng.gauss(0, 5);
+            const isBorder = (x === 0 || x === 15 || y === 0 || y === 15);
+            const isRivet = ((x === 2 || x === 13) && (y === 2 || y === 13));
+            const isSeam = (y === 7 || y === 8);
+            if (isBorder) return [clamp(30+n), clamp(32+n), clamp(36+n), 255];
+            if (isRivet)  return [clamp(170+n), clamp(168+n), clamp(165+n), 255];
+            if (isSeam)   return [clamp(50+n), clamp(53+n), clamp(60+n), 255];
+            const stripe = Math.floor(y / 4) % 2 === 0 ? 4 : -4;
+            return [clamp(70+stripe+n), clamp(74+stripe+n), clamp(82+stripe+n), 255];
+        })
+    );
+}
+
+/** Constructor front face — dark panel with a teal rectangular forming slot. */
+function constructorFront(_, seed) {
+    const rng = makePrng(seed + 5400);
+    return Array.from({length:16}, (_, y) =>
+        Array.from({length:16}, (_, x) => {
+            const n = rng.gauss(0, 7);
+            const isBorder = (x === 0 || x === 15 || y === 0 || y === 15);
+            if (isBorder) return [clamp(30+n), clamp(32+n), clamp(36+n), 255];
+            const isRivet = ((x === 2 || x === 13) && (y === 2 || y === 13));
+            if (isRivet) return [clamp(150+n), clamp(148+n), clamp(145+n), 255];
+            // Teal forming slot: rounded rectangle in the centre
+            const inSlot = (x >= 4 && x <= 11 && y >= 4 && y <= 11);
+            const onSlotEdge = inSlot && (x === 4 || x === 11 || y === 4 || y === 11);
+            if (onSlotEdge) return [clamp(20+n), clamp(160+n), clamp(180+n), 255]; // teal border
+            if (inSlot) {
+                // Inner slot — dark with slight teal glow
+                const cx = 7.5, cy = 7.5;
+                const dist = Math.sqrt((x-cx)*(x-cx) + (y-cy)*(y-cy));
+                const glow = Math.max(0, 1.0 - dist / 4.0);
+                return [clamp(15 + 25*glow + n), clamp(40 + 60*glow + n), clamp(50 + 80*glow + n), 255];
+            }
+            // Panel stripes
+            const stripe = Math.floor(y / 4) % 2 === 0 ? 4 : -4;
+            return [clamp(68+stripe+n), clamp(72+stripe+n), clamp(80+stripe+n), 255];
+        })
+    );
+}
+
+/** Constructor side / top face — matches smelter side but with teal seam. */
+function constructorSide(_, seed) {
+    const rng = makePrng(seed + 5500);
+    return Array.from({length:16}, (_, y) =>
+        Array.from({length:16}, (_, x) => {
+            const n = rng.gauss(0, 5);
+            const isBorder = (x === 0 || x === 15 || y === 0 || y === 15);
+            const isRivet = ((x === 2 || x === 13) && (y === 2 || y === 13));
+            const isSeam = (y === 7 || y === 8);
+            if (isBorder) return [clamp(30+n), clamp(32+n), clamp(36+n), 255];
+            if (isRivet)  return [clamp(170+n), clamp(168+n), clamp(165+n), 255];
+            if (isSeam)   return [clamp(30+n), clamp(100+n), clamp(120+n), 255]; // teal seam
+            const stripe = Math.floor(y / 4) % 2 === 0 ? 4 : -4;
+            return [clamp(70+stripe+n), clamp(74+stripe+n), clamp(82+stripe+n), 255];
+        })
+    );
+}
+
+/** Build Gun item — orange futuristic handgun silhouette pointing right. */
+function buildGun(_, seed) {
+    const rng = makePrng(seed + 5300);
+    // Gun shape: body rows 3-9, barrel rows 4-6, grip rows 9-12
+    // Coordinates as [minX, maxX] per row (or null for no pixel)
+    const BODY = [
+        //  y:  minX  maxX
+        [null],          // 0
+        [null],          // 1
+        [null],          // 2
+        [8, 12],         // 3 — top of body
+        [2, 14],         // 4 — barrel top
+        [0, 14],         // 5 — barrel middle
+        [2, 14],         // 6 — barrel bottom
+        [6, 12],         // 7 — body
+        [7, 11],         // 8 — body lower
+        [4,  7],         // 9 — grip top
+        [4,  7],         // 10 — grip
+        [4,  6],         // 11 — grip lower
+        [null],          // 12
+        [null],          // 13
+        [null],          // 14
+        [null],          // 15
+    ];
+    return Array.from({length:16}, (_, y) =>
+        Array.from({length:16}, (_, x) => {
+            const seg = BODY[y];
+            if (!seg || seg[0] === null) return [0, 0, 0, 0];
+            const [minX, maxX] = seg;
+            if (x < minX || x > maxX) return [0, 0, 0, 0];
+            const n = rng.gauss(0, 10);
+            // Orange body; slightly brighter on top-left edges
+            const topLight = (y <= 4) ? 1.25 : 1.0;
+            const sideLight = (x === minX) ? 0.72 : 1.0;
+            const r = clamp(210 * topLight * sideLight + n);
+            const g = clamp(105 * topLight * sideLight + n);
+            const b = clamp(20 * topLight * sideLight + n);
+            // Barrel highlight strip at y=5
+            if (y === 5 && x >= 2 && x <= 5) return [clamp(240+n), clamp(190+n), clamp(80+n), 255];
+            return [r, g, b, 255];
+        })
+    );
+}
+
+/** Conveyor Planner item — pencil-shaped tool with an amber arrow on a dark handle. */
+function conveyorPlanner(_, seed) {
+    const rng = makePrng(seed + 7000);
+    // Tool silhouette: thin pencil pointing bottom-right (tip at rows 11-14, shaft rows 2-10, eraser row 0-1)
+    // x coordinates per row [minX, maxX] or null
+    const BODY = [
+        [6, 9],   // 0 — eraser (pink/light)
+        [6, 9],   // 1 — eraser band
+        [6, 9],   // 2 — shaft top
+        [6, 9],   // 3
+        [6, 9],   // 4
+        [6, 9],   // 5
+        [6, 9],   // 6
+        [6, 9],   // 7
+        [7, 9],   // 8
+        [7, 9],   // 9
+        [8, 9],   // 10
+        [8, 8],   // 11 — tip begin
+        [8, 8],   // 12
+        null,     // 13
+        null,     // 14
+        null,     // 15
+    ];
+    // Amber arrow overlay in rows 3-7, x 1-5 (pointing right)
+    const ARROW_ROWS = [4, 5, 6];
+    const ARROW_HEAD = [[3, 5], [2, 5], [3, 5]]; // arrowhead shape
+    return Array.from({length: 16}, (_, y) =>
+        Array.from({length: 16}, (_, x) => {
+            // Check arrow
+            const arrowIdx = ARROW_ROWS.indexOf(y);
+            if (arrowIdx >= 0) {
+                const [ax, bx] = ARROW_HEAD[arrowIdx];
+                if (x >= ax && x <= bx) {
+                    const n = rng.gauss(0, 8);
+                    return [clamp(220 + n), clamp(150 + n), clamp(20 + n), 255]; // amber
+                }
+            }
+            const seg = BODY[y];
+            if (!seg) return [0, 0, 0, 0];
+            const [minX, maxX] = seg;
+            if (x < minX || x > maxX) return [0, 0, 0, 0];
+            const n = rng.gauss(0, 8);
+            // Eraser band (rows 0-1): pinkish
+            if (y <= 1) return [clamp(200 + n), clamp(160 + n), clamp(160 + n), 255];
+            // Metal band (row 2): silver
+            if (y === 2) return [clamp(180 + n), clamp(180 + n), clamp(185 + n), 255];
+            // Tip (rows 10-12): lighter wood
+            if (y >= 10) return [clamp(195 + n), clamp(155 + n), clamp(90 + n), 255];
+            // Handle: dark charcoal
+            const shade = (x === minX || x === maxX) ? -20 : 0;
+            return [clamp(55 + shade + n), clamp(58 + shade + n), clamp(65 + shade + n), 255];
+        })
+    );
+}
+
+// ---------------------------------------------------------------------------
 // Machine block face generators
 // ---------------------------------------------------------------------------
 
@@ -686,6 +949,240 @@ function conveyorSide(_, seed) {
 }
 
 // ---------------------------------------------------------------------------
+// Assembler textures
+// ---------------------------------------------------------------------------
+
+/**
+ * Assembler front face — dark panel with two teal input slots (A, B) feeding
+ * an amber output slot below, showing the 2-in-1-out assembly pattern.
+ */
+function assemblerFront(_, seed) {
+    const rng = makePrng(seed + 5600);
+    return Array.from({length:16}, (_, y) =>
+        Array.from({length:16}, (_, x) => {
+            const n = rng.gauss(0, 7);
+            const isBorder = (x === 0 || x === 15 || y === 0 || y === 15);
+            if (isBorder) return [clamp(30+n), clamp(32+n), clamp(36+n), 255];
+            const isRivet = ((x === 2 || x === 13) && (y === 2 || y === 13));
+            if (isRivet) return [clamp(150+n), clamp(148+n), clamp(145+n), 255];
+
+            // Left input slot (teal border + dark interior)
+            const leftSlot = (x >= 2 && x <= 6 && y >= 3 && y <= 7);
+            const leftEdge = leftSlot && (x === 2 || x === 6 || y === 3 || y === 7);
+            if (leftEdge) return [clamp(20+n), clamp(160+n), clamp(180+n), 255];
+            if (leftSlot) return [clamp(10+n), clamp(35+n), clamp(45+n), 255];
+
+            // Right input slot (teal border + dark interior)
+            const rightSlot = (x >= 9 && x <= 13 && y >= 3 && y <= 7);
+            const rightEdge = rightSlot && (x === 9 || x === 13 || y === 3 || y === 7);
+            if (rightEdge) return [clamp(20+n), clamp(160+n), clamp(180+n), 255];
+            if (rightSlot) return [clamp(10+n), clamp(35+n), clamp(45+n), 255];
+
+            // Converging connector lines (A and B slots → output)
+            const connLeft  = (x >= 4 && x <= 5 && y >= 7 && y <= 10);
+            const connRight = (x >= 10 && x <= 11 && y >= 7 && y <= 10);
+            const connMid   = (x >= 5 && x <= 10 && y >= 9 && y <= 10);
+            const connDown  = (x >= 7 && x <= 8 && y >= 10 && y <= 11);
+            if (connLeft || connRight || connMid || connDown)
+                return [clamp(130+n), clamp(120+n), clamp(30+n), 255]; // amber connector
+
+            // Output slot (amber border + dark interior)
+            const outSlot = (x >= 5 && x <= 10 && y >= 11 && y <= 14);
+            const outEdge = outSlot && (x === 5 || x === 10 || y === 11 || y === 14);
+            if (outEdge) return [clamp(210+n), clamp(140+n), clamp(15+n), 255];
+            if (outSlot) return [clamp(70+n), clamp(45+n), clamp(8+n), 255];
+
+            const stripe = Math.floor(y / 4) % 2 === 0 ? 4 : -4;
+            return [clamp(68+stripe+n), clamp(72+stripe+n), clamp(80+stripe+n), 255];
+        })
+    );
+}
+
+/** Assembler side / top face — dark steel panel with amber seam. */
+function assemblerSide(_, seed) {
+    const rng = makePrng(seed + 5700);
+    return Array.from({length:16}, (_, y) =>
+        Array.from({length:16}, (_, x) => {
+            const n = rng.gauss(0, 5);
+            const isBorder = (x === 0 || x === 15 || y === 0 || y === 15);
+            const isRivet  = ((x === 2 || x === 13) && (y === 2 || y === 13));
+            const isSeam   = (y === 7 || y === 8);
+            if (isBorder) return [clamp(30+n), clamp(32+n), clamp(36+n), 255];
+            if (isRivet)  return [clamp(170+n), clamp(168+n), clamp(165+n), 255];
+            if (isSeam)   return [clamp(160+n), clamp(130+n), clamp(20+n), 255]; // amber seam
+            const stripe = Math.floor(y / 4) % 2 === 0 ? 4 : -4;
+            return [clamp(70+stripe+n), clamp(74+stripe+n), clamp(82+stripe+n), 255];
+        })
+    );
+}
+
+// ---------------------------------------------------------------------------
+// Splitter & Merger textures
+// ---------------------------------------------------------------------------
+
+/**
+ * Splitter top face — dark metal with a Y-split flow diagram.
+ * FACING=NORTH: output exits NORTH (y=0), inputs from SOUTH (y=15),
+ * secondary outputs to EAST (x=15) and WEST (x=0).
+ * Arrows are amber [230,195,20].
+ */
+function splitterTop(_, seed) {
+    const rng = makePrng(seed + 6000);
+    const AR = 230, AG = 195, AB = 20;
+    return Array.from({length:16}, (_, y) =>
+        Array.from({length:16}, (_, x) => {
+            const n = rng.gauss(0, 5);
+            // Arrowheads (bright, highest priority)
+            const northHead = (y === 1 && x >= 7 && x <= 8) || (y === 2 && (x === 6 || x === 9));
+            const eastHead  = (x === 14 && y >= 7 && y <= 8) || (x === 13 && (y === 6 || y === 9));
+            const westHead  = (x === 1  && y >= 7 && y <= 8) || (x === 2  && (y === 6 || y === 9));
+            // Shafts
+            const northShaft = (x >= 7 && x <= 8 && y >= 3 && y <= 6);
+            const eastShaft  = (y >= 7 && y <= 8 && x >= 9 && x <= 12);
+            const westShaft  = (y >= 7 && y <= 8 && x >= 3 && x <= 6);
+            const southShaft = (x >= 7 && x <= 8 && y >= 9 && y <= 14); // input
+            const junction   = (x >= 7 && x <= 8 && y >= 7 && y <= 8);
+            const isHead  = northHead || eastHead || westHead;
+            const isShaft = northShaft || eastShaft || westShaft || southShaft || junction;
+            const isBorder = (x === 0 || x === 15 || y === 0 || y === 15);
+            const isRivet  = ((x === 2 || x === 13) && (y === 2 || y === 13));
+            const isGrid   = (x % 4 === 0 || y % 4 === 0);
+            if (isHead)   return [clamp(AR+40+n), clamp(AG+40+n), clamp(AB+n), 255];
+            if (isShaft)  return [clamp(AR+n),    clamp(AG+n),    clamp(AB+n), 255];
+            if (isBorder) return [clamp(30+n), clamp(32+n), clamp(36+n), 255];
+            if (isRivet)  return [clamp(190+n), clamp(188+n), clamp(185+n), 255];
+            if (isGrid)   return [clamp(52+n), clamp(55+n), clamp(62+n), 255];
+            return [clamp(78+n), clamp(82+n), clamp(90+n), 255];
+        })
+    );
+}
+
+/** Splitter front face — dark panel with amber ↑ arrow (output direction). */
+function splitterFront(_, seed) {
+    const rng = makePrng(seed + 6010);
+    const AR = 230, AG = 195, AB = 20;
+    function isArrow(x, y) {
+        if (y === 4  && x >= 7 && x <= 8) return true;  // tip
+        if (y === 5  && x >= 6 && x <= 9) return true;  // arrowhead body
+        if (y === 6  && x >= 5 && x <= 10) return true; // arrowhead wing
+        if (y >= 7  && y <= 12 && x >= 7 && x <= 8) return true; // stem
+        return false;
+    }
+    return Array.from({length:16}, (_, y) =>
+        Array.from({length:16}, (_, x) => {
+            const n = rng.gauss(0, 5);
+            const isBorder = (x === 0 || x === 15 || y === 0 || y === 15);
+            const isRivet  = ((x === 2 || x === 13) && (y === 2 || y === 13));
+            const isGrid   = (x % 4 === 0 || y % 4 === 0);
+            if (isArrow(x, y)) return [clamp(AR+n), clamp(AG+n), clamp(AB+n), 255];
+            if (isBorder)      return [clamp(30+n), clamp(32+n), clamp(36+n), 255];
+            if (isRivet)       return [clamp(190+n), clamp(188+n), clamp(185+n), 255];
+            if (isGrid)        return [clamp(52+n), clamp(55+n), clamp(62+n), 255];
+            return [clamp(78+n), clamp(82+n), clamp(90+n), 255];
+        })
+    );
+}
+
+/** Splitter side face — dark steel panel with amber seam. */
+function splitterSide(_, seed) {
+    const rng = makePrng(seed + 6020);
+    return Array.from({length:16}, (_, y) =>
+        Array.from({length:16}, (_, x) => {
+            const n = rng.gauss(0, 5);
+            const isBorder = (x === 0 || x === 15 || y === 0 || y === 15);
+            const isRivet  = ((x === 2 || x === 13) && (y === 2 || y === 13));
+            const isSeam   = (y === 7 || y === 8);
+            if (isBorder) return [clamp(30+n), clamp(32+n), clamp(36+n), 255];
+            if (isRivet)  return [clamp(170+n), clamp(168+n), clamp(165+n), 255];
+            if (isSeam)   return [clamp(140+n), clamp(110+n), clamp(10+n), 255]; // amber seam
+            const stripe = Math.floor(y / 4) % 2 === 0 ? 4 : -4;
+            return [clamp(70+stripe+n), clamp(74+stripe+n), clamp(82+stripe+n), 255];
+        })
+    );
+}
+
+/**
+ * Merger top face — dark metal with a Y-funnel flow diagram.
+ * FACING=NORTH: output exits NORTH (y=0), inputs from SOUTH (y=15),
+ * EAST (x=15), and WEST (x=0). Arrows are teal [20,185,175].
+ */
+function mergerTop(_, seed) {
+    const rng = makePrng(seed + 6100);
+    const CR = 20, CG = 185, CB = 175;
+    return Array.from({length:16}, (_, y) =>
+        Array.from({length:16}, (_, x) => {
+            const n = rng.gauss(0, 5);
+            // Arrowheads — inward for inputs, outward for output
+            const northHead = (y === 1 && x >= 7 && x <= 8) || (y === 2 && (x === 6 || x === 9));   // output (→ north)
+            const southHead = (y === 9  && x >= 7 && x <= 8) || (y === 10 && (x === 6 || x === 9)); // south input (→ up)
+            const eastHead  = (x === 9  && y >= 7 && y <= 8) || (x === 10 && (y === 6 || y === 9)); // east input (→ left)
+            const westHead  = (x === 6  && y >= 7 && y <= 8) || (x === 5  && (y === 6 || y === 9)); // west input (→ right)
+            // Shafts
+            const northShaft = (x >= 7 && x <= 8 && y >= 3 && y <= 6);   // output shaft
+            const southShaft = (x >= 7 && x <= 8 && y >= 11 && y <= 14); // south input shaft
+            const eastShaft  = (y >= 7 && y <= 8 && x >= 11 && x <= 14); // east input shaft
+            const westShaft  = (y >= 7 && y <= 8 && x >= 1  && x <= 4);  // west input shaft
+            const junction   = (x >= 7 && x <= 8 && y >= 7 && y <= 8);
+            const isHead  = northHead || southHead || eastHead || westHead;
+            const isShaft = northShaft || southShaft || eastShaft || westShaft || junction;
+            const isBorder = (x === 0 || x === 15 || y === 0 || y === 15);
+            const isRivet  = ((x === 2 || x === 13) && (y === 2 || y === 13));
+            const isGrid   = (x % 4 === 0 || y % 4 === 0);
+            if (isHead)   return [clamp(CR+40+n), clamp(CG+40+n), clamp(CB+n), 255];
+            if (isShaft)  return [clamp(CR+n),    clamp(CG+n),    clamp(CB+n), 255];
+            if (isBorder) return [clamp(30+n), clamp(32+n), clamp(36+n), 255];
+            if (isRivet)  return [clamp(190+n), clamp(188+n), clamp(185+n), 255];
+            if (isGrid)   return [clamp(52+n), clamp(55+n), clamp(62+n), 255];
+            return [clamp(78+n), clamp(82+n), clamp(90+n), 255];
+        })
+    );
+}
+
+/** Merger front face — dark panel with teal ↑ arrow (output direction). */
+function mergerFront(_, seed) {
+    const rng = makePrng(seed + 6110);
+    const CR = 20, CG = 185, CB = 175;
+    function isArrow(x, y) {
+        if (y === 4  && x >= 7 && x <= 8) return true;  // tip
+        if (y === 5  && x >= 6 && x <= 9) return true;  // arrowhead body
+        if (y === 6  && x >= 5 && x <= 10) return true; // arrowhead wing
+        if (y >= 7  && y <= 12 && x >= 7 && x <= 8) return true; // stem
+        return false;
+    }
+    return Array.from({length:16}, (_, y) =>
+        Array.from({length:16}, (_, x) => {
+            const n = rng.gauss(0, 5);
+            const isBorder = (x === 0 || x === 15 || y === 0 || y === 15);
+            const isRivet  = ((x === 2 || x === 13) && (y === 2 || y === 13));
+            const isGrid   = (x % 4 === 0 || y % 4 === 0);
+            if (isArrow(x, y)) return [clamp(CR+n), clamp(CG+n), clamp(CB+n), 255];
+            if (isBorder)      return [clamp(30+n), clamp(32+n), clamp(36+n), 255];
+            if (isRivet)       return [clamp(190+n), clamp(188+n), clamp(185+n), 255];
+            if (isGrid)        return [clamp(52+n), clamp(55+n), clamp(62+n), 255];
+            return [clamp(78+n), clamp(82+n), clamp(90+n), 255];
+        })
+    );
+}
+
+/** Merger side face — dark steel panel with teal seam. */
+function mergerSide(_, seed) {
+    const rng = makePrng(seed + 6120);
+    return Array.from({length:16}, (_, y) =>
+        Array.from({length:16}, (_, x) => {
+            const n = rng.gauss(0, 5);
+            const isBorder = (x === 0 || x === 15 || y === 0 || y === 15);
+            const isRivet  = ((x === 2 || x === 13) && (y === 2 || y === 13));
+            const isSeam   = (y === 7 || y === 8);
+            if (isBorder) return [clamp(30+n), clamp(32+n), clamp(36+n), 255];
+            if (isRivet)  return [clamp(170+n), clamp(168+n), clamp(165+n), 255];
+            if (isSeam)   return [clamp(30+n), clamp(135+n), clamp(140+n), 255]; // teal seam
+            const stripe = Math.floor(y / 4) % 2 === 0 ? 4 : -4;
+            return [clamp(70+stripe+n), clamp(74+stripe+n), clamp(82+stripe+n), 255];
+        })
+    );
+}
+
+// ---------------------------------------------------------------------------
 // Texture specs  [generator, subdir, name, [R,G,B]]
 // ---------------------------------------------------------------------------
 const SPECS = [
@@ -767,6 +1264,19 @@ const SPECS = [
     // ---- SAM chain ----
     [crystalItem,  'item',  'sam_fluctuator',             [148, 42,195]],
 
+    // ---- Multiblock machine textures ----
+    [machineFrame,       'block', 'machine_frame',        null],
+    [machineFrameInput,  'block', 'machine_frame_input',  null],
+    [machineFrameOutput, 'block', 'machine_frame_output', null],
+    [smelterFront,      'block', 'smelter_front',          null],
+    [smelterSide,       'block', 'smelter_side',          null],
+    [smelterSide,       'block', 'smelter_top',           null],
+    [constructorFront,  'block', 'constructor_front',     null],
+    [constructorSide,   'block', 'constructor_side',      null],
+    [constructorSide,   'block', 'constructor_top',       null],
+    [buildGun,          'item',  'build_gun',             null],
+    [conveyorPlanner,   'item',  'conveyor_planner',      null],
+
     // ---- Miner Mk.1 block faces ----
     [minerSide,     'block', 'miner_mk1_side',            null],
     [minerTop,      'block', 'miner_mk1_top',             null],
@@ -781,6 +1291,19 @@ const SPECS = [
     [conveyorSide,           'block', 'conveyor_mk2_side',               null],
     [conveyorCornerLeftTop,  'block', 'conveyor_mk2_corner_left_top',    [ 30, 155, 175]],
     [conveyorCornerRightTop, 'block', 'conveyor_mk2_corner_right_top',   [ 30, 155, 175]],
+
+    // ---- Assembler block faces ----
+    [assemblerFront, 'block', 'assembler_front', null],
+    [assemblerSide,  'block', 'assembler_side',  null],
+    [assemblerSide,  'block', 'assembler_top',   null],
+
+    // ---- Splitter & Merger block faces ----
+    [splitterTop,   'block', 'splitter_top',   null],
+    [splitterFront, 'block', 'splitter_front', null],
+    [splitterSide,  'block', 'splitter_side',  null],
+    [mergerTop,     'block', 'merger_top',     null],
+    [mergerFront,   'block', 'merger_front',   null],
+    [mergerSide,    'block', 'merger_side',    null],
 ];
 
 // GUI textures — special-cased (non-16×16)

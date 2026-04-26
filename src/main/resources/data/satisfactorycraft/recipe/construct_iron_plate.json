@@ -1,0 +1,6 @@
+{
+  "type": "satisfactorycraft:constructor",
+  "ingredient": "minecraft:iron_ingot",
+  "result": { "id": "satisfactorycraft:iron_plate", "count": 2 },
+  "duration": 200
+}

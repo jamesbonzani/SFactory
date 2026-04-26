@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "satisfactorycraft:block/splitter" },
+    "facing=south": { "model": "satisfactorycraft:block/splitter", "y": 180 },
+    "facing=east":  { "model": "satisfactorycraft:block/splitter", "y": 90 },
+    "facing=west":  { "model": "satisfactorycraft:block/splitter", "y": 270 }
+  }
+}

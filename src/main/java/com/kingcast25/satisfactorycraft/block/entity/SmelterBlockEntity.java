@@ -1,0 +1,164 @@
+package com.kingcast25.satisfactorycraft.block.entity;
+
+import com.kingcast25.satisfactorycraft.block.SmelterBlock;
+import com.kingcast25.satisfactorycraft.block.entity.multiblock.AbstractMultiblockControllerBE;
+import com.kingcast25.satisfactorycraft.init.ModBlockEntities;
+import com.kingcast25.satisfactorycraft.init.ModBlocks;
+import com.kingcast25.satisfactorycraft.init.ModRecipeTypes;
+import com.kingcast25.satisfactorycraft.recipe.SmelterRecipe;
+import com.kingcast25.satisfactorycraft.screen.SmelterMenu;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.transfer.energy.EnergyHandler;
+import net.neoforged.neoforge.transfer.energy.EnergyHandlerUtil;
+import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
+
+import java.util.Optional;
+
+public class SmelterBlockEntity extends AbstractMultiblockControllerBE {
+
+    public final SimpleContainer inventory = new SimpleContainer(2) {
+        @Override
+        public void setChanged() {
+            super.setChanged();
+            SmelterBlockEntity.this.setChanged();
+        }
+    };
+
+    private int progress    = 0;
+    private int maxProgress = 200;
+
+    private static final int MAX_ENERGY    = 2000;
+    private static final int MAX_RECEIVE   = 1000;
+    static final         int POWER_PER_TICK = 10;
+
+    public final SimpleEnergyHandler energyCap = new SimpleEnergyHandler(MAX_ENERGY, MAX_RECEIVE, 0) {
+        @Override protected void onEnergyChanged(int previousAmount) { setChanged(); }
+    };
+
+    @Override public SimpleEnergyHandler getEnergyHandler() { return energyCap; }
+
+    public final ContainerData containerData = new ContainerData() {
+        @Override public int get(int i)         { return switch (i) { case 0 -> progress; case 1 -> maxProgress; case 2 -> energyCap.getAmountAsInt(); case 3 -> energyCap.getCapacityAsInt(); default -> 0; }; }
+        @Override public void set(int i, int v) { switch (i) { case 0 -> progress = v; case 1 -> maxProgress = v; case 2 -> energyCap.set(v); default -> {} } }
+        @Override public int getCount()         { return 4; }
+    };
+
+    public SmelterBlockEntity(BlockPos pos, BlockState state) {
+        super(ModBlockEntities.SMELTER.get(), pos, state);
+    }
+
+    @Override public SimpleContainer getInventory() { return inventory; }
+
+    @Override
+    protected boolean isControllerBlock(BlockState state) {
+        return state.getBlock() instanceof SmelterBlock;
+    }
+
+    @Override
+    protected ItemStack getControllerDrop() {
+        return new ItemStack(ModBlocks.SMELTER_MK1.get());
+    }
+
+    // -------------------------------------------------------------------------
+    // Server tick
+    // -------------------------------------------------------------------------
+
+    public static void serverTick(Level level, BlockPos pos, BlockState state, SmelterBlockEntity be) {
+        if (!be.formed) return;
+        if (!(level instanceof ServerLevel serverLevel)) return;
+
+        // Pull FE from adjacent sources (poles, generators)
+        for (Direction dir : Direction.values()) {
+            if (be.energyCap.getAmountAsInt() >= MAX_ENERGY) break;
+            EnergyHandler src = level.getCapability(Capabilities.Energy.BLOCK, pos.relative(dir), dir.getOpposite());
+            if (src == null) continue;
+            try (Transaction tx = Transaction.openRoot()) {
+                if (EnergyHandlerUtil.move(src, be.energyCap, MAX_RECEIVE, tx) > 0) tx.commit();
+            }
+        }
+
+        ItemStack input = be.inventory.getItem(0);
+        Optional<RecipeHolder<SmelterRecipe>> recipeOpt =
+                serverLevel.getServer().getRecipeManager()
+                        .getRecipeFor(ModRecipeTypes.SMELTER.get(), new SingleRecipeInput(input), level);
+
+        if (recipeOpt.isPresent()) {
+            SmelterRecipe recipe = recipeOpt.get().value();
+            be.maxProgress = Math.max(1, (int)(recipe.duration() / be.tier.speed()));
+            ItemStack output = be.inventory.getItem(1);
+            ItemStack result = recipe.result();
+            boolean canOutput = output.isEmpty()
+                    || (ItemStack.isSameItemSameComponents(output, result) && output.getCount() < output.getMaxStackSize());
+
+            if (canOutput) {
+                int powerThisTick = Math.max(1, (int)(POWER_PER_TICK * be.tier.power()));
+                if (be.energyCap.getAmountAsInt() >= powerThisTick) {
+                    be.energyCap.set(be.energyCap.getAmountAsInt() - powerThisTick);
+                    be.progress++;
+                    if (be.progress >= be.maxProgress) {
+                        be.progress = 0;
+                        be.inventory.removeItem(0, 1);
+                        if (output.isEmpty()) be.inventory.setItem(1, result.copy());
+                        else output.grow(1);
+                    }
+                    be.setChanged();
+                }
+            }
+        } else {
+            if (be.progress != 0) {
+                be.progress = 0;
+                be.setChanged();
+            }
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // MenuProvider
+    // -------------------------------------------------------------------------
+
+    @Override
+    public Component getDisplayName() {
+        return Component.translatable("menu.satisfactorycraft.smelter");
+    }
+
+    @Override
+    public AbstractContainerMenu createMenu(int id, Inventory playerInv, Player player) {
+        return new SmelterMenu(id, playerInv, this.worldPosition, this.inventory, this.containerData);
+    }
+
+    // -------------------------------------------------------------------------
+    // NBT persistence — machine-specific data via hooks
+    // -------------------------------------------------------------------------
+
+    @Override
+    protected void saveMachineData(ValueOutput output) {
+        ContainerHelper.saveAllItems(output, inventory.getItems());
+        output.putInt("progress", progress);
+        energyCap.serialize(output);
+    }
+
+    @Override
+    protected void loadMachineData(ValueInput input) {
+        ContainerHelper.loadAllItems(input, inventory.getItems());
+        progress = input.getIntOr("progress", 0);
+        energyCap.deserialize(input);
+    }
+}

@@ -1,0 +1,12 @@
+{
+  "variants": {
+    "facing=north,formed=false": { "model": "satisfactorycraft:block/assembler" },
+    "facing=south,formed=false": { "model": "satisfactorycraft:block/assembler", "y": 180 },
+    "facing=east,formed=false":  { "model": "satisfactorycraft:block/assembler", "y": 90 },
+    "facing=west,formed=false":  { "model": "satisfactorycraft:block/assembler", "y": 270 },
+    "facing=north,formed=true":  { "model": "satisfactorycraft:block/assembler" },
+    "facing=south,formed=true":  { "model": "satisfactorycraft:block/assembler", "y": 180 },
+    "facing=east,formed=true":   { "model": "satisfactorycraft:block/assembler", "y": 90 },
+    "facing=west,formed=true":   { "model": "satisfactorycraft:block/assembler", "y": 270 }
+  }
+}

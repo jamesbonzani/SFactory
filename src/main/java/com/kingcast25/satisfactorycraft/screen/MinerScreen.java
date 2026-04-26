@@ -17,14 +17,22 @@ public class MinerScreen extends AbstractContainerScreen<MinerMenu> {
     private static final int BAR_WIDTH  = 36;
     private static final int BAR_HEIGHT = 7;
 
+    // Energy bar (same right-side position as multiblock machines)
+    private static final int ENERGY_BAR_X = 152;
+    private static final int ENERGY_BAR_Y = 20;
+    private static final int ENERGY_BAR_W = 8;
+    private static final int ENERGY_BAR_H = 40;
+
     // Colours (ARGB)
-    private static final int COL_BG         = 0xFFC6C6C6;
-    private static final int COL_SLOT_INNER = 0xFF8B8B8B;
-    private static final int COL_BORDER_DK  = 0xFF555555;
-    private static final int COL_BORDER_LT  = 0xFFFFFFFF;
-    private static final int COL_BAR_BG     = 0xFF323232;
-    private static final int COL_BAR_FILL   = 0xFF00AA00;
-    private static final int COL_DIVIDER    = 0xFF808080;
+    private static final int COL_BG          = 0xFFC6C6C6;
+    private static final int COL_SLOT_INNER  = 0xFF8B8B8B;
+    private static final int COL_BORDER_DK   = 0xFF555555;
+    private static final int COL_BORDER_LT   = 0xFFFFFFFF;
+    private static final int COL_BAR_BG      = 0xFF323232;
+    private static final int COL_BAR_FILL    = 0xFF00AA00;
+    private static final int COL_DIVIDER     = 0xFF808080;
+    private static final int COL_ENERGY_BG   = 0xFF1A1100;
+    private static final int COL_ENERGY_FILL = 0xFFFF8800;
 
     public MinerScreen(MinerMenu menu, Inventory playerInv, Component title) {
         super(menu, playerInv, title);
@@ -72,6 +80,21 @@ public class MinerScreen extends AbstractContainerScreen<MinerMenu> {
             g.fill(leftPos + BAR_X, topPos + BAR_Y,
                    leftPos + BAR_X + filled, topPos + BAR_Y + BAR_HEIGHT, COL_BAR_FILL);
         }
+
+        // Energy bar (right side, same position as multiblock machines)
+        int bx = leftPos + ENERGY_BAR_X;
+        int by = topPos  + ENERGY_BAR_Y;
+        g.fill(bx - 1, by - 1, bx + ENERGY_BAR_W + 1, by + ENERGY_BAR_H + 1, COL_BORDER_DK);
+        g.fill(bx, by, bx + ENERGY_BAR_W, by + ENERGY_BAR_H, COL_ENERGY_BG);
+        int stored   = menu.getEnergyStored();
+        int capacity = menu.getEnergyCapacity();
+        if (capacity > 0 && stored > 0) {
+            int energyFilled = (int) ((float) stored / capacity * ENERGY_BAR_H);
+            g.fill(bx, by + ENERGY_BAR_H - energyFilled, bx + ENERGY_BAR_W, by + ENERGY_BAR_H, COL_ENERGY_FILL);
+        }
+        String label = stored + " / " + capacity;
+        g.drawString(font, label, bx + ENERGY_BAR_W + 1 - font.width(label),
+                by + ENERGY_BAR_H + 4, COL_ENERGY_FILL, false);
     }
 
     /** Draws a single 16×16 slot hole with dark top/left and light bottom/right border. */

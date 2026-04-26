@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "lit=false": { "model": "satisfactorycraft:block/coal_generator" },
+    "lit=true":  { "model": "satisfactorycraft:block/coal_generator_lit" }
+  }
+}

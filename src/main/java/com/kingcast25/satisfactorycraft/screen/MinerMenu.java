@@ -118,6 +118,8 @@ public class MinerMenu extends AbstractContainerMenu {
     @Override
     public boolean stillValid(Player player) { return true; }
 
-    public int getProgress()    { return data.get(0); }
-    public int getMaxProgress() { return data.get(1); }
+    public int getProgress()      { return data.get(0); }
+    public int getMaxProgress()   { return data.get(1); }
+    public int getEnergyStored()  { return data.get(2); }
+    public int getEnergyCapacity(){ return data.get(3); }
 }

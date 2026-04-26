@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "A A",
+    "AFA",
+    "A A"
+  ],
+  "key": {
+    "A": { "item": "satisfactorycraft:aluminum_casing" },
+    "F": { "item": "satisfactorycraft:machine_frame_steel" }
+  },
+  "result": { "id": "satisfactorycraft:machine_frame_aluminum", "count": 1 }
+}

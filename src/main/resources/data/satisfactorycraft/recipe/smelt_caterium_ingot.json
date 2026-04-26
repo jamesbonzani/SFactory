@@ -1,0 +1,6 @@
+{
+  "type": "satisfactorycraft:smelter",
+  "ingredient": "satisfactorycraft:raw_caterium",
+  "result": { "id": "satisfactorycraft:caterium_ingot", "count": 1 },
+  "duration": 300
+}

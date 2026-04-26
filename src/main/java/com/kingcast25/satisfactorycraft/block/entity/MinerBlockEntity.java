@@ -8,7 +8,6 @@ import com.kingcast25.satisfactorycraft.init.ModItems;
 import com.kingcast25.satisfactorycraft.screen.MinerMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
@@ -28,6 +27,11 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.transfer.energy.EnergyHandler;
+import net.neoforged.neoforge.transfer.energy.EnergyHandlerUtil;
+import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -62,10 +66,18 @@ public class MinerBlockEntity extends BlockEntity implements MenuProvider, World
     private int progress    = 0;
     private int maxProgress = BASE_TICKS;
 
+    private static final int MAX_ENERGY    = 2000;
+    private static final int MAX_RECEIVE   = 1000;
+    private static final int POWER_PER_TICK = 5;
+
+    public final SimpleEnergyHandler energyCap = new SimpleEnergyHandler(MAX_ENERGY, MAX_RECEIVE, 0) {
+        @Override protected void onEnergyChanged(int previousAmount) { setChanged(); }
+    };
+
     public final ContainerData containerData = new ContainerData() {
-        @Override public int get(int i)         { return switch (i) { case 0 -> progress; case 1 -> maxProgress; default -> 0; }; }
-        @Override public void set(int i, int v) { switch (i) { case 0 -> progress = v; case 1 -> maxProgress = v; } }
-        @Override public int getCount()         { return 2; }
+        @Override public int get(int i)         { return switch (i) { case 0 -> progress; case 1 -> maxProgress; case 2 -> energyCap.getAmountAsInt(); case 3 -> energyCap.getCapacityAsInt(); default -> 0; }; }
+        @Override public void set(int i, int v) { switch (i) { case 0 -> progress = v; case 1 -> maxProgress = v; case 2 -> energyCap.set(v); default -> {} } }
+        @Override public int getCount()         { return 4; }
     };
 
     public MinerBlockEntity(BlockPos pos, BlockState state) {
@@ -87,6 +99,22 @@ public class MinerBlockEntity extends BlockEntity implements MenuProvider, World
 
         Item outputItem = NODE_OUTPUTS.get(nodeBlock);
         if (outputItem == null) { be.progress = 0; return; }
+
+        // Pull FE from adjacent sources
+        for (Direction dir : Direction.values()) {
+            if (be.energyCap.getAmountAsInt() >= MAX_ENERGY) break;
+            EnergyHandler src = level.getCapability(Capabilities.Energy.BLOCK, pos.relative(dir), dir.getOpposite());
+            if (src == null) continue;
+            try (Transaction tx = Transaction.openRoot()) {
+                if (EnergyHandlerUtil.move(src, be.energyCap, MAX_RECEIVE, tx) > 0) tx.commit();
+            }
+        }
+
+        if (be.energyCap.getAmountAsInt() < POWER_PER_TICK) {
+            pushOutput(level, pos, state, be);
+            return;
+        }
+        be.energyCap.set(be.energyCap.getAmountAsInt() - POWER_PER_TICK);
 
         float multiplier = nodeState.getValue(ResourceNodeBlock.PURITY).getExtractionMultiplier();
         be.maxProgress = Math.round(BASE_TICKS / multiplier);
@@ -123,7 +151,6 @@ public class MinerBlockEntity extends BlockEntity implements MenuProvider, World
         if (!(targetBE instanceof Container target)) return;
 
         // Items enter the target through the face opposite to the miner's facing direction.
-        // For WorldlyContainer targets (conveyors, etc.) this enforces input-face restrictions.
         Direction insertFace = facing.getOpposite();
 
         for (int i = 0; i < OUTPUT_SLOTS; i++) {
@@ -157,19 +184,20 @@ public class MinerBlockEntity extends BlockEntity implements MenuProvider, World
     // NBT
     // -------------------------------------------------------------------------
 
-
     @Override
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
         ContainerHelper.saveAllItems(output, inventory.getItems());
         output.putInt("progress", progress);
+        energyCap.serialize(output);
     }
 
     @Override
-    protected void loadAdditional(ValueInput tag) {
-        super.loadAdditional(tag);
-        ContainerHelper.loadAllItems(tag, inventory.getItems());
-        progress = tag.getIntOr("progress", 0);
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        ContainerHelper.loadAllItems(input, inventory.getItems());
+        progress = input.getIntOr("progress", 0);
+        energyCap.deserialize(input);
     }
 
     // -------------------------------------------------------------------------

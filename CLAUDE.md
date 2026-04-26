@@ -1,0 +1,179 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+Tradeoff: These guidelines bias toward caution over speed. For trivial tasks, use judgment.
+
+1. Think Before Coding
+Don't assume. Don't hide confusion. Surface tradeoffs.
+
+Before implementing:
+
+State your assumptions explicitly. If uncertain, ask.
+If multiple interpretations exist, present them - don't pick silently.
+If a simpler approach exists, say so. Push back when warranted.
+If something is unclear, stop. Name what's confusing. Ask.
+2. Simplicity First
+Minimum code that solves the problem. Nothing speculative.
+
+No features beyond what was asked.
+No abstractions for single-use code.
+No "flexibility" or "configurability" that wasn't requested.
+No error handling for impossible scenarios.
+If you write 200 lines and it could be 50, rewrite it.
+Ask yourself: "Would a senior engineer say this is overcomplicated?" If yes, simplify.
+
+3. Surgical Changes
+Touch only what you must. Clean up only your own mess.
+
+When editing existing code:
+
+Don't "improve" adjacent code, comments, or formatting.
+Don't refactor things that aren't broken.
+Match existing style, even if you'd do it differently.
+If you notice unrelated dead code, mention it - don't delete it.
+When your changes create orphans:
+
+Remove imports/variables/functions that YOUR changes made unused.
+Don't remove pre-existing dead code unless asked.
+The test: Every changed line should trace directly to the user's request.
+
+4. Goal-Driven Execution
+Define success criteria. Loop until verified.
+
+Transform tasks into verifiable goals:
+
+"Add validation" → "Write tests for invalid inputs, then make them pass"
+"Fix the bug" → "Write a test that reproduces it, then make it pass"
+"Refactor X" → "Ensure tests pass before and after"
+For multi-step tasks, state a brief plan:
+
+1. [Step] → verify: [check]
+2. [Step] → verify: [check]
+3. [Step] → verify: [check]
+Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
+
+These guidelines are working if: fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.
+
+## Build & Run Commands
+
+```bash
+# Run the Minecraft client (primary development workflow)
+./gradlew runClient
+
+# Run the dedicated server
+./gradlew runServer
+
+# Build the mod jar
+./gradlew build
+
+# Run data generators (outputs to src/generated/resources/)
+./gradlew runData
+
+# Clean build artifacts
+./gradlew clean
+```
+
+There are no unit tests in this project. Testing is done by running the game.
+
+## Project Overview
+
+NeoForge Minecraft mod for MC 1.21.11 that ports Satisfactory factory mechanics into Minecraft. Uses NeoForge 21.11.38-beta, Java 21, Gradle 9.2.1.
+
+**Mod ID:** `satisfactorycraft` | **Group:** `com.kingcast25.satisfactorycraft`
+
+## Source Layout
+
+```
+src/main/java/.../satisfactorycraft/
+  SatisfactoryCraft.java          # Main mod class: registers all DeferredRegisters, payloads, capabilities
+  SatisfactoryCraftClient.java    # Client-only: screens, BER, key mappings, client tick handler
+  init/                           # All DeferredRegister holders (ModBlocks, ModItems, ModBlockEntities, etc.)
+  block/                          # Block classes + multiblock/ subpackage for abstract bases
+  block/entity/                   # BlockEntity classes + multiblock/ subpackage for abstract base
+  screen/                         # Menu + Screen pairs; multiblock/ subpackage for AbstractMachine*
+  recipe/                         # Custom recipe types (SmelterRecipe, ConstructorRecipe, AssemblerRecipe)
+  network/                        # Payload classes for client→server packets
+  item/                           # Special item classes (BuildGunItem, ConveyorPlannerItem, WireItem)
+  routing/                        # ConveyorRoute/ConveyorRouter for conveyor item-routing logic
+  fluid/                          # FluidPipeNetwork
+  world/                          # Purity enum for resource nodes
+  client/renderer/                # ConveyorBER, WireRenderer, ClientEvents
+
+src/main/resources/
+  assets/satisfactorycraft/
+    blockstates/                  # Block state JSON files
+    models/block/                 # Block model JSONs
+    models/item/                  # Item model JSONs (geometry/textures)
+    items/                        # NEW 1.21.4+ item model definitions (required for inventory display)
+    textures/block|item/          # PNG textures (16×16 RGBA)
+    lang/en_us.json
+  data/satisfactorycraft/
+    recipe/                       # Custom recipe JSON files
+    loot_table/blocks/            # Block loot tables
+```
+
+## Architecture
+
+### Registration Pattern
+All game objects use `DeferredRegister` in `init/`. Registers are passed to the mod event bus in `SatisfactoryCraft`'s constructor. The client-only class `SatisfactoryCraftClient` uses `@Mod(dist = Dist.CLIENT)` and registers client-side event listeners.
+
+### Multiblock Machine System
+The most complex system in the mod. Two-layer hierarchy:
+
+**Block layer:**
+- `AbstractMultiblockControllerBlock` (`block/multiblock/`) — handles FACING + FORMED block state, `useWithoutItem` (form on click, open menu when formed), and static `tryForm()` logic
+- `MachineFrameBlock` — the structural block; has `PORT_TYPE` enum property (NONE/INPUT/INPUT2/OUTPUT/POWER_IN) and `FORMED` bool baked into block state
+
+**Block entity layer:**
+- `AbstractMultiblockControllerBE` (`block/entity/multiblock/`) — stores `formed`, `structurePositions`, `tier`; handles disassembly (drops inventory + frames + controller), chunk-unload guard, NBT via `saveMachineData`/`loadMachineData` hooks
+- `MachineFrameBlockEntity` — stores only `controllerPos`; delegates `WorldlyContainer` to the controller
+
+**Template system:**
+- `MultiblockTemplate` / `MultiblockTemplates` — string-layer format defining which positions are frames vs. controller vs. ports
+- `BuildGunItem` — right-click a surface to place a template in survival (checks materials in inventory)
+
+**To add a new multiblock machine:**
+1. Create `XxxBlock extends AbstractMultiblockControllerBlock` — implement `getTemplate()`, `newBlockEntity()`, `codec()`, `getTicker()`, `getFormedMessage/IncompleteMessage()`
+2. Create `XxxBlockEntity extends AbstractMultiblockControllerBE` — implement `isControllerBlock()`, `getControllerDrop()`, `getInventory()`; override `saveMachineData`/`loadMachineData` for custom fields
+3. Define the template in `MultiblockTemplates`
+4. Create `XxxMenu extends AbstractMachineMenu` and `XxxScreen extends AbstractMachineScreen`
+5. Register in `ModBlocks`, `ModItems`, `ModBlockEntities`, `ModMenuTypes`; add to creative tab in `SatisfactoryCraft`; register screen in `SatisfactoryCraftClient`
+6. Add blockstate, models, textures, loot table, `items/` definition, lang entries
+
+### Custom Recipe System
+Recipes use `MapCodec` + `StreamCodec` (no `CompoundTag`). Types: `smelter`, `constructor`, `assembler`. JSON format:
+```json
+{ "type": "satisfactorycraft:smelter", "ingredient": "minecraft:raw_iron", "result": {"id": "...", "count": 1}, "duration": 200 }
+```
+
+### Conveyor System
+- `ConveyorBlock`: FACING + SHAPE (STRAIGHT/CORNER_LEFT/CORNER_RIGHT/ASCENDING/DESCENDING) — shape auto-detected on placement and neighbor update
+- `ConveyorBlockEntity`: item transfer via direct `insertSorted()` calls (bypasses `WorldlyContainer` for conveyor-to-conveyor); BER renders items in transit
+- `ConveyorBER`: extracts render state then submits; 5 shape-specific item paths
+- `ConveyorPlannerItem`: tool for placing conveyors; `CyclePlannerTierPayload` / `TogglePlannerModePayload` for mode switching
+
+### Power System
+NeoForge `IEnergyStorage` capability. Machines expose `energyCap` directly. `PowerPoleBlockEntity` links poles via `WireItem` connections; `WireRenderer` draws the wire lines. `MachineFrameBlockEntity` capability delegates to its controller's energy handler.
+
+### Networking
+All packets are client→server only (`playToServer`). Payload classes in `network/` use `CustomPacketPayload` with a `TYPE` constant and `CODEC`. Registered in `SatisfactoryCraft.onRegisterPayloads`.
+
+## MC 1.21.11 API Notes
+
+- **Item models**: Items need BOTH `models/item/<name>.json` (geometry) AND `items/<name>.json` (new 1.21.4+ definition). Format: `{"model": {"type": "minecraft:model", "model": "satisfactorycraft:item/<name>"}}`
+- **BlockEntity NBT**: `saveAdditional(ValueOutput)` / `loadAdditional(ValueInput)` — use `output.putInt(k,v)`, `input.getIntOr(k,default)`
+- **No `DirectionProperty`** → use `EnumProperty<Direction>`
+- **No `BlockEntityType.Builder`** → use `new BlockEntityType<>(factory, Set.of(blocks...))`
+- **`Block.onRemove` removed** → use `affectNeighborsAfterRemoval(BlockState, ServerLevel, BlockPos, boolean)`
+- **`NonNullList`** → import from `net.minecraft.core.NonNullList`
+- **`getUpdateTag`** must return `saveCustomOnly(registries)` for client sync (default returns empty)
+- Use vanilla `Container`/`SimpleContainer`/`Slot` — not `IItemHandler`/`ItemStackHandler`
+
+## Texture Generation
+
+```bash
+node generate_textures.js
+```
+
+Regenerates all 75 textures (16×16 RGBA PNG) to `src/main/resources/assets/satisfactorycraft/textures/`. Re-run if colors/patterns need updating.

@@ -73,5 +73,30 @@
   "menu.satisfactorycraft.miner": "Miner Mk.1",
 
   "block.satisfactorycraft.conveyor_mk1": "Conveyor Belt Mk.1",
-  "block.satisfactorycraft.conveyor_mk2": "Conveyor Belt Mk.2"
+  "block.satisfactorycraft.conveyor_mk2": "Conveyor Belt Mk.2",
+
+  "block.satisfactorycraft.machine_frame": "Machine Frame",
+  "block.satisfactorycraft.smelter": "Smelter Mk.1",
+  "block.satisfactorycraft.constructor": "Constructor Mk.1",
+  "block.satisfactorycraft.assembler": "Assembler Mk.1",
+  "item.satisfactorycraft.build_gun": "Build Gun",
+  "menu.satisfactorycraft.smelter": "Smelter Mk.1",
+  "menu.satisfactorycraft.constructor": "Constructor Mk.1",
+  "menu.satisfactorycraft.assembler": "Assembler Mk.1",
+
+  "block.satisfactorycraft.splitter": "Conveyor Splitter",
+  "block.satisfactorycraft.merger": "Conveyor Merger",
+
+  "key.category.satisfactorycraft.satisfactorycraft": "Satisfactorycraft",
+  "key.satisfactorycraft.cycle_machine": "Cycle Build Gun Machine",
+
+  "item.satisfactorycraft.conveyor_planner": "Conveyor Planner",
+  "key.satisfactorycraft.cycle_planner_tier": "Cycle Planner Tier",
+  "key.satisfactorycraft.toggle_planner_mode": "Toggle Planner Slope Mode",
+
+  "block.satisfactorycraft.power_pole": "Power Pole",
+  "block.satisfactorycraft.biomass_burner": "Biomass Burner",
+  "block.satisfactorycraft.solar_panel": "Solar Panel",
+  "item.satisfactorycraft.power_wire": "Power Wire",
+  "menu.satisfactorycraft.biomass_burner": "Biomass Burner"
 }

@@ -1,0 +1,7 @@
+{
+  "type": "satisfactorycraft:assembler",
+  "ingredient1": "satisfactorycraft:modular_frame",
+  "ingredient2": "satisfactorycraft:steel_beam",
+  "result": { "id": "satisfactorycraft:versatile_framework", "count": 1 },
+  "duration": 400
+}

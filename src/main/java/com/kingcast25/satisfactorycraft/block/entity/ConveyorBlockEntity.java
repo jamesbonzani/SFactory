@@ -12,8 +12,8 @@ import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.WorldlyContainer;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -28,6 +28,7 @@ public class ConveyorBlockEntity extends BlockEntity implements WorldlyContainer
 
     public static final int MAX_ITEMS = 4;
     public static final float MIN_SPACING = 1.0f / MAX_ITEMS; // 0.25
+    private static final int IMPORT_COOLDOWN = 8; // ticks between import attempts
 
     public static class BeltItem {
         public final ItemStack stack;
@@ -44,8 +45,47 @@ public class ConveyorBlockEntity extends BlockEntity implements WorldlyContainer
     // index 0 = furthest along (closest to output), index size-1 = just entered
     public final List<BeltItem> items = new ArrayList<>();
 
+    private int importCooldown = 0;
+    private int pushCooldown = 0;      // ticks to wait before retrying a blocked push
+    private static final int PUSH_RETRY_TICKS = 2;
+    private boolean isChunkUnloading = false;
+
     public ConveyorBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.CONVEYOR.get(), pos, state);
+    }
+
+    @Override
+    public void onChunkUnloaded() {
+        isChunkUnloading = true;
+        super.onChunkUnloaded();
+    }
+
+    @Override
+    public void setRemoved() {
+        super.setRemoved();
+        if (!isChunkUnloading && level != null && !level.isClientSide()) {
+            BlockState state = getBlockState();
+            // Skip if the block at this position is still a ConveyorBlock (shape change, not true removal)
+            if (!level.getBlockState(worldPosition).is(state.getBlock())) {
+                notifyDiagonalBelts(level, worldPosition, state);
+            }
+        }
+    }
+
+    private static void notifyDiagonalBelts(Level level, BlockPos pos, BlockState state) {
+        Direction facing = state.getValue(ConveyorBlock.FACING);
+        BlockPos behindAbove = pos.relative(facing.getOpposite()).above();
+        BlockPos behindBelow = pos.relative(facing.getOpposite()).below();
+        BlockPos forwardBelow = pos.relative(facing).below();
+        for (BlockPos diag : new BlockPos[]{behindAbove, behindBelow, forwardBelow}) {
+            BlockState diagState = level.getBlockState(diag);
+            if (diagState.getBlock() instanceof ConveyorBlock) {
+                ConveyorShape newShape = ConveyorBlock.determineShape(level, diag, diagState.getValue(ConveyorBlock.FACING));
+                if (newShape != diagState.getValue(ConveyorBlock.SHAPE)) {
+                    level.setBlockAndUpdate(diag, diagState.setValue(ConveyorBlock.SHAPE, newShape));
+                }
+            }
+        }
     }
 
     // -------------------------------------------------------------------------
@@ -53,6 +93,11 @@ public class ConveyorBlockEntity extends BlockEntity implements WorldlyContainer
     // -------------------------------------------------------------------------
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, ConveyorBlockEntity be) {
+        boolean importing = state.getValue(ConveyorBlock.IMPORTING);
+
+        // Fast path: nothing to do for empty non-importing belts.
+        if (be.items.isEmpty() && !importing) return;
+
         float speed = ((ConveyorBlock) state.getBlock()).tier.speed;
         boolean changed = false;
 
@@ -64,9 +109,27 @@ public class ConveyorBlockEntity extends BlockEntity implements WorldlyContainer
         }
 
         if (!be.items.isEmpty() && be.items.get(0).progress >= 1.0f) {
-            if (pushFront(level, pos, state, be)) {
+            if (be.pushCooldown > 0) {
+                be.pushCooldown--;
+            } else if (pushFront(level, pos, state, be)) {
                 be.items.remove(0);
+                be.pushCooldown = 0;
                 changed = true;
+            } else {
+                // Output is blocked; back off to avoid hammering every tick.
+                be.pushCooldown = PUSH_RETRY_TICKS;
+            }
+        }
+
+        // Import mode: pull items from the container behind this belt.
+        if (importing) {
+            if (be.importCooldown > 0) {
+                be.importCooldown--;
+            } else if (be.canAcceptItem()) {
+                if (pullFromBehind(level, pos, state, be)) {
+                    be.importCooldown = IMPORT_COOLDOWN;
+                    changed = true;
+                }
             }
         }
 
@@ -77,6 +140,7 @@ public class ConveyorBlockEntity extends BlockEntity implements WorldlyContainer
     }
 
     public static void clientTick(Level level, BlockPos pos, BlockState state, ConveyorBlockEntity be) {
+        if (be.items.isEmpty()) return;
         float speed = ((ConveyorBlock) state.getBlock()).tier.speed;
         for (int i = 0; i < be.items.size(); i++) {
             BeltItem item = be.items.get(i);
@@ -91,15 +155,78 @@ public class ConveyorBlockEntity extends BlockEntity implements WorldlyContainer
         Direction facing = state.getValue(ConveyorBlock.FACING);
         ConveyorShape shape = state.getValue(ConveyorBlock.SHAPE);
         return switch (shape) {
-            case ASCENDING  -> pos.relative(facing).above();
-            case DESCENDING -> pos.relative(facing).below();
-            default         -> pos.relative(facing);
+            case ASCENDING -> pos.relative(facing).above();
+            default        -> pos.relative(facing);
         };
     }
 
     private static boolean pushFront(Level level, BlockPos pos, BlockState state, ConveyorBlockEntity be) {
         Direction facing = state.getValue(ConveyorBlock.FACING);
-        BlockEntity targetBE = level.getBlockEntity(getOutputPos(pos, state));
+
+        // Primary output position (accounts for slope shapes).
+        if (doPush(level, facing, be, level.getBlockEntity(getOutputPos(pos, state)))) return true;
+
+        // For flat belts, also try one block below the front so items can hand off
+        // to a DESCENDING belt whose entry is one Y level lower.
+        ConveyorShape shape = state.getValue(ConveyorBlock.SHAPE);
+        if (shape == ConveyorShape.STRAIGHT
+                || shape == ConveyorShape.CORNER_LEFT
+                || shape == ConveyorShape.CORNER_RIGHT) {
+            BlockEntity belowFrontBE = level.getBlockEntity(pos.relative(facing).below());
+            if (belowFrontBE instanceof ConveyorBlockEntity tc) {
+                BlockState ts = tc.getBlockState();
+                if (ts.getValue(ConveyorBlock.SHAPE) == ConveyorShape.DESCENDING
+                        && ts.getValue(ConveyorBlock.FACING) == facing) {
+                    return doPush(level, facing, be, belowFrontBE);
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private static boolean pullFromBehind(Level level, BlockPos pos, BlockState state, ConveyorBlockEntity be) {
+        Direction facing = state.getValue(ConveyorBlock.FACING);
+        BlockPos behindPos = pos.relative(facing.getOpposite());
+        BlockEntity behindBE = level.getBlockEntity(behindPos);
+        if (behindBE == null || behindBE instanceof ConveyorBlockEntity) return false;
+
+        // Direction from the container toward the belt is the belt's facing direction
+        Direction pullFace = facing;
+
+        if (behindBE instanceof WorldlyContainer worldly) {
+            for (int slot : worldly.getSlotsForFace(pullFace)) {
+                ItemStack stack = worldly.getItem(slot);
+                if (stack.isEmpty()) continue;
+                if (!worldly.canTakeItemThroughFace(slot, stack, pullFace)) continue;
+                ItemStack taken = worldly.removeItem(slot, 1);
+                if (!taken.isEmpty()) {
+                    worldly.setChanged();
+                    be.insertSorted(taken, 0.0f);
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        if (behindBE instanceof Container container) {
+            for (int slot = 0; slot < container.getContainerSize(); slot++) {
+                ItemStack stack = container.getItem(slot);
+                if (stack.isEmpty()) continue;
+                ItemStack taken = container.removeItem(slot, 1);
+                if (!taken.isEmpty()) {
+                    container.setChanged();
+                    be.insertSorted(taken, 0.0f);
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        return false;
+    }
+
+    private static boolean doPush(Level level, Direction facing, ConveyorBlockEntity be, BlockEntity targetBE) {
         if (targetBE == null) return false;
 
         ItemStack stack = be.items.get(0).stack;
@@ -114,6 +241,26 @@ public class ConveyorBlockEntity extends BlockEntity implements WorldlyContainer
             level.sendBlockUpdated(targetConveyor.worldPosition, targetConveyor.getBlockState(),
                     targetConveyor.getBlockState(), Block.UPDATE_CLIENTS);
             return true;
+        }
+
+        // WorldlyContainer — respect per-face insertion rules (splitter, merger, machine frames, etc.)
+        if (targetBE instanceof WorldlyContainer worldly) {
+            Direction inFace = facing.getOpposite();
+            for (int j : worldly.getSlotsForFace(inFace)) {
+                if (!worldly.canPlaceItemThroughFace(j, stack, inFace)) continue;
+                ItemStack dest = worldly.getItem(j);
+                if (dest.isEmpty()) {
+                    worldly.setItem(j, stack.copyWithCount(1));
+                    worldly.setChanged();
+                    return true;
+                }
+                if (ItemStack.isSameItemSameComponents(dest, stack) && dest.getCount() < dest.getMaxStackSize()) {
+                    worldly.setItem(j, dest.copyWithCount(dest.getCount() + 1));
+                    worldly.setChanged();
+                    return true;
+                }
+            }
+            return false;
         }
 
         // Generic container fallback (hoppers, chests, etc.)
@@ -176,6 +323,8 @@ public class ConveyorBlockEntity extends BlockEntity implements WorldlyContainer
         for (int i = 0; i < items.size(); i++) stacks.set(i, items.get(i).stack);
         ContainerHelper.saveAllItems(output, stacks);
         for (int i = 0; i < items.size(); i++) output.putFloat("p" + i, items.get(i).progress);
+        output.putInt("importCooldown", importCooldown);
+        output.putInt("pushCooldown", pushCooldown);
     }
 
     @Override
@@ -190,6 +339,8 @@ public class ConveyorBlockEntity extends BlockEntity implements WorldlyContainer
                 items.add(new BeltItem(stacks.get(i), p));
             }
         }
+        importCooldown = input.getIntOr("importCooldown", 0);
+        pushCooldown   = input.getIntOr("pushCooldown", 0);
     }
 
     // -------------------------------------------------------------------------
@@ -217,7 +368,7 @@ public class ConveyorBlockEntity extends BlockEntity implements WorldlyContainer
     // -------------------------------------------------------------------------
 
     /** The face through which items are inserted (depends on shape). */
-    private Direction getInputFace() {
+    public Direction getInputFace() {
         BlockState state = getBlockState();
         Direction facing = state.getValue(ConveyorBlock.FACING);
         ConveyorShape shape = state.getValue(ConveyorBlock.SHAPE);

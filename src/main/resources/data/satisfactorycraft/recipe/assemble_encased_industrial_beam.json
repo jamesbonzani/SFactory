@@ -1,0 +1,7 @@
+{
+  "type": "satisfactorycraft:assembler",
+  "ingredient1": "satisfactorycraft:steel_beam",
+  "ingredient2": "satisfactorycraft:concrete",
+  "result": { "id": "satisfactorycraft:encased_industrial_beam", "count": 1 },
+  "duration": 400
+}

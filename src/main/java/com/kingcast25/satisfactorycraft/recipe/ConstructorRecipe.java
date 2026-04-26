@@ -1,0 +1,65 @@
+package com.kingcast25.satisfactorycraft.recipe;
+
+import com.kingcast25.satisfactorycraft.init.ModRecipeBookCategories;
+import com.kingcast25.satisfactorycraft.init.ModRecipeSerializers;
+import com.kingcast25.satisfactorycraft.init.ModRecipeTypes;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.*;
+import net.minecraft.world.level.Level;
+
+import java.util.List;
+import java.util.Optional;
+
+public record ConstructorRecipe(Ingredient ingredient, ItemStack result, int duration)
+        implements Recipe<SingleRecipeInput> {
+
+    public static final MapCodec<ConstructorRecipe> CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
+            Ingredient.CODEC.fieldOf("ingredient").forGetter(ConstructorRecipe::ingredient),
+            ItemStack.CODEC.fieldOf("result").forGetter(ConstructorRecipe::result),
+            Codec.INT.optionalFieldOf("duration", 200).forGetter(ConstructorRecipe::duration)
+    ).apply(inst, ConstructorRecipe::new));
+
+    public static final StreamCodec<RegistryFriendlyByteBuf, ConstructorRecipe> STREAM_CODEC =
+            StreamCodec.composite(
+                    Ingredient.CONTENTS_STREAM_CODEC, ConstructorRecipe::ingredient,
+                    ItemStack.STREAM_CODEC, ConstructorRecipe::result,
+                    ByteBufCodecs.INT, ConstructorRecipe::duration,
+                    ConstructorRecipe::new);
+
+    @Override
+    public boolean matches(SingleRecipeInput input, Level level) {
+        return ingredient.test(input.item());
+    }
+
+    @Override
+    public ItemStack assemble(SingleRecipeInput input, HolderLookup.Provider regs) {
+        return result.copy();
+    }
+
+    @Override
+    public RecipeSerializer<? extends Recipe<SingleRecipeInput>> getSerializer() {
+        return ModRecipeSerializers.CONSTRUCTOR.get();
+    }
+
+    @Override
+    public RecipeType<? extends Recipe<SingleRecipeInput>> getType() {
+        return ModRecipeTypes.CONSTRUCTOR.get();
+    }
+
+    @Override
+    public PlacementInfo placementInfo() {
+        return PlacementInfo.createFromOptionals(List.of(Optional.of(ingredient)));
+    }
+
+    @Override
+    public RecipeBookCategory recipeBookCategory() {
+        return ModRecipeBookCategories.MACHINES.get();
+    }
+}

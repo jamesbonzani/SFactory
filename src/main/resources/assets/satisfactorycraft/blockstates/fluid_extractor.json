@@ -1,0 +1,5 @@
+{
+  "variants": {
+    "": { "model": "satisfactorycraft:block/fluid_extractor" }
+  }
+}
