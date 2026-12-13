@@ -16,6 +16,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -26,13 +27,26 @@ import java.util.List;
 public class SplitterBlockEntity extends BlockEntity implements WorldlyContainer {
 
     public static final int MAX_QUEUE = 4;
+    protected static final int OUTPUTS = 3;
 
     private final List<ItemStack> queue = new ArrayList<>();
     private int nextOutput = 0; // 0 = front (FACING), 1 = clockwise, 2 = counter-clockwise
 
     public SplitterBlockEntity(BlockPos pos, BlockState state) {
-        super(ModBlockEntities.SPLITTER.get(), pos, state);
+        this(ModBlockEntities.SPLITTER.get(), pos, state);
     }
+
+    protected SplitterBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state);
+    }
+
+    /**
+     * Whether an item may leave on this output. Asked again for every output, as a {@code secondTry},
+     * if the item didn't fit on any that it could take at first.
+     */
+    protected boolean canLeave(int output, ItemStack stack, boolean secondTry) { return !secondTry; }
+
+    protected boolean isFull() { return queue.size() >= MAX_QUEUE; }
 
     // -------------------------------------------------------------------------
     // Server tick — push front item to next available output (round-robin)
@@ -49,11 +63,11 @@ public class SplitterBlockEntity extends BlockEntity implements WorldlyContainer
         };
 
         ItemStack stack = be.queue.get(0);
-        for (int i = 0; i < 3; i++) {
-            int outIdx = (be.nextOutput + i) % 3;
-            if (Transfer.pushItem(level, pos.relative(outputs[outIdx]), outputs[outIdx], stack)) {
+        for (int i = 0; i < 2 * OUTPUTS; i++) {
+            int outIdx = (be.nextOutput + i) % OUTPUTS;
+            if (be.canLeave(outIdx, stack, i >= OUTPUTS) && Transfer.pushItem(level, pos.relative(outputs[outIdx]), outputs[outIdx], stack)) {
                 be.queue.remove(0);
-                be.nextOutput = (outIdx + 1) % 3;
+                be.nextOutput = (outIdx + 1) % OUTPUTS;
                 be.setChanged();
                 level.sendBlockUpdated(pos, state, state, Block.UPDATE_CLIENTS);
                 return;

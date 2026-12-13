@@ -2,6 +2,7 @@ package com.kingcast25.sfactory.init;
 
 import com.kingcast25.sfactory.SFactory;
 import com.kingcast25.sfactory.block.entity.AssemblerBlockEntity;
+import com.kingcast25.sfactory.block.entity.FilterSplitterBlockEntity;
 import com.kingcast25.sfactory.block.entity.FoundryBlockEntity;
 import com.kingcast25.sfactory.block.entity.ManufacturerBlockEntity;
 import com.kingcast25.sfactory.block.entity.BiomassBurnerBlockEntity;
@@ -59,11 +60,15 @@ public class ModBlockEntities {
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MinerBlockEntity>> MINER =
             BLOCK_ENTITY_TYPES.register("miner", () ->
-                    new BlockEntityType<>(MinerBlockEntity::new, Set.of(ModBlocks.MINER_MK1.get(), ModBlocks.MINER_MK2.get())));
+                    new BlockEntityType<>(MinerBlockEntity::new, Set.of(ModBlocks.MINER_MK1.get(), ModBlocks.MINER_MK2.get(), ModBlocks.MINER_MK3.get())));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SplitterBlockEntity>> SPLITTER =
             BLOCK_ENTITY_TYPES.register("splitter", () ->
                     new BlockEntityType<>(SplitterBlockEntity::new, Set.of(ModBlocks.SPLITTER.get())));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FilterSplitterBlockEntity>> FILTER_SPLITTER =
+            BLOCK_ENTITY_TYPES.register("filter_splitter", () ->
+                    new BlockEntityType<>(FilterSplitterBlockEntity::new, Set.of(ModBlocks.FILTER_SPLITTER.get())));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MergerBlockEntity>> MERGER =
             BLOCK_ENTITY_TYPES.register("merger", () ->

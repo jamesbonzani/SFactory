@@ -642,6 +642,26 @@ NODE_SCANNER = art(
     '..aaaaaaaaaaaa..',
 )
 
+# a steel horseshoe with quartz tips and aurite wire around both arms
+ITEM_MAGNET = art(
+    '................',
+    '.aaaaa....aaaaa.',
+    '.a+*Za....a+*Za.',
+    '.aZ+Xa....aZ+Xa.',
+    '.aZZXa....aZZXa.',
+    '.aaaaa....aaaaa.',
+    '.asrqa....asrqa.',
+    '.asrqa....asrqa.',
+    '.a098a....a098a.',
+    '.asrqa....asrqa.',
+    '.a098a....a098a.',
+    '.asrqqaaaasrrqa.',
+    '..asrrrrrrrrqa..',
+    '..aaqrrrrrqqaa..',
+    '....aaqqqqaa....',
+    '......aaaa......',
+)
+
 TEXTURES = {
     'screw': screw(), 'iron_plate': IRON_PLATE, 'reinforced_iron_plate': REINFORCED_IRON_PLATE,
     'iron_rod': bar('feedc'), 'rotor': rotor(), 'modular_frame': MODULAR_FRAME,
@@ -658,7 +678,7 @@ TEXTURES = {
     'aluminum_casing': ALUMINUM_CASING, 'alclad_aluminum_sheet': ALCLAD_SHEET,
     'sulfur_crystal': made_of('sulfur', CRYSTALS),
     'umbrite_fragment': made_of('umbrite', LUMP), 'umbrite_fluctuator': umbrite_fluctuator(),
-    'plastic': PLASTIC, 'node_scanner': NODE_SCANNER,
+    'plastic': PLASTIC, 'node_scanner': NODE_SCANNER, 'item_magnet': ITEM_MAGNET,
 }
 
 ORES = ('aurite', 'bauxite', 'quartz', 'sulfur', 'umbrite')

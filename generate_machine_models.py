@@ -180,6 +180,7 @@ def textures():
     limestone()
     junction_top('splitter_top', SPLITTER_OUT)
     junction_top('merger_top', MERGER_OUT)
+    junction_top('filter_splitter_top', SPLITTER_OUT, (120, 240, 150))
 
 
 def belt_pixel(x, y, trim):
@@ -238,7 +239,7 @@ def limestone():
     save('limestone_block', im)
 
 
-def junction_top(name, outputs):
+def junction_top(name, outputs, centre=(150, 154, 162)):
     """Top of a splitter or merger: an arrow per side, orange out and blue in. North is up."""
     im = Image.new('RGBA', (SIZE, SIZE), (52, 55, 61, 255))
     halves = (1, 2, 3)  # half width of each arrow row, tip first
@@ -252,7 +253,7 @@ def junction_top(name, outputs):
                 im.putpixel((px, py), ((240, 130, 36) if out else (52, 196, 224)) + (255,))
     for x in range(6, 10):
         for y in range(6, 10):
-            im.putpixel((x, y), (150, 154, 162, 255))
+            im.putpixel((x, y), centre + (255,))
     save(name, im)
 
 
@@ -495,11 +496,11 @@ def machine(name, elements):
     write(f'blockstates/{name}.json', {'variants': variants})
 
 
-def junction(name, outputs):
+def junction(name, outputs, paint='basic'):
     """Splitter or merger: one block with a belt port on every side."""
     ports = {side: 'port_out' if side in outputs else 'port_in' for side in ('north', 'south', 'east', 'west')}
     tex = {k: f'{NS}block/machine_{k}' for k in ('metal', 'port_in', 'port_out')}
-    tex |= {'top': f'{NS}block/{name}_top', 'paint': f'{NS}block/machine_paint_basic', 'particle': '#metal'}
+    tex |= {'top': f'{NS}block/{name}_top', 'paint': f'{NS}block/machine_paint_{paint}', 'particle': '#metal'}
     write(f'models/block/{name}.json', {'parent': 'minecraft:block/block', 'textures': tex, 'elements': [
         box(1, 0, 1, 15, 14, 15, 'metal', up=None, **ports),
         box(0, 14, 0, 16, 16, 16, 'paint', up='top'),
@@ -597,7 +598,9 @@ def miner(tier, paint):
     """A drill in an open frame over the node, with the belt port at the front. The wire ends at the top centre."""
     tex = {k: f'{NS}block/machine_{k}' for k in ('metal', 'pipe', 'grille', 'ceramic', 'power', 'port_out')}
     tex |= {'paint': f'{NS}block/machine_paint_{paint}', 'particle': '#metal'}
-    guards = [box(x, 2.5, 5.5, x + 1, 8.5, 13.5, 'paint') for x in (0, 15)] if tier == 'mk2' else []
+    guards = [box(x, 2.5, 5.5, x + 1, 8.5, 13.5, 'paint') for x in (0, 15)] if tier != 'mk1' else []
+    exhausts = [b for x in (1, 11) for b in (box(x + 0.5, 14, 11.5, x + 3.5, 20, 14.5, 'pipe', down=None),
+                                             box(x, 18, 11, x + 4, 19, 15, 'power'))] if tier == 'mk3' else []
     flights = [box(8 - r, y, 10.5 - r, 8 + r, y + 1, 10.5 + r, 'ceramic', rotation={'origin': [8, y, 10.5], 'axis': 'y', 'angle': a})
                for y, r, a in ((1, 1.5, 0), (3, 2.5, 22.5), (5, 3, 45), (7, 3, -22.5))]
     variants = {f'facing={facing}': {'model': f'{NS}block/miner_{tier}'} | ({'y': y} if y else {})
@@ -610,7 +613,7 @@ def miner(tier, paint):
         box(0, 0, 5, 2, 2, 16, 'metal'), box(14, 0, 5, 16, 2, 16, 'metal'), box(2, 0, 14, 14, 2, 16, 'metal'),
         box(0.5, 2, 13.5, 2.5, 10, 15.5, 'metal'), box(13.5, 2, 13.5, 15.5, 10, 15.5, 'metal'),
         # drill
-        box(7, 0, 9.5, 9, 9, 11.5, 'pipe', up=None), *flights, *guards,
+        box(7, 0, 9.5, 9, 9, 11.5, 'pipe', up=None), *flights, *guards, *exhausts,
         # motor
         box(5, 8, 7.5, 11, 9, 13.5, 'metal'), box(0, 9, 5, 16, 10, 16, 'power', north=None), box(1, 10, 5, 15, 14, 15, 'paint', north=None),
         box(3, 11, 15, 13, 13, 16, 'grille'),
@@ -656,11 +659,13 @@ if __name__ == '__main__':
     machine('manufacturer', manufacturer())
     junction('splitter', SPLITTER_OUT)
     junction('merger', MERGER_OUT)
+    junction('filter_splitter', SPLITTER_OUT, 'steel')
     for belt in BELTS:
         conveyor(belt)
     lift()
     miner('mk1', 'basic')
     miner('mk2', 'steel')
+    miner('mk3', 'reinforced')
     write('blockstates/limestone_block.json', {'variants': {'': {'model': f'{NS}block/limestone_block'}}})
     write('models/block/limestone_block.json', {'parent': 'minecraft:block/cube_all', 'textures': {'all': f'{NS}block/limestone_block'}})
     power_pole()

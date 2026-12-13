@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "sfactory:block/miner_mk3"
+    },
+    "facing=east": {
+      "model": "sfactory:block/miner_mk3",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "sfactory:block/miner_mk3",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "sfactory:block/miner_mk3",
+      "y": 270
+    }
+  }
+}

@@ -10,6 +10,7 @@
     "sfactory:raw_quartz_resource_node",
     "sfactory:sulfur_resource_node",
     "sfactory:miner_mk1",
-    "sfactory:miner_mk2"
+    "sfactory:miner_mk2",
+    "sfactory:miner_mk3"
   ]
 }

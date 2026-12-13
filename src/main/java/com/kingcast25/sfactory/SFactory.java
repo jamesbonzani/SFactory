@@ -127,11 +127,14 @@ public class SFactory {
                         output.accept(ModItems.MANUFACTURER.get());
                         output.accept(ModItems.BUILD_GUN.get());
                         output.accept(ModItems.NODE_SCANNER.get());
+                        output.accept(ModItems.ITEM_MAGNET.get());
                         // --- Machines ---
                         output.accept(ModItems.MINER_MK1.get());
                         output.accept(ModItems.MINER_MK2.get());
+                        output.accept(ModItems.MINER_MK3.get());
                         // --- Conveyors & Logistics ---
                         output.accept(ModItems.SPLITTER.get());
+                        output.accept(ModItems.FILTER_SPLITTER.get());
                         output.accept(ModItems.MERGER.get());
                         output.accept(ModItems.CONVEYOR_MK1.get());
                         output.accept(ModItems.CONVEYOR_MK2.get());

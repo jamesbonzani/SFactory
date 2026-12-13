@@ -18,5 +18,10 @@
     },
     "title": "Know Your Limits",
     "description": "Assemble an AI Limiter from Copper Sheets and Aurite Wire"
+  },
+  "rewards": {
+    "recipes": [
+      "sfactory:craft_filter_splitter"
+    ]
   }
 }

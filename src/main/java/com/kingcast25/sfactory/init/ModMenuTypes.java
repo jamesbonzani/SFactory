@@ -2,6 +2,7 @@ package com.kingcast25.sfactory.init;
 
 import com.kingcast25.sfactory.SFactory;
 import com.kingcast25.sfactory.screen.AssemblerMenu;
+import com.kingcast25.sfactory.screen.FilterSplitterMenu;
 import com.kingcast25.sfactory.screen.FoundryMenu;
 import com.kingcast25.sfactory.screen.ManufacturerMenu;
 import com.kingcast25.sfactory.screen.BiomassBurnerMenu;
@@ -11,6 +12,7 @@ import com.kingcast25.sfactory.screen.FluidExtractorMenu;
 import com.kingcast25.sfactory.screen.MinerMenu;
 import com.kingcast25.sfactory.screen.SmelterMenu;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.MenuType;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -24,6 +26,9 @@ public class ModMenuTypes {
     public static final DeferredHolder<MenuType<?>, MenuType<AssemblerMenu>> ASSEMBLER_MENU =
             MENU_TYPES.register("assembler", () ->
                     IMenuTypeExtension.create(AssemblerMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<FilterSplitterMenu>> FILTER_SPLITTER_MENU =
+            MENU_TYPES.register("filter_splitter", () -> new MenuType<>(FilterSplitterMenu::new, FeatureFlags.DEFAULT_FLAGS));
 
     public static final DeferredHolder<MenuType<?>, MenuType<FoundryMenu>> FOUNDRY_MENU =
             MENU_TYPES.register("foundry", () ->

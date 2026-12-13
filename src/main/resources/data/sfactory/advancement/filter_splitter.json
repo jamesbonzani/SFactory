@@ -1,0 +1,22 @@
+{
+  "parent": "sfactory:ai_limiter",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sfactory:filter_splitter"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "sfactory:filter_splitter"
+    },
+    "title": "Sorting It Out",
+    "description": "Craft a Filter Splitter and choose which item leaves on each side"
+  }
+}

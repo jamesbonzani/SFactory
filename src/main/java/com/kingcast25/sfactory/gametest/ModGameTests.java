@@ -7,6 +7,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import com.kingcast25.sfactory.world.Purity;
 import com.kingcast25.sfactory.recipe.FoundryRecipe;
 import com.kingcast25.sfactory.recipe.ManufacturerRecipe;
+import com.kingcast25.sfactory.block.entity.FilterSplitterBlockEntity;
 import com.kingcast25.sfactory.block.entity.FoundryBlockEntity;
 import com.kingcast25.sfactory.block.entity.ManufacturerBlockEntity;
 import com.kingcast25.sfactory.block.entity.BeltBlockEntity;
@@ -132,6 +133,8 @@ public class ModGameTests {
         FUNCTIONS.register("lifts_form_columns", () -> ModGameTests::liftsFormColumns);
         FUNCTIONS.register("planner_uses_lifts", () -> ModGameTests::plannerUsesLifts);
         FUNCTIONS.register("manufacturer_takes_three_parts", () -> ModGameTests::manufacturerTakesThreeParts);
+        FUNCTIONS.register("filter_splitter_sorts", () -> ModGameTests::filterSplitterSorts);
+        FUNCTIONS.register("magnet_pulls_items", () -> ModGameTests::magnetPullsItems);
         FUNCTIONS.register("foundry_makes_steel", () -> ModGameTests::foundryMakesSteel);
         FUNCTIONS.register("miners_dig_at_their_rate", () -> ModGameTests::minersDigAtTheirRate);
         FUNCTIONS.register("hand_crafting_is_never_cheaper", () -> ModGameTests::handCraftingIsNeverCheaper);
@@ -268,7 +271,7 @@ public class ModGameTests {
             boolean building = isOurs(item) && block != Blocks.AIR && block.getClass() != Block.class && !(block instanceof ResourceNodeBlock);
             if (building && !waiting.contains(item)) helper.assertTrue(have.contains(item), "no way to get " + item);
         }
-        for (Item tool : List.of(ModItems.BUILD_GUN.get(), ModItems.CONVEYOR_PLANNER.get(), ModItems.POWER_WIRE.get(), ModItems.NODE_SCANNER.get())) {
+        for (Item tool : List.of(ModItems.BUILD_GUN.get(), ModItems.CONVEYOR_PLANNER.get(), ModItems.POWER_WIRE.get(), ModItems.NODE_SCANNER.get(), ModItems.ITEM_MAGNET.get())) {
             helper.assertTrue(have.contains(tool), "no way to get " + tool);
         }
 
@@ -279,12 +282,10 @@ public class ModGameTests {
                     : holder.value() instanceof ShapedRecipe recipe ? recipe.getIngredients().stream().flatMap(Optional::stream).toList() : List.of();
             needs.forEach(i -> i.items().forEach(o -> used.add(o.value())));
         }
-        Set<Item> later = Set.of(ModItems.AI_LIMITER.get(), ModItems.COMPUTER.get(), ModItems.HEAVY_MODULAR_FRAME.get(),
-                ModItems.CRYSTAL_OSCILLATOR.get(), ModItems.HIGH_SPEED_CONNECTOR.get()); // for the next buildings
         for (RecipeHolder<?> holder : recipes) {
             if (!(holder.value() instanceof MachineRecipe recipe)) continue;
             Item part = recipe.result().create().getItem();
-            helper.assertTrue(!isOurs(part) || Block.byItem(part) != Blocks.AIR || used.contains(part) || later.contains(part), "nothing uses " + part);
+            helper.assertTrue(!isOurs(part) || Block.byItem(part) != Blocks.AIR || used.contains(part), "nothing uses " + part);
         }
 
         // the advancements hand out recipes by name, and a wrong name only shows up in the log
@@ -536,20 +537,75 @@ public class ModGameTests {
         helper.succeedWhen(() -> helper.assertContainerContains(pos.west(3), ModItems.COMPUTER.get()));
     }
 
-    /** On the same node a Mk.2 miner digs twice as much as a Mk.1. */
+    /**
+     * Iron goes ahead and coal to the right; gold takes the side without a filter.
+     * The upper splitter has nowhere to put coal, so that goes with the gold once the splitter is full.
+     */
+    private static void filterSplitterSorts(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(3, 1, 3), upper = pos.above(3);
+        for (BlockPos at : List.of(pos, upper)) {
+            helper.setBlock(at, ModBlocks.FILTER_SPLITTER.get().defaultBlockState().setValue(BeltJunctionBlock.FACING, Direction.EAST));
+            FilterSplitterBlockEntity splitter = helper.getBlockEntity(at, FilterSplitterBlockEntity.class);
+            splitter.filters.setItem(0, new ItemStack(Items.IRON_INGOT));
+            splitter.filters.setItem(1, new ItemStack(Items.COAL));
+            // the filters are saved
+            var registries = helper.getLevel().registryAccess();
+            var tag = splitter.saveWithoutMetadata(registries);
+            splitter.filters.clearContent();
+            splitter.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, registries, tag));
+            for (Direction side : List.of(Direction.EAST, Direction.SOUTH, Direction.NORTH)) {
+                if (at == pos || side != Direction.SOUTH) helper.setBlock(at.relative(side), Blocks.CHEST);
+            }
+            List<Item> waiting = new ArrayList<>(List.of(Items.COAL, Items.IRON_INGOT, Items.GOLD_INGOT, Items.COAL, Items.IRON_INGOT, Items.GOLD_INGOT));
+            helper.onEachTick(() -> {
+                if (!waiting.isEmpty() && Transfer.pushItem(helper.getLevel(), helper.absolutePos(at), Direction.EAST, new ItemStack(waiting.getFirst()))) waiting.removeFirst();
+            });
+        }
+        helper.runAfterDelay(60, () -> {
+            helper.assertTrue(count(helper, pos.east(), Items.IRON_INGOT) == 2 && count(helper, pos.south(), Items.COAL) == 2
+                    && count(helper, pos.north(), Items.GOLD_INGOT) == 2, "wrong sides");
+            helper.assertTrue(count(helper, upper.north(), Items.COAL) >= 1 && count(helper, upper.north(), Items.IRON_INGOT) == 0, "no overflow");
+            helper.succeed();
+        });
+    }
+
+    private static int count(GameTestHelper helper, BlockPos chest, Item item) {
+        return helper.getBlockEntity(chest, ChestBlockEntity.class).countItem(item);
+    }
+
+    private static void magnetPullsItems(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.snapTo(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(1, 2, 1))));
+        ItemStack magnet = new ItemStack(ModItems.ITEM_MAGNET.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, magnet);
+        ItemEntity item = helper.spawnItem(Items.COAL, 6, 2, 1);
+        item.setNoPickUpDelay();
+        double start = item.distanceTo(player);
+        item.setDeltaMovement(Vec3.ZERO);
+        magnet.getItem().inventoryTick(magnet, helper.getLevel(), player, null);
+        helper.assertTrue(item.getDeltaMovement().equals(Vec3.ZERO), "pulls while off");
+        magnet.getItem().use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+        helper.onEachTick(() -> { if (item.distanceTo(player) > 1) magnet.getItem().inventoryTick(magnet, helper.getLevel(), player, null); });
+        helper.runAfterDelay(20, () -> {
+            helper.assertTrue(item.distanceTo(player) < start - 3, "still " + item.distanceTo(player) + " away");
+            helper.succeed();
+        });
+    }
+
+    /** On the same node each miner digs twice as much as the one before. */
     private static void minersDigAtTheirRate(GameTestHelper helper) {
         List<MinerBlockEntity> miners = new ArrayList<>();
-        for (Block block : List.of(ModBlocks.MINER_MK1.get(), ModBlocks.MINER_MK2.get())) {
+        for (Block block : List.of(ModBlocks.MINER_MK1.get(), ModBlocks.MINER_MK2.get(), ModBlocks.MINER_MK3.get())) {
             BlockPos pos = new BlockPos(miners.size() * 2, 2, 0);
             helper.setBlock(pos.below(), ModBlocks.IRON_RESOURCE_NODE.get().defaultBlockState().setValue(ResourceNodeBlock.PURITY, Purity.NORMAL));
             helper.setBlock(pos, block);
             miners.add(helper.getBlockEntity(pos, MinerBlockEntity.class));
         }
         helper.onEachTick(() -> miners.forEach(miner -> miner.energyCap.set(2000)));
-        helper.runAfterDelay(210, () -> {
-            for (int i = 0; i < 2; i++) {
+        helper.runAfterDelay(205, () -> {
+            for (int i = 0; i < 3; i++) {
                 int dug = miners.get(i).inventory.countItem(Items.RAW_IRON);
-                helper.assertTrue(Math.abs(dug - 10 * (i + 1)) <= 1, "miner " + i + " dug " + dug);
+                helper.assertTrue(Math.abs(dug - (10 << i)) <= 1, "miner " + i + " dug " + dug);
             }
             helper.succeed();
         });

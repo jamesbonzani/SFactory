@@ -18,5 +18,10 @@
     },
     "title": "Good Vibrations",
     "description": "Make a Crystal Oscillator from Quartz Crystals"
+  },
+  "rewards": {
+    "recipes": [
+      "sfactory:craft_item_magnet"
+    ]
   }
 }

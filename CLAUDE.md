@@ -164,6 +164,7 @@ Iron, copper, limestone and coal nodes lie on the surface; aurite, quartz and ba
 - `ConveyorBlockEntity`: hands items on with `Transfer.pushItem`; BER renders items in transit
 - `ConveyorBER`: extracts render state then submits; 5 shape-specific item paths
 - `BeltJunctionBlock`: base of `SplitterBlock` and `MergerBlock`; turns to fit the belts and lifts around it when placed, and `isOutput()` says which way each side runs. `BeltJunctionItem` can replace a belt. Models come from `generate_machine_models.py`
+- `FilterSplitterBlock`: a splitter with an item per side (ghost slots in `FilterSplitterMenu`); sides without one take the rest, and the overflow once the queue is full
 - `ConveyorPlannerItem`: tool for placing conveyors. `ConveyorStops` turns a clicked block into possible belt ends (ports, belts, chests, ground) and `ConveyorRouter` finds the route, with the costs of the chosen `RouteMode`; `plan()` runs both, for the preview and for placing. `ConveyorRoute.lifts` marks the positions that are lifts; the router only lifts to the height of a goal, and only as high as the player has lifts for. A move the router allows must match what `ConveyorBlock.determineShape` produces; `CyclePlannerTierPayload` / `TogglePlannerModePayload` for mode switching
 
 ### Power System

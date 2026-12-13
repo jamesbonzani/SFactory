@@ -2,6 +2,7 @@ package com.kingcast25.sfactory.init;
 
 import com.kingcast25.sfactory.SFactory;
 import com.kingcast25.sfactory.block.AssemblerBlock;
+import com.kingcast25.sfactory.block.FilterSplitterBlock;
 import com.kingcast25.sfactory.block.FoundryBlock;
 import com.kingcast25.sfactory.block.ManufacturerBlock;
 import com.kingcast25.sfactory.block.LiftBlock;
@@ -377,6 +378,16 @@ public class ModBlocks {
                             .noOcclusion()
             );
 
+    public static final DeferredBlock<MinerBlock> MINER_MK3 =
+            BLOCKS.registerBlock("miner_mk3", props -> new MinerBlock(props, 4, 30), () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .requiresCorrectToolForDrops()
+                            .strength(5f, 10f)
+                            .sound(SoundType.METAL)
+                            .noOcclusion()
+            );
+
     // -------------------------------------------------------------------------
     // POWER
     // -------------------------------------------------------------------------
@@ -457,6 +468,16 @@ public class ModBlocks {
 
     public static final DeferredBlock<SplitterBlock> SPLITTER =
             BLOCKS.registerBlock("splitter", SplitterBlock::new, () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .requiresCorrectToolForDrops()
+                            .strength(2f, 6f)
+                            .sound(SoundType.METAL)
+                            .noOcclusion()
+            );
+
+    public static final DeferredBlock<FilterSplitterBlock> FILTER_SPLITTER =
+            BLOCKS.registerBlock("filter_splitter", FilterSplitterBlock::new, () ->
                     BlockBehaviour.Properties.of()
                             .mapColor(MapColor.METAL)
                             .requiresCorrectToolForDrops()

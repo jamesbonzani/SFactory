@@ -18,5 +18,10 @@
     },
     "title": "Heavy Lifting",
     "description": "Make a Heavy Modular Frame in a Manufacturer"
+  },
+  "rewards": {
+    "recipes": [
+      "sfactory:craft_miner_mk3"
+    ]
   }
 }

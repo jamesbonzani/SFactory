@@ -7,6 +7,7 @@ import com.kingcast25.sfactory.item.BeltJunctionItem;
 import com.kingcast25.sfactory.item.BuildGunItem;
 import com.kingcast25.sfactory.item.ConveyorPlannerItem;
 import com.kingcast25.sfactory.item.LiftItem;
+import com.kingcast25.sfactory.item.ItemMagnetItem;
 import com.kingcast25.sfactory.item.MachineItem;
 import com.kingcast25.sfactory.item.NodeScannerItem;
 import com.kingcast25.sfactory.item.WireItem;
@@ -262,8 +263,14 @@ public class ModItems {
     public static final DeferredItem<BlockItem> MINER_MK2 =
             ITEMS.registerSimpleBlockItem("miner_mk2", ModBlocks.MINER_MK2);
 
+    public static final DeferredItem<BlockItem> MINER_MK3 =
+            ITEMS.registerSimpleBlockItem("miner_mk3", ModBlocks.MINER_MK3);
+
     public static final DeferredItem<BlockItem> SPLITTER =
             ITEMS.registerItem("splitter", p -> new BeltJunctionItem(ModBlocks.SPLITTER.get(), p.useBlockDescriptionPrefix()));
+
+    public static final DeferredItem<BlockItem> FILTER_SPLITTER =
+            ITEMS.registerItem("filter_splitter", p -> new BeltJunctionItem(ModBlocks.FILTER_SPLITTER.get(), p.useBlockDescriptionPrefix()));
 
     public static final DeferredItem<BlockItem> MERGER =
             ITEMS.registerItem("merger", p -> new BeltJunctionItem(ModBlocks.MERGER.get(), p.useBlockDescriptionPrefix()));
@@ -282,6 +289,9 @@ public class ModItems {
 
     public static final DeferredItem<NodeScannerItem> NODE_SCANNER =
             ITEMS.registerItem("node_scanner", NodeScannerItem::new, p -> p.stacksTo(1));
+
+    public static final DeferredItem<ItemMagnetItem> ITEM_MAGNET =
+            ITEMS.registerItem("item_magnet", ItemMagnetItem::new, p -> p.stacksTo(1));
 
     public static final DeferredItem<ConveyorPlannerItem> CONVEYOR_PLANNER =
             ITEMS.registerItem("conveyor_planner", ConveyorPlannerItem::new);
