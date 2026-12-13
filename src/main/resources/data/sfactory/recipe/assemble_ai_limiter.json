@@ -1,7 +1,7 @@
 {
   "type": "sfactory:assembler",
   "ingredient1": "sfactory:copper_sheet",
-  "ingredient2": "sfactory:quickwire",
+  "ingredient2": "sfactory:aurite_wire",
   "result": { "id": "sfactory:ai_limiter", "count": 1 },
   "duration": 400
 }

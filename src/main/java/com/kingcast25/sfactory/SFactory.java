@@ -15,6 +15,7 @@ import com.kingcast25.sfactory.network.TogglePlannerModePayload;
 import com.mojang.logging.LogUtils;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.neoforged.bus.api.IEventBus;
@@ -26,6 +27,8 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import org.slf4j.Logger;
+
+import java.util.Map;
 
 @Mod(SFactory.MODID)
 public class SFactory {
@@ -40,37 +43,37 @@ public class SFactory {
             CREATIVE_MODE_TABS.register("sfactory_tab", () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.sfactory"))
                     .withTabsBefore(CreativeModeTabs.COMBAT)
-                    .icon(() -> ModItems.CATERIUM_INGOT.get().getDefaultInstance())
+                    .icon(() -> ModItems.AURITE_INGOT.get().getDefaultInstance())
                     .displayItems((parameters, output) -> {
                         // --- Ore Blocks ---
-                        output.accept(ModItems.CATERIUM_ORE.get());
-                        output.accept(ModItems.DEEPSLATE_CATERIUM_ORE.get());
+                        output.accept(ModItems.AURITE_ORE.get());
+                        output.accept(ModItems.DEEPSLATE_AURITE_ORE.get());
                         output.accept(ModItems.BAUXITE_ORE.get());
                         output.accept(ModItems.DEEPSLATE_BAUXITE_ORE.get());
                         output.accept(ModItems.RAW_QUARTZ_ORE.get());
                         output.accept(ModItems.DEEPSLATE_RAW_QUARTZ_ORE.get());
                         output.accept(ModItems.SULFUR_ORE.get());
                         output.accept(ModItems.DEEPSLATE_SULFUR_ORE.get());
-                        output.accept(ModItems.SAM_ORE.get());
-                        output.accept(ModItems.DEEPSLATE_SAM_ORE.get());
+                        output.accept(ModItems.UMBRITE_ORE.get());
+                        output.accept(ModItems.DEEPSLATE_UMBRITE_ORE.get());
                         // --- Resource Nodes ---
                         output.accept(ModItems.IRON_RESOURCE_NODE.get());
                         output.accept(ModItems.COPPER_RESOURCE_NODE.get());
                         output.accept(ModItems.LIMESTONE_RESOURCE_NODE.get());
                         output.accept(ModItems.LIMESTONE_BLOCK.get());
                         output.accept(ModItems.COAL_RESOURCE_NODE.get());
-                        output.accept(ModItems.CATERIUM_RESOURCE_NODE.get());
+                        output.accept(ModItems.AURITE_RESOURCE_NODE.get());
                         output.accept(ModItems.BAUXITE_RESOURCE_NODE.get());
                         output.accept(ModItems.RAW_QUARTZ_RESOURCE_NODE.get());
                         output.accept(ModItems.SULFUR_RESOURCE_NODE.get());
-                        output.accept(ModItems.SAM_RESOURCE_NODE.get());
+                        output.accept(ModItems.UMBRITE_RESOURCE_NODE.get());
                         // --- Raw Resources ---
                         output.accept(ModItems.LIMESTONE.get());
-                        output.accept(ModItems.RAW_CATERIUM.get());
+                        output.accept(ModItems.RAW_AURITE.get());
                         output.accept(ModItems.RAW_BAUXITE.get());
                         output.accept(ModItems.RAW_QUARTZ.get());
                         output.accept(ModItems.SULFUR_CRYSTAL.get());
-                        output.accept(ModItems.SAM_FRAGMENT.get());
+                        output.accept(ModItems.UMBRITE_FRAGMENT.get());
                         // --- Concrete ---
                         output.accept(ModItems.CONCRETE.get());
                         // --- Iron Chain ---
@@ -90,12 +93,12 @@ public class SFactory {
                         output.accept(ModItems.STEEL_INGOT.get());
                         output.accept(ModItems.STEEL_BEAM.get());
                         output.accept(ModItems.STEEL_PIPE.get());
-                        output.accept(ModItems.VERSATILE_FRAMEWORK.get());
+                        output.accept(ModItems.STEEL_FRAMEWORK.get());
                         output.accept(ModItems.ENCASED_INDUSTRIAL_BEAM.get());
                         output.accept(ModItems.HEAVY_MODULAR_FRAME.get());
-                        // --- Caterium Chain ---
-                        output.accept(ModItems.CATERIUM_INGOT.get());
-                        output.accept(ModItems.QUICKWIRE.get());
+                        // --- Aurite Chain ---
+                        output.accept(ModItems.AURITE_INGOT.get());
+                        output.accept(ModItems.AURITE_WIRE.get());
                         output.accept(ModItems.AI_LIMITER.get());
                         // --- Quartz Chain ---
                         output.accept(ModItems.QUARTZ_CRYSTAL.get());
@@ -109,8 +112,8 @@ public class SFactory {
                         output.accept(ModItems.ALUMINUM_INGOT.get());
                         output.accept(ModItems.ALCLAD_ALUMINUM_SHEET.get());
                         output.accept(ModItems.ALUMINUM_CASING.get());
-                        // --- SAM Chain ---
-                        output.accept(ModItems.SAM_FLUCTUATOR.get());
+                        // --- Umbrite Chain ---
+                        output.accept(ModItems.UMBRITE_FLUCTUATOR.get());
                         // --- Multiblock Machines ---
                         output.accept(ModItems.MACHINE_FRAME.get());
                         output.accept(ModItems.MACHINE_FRAME_REINFORCED.get());
@@ -145,7 +148,23 @@ public class SFactory {
                     })
                     .build());
 
+    /** Worlds saved before these were renamed still hold the old names. */
+    private static void keepOldNames() {
+        Map<String, String> blocks = Map.of(
+                "caterium_ore", "aurite_ore", "deepslate_caterium_ore", "deepslate_aurite_ore", "caterium_resource_node", "aurite_resource_node",
+                "sam_ore", "umbrite_ore", "deepslate_sam_ore", "deepslate_umbrite_ore", "sam_resource_node", "umbrite_resource_node");
+        Map<String, String> items = Map.of(
+                "raw_caterium", "raw_aurite", "caterium_ingot", "aurite_ingot", "quickwire", "aurite_wire",
+                "versatile_framework", "steel_framework", "sam_fragment", "umbrite_fragment", "sam_fluctuator", "umbrite_fluctuator");
+        blocks.forEach((from, to) -> ModBlocks.BLOCKS.addAlias(id(from), id(to)));
+        blocks.forEach((from, to) -> ModItems.ITEMS.addAlias(id(from), id(to)));
+        items.forEach((from, to) -> ModItems.ITEMS.addAlias(id(from), id(to)));
+    }
+
+    private static Identifier id(String name) { return Identifier.fromNamespaceAndPath(MODID, name); }
+
     public SFactory(IEventBus modEventBus) {
+        keepOldNames();
         ModBlocks.BLOCKS.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
         ModDataComponents.DATA_COMPONENT_TYPES.register(modEventBus);

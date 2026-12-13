@@ -1,0 +1,9 @@
+{
+  "type": "sfactory:miner",
+  "block": "sfactory:aurite_resource_node",
+  "result": {
+    "id": "sfactory:raw_aurite",
+    "count": 1
+  },
+  "duration": 20
+}

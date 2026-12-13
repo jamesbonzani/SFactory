@@ -30,10 +30,10 @@ public class ModItems {
     // =========================================================================
 
     // Ore block items
-    public static final DeferredItem<BlockItem> CATERIUM_ORE =
-            ITEMS.registerSimpleBlockItem("caterium_ore", ModBlocks.CATERIUM_ORE);
-    public static final DeferredItem<BlockItem> DEEPSLATE_CATERIUM_ORE =
-            ITEMS.registerSimpleBlockItem("deepslate_caterium_ore", ModBlocks.DEEPSLATE_CATERIUM_ORE);
+    public static final DeferredItem<BlockItem> AURITE_ORE =
+            ITEMS.registerSimpleBlockItem("aurite_ore", ModBlocks.AURITE_ORE);
+    public static final DeferredItem<BlockItem> DEEPSLATE_AURITE_ORE =
+            ITEMS.registerSimpleBlockItem("deepslate_aurite_ore", ModBlocks.DEEPSLATE_AURITE_ORE);
     public static final DeferredItem<BlockItem> BAUXITE_ORE =
             ITEMS.registerSimpleBlockItem("bauxite_ore", ModBlocks.BAUXITE_ORE);
     public static final DeferredItem<BlockItem> DEEPSLATE_BAUXITE_ORE =
@@ -46,10 +46,10 @@ public class ModItems {
             ITEMS.registerSimpleBlockItem("sulfur_ore", ModBlocks.SULFUR_ORE);
     public static final DeferredItem<BlockItem> DEEPSLATE_SULFUR_ORE =
             ITEMS.registerSimpleBlockItem("deepslate_sulfur_ore", ModBlocks.DEEPSLATE_SULFUR_ORE);
-    public static final DeferredItem<BlockItem> SAM_ORE =
-            ITEMS.registerSimpleBlockItem("sam_ore", ModBlocks.SAM_ORE);
-    public static final DeferredItem<BlockItem> DEEPSLATE_SAM_ORE =
-            ITEMS.registerSimpleBlockItem("deepslate_sam_ore", ModBlocks.DEEPSLATE_SAM_ORE);
+    public static final DeferredItem<BlockItem> UMBRITE_ORE =
+            ITEMS.registerSimpleBlockItem("umbrite_ore", ModBlocks.UMBRITE_ORE);
+    public static final DeferredItem<BlockItem> DEEPSLATE_UMBRITE_ORE =
+            ITEMS.registerSimpleBlockItem("deepslate_umbrite_ore", ModBlocks.DEEPSLATE_UMBRITE_ORE);
 
     public static final DeferredItem<BlockItem> LIMESTONE_BLOCK =
             ITEMS.registerSimpleBlockItem("limestone_block", ModBlocks.LIMESTONE_BLOCK);
@@ -63,31 +63,31 @@ public class ModItems {
             ITEMS.registerSimpleBlockItem("limestone_resource_node", ModBlocks.LIMESTONE_RESOURCE_NODE);
     public static final DeferredItem<BlockItem> COAL_RESOURCE_NODE =
             ITEMS.registerSimpleBlockItem("coal_resource_node", ModBlocks.COAL_RESOURCE_NODE);
-    public static final DeferredItem<BlockItem> CATERIUM_RESOURCE_NODE =
-            ITEMS.registerSimpleBlockItem("caterium_resource_node", ModBlocks.CATERIUM_RESOURCE_NODE);
+    public static final DeferredItem<BlockItem> AURITE_RESOURCE_NODE =
+            ITEMS.registerSimpleBlockItem("aurite_resource_node", ModBlocks.AURITE_RESOURCE_NODE);
     public static final DeferredItem<BlockItem> BAUXITE_RESOURCE_NODE =
             ITEMS.registerSimpleBlockItem("bauxite_resource_node", ModBlocks.BAUXITE_RESOURCE_NODE);
     public static final DeferredItem<BlockItem> RAW_QUARTZ_RESOURCE_NODE =
             ITEMS.registerSimpleBlockItem("raw_quartz_resource_node", ModBlocks.RAW_QUARTZ_RESOURCE_NODE);
     public static final DeferredItem<BlockItem> SULFUR_RESOURCE_NODE =
             ITEMS.registerSimpleBlockItem("sulfur_resource_node", ModBlocks.SULFUR_RESOURCE_NODE);
-    public static final DeferredItem<BlockItem> SAM_RESOURCE_NODE =
-            ITEMS.registerSimpleBlockItem("sam_resource_node", ModBlocks.SAM_RESOURCE_NODE);
+    public static final DeferredItem<BlockItem> UMBRITE_RESOURCE_NODE =
+            ITEMS.registerSimpleBlockItem("umbrite_resource_node", ModBlocks.UMBRITE_RESOURCE_NODE);
 
     // =========================================================================
     // RAW RESOURCES — dropped by ore blocks; Miner output from resource nodes
     // =========================================================================
 
-    public static final DeferredItem<Item> RAW_CATERIUM =
-            ITEMS.registerSimpleItem("raw_caterium");
+    public static final DeferredItem<Item> RAW_AURITE =
+            ITEMS.registerSimpleItem("raw_aurite");
     public static final DeferredItem<Item> RAW_BAUXITE =
             ITEMS.registerSimpleItem("raw_bauxite");
     public static final DeferredItem<Item> RAW_QUARTZ =
             ITEMS.registerSimpleItem("raw_quartz");
     public static final DeferredItem<Item> SULFUR_CRYSTAL =
             ITEMS.registerSimpleItem("sulfur_crystal");
-    public static final DeferredItem<Item> SAM_FRAGMENT =
-            ITEMS.registerSimpleItem("sam_fragment");
+    public static final DeferredItem<Item> UMBRITE_FRAGMENT =
+            ITEMS.registerSimpleItem("umbrite_fragment");
     // Produced by Miner on Limestone Resource Node; crafted from stone as an early-game bootstrap.
     public static final DeferredItem<Item> LIMESTONE =
             ITEMS.registerSimpleItem("limestone");
@@ -134,8 +134,8 @@ public class ModItems {
             ITEMS.registerSimpleItem("steel_beam");
     public static final DeferredItem<Item> STEEL_PIPE =
             ITEMS.registerSimpleItem("steel_pipe");
-    public static final DeferredItem<Item> VERSATILE_FRAMEWORK =
-            ITEMS.registerSimpleItem("versatile_framework");
+    public static final DeferredItem<Item> STEEL_FRAMEWORK =
+            ITEMS.registerSimpleItem("steel_framework");
     public static final DeferredItem<Item> ENCASED_INDUSTRIAL_BEAM =
             ITEMS.registerSimpleItem("encased_industrial_beam");
     public static final DeferredItem<Item> HEAVY_MODULAR_FRAME =
@@ -149,13 +149,13 @@ public class ModItems {
             ITEMS.registerSimpleItem("concrete");
 
     // =========================================================================
-    // CATERIUM CHAIN  (raw caterium → caterium ingot → quickwire → AI limiter)
+    // AURITE CHAIN  (raw aurite → aurite ingot → aurite wire → AI limiter)
     // =========================================================================
 
-    public static final DeferredItem<Item> CATERIUM_INGOT =
-            ITEMS.registerSimpleItem("caterium_ingot");
-    public static final DeferredItem<Item> QUICKWIRE =
-            ITEMS.registerSimpleItem("quickwire");
+    public static final DeferredItem<Item> AURITE_INGOT =
+            ITEMS.registerSimpleItem("aurite_ingot");
+    public static final DeferredItem<Item> AURITE_WIRE =
+            ITEMS.registerSimpleItem("aurite_wire");
     public static final DeferredItem<Item> AI_LIMITER =
             ITEMS.registerSimpleItem("ai_limiter");
 
@@ -193,11 +193,11 @@ public class ModItems {
             ITEMS.registerSimpleItem("aluminum_casing");
 
     // =========================================================================
-    // SAM CHAIN  (sam fragment → sam fluctuator)
+    // UMBRITE CHAIN  (umbrite fragment → umbrite fluctuator)
     // =========================================================================
 
-    public static final DeferredItem<Item> SAM_FLUCTUATOR =
-            ITEMS.registerSimpleItem("sam_fluctuator");
+    public static final DeferredItem<Item> UMBRITE_FLUCTUATOR =
+            ITEMS.registerSimpleItem("umbrite_fluctuator");
 
     // =========================================================================
     // MULTIBLOCK MACHINES

@@ -1,0 +1,13 @@
+{
+  "type": "sfactory:assembler",
+  "ingredient1": "sfactory:modular_frame",
+  "ingredient2": {
+    "ingredient": "sfactory:steel_beam",
+    "count": 3
+  },
+  "result": {
+    "id": "sfactory:steel_framework",
+    "count": 2
+  },
+  "duration": 240
+}

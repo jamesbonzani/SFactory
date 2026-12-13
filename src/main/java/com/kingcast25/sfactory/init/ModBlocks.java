@@ -39,10 +39,10 @@ public class ModBlocks {
     // ORE BLOCKS — finite, hand-mineable, drop raw resources with fortune
     // -------------------------------------------------------------------------
 
-    // Caterium — golden rare-earth metal used for Quickwire
-    public static final DeferredBlock<Block> CATERIUM_ORE =
+    // Aurite — golden rare-earth metal used for aurite wire
+    public static final DeferredBlock<Block> AURITE_ORE =
             BLOCKS.registerBlock(
-                    "caterium_ore",
+                    "aurite_ore",
                     Block::new,
                     () -> BlockBehaviour.Properties.of()
                             .mapColor(MapColor.STONE)
@@ -50,8 +50,8 @@ public class ModBlocks {
                             .strength(3f)
             );
 
-    public static final DeferredBlock<Block> DEEPSLATE_CATERIUM_ORE =
-            BLOCKS.registerBlock("deepslate_caterium_ore",
+    public static final DeferredBlock<Block> DEEPSLATE_AURITE_ORE =
+            BLOCKS.registerBlock("deepslate_aurite_ore",
                     Block::new,
                             () -> BlockBehaviour.Properties.of()
                             .mapColor(MapColor.DEEPSLATE)
@@ -117,9 +117,9 @@ public class ModBlocks {
                             .sound(SoundType.DEEPSLATE)
             );
 
-    // SAM (Strange Alien Metal) — mysterious late-game resource
-    public static final DeferredBlock<Block> SAM_ORE =
-            BLOCKS.registerBlock("sam_ore", Block::new, () ->
+    // Umbrite — mysterious late-game resource
+    public static final DeferredBlock<Block> UMBRITE_ORE =
+            BLOCKS.registerBlock("umbrite_ore", Block::new, () ->
                     BlockBehaviour.Properties.of()
                             .mapColor(MapColor.COLOR_PURPLE)
                             .requiresCorrectToolForDrops()
@@ -127,8 +127,8 @@ public class ModBlocks {
                             .sound(SoundType.STONE)
             );
 
-    public static final DeferredBlock<Block> DEEPSLATE_SAM_ORE =
-            BLOCKS.registerBlock("deepslate_sam_ore", Block::new, () ->
+    public static final DeferredBlock<Block> DEEPSLATE_UMBRITE_ORE =
+            BLOCKS.registerBlock("deepslate_umbrite_ore", Block::new, () ->
                     BlockBehaviour.Properties.of()
                             .mapColor(MapColor.DEEPSLATE)
                             .requiresCorrectToolForDrops()
@@ -185,9 +185,9 @@ public class ModBlocks {
                             .noLootTable()
             );
 
-    // Caterium resource node
-    public static final DeferredBlock<ResourceNodeBlock> CATERIUM_RESOURCE_NODE =
-            BLOCKS.registerBlock("caterium_resource_node", ResourceNodeBlock::new, () ->
+    // Aurite resource node
+    public static final DeferredBlock<ResourceNodeBlock> AURITE_RESOURCE_NODE =
+            BLOCKS.registerBlock("aurite_resource_node", ResourceNodeBlock::new, () ->
                     BlockBehaviour.Properties.of()
                             .mapColor(MapColor.GOLD)
                             .requiresCorrectToolForDrops()
@@ -229,9 +229,9 @@ public class ModBlocks {
                             .noLootTable()
             );
 
-    // SAM resource node — ultra rare
-    public static final DeferredBlock<ResourceNodeBlock> SAM_RESOURCE_NODE =
-            BLOCKS.registerBlock("sam_resource_node", ResourceNodeBlock::new, () ->
+    // Umbrite resource node — ultra rare
+    public static final DeferredBlock<ResourceNodeBlock> UMBRITE_RESOURCE_NODE =
+            BLOCKS.registerBlock("umbrite_resource_node", ResourceNodeBlock::new, () ->
                     BlockBehaviour.Properties.of()
                             .mapColor(MapColor.COLOR_PURPLE)
                             .requiresCorrectToolForDrops()

@@ -1,7 +1,0 @@
-{
-  "variants": {
-    "purity=impure": { "model": "sfactory:block/sam_resource_node" },
-    "purity=normal": { "model": "sfactory:block/sam_resource_node" },
-    "purity=pure":   { "model": "sfactory:block/sam_resource_node" }
-  }
-}

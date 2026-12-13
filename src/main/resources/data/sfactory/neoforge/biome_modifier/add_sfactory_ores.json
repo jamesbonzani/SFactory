@@ -2,11 +2,11 @@
   "type": "neoforge:add_features",
   "biomes": "#minecraft:is_overworld",
   "features": [
-    "sfactory:caterium_ore",
+    "sfactory:aurite_ore",
     "sfactory:bauxite_ore",
     "sfactory:raw_quartz_ore",
     "sfactory:sulfur_ore",
-    "sfactory:sam_ore"
+    "sfactory:umbrite_ore"
   ],
   "step": "underground_ores"
 }

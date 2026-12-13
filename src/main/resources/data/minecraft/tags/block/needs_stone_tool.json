@@ -1,8 +1,8 @@
 {
   "replace": false,
   "values": [
-    "sfactory:caterium_ore",
-    "sfactory:deepslate_caterium_ore",
+    "sfactory:aurite_ore",
+    "sfactory:deepslate_aurite_ore",
     "sfactory:raw_quartz_ore",
     "sfactory:deepslate_raw_quartz_ore",
     "sfactory:iron_resource_node",

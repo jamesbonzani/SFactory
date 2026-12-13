@@ -1,5 +1,8 @@
 package com.kingcast25.sfactory.gametest;
 
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.registries.BuiltInRegistries;
 import com.kingcast25.sfactory.world.Purity;
 import com.kingcast25.sfactory.recipe.FoundryRecipe;
@@ -140,6 +143,7 @@ public class ModGameTests {
         FUNCTIONS.register("dismantling_takes_line", () -> ModGameTests::dismantlingTakesLine);
         FUNCTIONS.register("steel_smelter_is_faster", () -> ModGameTests::steelSmelterIsFaster);
         FUNCTIONS.register("broken_burner_drops_fuel", () -> ModGameTests::brokenBurnerDropsFuel);
+        FUNCTIONS.register("old_names_still_load", () -> ModGameTests::oldNamesStillLoad);
         FUNCTIONS.register("blocks_drop_themselves", () -> ModGameTests::blocksDropThemselves);
     }
 
@@ -269,7 +273,7 @@ public class ModGameTests {
                     : holder.value() instanceof ShapedRecipe recipe ? recipe.getIngredients().stream().flatMap(Optional::stream).toList() : List.of();
             needs.forEach(i -> i.items().forEach(o -> used.add(o.value())));
         }
-        Set<Item> later = Set.of(ModItems.AI_LIMITER.get(), ModItems.CIRCUIT_BOARD.get(), ModItems.CATERIUM_INGOT.get()); // for electronics
+        Set<Item> later = Set.of(ModItems.AI_LIMITER.get(), ModItems.CIRCUIT_BOARD.get(), ModItems.AURITE_INGOT.get()); // for electronics
         for (RecipeHolder<?> holder : recipes) {
             if (!(holder.value() instanceof MachineRecipe recipe)) continue;
             Item part = recipe.result().create().getItem();
@@ -693,6 +697,19 @@ public class ModGameTests {
         helper.setBlock(merger.north(), Blocks.AIR);
         place(helper, player, new ItemStack(ModItems.CONVEYOR_MK1.get()), merger, Direction.NORTH);
         helper.assertTrue(helper.getBlockState(merger.north()).getValue(ConveyorBlock.FACING) == Direction.SOUTH, "belt should lead in");
+        helper.succeed();
+    }
+
+    /** Worlds from before the renames keep their items and blocks. */
+    private static void oldNamesStillLoad(GameTestHelper helper) {
+        CompoundTag item = new CompoundTag();
+        item.putString("id", "sfactory:versatile_framework");
+        item.putInt("count", 3);
+        ItemStack stack = ItemStack.CODEC.parse(helper.getLevel().registryAccess().createSerializationContext(NbtOps.INSTANCE), item).getOrThrow();
+        helper.assertTrue(stack.is(ModItems.STEEL_FRAMEWORK.get()) && stack.getCount() == 3, "old item became " + stack);
+        // chunks save a default state as just its name
+        BlockState state = BlockState.CODEC.parse(NbtOps.INSTANCE, StringTag.valueOf("sfactory:caterium_resource_node")).getOrThrow();
+        helper.assertTrue(state.is(ModBlocks.AURITE_RESOURCE_NODE.get()), "old block became " + state);
         helper.succeed();
     }
 

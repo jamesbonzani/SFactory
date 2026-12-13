@@ -193,32 +193,32 @@ def raw_item(main_rgb, seed):
 
 SPECS = [
     # --- Ore blocks ---
-    (stone_ore,     'block', 'caterium_ore',                (220, 175,   0)),
-    (deepslate_ore, 'block', 'deepslate_caterium_ore',      (220, 175,   0)),
+    (stone_ore,     'block', 'aurite_ore',                (220, 175,   0)),
+    (deepslate_ore, 'block', 'deepslate_aurite_ore',      (220, 175,   0)),
     (stone_ore,     'block', 'bauxite_ore',                 (180,  75,  45)),
     (deepslate_ore, 'block', 'deepslate_bauxite_ore',       (180,  75,  45)),
     (stone_ore,     'block', 'raw_quartz_ore',              (218, 210, 200)),
     (deepslate_ore, 'block', 'deepslate_raw_quartz_ore',    (218, 210, 200)),
     (stone_ore,     'block', 'sulfur_ore',                  (210, 195,  10)),
     (deepslate_ore, 'block', 'deepslate_sulfur_ore',        (210, 195,  10)),
-    (stone_ore,     'block', 'sam_ore',                     (130,  20, 185)),
-    (deepslate_ore, 'block', 'deepslate_sam_ore',           (130,  20, 185)),
+    (stone_ore,     'block', 'umbrite_ore',                     (130,  20, 185)),
+    (deepslate_ore, 'block', 'deepslate_umbrite_ore',           (130,  20, 185)),
     # --- Resource nodes ---
     (resource_node, 'block', 'iron_resource_node',          (155, 105,  80)),
     (resource_node, 'block', 'copper_resource_node',        (185, 100,  65)),
     (resource_node, 'block', 'limestone_resource_node',     (210, 198, 178)),
     (resource_node, 'block', 'coal_resource_node',          ( 48,  45,  52)),
-    (resource_node, 'block', 'caterium_resource_node',      (200, 158,   0)),
+    (resource_node, 'block', 'aurite_resource_node',      (200, 158,   0)),
     (resource_node, 'block', 'bauxite_resource_node',       (158,  62,  38)),
     (resource_node, 'block', 'raw_quartz_resource_node',    (195, 208, 218)),
     (resource_node, 'block', 'sulfur_resource_node',        (195, 178,   0)),
-    (resource_node, 'block', 'sam_resource_node',           ( 88,  12, 140)),
+    (resource_node, 'block', 'umbrite_resource_node',           ( 88,  12, 140)),
     # --- Raw items ---
-    (raw_item,      'item',  'raw_caterium',                (215, 162,   0)),
+    (raw_item,      'item',  'raw_aurite',                (215, 162,   0)),
     (raw_item,      'item',  'raw_bauxite',                 (172,  68,  38)),
     (raw_item,      'item',  'raw_quartz',                  (205, 200, 192)),
     (raw_item,      'item',  'sulfur_crystal',              (205, 190,  12)),
-    (raw_item,      'item',  'sam_fragment',                (105,  15, 162)),
+    (raw_item,      'item',  'umbrite_fragment',                (105,  15, 162)),
 ]
 
 # ---------------------------------------------------------------------------

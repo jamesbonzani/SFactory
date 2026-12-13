@@ -645,32 +645,32 @@ function minerGui() {
 // ---------------------------------------------------------------------------
 const SPECS = [
     // ---- Block textures (ore + node) ----
-    [stoneOre,     'block', 'caterium_ore',               [220,175,  0]],
-    [deepslateOre, 'block', 'deepslate_caterium_ore',     [220,175,  0]],
+    [stoneOre,     'block', 'aurite_ore',               [220,175,  0]],
+    [deepslateOre, 'block', 'deepslate_aurite_ore',     [220,175,  0]],
     [stoneOre,     'block', 'bauxite_ore',                [180, 75, 45]],
     [deepslateOre, 'block', 'deepslate_bauxite_ore',      [180, 75, 45]],
     [stoneOre,     'block', 'raw_quartz_ore',             [218,210,200]],
     [deepslateOre, 'block', 'deepslate_raw_quartz_ore',   [218,210,200]],
     [stoneOre,     'block', 'sulfur_ore',                 [210,195, 10]],
     [deepslateOre, 'block', 'deepslate_sulfur_ore',       [210,195, 10]],
-    [stoneOre,     'block', 'sam_ore',                    [130, 20,185]],
-    [deepslateOre, 'block', 'deepslate_sam_ore',          [130, 20,185]],
+    [stoneOre,     'block', 'umbrite_ore',                    [130, 20,185]],
+    [deepslateOre, 'block', 'deepslate_umbrite_ore',          [130, 20,185]],
     [resourceNode, 'block', 'iron_resource_node',         [155,105, 80]],
     [resourceNode, 'block', 'copper_resource_node',       [185,100, 65]],
     [resourceNode, 'block', 'limestone_resource_node',    [210,198,178]],
     [resourceNode, 'block', 'coal_resource_node',         [ 48, 45, 52]],
-    [resourceNode, 'block', 'caterium_resource_node',     [200,158,  0]],
+    [resourceNode, 'block', 'aurite_resource_node',     [200,158,  0]],
     [resourceNode, 'block', 'bauxite_resource_node',      [158, 62, 38]],
     [resourceNode, 'block', 'raw_quartz_resource_node',   [195,208,218]],
     [resourceNode, 'block', 'sulfur_resource_node',       [195,178,  0]],
-    [resourceNode, 'block', 'sam_resource_node',          [ 88, 12,140]],
+    [resourceNode, 'block', 'umbrite_resource_node',          [ 88, 12,140]],
 
     // ---- Raw resource items ----
-    [rawItem,      'item',  'raw_caterium',               [215,162,  0]],
+    [rawItem,      'item',  'raw_aurite',               [215,162,  0]],
     [rawItem,      'item',  'raw_bauxite',                [172, 68, 38]],
     [rawItem,      'item',  'raw_quartz',                 [205,200,192]],
     [rawItem,      'item',  'sulfur_crystal',             [205,190, 12]],
-    [rawItem,      'item',  'sam_fragment',               [105, 15,162]],
+    [rawItem,      'item',  'umbrite_fragment',               [105, 15,162]],
     [powderItem,   'item',  'limestone',                  [212,202,182]],
 
     // ---- Iron chain ----
@@ -692,16 +692,16 @@ const SPECS = [
     [ingotItem,    'item',  'steel_ingot',                [108,112,122]],
     [rodItem,      'item',  'steel_beam',                 [ 92, 96,108]],
     [rodItem,      'item',  'steel_pipe',                 [ 98,102,112]],
-    [frameItem,    'item',  'versatile_framework',        [115,108, 98]],
+    [frameItem,    'item',  'steel_framework',        [115,108, 98]],
     [frameItem,    'item',  'encased_industrial_beam',    [ 72, 75, 85]],
     [frameItem,    'item',  'heavy_modular_frame',        [128,112, 98]],
 
     // ---- Concrete ----
     [powderItem,   'item',  'concrete',                   [ 80, 76, 72]],
 
-    // ---- Caterium chain ----
-    [ingotItem,    'item',  'caterium_ingot',             [218,172,  0]],
-    [wireItem,     'item',  'quickwire',                  [212,162,  0]],
+    // ---- Aurite chain ----
+    [ingotItem,    'item',  'aurite_ingot',             [218,172,  0]],
+    [wireItem,     'item',  'aurite_wire',                  [212,162,  0]],
     [circuitItem,  'item',  'ai_limiter',                 [158,148, 58]],
 
     // ---- Quartz chain ----
@@ -719,8 +719,8 @@ const SPECS = [
     [flatItem,     'item',  'alclad_aluminum_sheet',      [178,175,172]],
     [rawItem,      'item',  'aluminum_casing',            [165,165,172]],
 
-    // ---- SAM chain ----
-    [crystalItem,  'item',  'sam_fluctuator',             [148, 42,195]],
+    // ---- Umbrite chain ----
+    [crystalItem,  'item',  'umbrite_fluctuator',             [148, 42,195]],
 
     // ---- Multiblock machine textures ----
     [machineFrame,       'block', 'machine_frame',        null],

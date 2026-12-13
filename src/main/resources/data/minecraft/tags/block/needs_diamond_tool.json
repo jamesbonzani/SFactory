@@ -1,8 +1,8 @@
 {
   "replace": false,
   "values": [
-    "sfactory:sam_ore",
-    "sfactory:deepslate_sam_ore",
-    "sfactory:sam_resource_node"
+    "sfactory:umbrite_ore",
+    "sfactory:deepslate_umbrite_ore",
+    "sfactory:umbrite_resource_node"
   ]
 }

@@ -11,7 +11,7 @@
     "E": "sfactory:encased_industrial_beam",
     "I": "sfactory:miner_mk1",
     "T": "sfactory:steel_pipe",
-    "V": "sfactory:versatile_framework"
+    "V": "sfactory:steel_framework"
   },
   "result": {
     "id": "sfactory:miner_mk2",
