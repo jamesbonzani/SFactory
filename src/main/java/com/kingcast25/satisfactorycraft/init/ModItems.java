@@ -2,15 +2,22 @@ package com.kingcast25.satisfactorycraft.init;
 
 import com.kingcast25.satisfactorycraft.SatisfactoryCraft;
 import com.kingcast25.satisfactorycraft.block.MachineTier;
+import com.kingcast25.satisfactorycraft.block.entity.SolarPanelBlockEntity;
 import com.kingcast25.satisfactorycraft.item.BeltJunctionItem;
 import com.kingcast25.satisfactorycraft.item.BuildGunItem;
-import com.kingcast25.satisfactorycraft.item.MachineItem;
 import com.kingcast25.satisfactorycraft.item.ConveyorPlannerItem;
+import com.kingcast25.satisfactorycraft.item.MachineItem;
 import com.kingcast25.satisfactorycraft.item.WireItem;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.component.ItemLore;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
+
+import java.util.List;
 
 public class ModItems {
 
@@ -281,7 +288,9 @@ public class ModItems {
             ITEMS.registerSimpleBlockItem("biomass_burner", ModBlocks.BIOMASS_BURNER);
 
     public static final DeferredItem<BlockItem> SOLAR_PANEL =
-            ITEMS.registerSimpleBlockItem("solar_panel", ModBlocks.SOLAR_PANEL);
+            ITEMS.registerSimpleBlockItem("solar_panel", ModBlocks.SOLAR_PANEL, props -> props.component(DataComponents.LORE,
+                    new ItemLore(List.of(Component.literal("Makes " + SolarPanelBlockEntity.FE_PER_TICK + " FE/t in daylight under open sky")
+                            .withStyle(style -> style.withColor(ChatFormatting.GRAY).withItalic(false))))));
 
     public static final DeferredItem<WireItem> POWER_WIRE =
             ITEMS.registerItem("power_wire", WireItem::new);

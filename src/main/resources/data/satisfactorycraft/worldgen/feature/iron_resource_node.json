@@ -1,68 +1,58 @@
 {
-  "type": "minecraft:weighted_random_selector",
+  "type": "minecraft:sequence",
   "features": [
     {
-      "weight": 3,
-      "data": {
-        "feature": {
-          "type": "minecraft:disk",
-          "radius": 2,
-          "half_height": 2,
-          "state_provider": {
-            "id": "satisfactorycraft:iron_resource_node",
-            "properties": {
-              "purity": "impure"
-            }
-          },
-          "target": {
-            "type": "minecraft:matching_block_tag",
-            "tag": "satisfactorycraft:surface_node_replaceable"
-          }
+      "feature": {
+        "type": "minecraft:disk",
+        "radius": 2,
+        "half_height": 1,
+        "state_provider": {
+          "id": "minecraft:iron_ore"
         },
-        "placement": []
-      }
+        "target": {
+          "type": "minecraft:matching_block_tag",
+          "tag": "satisfactorycraft:surface_node_replaceable"
+        }
+      },
+      "placement": []
     },
     {
-      "weight": 4,
-      "data": {
-        "feature": {
-          "type": "minecraft:disk",
-          "radius": 2,
-          "half_height": 2,
-          "state_provider": {
-            "id": "satisfactorycraft:iron_resource_node",
-            "properties": {
-              "purity": "normal"
+      "feature": {
+        "type": "minecraft:simple_block",
+        "to_place": {
+          "type": "minecraft:weighted",
+          "entries": [
+            {
+              "weight": 3,
+              "data": {
+                "id": "satisfactorycraft:iron_resource_node",
+                "properties": {
+                  "purity": "impure"
+                }
+              }
+            },
+            {
+              "weight": 4,
+              "data": {
+                "id": "satisfactorycraft:iron_resource_node",
+                "properties": {
+                  "purity": "normal"
+                }
+              }
+            },
+            {
+              "weight": 2,
+              "data": {
+                "id": "satisfactorycraft:iron_resource_node",
+                "properties": {
+                  "purity": "pure"
+                }
+              }
             }
-          },
-          "target": {
-            "type": "minecraft:matching_block_tag",
-            "tag": "satisfactorycraft:surface_node_replaceable"
-          }
-        },
-        "placement": []
-      }
-    },
-    {
-      "weight": 2,
-      "data": {
-        "feature": {
-          "type": "minecraft:disk",
-          "radius": 2,
-          "half_height": 2,
-          "state_provider": {
-            "id": "satisfactorycraft:iron_resource_node",
-            "properties": {
-              "purity": "pure"
-            }
-          },
-          "target": {
-            "type": "minecraft:matching_block_tag",
-            "tag": "satisfactorycraft:surface_node_replaceable"
-          }
-        },
-        "placement": []
-      }
+          ]
+        }
+      },
+      "placement": []
     }
   ]
 }

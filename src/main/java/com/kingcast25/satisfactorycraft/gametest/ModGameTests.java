@@ -24,6 +24,7 @@ import com.kingcast25.satisfactorycraft.init.ModBlocks;
 import com.kingcast25.satisfactorycraft.init.ModItems;
 import com.kingcast25.satisfactorycraft.item.BuildGunItem;
 import com.kingcast25.satisfactorycraft.item.ConveyorPlannerItem;
+import com.kingcast25.satisfactorycraft.item.PlacementRotation;
 import com.kingcast25.satisfactorycraft.recipe.ConstructorRecipe;
 import com.kingcast25.satisfactorycraft.recipe.MachineRecipe;
 import com.kingcast25.satisfactorycraft.recipe.RecipeInfo;
@@ -65,6 +66,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -98,6 +100,10 @@ public class ModGameTests {
         FUNCTIONS.register("survival_reaches_everything", () -> ModGameTests::survivalReachesEverything);
         FUNCTIONS.register("wires_cost_and_refund", () -> ModGameTests::wiresCostAndRefund);
         FUNCTIONS.register("wires_carry_power", () -> ModGameTests::wiresCarryPower);
+        FUNCTIONS.register("wire_places_poles", () -> ModGameTests::wirePlacesPoles);
+        FUNCTIONS.register("rotate_before_placing", () -> ModGameTests::rotateBeforePlacing);
+        FUNCTIONS.register("slopes_get_feet", () -> ModGameTests::slopesGetFeet);
+        FUNCTIONS.register("planner_joins_ports_beside", () -> ModGameTests::plannerJoinsPortsBeside);
         FUNCTIONS.register("junctions_fit_belts", () -> ModGameTests::junctionsFitBelts);
         FUNCTIONS.register("planned_belts_deliver", () -> ModGameTests::plannedBeltsDeliver);
         FUNCTIONS.register("planner_finds_ports", () -> ModGameTests::plannerFindsPorts);
@@ -294,6 +300,92 @@ public class ModGameTests {
                 .thenIdle(5)
                 .thenExecute(() -> helper.assertItemEntityCountIs(wire, new BlockPos(2, 1, 2), 5, 2))
                 .thenSucceed();
+    }
+
+    /** Wire used on the ground: places poles along the way and wires them up. */
+    private static void wirePlacesPoles(GameTestHelper helper) {
+        for (BlockPos pos : BlockPos.betweenClosed(0, 0, 0, 14, 5, 0)) helper.setBlock(pos, pos.getY() == 0 ? Blocks.STONE : Blocks.AIR);
+        BlockPos burner = new BlockPos(0, 1, 0), poleA = new BlockPos(4, 1, 0), poleB = new BlockPos(10, 1, 0);
+        helper.setBlock(burner, ModBlocks.BIOMASS_BURNER.get());
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.POWER_WIRE.get(), 3));
+        ItemStack wires = player.getMainHandItem();
+
+        wire(helper, player, burner);
+        place(helper, player, wires, poleA.below(), Direction.UP);
+        helper.assertBlockPresent(Blocks.AIR, poleA); // no poles in the inventory
+        player.getInventory().setItem(10, new ItemStack(ModItems.POWER_POLE.get(), 2));
+        place(helper, player, wires, new BlockPos(14, 0, 0), Direction.UP);
+        helper.assertBlockPresent(Blocks.AIR, new BlockPos(14, 1, 0)); // too far
+        place(helper, player, wires, poleA.below(), Direction.UP);
+        place(helper, player, wires, poleB.below(), Direction.UP);
+        assertHas(helper, player, ModItems.POWER_POLE.get(), 0);
+        assertHas(helper, player, ModItems.POWER_WIRE.get(), 1);
+        helper.assertTrue(helper.getBlockEntity(poleA, PowerPoleBlockEntity.class).connections.equals(
+                List.of(helper.absolutePos(burner), helper.absolutePos(poleB))), "first pole is not wired to the burner and the second pole");
+        helper.succeed();
+    }
+
+    private static void rotateBeforePlacing(GameTestHelper helper) {
+        BlockPos floor = new BlockPos(4, 20, 4);
+        Player player = helper.makeMockPlayer(GameType.CREATIVE); // looks south
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            PlacementRotation.choose(player, facing);
+            for (BlockPos pos : BlockPos.betweenClosed(0, 21, 0, 8, 24, 8)) helper.setBlock(pos, Blocks.AIR);
+            helper.setBlock(floor, Blocks.STONE);
+            belt(helper, floor.above().north(), Direction.SOUTH); // a splitter would line up with this by itself
+            for (Item item : List.of(ModItems.SPLITTER.get(), ModItems.MINER_MK1.get(), ModItems.CONVEYOR_MK1.get())) {
+                helper.setBlock(floor.above(), Blocks.AIR);
+                place(helper, player, new ItemStack(item), floor, Direction.UP);
+                helper.assertTrue(helper.getBlockState(floor.above()).getValue(BlockStateProperties.HORIZONTAL_FACING) == facing, item + " ignored the rotation");
+            }
+            helper.setBlock(floor.above(), Blocks.AIR);
+            helper.setBlock(floor.above().north(), Blocks.AIR);
+            place(helper, player, new ItemStack(ModItems.BUILD_GUN.get()), floor, Direction.UP);
+            BlockState machine = helper.getBlockState(MultiblockTemplates.SMELTER.controllerPosFor(floor.above(), facing));
+            helper.assertTrue(machine.is(ModBlocks.SMELTER_MK1.get()) && machine.getValue(AbstractMultiblockControllerBlock.FACING) == facing, "smelter ignored the rotation");
+        }
+        helper.succeed();
+    }
+
+    private static void slopesGetFeet(GameTestHelper helper) {
+        BlockPos low = new BlockPos(1, 20, 0);
+        helper.setBlock(low.below(), Blocks.STONE);
+        for (int i = 0; i < 3; i++) belt(helper, low.offset(i, i, 0), Direction.EAST);
+        helper.assertTrue(helper.getBlockState(low).getValue(ConveyorBlock.FEET), "slope on the ground has no feet");
+        helper.assertFalse(helper.getBlockState(low.offset(1, 1, 0)).getValue(ConveyorBlock.FEET), "slope in the air has feet");
+        helper.setBlock(low.east(), Blocks.STONE);
+        helper.assertTrue(helper.getBlockState(low.offset(1, 1, 0)).getValue(ConveyorBlock.FEET), "slope did not grow feet");
+        helper.setBlock(low.east(), Blocks.AIR);
+        helper.assertFalse(helper.getBlockState(low.offset(1, 1, 0)).getValue(ConveyorBlock.FEET), "slope kept its feet");
+        helper.succeed();
+    }
+
+    /** Clicking the ground beside a port must connect to it, whichever end is clicked first. */
+    private static void plannerJoinsPortsBeside(GameTestHelper helper) {
+        for (BlockPos pos : BlockPos.betweenClosed(0, 0, 0, 14, 4, 14)) helper.setBlock(pos, pos.getY() == 0 ? Blocks.STONE : Blocks.AIR);
+        BlockPos controller = new BlockPos(7, 1, 7), far = new BlockPos(7, 0, 1);
+        build(helper, ModBlocks.SMELTER_MK1.get(), MachineTier.BASIC, controller, SmelterBlockEntity.class);
+        for (boolean output : new boolean[]{true, false}) {
+            MultiblockTemplate.Entry port = MultiblockTemplates.SMELTER.entries().stream()
+                    .filter(e -> e.role() == (output ? MultiblockTemplate.BlockRole.OUTPUT : MultiblockTemplate.BlockRole.INPUT)).findFirst().orElseThrow();
+            BlockPos at = controller.offset(MultiblockTemplate.rotateOffset(port.offset(), Direction.NORTH));
+            Direction away = at.getX() > controller.getX() ? Direction.EAST : Direction.WEST;
+            BlockPos beside = at.relative(away);
+            for (boolean portFirst : new boolean[]{true, false}) {
+                ItemStack planner = new ItemStack(ModItems.CONVEYOR_PLANNER.get());
+                Player player = helper.makeMockPlayer(GameType.CREATIVE);
+                BlockPos first = portFirst ? beside.below() : far, second = portFirst ? far : beside.below();
+                place(helper, player, planner, first, Direction.UP);
+                ConveyorRoute route = ConveyorPlannerItem.plan(helper.getLevel(), planner, helper.absolutePos(second), Direction.UP);
+                helper.assertTrue(route != null, "no route");
+                int end = output ? 0 : route.length() - 1;
+                helper.assertTrue(route.positions().get(end).equals(helper.absolutePos(beside))
+                        && route.facings().get(end) == (output ? away : away.getOpposite()),
+                        (output ? "output" : "input") + " not connected, clicked " + (portFirst ? "first" : "second"));
+            }
+        }
+        helper.succeed();
     }
 
     private static void junctionsFitBelts(GameTestHelper helper) {

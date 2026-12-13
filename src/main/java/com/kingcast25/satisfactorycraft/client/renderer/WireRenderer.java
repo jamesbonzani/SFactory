@@ -52,7 +52,7 @@ public class WireRenderer {
         ItemStack held = mc.player.getMainHandItem();
         boolean wiring = held.getItem() instanceof WireItem;
         BlockPos start = wiring ? WireItem.getStart(held) : null;
-        if (start != null) submitPreview(event, mc, start, cam);
+        if (wiring) submitPreview(event, mc, start, cam);
 
         Set<WirePair> drawn = new HashSet<>();
 
@@ -96,9 +96,22 @@ public class WireRenderer {
                 cam, point.equals(start) ? Theme.TEXT : Theme.POWER, 3.0f);
     }
 
-    /** The wire being placed, from its start to where the player looks: green if it can connect there, red if not. */
-    private static void submitPreview(SubmitCustomGeometryEvent event, Minecraft mc, BlockPos start, Vec3 cam) {
-        if (mc.hitResult == null || WireItem.connectionPoint(mc.level, start) == null) return;
+    /**
+     * The wire being placed, from its start to where the player looks: green if it can connect there, red if not.
+     * On the ground it ends at the pole that a click would place.
+     */
+    private static void submitPreview(SubmitCustomGeometryEvent event, Minecraft mc, @Nullable BlockPos start, Vec3 cam) {
+        if (mc.hitResult == null) return;
+        if (start != null && WireItem.connectionPoint(mc.level, start) == null) start = null;
+        if (mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK && hit.getDirection() == Direction.UP
+                && WireItem.connectionPoint(mc.level, hit.getBlockPos()) == null && !WireItem.poles(mc.player).isEmpty()
+                && WireItem.poleSpot(mc.level, hit.getBlockPos()) instanceof BlockPos spot) {
+            int color = start == null || WireItem.inRange(start, spot) ? Theme.GOOD : Theme.BAD;
+            ClientEvents.submitOutline(event.getPoseStack(), event.getSubmitNodeCollector(), spot, POLE_BOX, cam, color, 2.0f);
+            if (start != null) submitWire(event, anchor(mc.level, start).subtract(cam), Vec3.atLowerCornerWithOffset(spot, 0.5, 3, 0.5).subtract(cam), color);
+            return;
+        }
+        if (start == null) return;
         BlockPos target = mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK
                 ? WireItem.connectionPoint(mc.level, hit.getBlockPos()) : null;
         if (start.equals(target)) return;

@@ -211,7 +211,7 @@ public class BuildGunItem extends Item {
         MultiblockTemplate template = MultiblockTemplates.ALL.get(idx);
         MachineTier tier = MachineTier.fromIndex(getTierIndex(stack));
 
-        Direction facing = player.getDirection().getOpposite();
+        Direction facing = PlacementRotation.facing(player);
         BlockPos controllerPos = template.controllerPosFor(ctx.getClickedPos().relative(ctx.getClickedFace()), facing);
 
         List<MultiblockTemplate.WorldEntry> entries = template.getWorldEntries(controllerPos, facing);
@@ -323,7 +323,8 @@ public class BuildGunItem extends Item {
 
         tooltipAdder.accept(Component.literal("Selected: ").append(describe(stack)).withStyle(ChatFormatting.GRAY));
         tooltipAdder.accept(Component.empty().append(keyHint("key.satisfactorycraft.build_menu", "Build menu  "))
-                .append(keyHint("key.satisfactorycraft.cycle_machine_tier", "Cycle tier")).withStyle(ChatFormatting.DARK_GRAY));
+                .append(keyHint("key.satisfactorycraft.cycle_machine_tier", "Cycle tier  "))
+                .append(keyHint("key.satisfactorycraft.rotate", "Rotate")).withStyle(ChatFormatting.DARK_GRAY));
         tooltipAdder.accept(keyHint("key.pickItem", COPY_HINT).withStyle(ChatFormatting.DARK_GRAY));
         tooltipAdder.accept(keyHint("key.satisfactorycraft.dismantle", "Hold to dismantle").withStyle(ChatFormatting.DARK_GRAY));
     }

@@ -13,6 +13,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.Container;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.ArrayList;
@@ -80,10 +81,35 @@ public final class ConveyorStops {
             for (Direction side : Direction.Plane.HORIZONTAL) stops.add(beside(pos, side, out));
             return stops;
         }
-        // anywhere else: the clicked space, in whichever direction suits the route
-        BlockPos space = state.canBeReplaced() ? pos : pos.relative(face);
+        // anywhere else: the clicked space, lined up with a port beside it or else in whichever direction suits the route
+        stops = besidePort(level, pos, face, out);
+        if (!stops.isEmpty()) return stops;
+        BlockPos space = space(level, pos, face);
         for (Direction facing : Direction.Plane.HORIZONTAL) stops.add(new Stop(space, facing));
         return stops;
+    }
+
+    /** For a click on open ground: how a belt there would connect to the machine, miner, splitter, merger or belt next to it. */
+    public static List<Stop> besidePort(Level level, BlockPos pos, Direction face, boolean out) {
+        if (!isOpenGround(level, pos)) return List.of();
+        BlockPos space = space(level, pos, face);
+        List<Stop> stops = new ArrayList<>();
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            BlockPos neighbor = space.relative(side);
+            if (isOpenGround(level, neighbor) || isStorage(level, neighbor)) continue;
+            for (Stop stop : of(level, neighbor, side.getOpposite(), out)) if (stop.pos().equals(space)) stops.add(stop);
+        }
+        return stops;
+    }
+
+    private static BlockPos space(Level level, BlockPos pos, Direction face) {
+        return level.getBlockState(pos).canBeReplaced() ? pos : pos.relative(face);
+    }
+
+    private static boolean isOpenGround(Level level, BlockPos pos) {
+        Block block = level.getBlockState(pos).getBlock();
+        return !(block instanceof MachineFrameBlock || block instanceof AbstractMultiblockControllerBlock || block instanceof MinerBlock
+                || block instanceof BeltJunctionBlock || block instanceof ConveyorBlock) && !isStorage(level, pos);
     }
 
     /** A chest or similar: it doesn't push items out by itself, so a belt leaving it has to import. */

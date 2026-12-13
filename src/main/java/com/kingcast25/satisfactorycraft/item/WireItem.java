@@ -7,17 +7,22 @@ import com.kingcast25.satisfactorycraft.block.entity.PowerPoleBlockEntity;
 import com.kingcast25.satisfactorycraft.block.multiblock.AbstractMultiblockControllerBlock;
 import com.kingcast25.satisfactorycraft.init.ModItems;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import org.jetbrains.annotations.Nullable;
 
@@ -25,6 +30,7 @@ import java.util.List;
 
 /**
  * Click two things to wire them together, or a wired pair to remove the wire. Sneak-click removes every wire.
+ * Clicking the ground places a Power Pole there and goes on wiring from it.
  * A wire uses up one item, which comes back when the wire is removed or an end of it is broken.
  * Anything with power can be wired, but one end must be a Power Pole, because the poles store the wires.
  */
@@ -96,6 +102,50 @@ public class WireItem extends Item {
         return InteractionResult.SUCCESS;
     }
 
+    /** Clicking the ground: put a pole there from the inventory, wire it to the start if there is one, and go on from it. */
+    @Override
+    public InteractionResult useOn(UseOnContext ctx) {
+        Level level = ctx.getLevel();
+        Player player = ctx.getPlayer();
+        if (player == null || ctx.getClickedFace() != Direction.UP) return InteractionResult.PASS;
+        if (level.isClientSide()) return InteractionResult.SUCCESS;
+
+        ItemStack wire = ctx.getItemInHand(), poles = poles(player);
+        BlockPos start = getStart(wire), spot = poleSpot(level, ctx.getClickedPos());
+        if (start != null && connectionPoint(level, start) == null) start = null;
+        String problem = poles.isEmpty() ? "You need a Power Pole to place one here"
+                : spot == null ? "Not enough room for a Power Pole"
+                : start != null && !inRange(start, spot) ? "Too far, 8 blocks at most"
+                : start != null && pole(level, start) instanceof PowerPoleBlockEntity pole && pole.isFull() ? FULL : null;
+        if (problem != null) {
+            player.sendOverlayMessage(Component.literal(problem));
+            return InteractionResult.FAIL;
+        }
+        BlockHitResult hit = new BlockHitResult(Vec3.atBottomCenterOf(spot), Direction.UP, spot, false);
+        if (!((BlockItem) poles.getItem()).place(new BlockPlaceContext(player, ctx.getHand(), poles, hit)).consumesAction()) return InteractionResult.FAIL;
+        Component done = start != null ? click(level, player, wire, spot) : Component.literal("Placed a Power Pole");
+        if (!wire.isEmpty()) setStart(wire, spot);
+        player.sendOverlayMessage(Component.empty().append(done).append(", click again to carry on from it"));
+        return InteractionResult.SUCCESS;
+    }
+
+    /** Where a pole would stand when the ground at {@code clicked} is used, or null if it doesn't fit. */
+    public static @Nullable BlockPos poleSpot(Level level, BlockPos clicked) {
+        BlockPos spot = level.getBlockState(clicked).canBeReplaced() ? clicked : clicked.above();
+        for (int i = 0; i < 3; i++) if (!level.getBlockState(spot.above(i)).canBeReplaced()) return null;
+        return spot;
+    }
+
+    /** The Power Poles the player carries. In creative there is always one. */
+    public static ItemStack poles(Player player) {
+        Item pole = ModItems.POWER_POLE.get();
+        if (player.hasInfiniteMaterials()) return new ItemStack(pole);
+        for (ItemStack stack : player.getInventory().getNonEquipmentItems()) if (stack.is(pole)) return stack;
+        return ItemStack.EMPTY;
+    }
+
+    private static final String FULL = "A Power Pole can hold " + PowerPoleBlockEntity.MAX_CONNECTIONS + " wires at most";
+
     private static Component removeAll(Level level, Player player, ItemStack stack, BlockPos point) {
         setStart(stack, null);
         int removed = disconnect(level, point);
@@ -134,7 +184,9 @@ public class WireItem extends Item {
             return Component.literal("Wire cancelled");
         }
         PowerPoleBlockEntity a = pole(level, start), b = pole(level, point);
-        if (a == null && b == null) return Component.literal("One end must be a Power Pole");
+        if (a == null && b == null) {
+            return Component.empty().append(name(level, start)).append(" can't power ").append(name(level, point)).append(" directly, wire it to a Power Pole");
+        }
 
         setStart(stack, null);
         Component names = Component.empty().append(name(level, start)).append(" and ").append(name(level, point));
@@ -144,7 +196,7 @@ public class WireItem extends Item {
             return Component.literal("Removed the wire between ").append(names);
         }
         if (a != null && a.isFull() || b != null && b.isFull()) {
-            return Component.literal("A Power Pole can hold " + PowerPoleBlockEntity.MAX_CONNECTIONS + " wires at most");
+            return Component.literal(FULL);
         }
         if (a != null) a.addConnection(point);
         if (b != null) b.addConnection(start);

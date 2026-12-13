@@ -2,6 +2,7 @@ package com.kingcast25.satisfactorycraft.block;
 
 import com.kingcast25.satisfactorycraft.block.entity.MinerBlockEntity;
 import com.kingcast25.satisfactorycraft.init.ModBlockEntities;
+import com.kingcast25.satisfactorycraft.item.PlacementRotation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionResult;
@@ -37,7 +38,7 @@ public class MinerBlock extends BaseEntityBlock {
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext ctx) {
-        return this.defaultBlockState().setValue(FACING, ctx.getHorizontalDirection().getOpposite());
+        return this.defaultBlockState().setValue(FACING, PlacementRotation.facing(ctx));
     }
 
     @Override

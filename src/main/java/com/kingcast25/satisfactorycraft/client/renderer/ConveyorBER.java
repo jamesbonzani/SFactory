@@ -99,20 +99,17 @@ public class ConveyorBER implements BlockEntityRenderer<ConveyorBlockEntity, Con
             float baseY = 0.32f;
 
             // Yaw angle: corner shapes interpolate between entry and exit direction.
-            // Ascending/descending: the XP tilt compounds with XP(90°) and flips the apparent
-            // facing, so add 180° to compensate.
+            // Negative, because toYRot turns clockwise seen from above and YP turns the other way.
             float yaw;
             if (shape == ConveyorShape.CORNER_LEFT || shape == ConveyorShape.CORNER_RIGHT) {
                 Direction entryDir = (shape == ConveyorShape.CORNER_LEFT)
                         ? facing.getCounterClockWise()
                         : facing.getClockWise();
-                float entryYaw = entryDir.toYRot();
-                float delta = Mth.wrapDegrees(facing.toYRot() - entryYaw);
+                float entryYaw = -entryDir.toYRot();
+                float delta = Mth.wrapDegrees(-facing.toYRot() - entryYaw);
                 yaw = entryYaw + delta * progress;
-            } else if (shape == ConveyorShape.ASCENDING || shape == ConveyorShape.DESCENDING) {
-                yaw = Mth.wrapDegrees(facing.toYRot() + 180f);
             } else {
-                yaw = facing.toYRot();
+                yaw = -facing.toYRot();
             }
 
             switch (shape) {
@@ -165,12 +162,12 @@ public class ConveyorBER implements BlockEntityRenderer<ConveyorBlockEntity, Con
             // Transform order (last mulPose = innermost = applied first to vertex):
             //   XP(90°)   → lay item flat
             //   XP(±45°)  → tilt along slope (ascending/descending only)
-            //   YP(yaw)   → rotate to face travel direction
+            //   YP(yaw)   → turn so that +z, the item's far end, points in the travel direction
             poseStack.rotateDegrees(Axis.YP, yaw);
             if (shape == ConveyorShape.ASCENDING) {
-                poseStack.rotateDegrees(Axis.XP, 45.0f);
+                poseStack.rotateDegrees(Axis.XP, -45.0f);
             } else if (shape == ConveyorShape.DESCENDING) {
-                poseStack.rotateDegrees(Axis.XP, -135.0f);
+                poseStack.rotateDegrees(Axis.XP, 45.0f);
             }
             poseStack.rotateDegrees(Axis.XP, 90.0f);
 

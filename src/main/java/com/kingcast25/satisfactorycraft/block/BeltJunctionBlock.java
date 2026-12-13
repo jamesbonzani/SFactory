@@ -1,5 +1,6 @@
 package com.kingcast25.satisfactorycraft.block;
 
+import com.kingcast25.satisfactorycraft.item.PlacementRotation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionResult;
@@ -40,6 +41,8 @@ public abstract class BeltJunctionBlock extends BaseEntityBlock {
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext ctx) {
+        Direction chosen = ctx.getPlayer() != null ? PlacementRotation.chosen(ctx.getPlayer()) : null;
+        if (chosen != null) return defaultBlockState().setValue(FACING, chosen);
         BlockState replaced = ctx.getLevel().getBlockState(ctx.getClickedPos());
         Direction preferred = replaced.getBlock() instanceof ConveyorBlock
                 ? replaced.getValue(ConveyorBlock.FACING) : ctx.getHorizontalDirection().getOpposite();

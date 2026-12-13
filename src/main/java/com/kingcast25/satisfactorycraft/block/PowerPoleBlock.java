@@ -51,8 +51,8 @@ public class PowerPoleBlock extends BaseEntityBlock {
 
     private static final VoxelShape SHAPE_PILLAR = box(6.5, 0, 6.5, 9.5, 16, 9.5);
     private static final VoxelShape SHAPE_TOP    = Shapes.or(
-            box(6.5, 0, 6.5, 9.5, 14, 9.5),
-            box(4,  14, 4,  12,  16, 12));
+            box(6.5, 0, 6.5, 9.5, 16, 9.5),
+            box(1, 8, 6, 15, 15, 10));
 
     // Prevents updateShape from cascading during playerWillDestroy cleanup
     private static final ThreadLocal<Boolean> IN_CLEANUP = ThreadLocal.withInitial(() -> false);

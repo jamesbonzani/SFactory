@@ -3,6 +3,7 @@ package com.kingcast25.satisfactorycraft.block;
 import com.kingcast25.satisfactorycraft.block.entity.ConveyorBlockEntity;
 import com.kingcast25.satisfactorycraft.init.ModBlockEntities;
 import com.kingcast25.satisfactorycraft.item.BeltJunctionItem;
+import com.kingcast25.satisfactorycraft.item.PlacementRotation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -39,6 +40,7 @@ public class ConveyorBlock extends BaseEntityBlock {
     public static final EnumProperty<Direction>      FACING    = BlockStateProperties.HORIZONTAL_FACING;
     public static final EnumProperty<ConveyorShape>  SHAPE     = EnumProperty.create("shape", ConveyorShape.class);
     public static final BooleanProperty              IMPORTING = BooleanProperty.create("importing");
+    public static final BooleanProperty              FEET      = BooleanProperty.create("feet");
 
     private final Function<BlockState, VoxelShape> outlines;
 
@@ -57,13 +59,14 @@ public class ConveyorBlock extends BaseEntityBlock {
         this.registerDefaultState(this.stateDefinition.any()
                 .setValue(FACING, Direction.NORTH)
                 .setValue(SHAPE, ConveyorShape.STRAIGHT)
-                .setValue(IMPORTING, false));
+                .setValue(IMPORTING, false)
+                .setValue(FEET, false));
         this.outlines = getShapeForEachState(ConveyorBlock::outline);
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, SHAPE, IMPORTING);
+        builder.add(FACING, SHAPE, IMPORTING, FEET);
     }
 
     @Override
@@ -81,15 +84,15 @@ public class ConveyorBlock extends BaseEntityBlock {
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext ctx) {
-        Direction facing = ctx.getHorizontalDirection().getOpposite();
+        Direction facing = PlacementRotation.facing(ctx);
         // placed against a splitter or merger: follow the direction of the side that was clicked
         Direction side = ctx.getClickedFace();
         BlockState behind = ctx.getLevel().getBlockState(ctx.getClickedPos().relative(side.getOpposite()));
-        if (side.getAxis().isHorizontal() && behind.getBlock() instanceof BeltJunctionBlock junction) {
+        boolean chosen = ctx.getPlayer() != null && PlacementRotation.chosen(ctx.getPlayer()) != null;
+        if (!chosen && side.getAxis().isHorizontal() && behind.getBlock() instanceof BeltJunctionBlock junction) {
             facing = junction.isOutput(behind.getValue(BeltJunctionBlock.FACING), side) ? side : side.getOpposite();
         }
-        ConveyorShape shape = determineShape(ctx.getLevel(), ctx.getClickedPos(), facing);
-        return this.defaultBlockState().setValue(FACING, facing).setValue(SHAPE, shape);
+        return fitted(ctx.getLevel(), ctx.getClickedPos(), this.defaultBlockState().setValue(FACING, facing));
     }
 
     /** A splitter or merger can be placed right into a flat belt. Sneak to place it beside the belt instead. */
@@ -127,10 +130,8 @@ public class ConveyorBlock extends BaseEntityBlock {
         for (BlockPos diag : new BlockPos[]{behindAbove, behindBelow, forwardBelow}) {
             BlockState diagState = level.getBlockState(diag);
             if (diagState.getBlock() instanceof ConveyorBlock) {
-                ConveyorShape newShape = determineShape(level, diag, diagState.getValue(FACING));
-                if (newShape != diagState.getValue(SHAPE)) {
-                    level.setBlockAndUpdate(diag, diagState.setValue(SHAPE, newShape));
-                }
+                BlockState fitted = fitted(level, diag, diagState);
+                if (fitted != diagState) level.setBlockAndUpdate(diag, fitted);
             }
         }
     }
@@ -140,12 +141,20 @@ public class ConveyorBlock extends BaseEntityBlock {
                                   BlockPos pos, Direction direction, BlockPos neighborPos,
                                   BlockState neighborState, RandomSource random) {
         BlockState updated = super.updateShape(state, level, scheduledTickAccess, pos, direction, neighborPos, neighborState, random);
-        return updated.setValue(SHAPE, determineShape(level, pos, updated.getValue(FACING)));
+        return fitted(level, pos, updated);
     }
 
     // -------------------------------------------------------------------------
     // Shape auto-detection
     // -------------------------------------------------------------------------
+
+    /** This belt with the shape that suits its neighbours, and feet if it is a slope with ground right under it. */
+    public static BlockState fitted(LevelReader level, BlockPos pos, BlockState belt) {
+        ConveyorShape shape = determineShape(level, pos, belt.getValue(FACING));
+        boolean slope = shape == ConveyorShape.ASCENDING || shape == ConveyorShape.DESCENDING;
+        return belt.setValue(SHAPE, shape).setValue(FEET,
+                slope && level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP));
+    }
 
     public static ConveyorShape determineShape(LevelReader level, BlockPos pos, Direction facing) {
         // --- Corner detection (priority over slope) ---

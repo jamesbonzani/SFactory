@@ -25,6 +25,12 @@ public class SolarPanelBlockEntity extends BlockEntity {
         super(ModBlockEntities.SOLAR_PANEL.get(), pos, state);
     }
 
+    public static boolean hasSun(Level level, BlockPos pos) {
+        return level.canSeeSky(pos.above())
+                && level.isBrightOutside()
+                && level.getBrightness(LightLayer.SKY, pos.above()) >= 15;
+    }
+
     // -------------------------------------------------------------------------
     // Server tick
     // -------------------------------------------------------------------------
@@ -34,10 +40,7 @@ public class SolarPanelBlockEntity extends BlockEntity {
 
         // Generate only when sky is visible, it's bright outside, and sky brightness is full
         if (be.energyCap.getAmountAsInt() < MAX_ENERGY) {
-            boolean canGenerate = level.canSeeSky(pos.above())
-                    && level.isBrightOutside()
-                    && level.getBrightness(LightLayer.SKY, pos.above()) >= 15;
-            if (canGenerate) {
+            if (hasSun(level, pos)) {
                 be.energyCap.set(Math.min(be.energyCap.getAmountAsInt() + FE_PER_TICK, MAX_ENERGY));
                 changed = true;
             }

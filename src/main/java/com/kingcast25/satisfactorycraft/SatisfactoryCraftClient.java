@@ -4,6 +4,7 @@ import com.kingcast25.satisfactorycraft.block.multiblock.AbstractMultiblockContr
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.level.Level;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import com.kingcast25.satisfactorycraft.block.MachineTier;
 import com.kingcast25.satisfactorycraft.block.entity.MachineFrameBlockEntity;
 import com.kingcast25.satisfactorycraft.block.entity.multiblock.AbstractMultiblockControllerBE;
@@ -14,8 +15,10 @@ import com.kingcast25.satisfactorycraft.init.ModBlockEntities;
 import com.kingcast25.satisfactorycraft.init.ModMenuTypes;
 import com.kingcast25.satisfactorycraft.item.BuildGunItem;
 import com.kingcast25.satisfactorycraft.item.ConveyorPlannerItem;
+import com.kingcast25.satisfactorycraft.item.PlacementRotation;
 import com.kingcast25.satisfactorycraft.network.CopyMachinePayload;
 import com.kingcast25.satisfactorycraft.network.DismantlePayload;
+import com.kingcast25.satisfactorycraft.network.RotatePlacementPayload;
 import com.kingcast25.satisfactorycraft.network.SelectMachinePayload;
 import com.kingcast25.satisfactorycraft.network.CyclePlannerTierPayload;
 import com.kingcast25.satisfactorycraft.network.TogglePlannerModePayload;
@@ -32,7 +35,12 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -50,8 +58,11 @@ import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.common.NeoForge;
 
+import org.jetbrains.annotations.Nullable;
+
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 
 @Mod(value = SatisfactoryCraft.MODID, dist = Dist.CLIENT)
 @EventBusSubscriber(modid = SatisfactoryCraft.MODID, value = Dist.CLIENT)
@@ -66,7 +77,7 @@ public class SatisfactoryCraftClient {
             InputConstants.KEY_N,
             SATISFACTORYCRAFT_CATEGORY);
 
-    public static final KeyMapping CYCLE_MACHINE_TIER_KEY = new KeyMapping(
+    public static final KeyMapping CYCLE_TIER_KEY = new KeyMapping(
             "key.satisfactorycraft.cycle_machine_tier",
             InputConstants.Type.KEYBOARD,
             InputConstants.KEY_B,
@@ -78,8 +89,8 @@ public class SatisfactoryCraftClient {
             InputConstants.KEY_X,
             SATISFACTORYCRAFT_CATEGORY);
 
-    public static final KeyMapping CYCLE_PLANNER_TIER_KEY = new KeyMapping(
-            "key.satisfactorycraft.cycle_planner_tier",
+    public static final KeyMapping ROTATE_KEY = new KeyMapping(
+            "key.satisfactorycraft.rotate",
             InputConstants.Type.KEYBOARD,
             InputConstants.KEY_R,
             SATISFACTORYCRAFT_CATEGORY);
@@ -116,25 +127,49 @@ public class SatisfactoryCraftClient {
             if (BUILD_MENU_KEY.consumeClick()) {
                 mc.gui.setScreen(new BuildGunScreen(gun));
             }
-            if (CYCLE_MACHINE_TIER_KEY.consumeClick()) {
+            if (CYCLE_TIER_KEY.consumeClick()) {
                 ClientPacketDistributor.sendToServer(new SelectMachinePayload(BuildGunItem.getTemplateIndex(gun),
                         (BuildGunItem.getTierIndex(gun) + 1) % MachineTier.values().length, BuildGunItem.takesWholeLines(gun)));
             }
         }
 
         tickDismantling(mc, gun);
+        tickRotation(mc, main);
 
         // Conveyor Planner keybinds
         boolean holdingPlanner = main.getItem() instanceof ConveyorPlannerItem
                               || off.getItem()  instanceof ConveyorPlannerItem;
         if (holdingPlanner) {
-            if (CYCLE_PLANNER_TIER_KEY.consumeClick()) {
+            if (CYCLE_TIER_KEY.consumeClick()) {
                 ClientPacketDistributor.sendToServer(new CyclePlannerTierPayload());
             }
             if (TOGGLE_PLANNER_MODE_KEY.consumeClick()) {
                 ClientPacketDistributor.sendToServer(new TogglePlannerModePayload());
             }
         }
+    }
+
+    private static Item lastHeld;
+
+    private static void tickRotation(Minecraft mc, ItemStack held) {
+        if (held.getItem() != lastHeld) {
+            lastHeld = held.getItem();
+            if (PlacementRotation.chosen(mc.player) != null) rotateTo(mc, null);
+        }
+        if (PlacementRotation.applies(held) && ROTATE_KEY.consumeClick()) {
+            Direction now = PlacementRotation.facing(mc.player);
+            // a splitter or merger may have turned itself to fit the belts around it, so go on from there
+            if (held.getItem() instanceof BlockItem item && mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK) {
+                now = item.getBlock().getStateForPlacement(new BlockPlaceContext(mc.player, InteractionHand.MAIN_HAND, held, hit))
+                        .getValue(BlockStateProperties.HORIZONTAL_FACING);
+            }
+            rotateTo(mc, now.getClockWise());
+        }
+    }
+
+    private static void rotateTo(Minecraft mc, @Nullable Direction facing) {
+        PlacementRotation.choose(mc.player, facing); // the preview shouldn't wait for the server
+        ClientPacketDistributor.sendToServer(new RotatePlacementPayload(Optional.ofNullable(facing)));
     }
 
     /** What the dismantle key is being held on, and for how many ticks. */
@@ -191,9 +226,9 @@ public class SatisfactoryCraftClient {
     static void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
         event.registerCategory(SATISFACTORYCRAFT_CATEGORY);
         event.register(BUILD_MENU_KEY);
-        event.register(CYCLE_MACHINE_TIER_KEY);
+        event.register(CYCLE_TIER_KEY);
         event.register(DISMANTLE_KEY);
-        event.register(CYCLE_PLANNER_TIER_KEY);
+        event.register(ROTATE_KEY);
         event.register(TOGGLE_PLANNER_MODE_KEY);
     }
 }

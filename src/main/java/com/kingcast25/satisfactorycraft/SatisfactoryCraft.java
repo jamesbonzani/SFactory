@@ -9,6 +9,8 @@ import com.kingcast25.satisfactorycraft.network.DismantlePayload;
 import com.kingcast25.satisfactorycraft.network.SelectRecipePayload;
 import com.kingcast25.satisfactorycraft.network.SelectMachinePayload;
 import com.kingcast25.satisfactorycraft.network.CyclePlannerTierPayload;
+import com.kingcast25.satisfactorycraft.item.PlacementRotation;
+import com.kingcast25.satisfactorycraft.network.RotatePlacementPayload;
 import com.kingcast25.satisfactorycraft.network.TogglePlannerModePayload;
 import com.mojang.logging.LogUtils;
 import net.minecraft.core.registries.Registries;
@@ -148,6 +150,7 @@ public class SatisfactoryCraft {
         ModRecipeSerializers.RECIPE_SERIALIZERS.register(modEventBus);
         ModRecipeBookCategories.CATEGORIES.register(modEventBus);
         CREATIVE_MODE_TABS.register(modEventBus);
+        PlacementRotation.ATTACHMENTS.register(modEventBus);
         ModGameTests.register(modEventBus);
         modEventBus.addListener(SatisfactoryCraft::onRegisterPayloads);
         modEventBus.addListener(SatisfactoryCraft::onRegisterCapabilities);
@@ -196,6 +199,10 @@ public class SatisfactoryCraft {
                 CyclePlannerTierPayload.TYPE,
                 CyclePlannerTierPayload.CODEC,
                 CyclePlannerTierPayload::handle);
+        registrar.playToServer(
+                RotatePlacementPayload.TYPE,
+                RotatePlacementPayload.CODEC,
+                RotatePlacementPayload::handle);
         registrar.playToServer(
                 TogglePlannerModePayload.TYPE,
                 TogglePlannerModePayload.CODEC,

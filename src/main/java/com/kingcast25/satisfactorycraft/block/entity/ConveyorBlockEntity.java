@@ -84,10 +84,8 @@ public class ConveyorBlockEntity extends BlockEntity implements WorldlyContainer
         for (BlockPos diag : new BlockPos[]{behindAbove, behindBelow, forwardBelow}) {
             BlockState diagState = level.getBlockState(diag);
             if (diagState.getBlock() instanceof ConveyorBlock) {
-                ConveyorShape newShape = ConveyorBlock.determineShape(level, diag, diagState.getValue(ConveyorBlock.FACING));
-                if (newShape != diagState.getValue(ConveyorBlock.SHAPE)) {
-                    level.setBlockAndUpdate(diag, diagState.setValue(ConveyorBlock.SHAPE, newShape));
-                }
+                BlockState fitted = ConveyorBlock.fitted(level, diag, diagState);
+                if (fitted != diagState) level.setBlockAndUpdate(diag, fitted);
             }
         }
     }

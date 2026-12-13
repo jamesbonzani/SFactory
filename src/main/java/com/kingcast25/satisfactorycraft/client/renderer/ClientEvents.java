@@ -2,13 +2,14 @@ package com.kingcast25.satisfactorycraft.client.renderer;
 
 import com.kingcast25.satisfactorycraft.SatisfactoryCraftClient;
 import com.kingcast25.satisfactorycraft.block.BeltJunctionBlock;
+import com.kingcast25.satisfactorycraft.block.ConveyorBlock;
 import com.kingcast25.satisfactorycraft.block.MultiblockTemplate;
 import com.kingcast25.satisfactorycraft.block.MultiblockTemplates;
 import com.kingcast25.satisfactorycraft.block.PowerPoleBlock;
 import com.kingcast25.satisfactorycraft.block.multiblock.AbstractMultiblockControllerBlock;
-import com.kingcast25.satisfactorycraft.item.BeltJunctionItem;
 import com.kingcast25.satisfactorycraft.item.BuildGunItem;
 import com.kingcast25.satisfactorycraft.item.ConveyorPlannerItem;
+import com.kingcast25.satisfactorycraft.item.PlacementRotation;
 import com.kingcast25.satisfactorycraft.routing.ConveyorRoute;
 import com.kingcast25.satisfactorycraft.routing.ConveyorRouter;
 import com.kingcast25.satisfactorycraft.routing.ConveyorStops;
@@ -22,10 +23,12 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -64,7 +67,7 @@ public class ClientEvents {
                 && player.pick(20.0, 0.0f, false) instanceof BlockHitResult hit
                 && hit.getType() == HitResult.Type.BLOCK) {
             MultiblockTemplate template = MultiblockTemplates.ALL.get(BuildGunItem.getTemplateIndex(held));
-            Direction facing = player.getDirection().getOpposite();
+            Direction facing = PlacementRotation.facing(player);
             BlockPos controllerPos = template.controllerPosFor(hit.getBlockPos().relative(hit.getDirection()), facing);
 
             boolean fits = true;
@@ -92,16 +95,22 @@ public class ClientEvents {
                     camPos, fits ? 0xFFFFFFFF : 0xFFFF0000, 2.0f);
         }
 
-        // Splitter and Merger: where they would go, and which way each side's belt would run
-        if (held.getItem() instanceof BeltJunctionItem item && item.getBlock() instanceof BeltJunctionBlock junction
+        // Splitter, Merger, Miner and single belts: where they would go, and which way their belts would run
+        if (held.getItem() instanceof BlockItem item && PlacementRotation.applies(held)
                 && Minecraft.getInstance().hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK) {
             BlockPlaceContext ctx = new BlockPlaceContext(player, InteractionHand.MAIN_HAND, held, hit);
             BlockPos pos = ctx.getClickedPos();
-            submitOutline(pose, collector, pos, Shapes.block(), camPos, ctx.canPlace() ? 0xFFFFFFFF : 0xFFFF0000, 2.0f);
+            boolean belt = item.getBlock() instanceof ConveyorBlock;
+            if (!belt || !ctx.canPlace()) submitOutline(pose, collector, pos, Shapes.block(), camPos, ctx.canPlace() ? 0xFFFFFFFF : 0xFFFF0000, 2.0f);
             if (ctx.canPlace()) {
-                Direction facing = junction.getStateForPlacement(ctx).getValue(BeltJunctionBlock.FACING);
+                Direction facing = item.getBlock().getStateForPlacement(ctx).getValue(BlockStateProperties.HORIZONTAL_FACING);
+                if (belt) submitBelt(pose, collector, pos, facing, camPos, 0xFFFFFFFF);
                 for (Direction side : Direction.Plane.HORIZONTAL) {
-                    submitBeltHint(pose, collector, pos, BlockPos.ZERO.relative(side), junction.isOutput(facing, side), camPos);
+                    if (item.getBlock() instanceof BeltJunctionBlock junction) {
+                        submitBeltHint(pose, collector, pos, BlockPos.ZERO.relative(side), junction.isOutput(facing, side), camPos);
+                    } else if (!belt && side == facing) {
+                        submitBeltHint(pose, collector, pos, BlockPos.ZERO.relative(side), true, camPos);
+                    }
                 }
             }
         }
@@ -120,7 +129,9 @@ public class ClientEvents {
                     }
                 }
             } else {
-                boolean out = !ConveyorStops.of(player.level(), hit.getBlockPos(), hit.getDirection(), true).isEmpty();
+                boolean out = !ConveyorStops.of(player.level(), hit.getBlockPos(), hit.getDirection(), true).isEmpty()
+                        && (ConveyorStops.besidePort(player.level(), hit.getBlockPos(), hit.getDirection(), false).isEmpty()
+                        || !ConveyorStops.besidePort(player.level(), hit.getBlockPos(), hit.getDirection(), true).isEmpty());
                 List<ConveyorRouter.Stop> stops = ConveyorStops.of(player.level(), hit.getBlockPos(), hit.getDirection(), out);
                 boolean anyDirection = stops.size() > 1 && stops.getFirst().pos().equals(stops.getLast().pos());
                 for (ConveyorRouter.Stop stop : anyDirection ? stops.subList(0, 1) : stops) {

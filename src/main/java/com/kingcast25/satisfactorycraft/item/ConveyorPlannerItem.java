@@ -113,12 +113,18 @@ public class ConveyorPlannerItem extends Item {
         BlockPos start = BlockPos.of(tag.getLongOr(TAG_START, 0));
         Direction startFace = Direction.from3DDataValue(tag.getIntOr(TAG_START_FACE, 1));
         List<Stop> starts = ConveyorStops.of(level, start, startFace, true), goals = ConveyorStops.of(level, pos, face, false);
-        if (starts.isEmpty() || goals.isEmpty()) {
+        int ports = connects(level, start, startFace, true) + connects(level, pos, face, false);
+        int portsReversed = connects(level, start, startFace, false) + connects(level, pos, face, true);
+        if (starts.isEmpty() || goals.isEmpty() || ports < portsReversed) {
             // clicked the other way round, e.g. a machine's input first
             starts = ConveyorStops.of(level, pos, face, true);
             goals = ConveyorStops.of(level, start, startFace, false);
         }
         return ConveyorRouter.route(level, starts, goals, getMode(stack));
+    }
+
+    private static int connects(Level level, BlockPos pos, Direction face, boolean out) {
+        return ConveyorStops.besidePort(level, pos, face, out).isEmpty() ? 0 : 1;
     }
 
     /** Whether the player carries enough belts of the planner's tier. */
@@ -217,10 +223,9 @@ public class ConveyorPlannerItem extends Item {
             BlockPos bPos = route.positions().get(i);
             Direction bFacing = route.facings().get(i);
             boolean fromStorage = i == 0 && ConveyorStops.isStorage(level, bPos.relative(bFacing.getOpposite()));
-            level.setBlockAndUpdate(bPos, beltBlock.defaultBlockState()
+            level.setBlockAndUpdate(bPos, ConveyorBlock.fitted(level, bPos, beltBlock.defaultBlockState()
                     .setValue(ConveyorBlock.FACING, bFacing)
-                    .setValue(ConveyorBlock.SHAPE, ConveyorBlock.determineShape(level, bPos, bFacing))
-                    .setValue(ConveyorBlock.IMPORTING, fromStorage));
+                    .setValue(ConveyorBlock.IMPORTING, fromStorage)));
         }
 
         clearStart(stack);
@@ -242,7 +247,7 @@ public class ConveyorPlannerItem extends Item {
         if (hasStart(stack)) {
             tooltipAdder.accept(Component.literal("Start set, sneak-click to clear it").withStyle(ChatFormatting.AQUA));
         }
-        tooltipAdder.accept(Component.empty().append(BuildGunItem.keyHint("key.satisfactorycraft.cycle_planner_tier", "Cycle tier  "))
+        tooltipAdder.accept(Component.empty().append(BuildGunItem.keyHint("key.satisfactorycraft.cycle_machine_tier", "Cycle tier  "))
                 .append(BuildGunItem.keyHint("key.satisfactorycraft.toggle_planner_mode", "Change route mode")).withStyle(ChatFormatting.DARK_GRAY));
     }
 

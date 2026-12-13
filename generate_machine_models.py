@@ -1,4 +1,4 @@
-"""Generates the machine, splitter, merger and conveyor models, and their textures and machine blockstates.
+"""Generates the machine, splitter, merger, conveyor and power pole models, with their textures and blockstates.
 
 Run from the repo root: python generate_machine_models.py   (needs Pillow)
 
@@ -408,10 +408,13 @@ def ramp(angle):
     half = 8 * math.sqrt(2)
     tilt = {'origin': [8, 12, 8], 'axis': 'x', 'angle': angle}
     z0, z1 = round(8 - half, 3), round(8 + half, 3)
-    leg = 3 if angle > 0 else 11  # under the high end
     return [belt_box(5, 9, z0, 11, 12, z1, z=(0, 16), rotation=tilt),
-            belt_box(4, 9, z0, 5, 13, z1, z=(0, 16), rotation=tilt), belt_box(11, 9, z0, 12, 13, z1, z=(0, 16), rotation=tilt),
-            box(5, 0, leg, 7, 13, leg + 2, 'pipe', up=None), box(9, 0, leg, 11, 13, leg + 2, 'pipe', up=None)]
+            belt_box(4, 9, z0, 5, 13, z1, z=(0, 16), rotation=tilt), belt_box(11, 9, z0, 12, 13, z1, z=(0, 16), rotation=tilt)]
+
+
+def feet(z):
+    """Legs under the high end of a ramp, only shown when there is ground to stand on."""
+    return [box(5, 0, z, 7, 13, z + 2, 'pipe', up=None), box(9, 0, z, 11, 13, z + 2, 'pipe', up=None)]
 
 
 def conveyor(tier):
@@ -426,12 +429,50 @@ def conveyor(tier):
                           belt_box(11, 0, 4, 16, 5, 5), belt_box(11, 0, 0, 12, 5, 4)],
         '_ascending': ramp(45),
         '_descending': ramp(-45),
+        '_ascending_feet': feet(3),
+        '_descending_feet': feet(11),
     }
+    parts = []
     for shape, elements in shapes.items():
         corner = shape if 'corner' in shape else ''
         write(f'models/block/conveyor_{tier}{shape}.json', {'parent': 'minecraft:block/block', 'textures': {
             'top': f'{NS}block/conveyor_{tier}{corner}_top', 'metal': f'{NS}block/machine_metal',
             'pipe': f'{NS}block/machine_pipe', 'particle': '#metal'}, 'elements': elements})
+        for facing, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270)):
+            when = {'facing': facing, 'shape': shape.removesuffix('_feet')[1:] or 'straight|slope_receive'}
+            if shape.endswith('_feet'):
+                when['feet'] = 'true'
+            parts.append({'when': when, 'apply': {'model': f'{NS}block/conveyor_{tier}{shape}'} | ({'y': y} if y else {})})
+    write(f'blockstates/conveyor_{tier}.json', {'multipart': parts})
+
+
+def power_pole():
+    """Three blocks high. Wires end at the top centre, like on the machines' power ports."""
+    parts = {
+        'bottom': [box(3, 0, 3, 13, 2, 13, 'metal'), box(5, 2, 5, 11, 5, 11, 'paint'), box(6.5, 5, 6.5, 9.5, 16, 9.5, 'pipe', down=None, up=None)],
+        'middle': [box(6.5, 0, 6.5, 9.5, 16, 9.5, 'pipe', down=None, up=None),
+                   box(5, 2, 4, 11, 11, 9, 'metal'), box(6, 3, 3, 10, 6, 4, 'power')],
+        'top': [box(6.5, 0, 6.5, 9.5, 11, 9.5, 'pipe', down=None, up=None), box(6, 4, 6, 10, 6, 10, 'paint'),
+                box(1, 8, 7, 15, 10, 9, 'metal'), box(6, 10, 6, 10, 12, 10, 'metal'),
+                box(5.5, 12, 5.5, 10.5, 13, 10.5, 'ceramic'), box(6.5, 13, 6.5, 9.5, 14, 9.5, 'ceramic'),
+                box(6, 14, 6, 10, 15, 10, 'ceramic'), box(7, 15, 7, 9, 16, 9, 'metal')]
+               + [b for x in (1, 12) for b in (box(x, 10, 6.5, x + 3, 11, 9.5, 'ceramic'), box(x + 0.5, 11, 7, x + 2.5, 12, 9, 'ceramic'),
+                                               box(x, 12, 6.5, x + 3, 13, 9.5, 'ceramic'))],
+    }
+    tex = {k: f'{NS}block/machine_{k}' for k in ('metal', 'pipe', 'ceramic', 'power')}
+    tex |= {'paint': f'{NS}block/machine_paint_basic', 'particle': '#metal'}
+    whole = []
+    for part, lift in (('bottom', -16), ('middle', 0), ('top', 16)):
+        write(f'models/block/power_pole_{part}.json', {'parent': 'minecraft:block/block', 'textures': tex, 'elements': parts[part]})
+        for e in parts[part]:
+            (x0, y0, z0), (x1, y1, z1) = e['from'], e['to']
+            whole.append(e | {'from': [x0, y0 + lift, z0], 'to': [x1, y1 + lift, z1]})
+    write('models/block/power_pole.json', {'parent': 'minecraft:block/block', 'textures': tex, 'display': {
+        'gui': {'rotation': [30, 225, 0], 'scale': [0.36, 0.36, 0.36]},
+        'fixed': {'scale': [0.35, 0.35, 0.35]},
+        'ground': {'translation': [0, 3, 0], 'scale': [0.2, 0.2, 0.2]},
+        'thirdperson_righthand': {'rotation': [75, 45, 0], 'translation': [0, 2.5, 0], 'scale': [0.25, 0.25, 0.25]},
+        'firstperson_righthand': {'rotation': [0, 45, 0], 'scale': [0.3, 0.3, 0.3]}}, 'elements': whole})
 
 
 if __name__ == '__main__':
@@ -443,3 +484,4 @@ if __name__ == '__main__':
     junction('merger', MERGER_OUT)
     for belt in BELTS:
         conveyor(belt)
+    power_pole()
