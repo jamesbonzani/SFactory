@@ -1,5 +1,7 @@
 package com.kingcast25.sfactory.screen;
 
+import net.minecraft.client.renderer.Rect2i;
+import java.util.List;
 import com.kingcast25.sfactory.block.entity.Clock;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -38,6 +40,11 @@ public abstract class ThemedContainerScreen<M extends AbstractContainerMenu> ext
             }));
             button.setTooltip(Tooltip.create(Component.literal("10%, or 1% with Shift")));
         }
+    }
+
+    /** What is drawn outside the panel, so that JEI stays clear of it. */
+    public List<Rect2i> besidePanel() {
+        return menu instanceof ClockedMenu clocked && clocked.hasClock() ? List.of(new Rect2i(leftPos + CLOCK_X, topPos, CLOCK_WIDTH, CLOCK_HEIGHT)) : List.of();
     }
 
     /** The speed of a machine, the power that takes, and its Power Shards. */

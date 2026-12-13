@@ -15,7 +15,7 @@ import org.jetbrains.annotations.Nullable;
 /** Menu of a machine whose speed can be set, in a small panel to the left that {@link ThemedContainerScreen} draws. */
 public abstract class ClockedMenu extends AbstractContainerMenu {
 
-    public static final int SHARD_X = -32, SHARD_Y = 84;
+    public static final int SHARD_X = -38, SHARD_Y = 84;
 
     private @Nullable Clock clock;
     private int shardSlot = -1;

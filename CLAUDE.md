@@ -160,7 +160,7 @@ An ingredient that takes more than one is written `{"ingredient": "minecraft:iro
 ```json
 { "type": "sfactory:miner", "block": "sfactory:iron_resource_node", "result": {"id": "minecraft:raw_iron", "count": 1}, "duration": 20 }
 ```
-Iron, copper, limestone and coal nodes lie on the surface; aurite, quartz, bauxite and sulfur nodes on flat cave floors (and very rarely on the surface, `surface_*_resource_node.json`). Oil nodes lie in pools of crude oil in the biomes of `#sfactory:has_oil` and badlands, and in mud on the sea floor (water would replace the oil); they have no miner recipe and need an Oil Extractor. Umbrite doesn't generate yet. `NodeScannerItem` finds nodes. Rarity is set per resource: `rarity_filter` `chance` (1 in N chunks) in `worldgen/placed_feature/*_resource_node.json`, also replaceable by datapacks.
+Iron, copper, limestone and coal nodes lie on the surface; aurite, quartz, bauxite and sulfur nodes on flat cave floors (and very rarely on the surface, `surface_*_resource_node.json`). Oil nodes lie in pools of crude oil in the biomes of `#sfactory:has_oil` and badlands, and in mud on the sea floor (water would replace the oil); they have no miner recipe and need an Oil Extractor. Umbrite has rare ore deep underground, but no nodes yet. `NodeScannerItem` finds nodes. Rarity is set per resource: `rarity_filter` `chance` (1 in N chunks) in `worldgen/placed_feature/*_resource_node.json`, also replaceable by datapacks.
 
 ### Conveyor System
 - `ConveyorBlock`: FACING + SHAPE (STRAIGHT/CORNER_LEFT/CORNER_RIGHT/ASCENDING/DESCENDING) — shape auto-detected on placement and neighbor update
@@ -183,6 +183,20 @@ Iron, copper, limestone and coal nodes lie on the surface; aurite, quartz, bauxi
 - `OilExtractorBlockEntity` extends the Water Extractor's `FluidExtractorBlockEntity`; with the Fuel Generator they share `FluidExtractorMenu` and its screen
 - `RefineryBlockEntity`: `tank(output)` gives the tanks, which `MachineFrameBlockEntity` offers at the FLUID_IN and FLUID_OUT ports. `Config.BYPRODUCTS_BLOCK` says if a full byproduct stops it
 - Fuel Generator: what burns and how fast is the fluid data map `data_maps/fluid/generator_fuel.json` (buckets per minute, tags allowed)
+
+- `PipeInlet`: lets other mods push fluid into a pipe; it goes straight on to the tanks of the line (`PipeNetwork.push()`), because pipes hold nothing
+- `PackagerBlockEntity`: fills or empties any item that holds one bucket, depending on what comes in. `CanisterItem` keeps its fluid in `ModDataComponents.FLUID`
+- `FluidRendering.fluidColor()`: one colour per fluid, from its texture and tint, also for fluids of other mods
+- `JetpackItem.tick()` runs on both sides; fuel and how long it lasts come from the `generator_fuel` data map
+
+### Clock (overclocking)
+`Clock` holds the speed and Power Shards of a machine, miner, extractor or Packager: implement `Clock.Owner`, use `ticks()` and `power()`, and save, load and drop it. A menu that extends `ClockedMenu` and calls `addClock()` last gets the panel on the left. Shards come from umbrite ore.
+
+### Build Gun tiers
+`MachineTier` names the advancement that unlocks it. `BuildGunItem.isUnlocked()` checks on the server, `SFactoryClient.isUnlocked()` on the client. Aluminum names one that doesn't exist yet.
+
+### Other mods
+`compat/JeiCompat` (recipes; a new machine needs a line in `registerCategories`) and `compat/JadeCompat` (status) are only loaded by those mods; don't use them elsewhere. `Config` scales flow, lift and power. Our items are in the `c:` tags.
 
 ### Mk. Upgrades
 `MarkUpgrade`: clicking a belt, miner, pipe or pump with a higher Mk. swaps it in place, keeps direction and contents, and returns the old block. A new Mk. must be added to `families()`, and has to share its block entity and properties with the others.

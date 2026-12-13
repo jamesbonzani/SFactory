@@ -14,7 +14,7 @@ public class RefineryScreen extends MachineScreen<RefineryMenu> {
     public RefineryScreen(RefineryMenu menu, Inventory playerInv, Component title) { super(menu, playerInv, title); }
 
     @Override
-    protected int arrowX() { return 66; } // makes room for the second tank
+    public int arrowX() { return 66; } // makes room for the second tank
 
     @Override
     protected void drawMachine(GuiGraphicsExtractor g, int mouseX, int mouseY) {

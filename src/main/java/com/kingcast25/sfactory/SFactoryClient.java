@@ -1,5 +1,8 @@
 package com.kingcast25.sfactory;
 
+import net.neoforged.neoforge.client.event.RecipesReceivedEvent;
+import net.neoforged.bus.api.EventPriority;
+import net.minecraft.world.item.crafting.RecipeMap;
 import com.kingcast25.sfactory.screen.PackagerScreen;
 import com.kingcast25.sfactory.block.MultiblockTemplates;
 import net.minecraft.client.multiplayer.ClientAdvancements;
@@ -120,9 +123,13 @@ public class SFactoryClient {
             InputConstants.KEY_M,
             SFACTORY_CATEGORY);
 
+    /** The machines' recipes, as the server sent them for JEI. */
+    public static RecipeMap recipes = RecipeMap.EMPTY;
+
     public SFactoryClient(ModContainer container) {
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         NeoForge.EVENT_BUS.addListener(SFactoryClient::onClientTick);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, (RecipesReceivedEvent event) -> recipes = event.getRecipeMap()); // before JEI looks at them
         NeoForge.EVENT_BUS.addListener(ClientEvents::onSubmitGeometry);
         NeoForge.EVENT_BUS.addListener(WireRenderer::onSubmitGeometry);
     }

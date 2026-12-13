@@ -1,0 +1,105 @@
+package com.kingcast25.sfactory.compat;
+
+import com.kingcast25.sfactory.SFactory;
+import com.kingcast25.sfactory.block.AbstractPipeBlock;
+import com.kingcast25.sfactory.block.MachineFrameBlock;
+import com.kingcast25.sfactory.block.MinerBlock;
+import com.kingcast25.sfactory.block.entity.Clock;
+import com.kingcast25.sfactory.block.entity.MachineFrameBlockEntity;
+import com.kingcast25.sfactory.block.entity.MinerBlockEntity;
+import com.kingcast25.sfactory.block.entity.PipeBlockEntity;
+import com.kingcast25.sfactory.block.entity.multiblock.AbstractMultiblockControllerBE;
+import com.kingcast25.sfactory.block.multiblock.AbstractMultiblockControllerBlock;
+import com.kingcast25.sfactory.fluid.PipeNetworks;
+import com.kingcast25.sfactory.recipe.RecipeInfo;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import snownee.jade.api.BlockAccessor;
+import snownee.jade.api.IBlockComponentProvider;
+import snownee.jade.api.ITooltip;
+import snownee.jade.api.IWailaClientRegistration;
+import snownee.jade.api.IWailaCommonRegistration;
+import snownee.jade.api.IWailaPlugin;
+import snownee.jade.api.StreamServerDataProvider;
+import snownee.jade.api.WailaPlugin;
+import snownee.jade.api.config.IPluginConfig;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** What Jade says about a machine, miner or pipe. It shows power and tanks by itself. */
+@WailaPlugin
+public class JadeCompat implements IWailaPlugin {
+
+    private static final Identifier ID = Identifier.fromNamespaceAndPath(SFactory.MODID, "status");
+    /** Jade keeps one per id, so every block has to share them. */
+    private static final Status STATUS = new Status();
+    private static final Tooltip TOOLTIP = new Tooltip();
+
+    @Override
+    public void register(IWailaCommonRegistration registration) {
+        for (Class<?> type : List.of(AbstractMultiblockControllerBE.class, MachineFrameBlockEntity.class, MinerBlockEntity.class, PipeBlockEntity.class)) {
+            registration.registerBlockDataProvider(STATUS, type);
+        }
+    }
+
+    @Override
+    public void registerClient(IWailaClientRegistration registration) {
+        for (var type : List.of(AbstractMultiblockControllerBlock.class, MachineFrameBlock.class, MinerBlock.class, AbstractPipeBlock.class)) {
+            registration.registerBlockComponent(TOOLTIP, type);
+        }
+    }
+
+    private static class Status implements StreamServerDataProvider<BlockAccessor, List<Component>> {
+
+        @Override
+        public Identifier getUid() { return ID; }
+
+        @Override
+        public List<Component> streamData(BlockAccessor accessor) {
+            BlockEntity be = accessor.getBlockEntity();
+            List<Component> lines = new ArrayList<>();
+            if (be instanceof MachineFrameBlockEntity frame && accessor.getLevel().getBlockEntity(frame.controllerPos) instanceof AbstractMultiblockControllerBE machine) {
+                lines.add(machine.getDisplayName()); // the player sees the machine, not its frames
+                be = machine;
+            }
+            if (be instanceof PipeBlockEntity pipe) lines.add(PipeNetworks.describe(pipe));
+            if (be instanceof MinerBlockEntity miner) lines.add(Component.literal(RecipeInfo.perMinute(1, miner.containerData.get(1)) + "/min"));
+            if (be instanceof AbstractMultiblockControllerBE machine) {
+                RecipeInfo making = machine.making();
+                if (making != null) {
+                    int count = making.resultStack().getCount();
+                    Component name = count > 0 ? making.resultStack().getHoverName() : making.fluidOut().getHoverName();
+                    String rate = count > 0 ? making.perMinute(count) : RecipeInfo.perMinute(making.fluidOut().getAmount(), making.ticks() * 1000) + " buckets";
+                    lines.add(Component.literal("Makes ").append(name).append(", " + rate + "/min"));
+                }
+                String problem = machine.problem();
+                if (problem != null) lines.add(Component.literal(problem).withStyle(ChatFormatting.RED));
+            }
+            if (be instanceof Clock.Owner owner && owner.clock().percent() != 100) lines.add(Component.literal("Runs at " + owner.clock().percent() + "%"));
+            return lines;
+        }
+
+        @Override
+        public StreamCodec<RegistryFriendlyByteBuf, List<Component>> streamCodec() {
+            return ComponentSerialization.STREAM_CODEC.apply(ByteBufCodecs.list());
+        }
+    }
+
+    private static class Tooltip implements IBlockComponentProvider {
+
+        @Override
+        public Identifier getUid() { return ID; }
+
+        @Override
+        public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
+            STATUS.decodeFromData(accessor).ifPresent(tooltip::addAll);
+        }
+    }
+}

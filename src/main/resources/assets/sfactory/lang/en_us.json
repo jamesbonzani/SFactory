@@ -29,6 +29,7 @@
   "item.sfactory.item_magnet": "Item Magnet",
   "item.sfactory.umbrite_fragment": "Umbrite Fragment",
   "item.sfactory.power_shard": "Power Shard",
+  "config.jade.plugin_sfactory.status": "Machine and pipe status",
   "item.sfactory.fluid_canister": "Empty Canister",
   "item.sfactory.fluid_canister.filled": "Canister of %s",
   "item.sfactory.jetpack": "Jetpack",

@@ -1,0 +1,217 @@
+package com.kingcast25.sfactory.compat;
+
+import com.kingcast25.sfactory.SFactory;
+import com.kingcast25.sfactory.SFactoryClient;
+import com.kingcast25.sfactory.block.multiblock.AbstractMultiblockControllerBlock;
+import com.kingcast25.sfactory.init.ModBlocks;
+import com.kingcast25.sfactory.init.ModDataComponents;
+import com.kingcast25.sfactory.init.ModItems;
+import com.kingcast25.sfactory.init.ModMenuTypes;
+import com.kingcast25.sfactory.init.ModRecipeTypes;
+import com.kingcast25.sfactory.item.CanisterItem;
+import com.kingcast25.sfactory.recipe.MachineRecipe;
+import com.kingcast25.sfactory.recipe.RecipeInfo;
+import com.kingcast25.sfactory.screen.MachineScreen;
+import com.kingcast25.sfactory.screen.ThemedContainerScreen;
+import mezz.jei.api.IModPlugin;
+import mezz.jei.api.JeiPlugin;
+import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
+import mezz.jei.api.gui.builder.IRecipeSlotBuilder;
+import mezz.jei.api.gui.handlers.IGuiClickableArea;
+import mezz.jei.api.gui.handlers.IGuiContainerHandler;
+import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
+import mezz.jei.api.helpers.IGuiHelper;
+import mezz.jei.api.neoforge.NeoForgeTypes;
+import mezz.jei.api.recipe.IFocusGroup;
+import mezz.jei.api.recipe.category.AbstractRecipeCategory;
+import mezz.jei.api.recipe.types.IRecipeType;
+import mezz.jei.api.registration.IGuiHandlerRegistration;
+import mezz.jei.api.registration.IRecipeCatalystRegistration;
+import mezz.jei.api.registration.IRecipeCategoryRegistration;
+import mezz.jei.api.registration.IRecipeRegistration;
+import mezz.jei.api.registration.ISubtypeRegistration;
+import net.minecraft.client.renderer.Rect2i;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeMap;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.material.Fluid;
+import net.neoforged.neoforge.common.crafting.SizedIngredient;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidStackTemplate;
+import net.neoforged.neoforge.fluids.SimpleFluidContent;
+import net.neoforged.neoforge.fluids.crafting.FluidIngredient;
+import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.Optional;
+
+/** Shows the machines' recipes in JEI, at the speed of the lowest tier that can build the machine. */
+@JeiPlugin
+public class JeiCompat implements IModPlugin {
+
+    public record Entry(Identifier id, RecipeInfo info) {}
+
+    /** A machine with its recipes. {@code recipes} and {@code menu} are null for the ones that aren't a crafting machine. */
+    private record Machine(IRecipeType<Entry> type, Block block, RecipeType<? extends MachineRecipe> recipes, MenuType<?> menu) {
+        static Machine of(String name, Block block, RecipeType<? extends MachineRecipe> recipes, MenuType<?> menu) {
+            return new Machine(IRecipeType.create(SFactory.MODID, name, Entry.class), block, recipes, menu);
+        }
+    }
+
+    private static final IRecipeType<Entry> MINER = IRecipeType.create(SFactory.MODID, "miner", Entry.class);
+    private static final IRecipeType<Entry> PACKAGER = IRecipeType.create(SFactory.MODID, "packager", Entry.class);
+
+    /** Filled in when JEI asks for the categories, because it creates this plugin before there are any blocks. */
+    private List<Machine> machines = List.of();
+
+    @Override
+    public Identifier getPluginUid() { return Identifier.fromNamespaceAndPath(SFactory.MODID, "jei"); }
+
+    @Override
+    public void registerItemSubtypes(ISubtypeRegistration registration) {
+        registration.registerFromDataComponentTypes(ModItems.FLUID_CANISTER.get(), ModDataComponents.FLUID.get());
+    }
+
+    @Override
+    public void registerCategories(IRecipeCategoryRegistration registration) {
+        machines = List.of(
+                Machine.of("smelter", ModBlocks.SMELTER_MK1.get(), ModRecipeTypes.SMELTER.get(), ModMenuTypes.SMELTER_MENU.get()),
+                Machine.of("constructor", ModBlocks.CONSTRUCTOR_MK1.get(), ModRecipeTypes.CONSTRUCTOR.get(), ModMenuTypes.CONSTRUCTOR_MENU.get()),
+                Machine.of("assembler", ModBlocks.ASSEMBLER_MK1.get(), ModRecipeTypes.ASSEMBLER.get(), ModMenuTypes.ASSEMBLER_MENU.get()),
+                Machine.of("foundry", ModBlocks.FOUNDRY.get(), ModRecipeTypes.FOUNDRY.get(), ModMenuTypes.FOUNDRY_MENU.get()),
+                Machine.of("manufacturer", ModBlocks.MANUFACTURER.get(), ModRecipeTypes.MANUFACTURER.get(), ModMenuTypes.MANUFACTURER_MENU.get()),
+                Machine.of("refinery", ModBlocks.REFINERY.get(), ModRecipeTypes.REFINERY.get(), ModMenuTypes.REFINERY_MENU.get()));
+        IGuiHelper gui = registration.getJeiHelpers().getGuiHelper();
+        for (Machine machine : machines) registration.addRecipeCategories(new Category(machine.type, machine.block, gui));
+        registration.addRecipeCategories(new Category(MINER, ModBlocks.MINER_MK1.get(), gui), new Category(PACKAGER, ModBlocks.PACKAGER.get(), gui));
+    }
+
+    @Override
+    public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
+        for (Machine machine : machines) registration.addCraftingStation(machine.type, machine.block);
+        registration.addCraftingStation(MINER, ModBlocks.MINER_MK1.get(), ModBlocks.MINER_MK2.get(), ModBlocks.MINER_MK3.get());
+        registration.addCraftingStation(PACKAGER, ModBlocks.PACKAGER.get());
+    }
+
+    @Override
+    public void registerRecipes(IRecipeRegistration registration) {
+        RecipeMap recipes = SFactoryClient.recipes;
+        for (Machine machine : machines) {
+            float speed = ((AbstractMultiblockControllerBlock) machine.block).getMinTier().speed();
+            registration.addRecipes(machine.type, recipes.byType(machine.recipes).stream()
+                    .map(r -> new Entry(r.id().identifier(), RecipeInfo.of(r.value(), (int) (r.value().duration() / speed)))).toList());
+        }
+        registration.addRecipes(MINER, recipes.byType(ModRecipeTypes.MINER.get()).stream().flatMap(r -> {
+            Item[] blocks = r.value().block().stream().map(b -> b.value().asItem()).filter(i -> i != Items.AIR).toArray(Item[]::new);
+            return blocks.length == 0 ? java.util.stream.Stream.empty() : java.util.stream.Stream.of(new Entry(r.id().identifier(),
+                    info(Ingredient.of(blocks), r.value().result(), r.value().duration(), Optional.empty())));
+        }).toList());
+
+        List<Entry> filling = new ArrayList<>();
+        for (Fluid fluid : BuiltInRegistries.FLUID) {
+            if (!fluid.isSource(fluid.defaultFluidState())) continue;
+            ItemStack full = new ItemStack(ModItems.FLUID_CANISTER.get());
+            full.set(ModDataComponents.FLUID.get(), SimpleFluidContent.copyOf(new FluidStack(fluid, CanisterItem.CAPACITY)));
+            filling.add(new Entry(Identifier.fromNamespaceAndPath(SFactory.MODID, "package/" + BuiltInRegistries.FLUID.getKey(fluid).toString().replace(':', '/')),
+                    info(Ingredient.of(ModItems.FLUID_CANISTER.get()), ItemStackTemplate.fromNonEmptyStack(full), 20,
+                            Optional.of(new SizedFluidIngredient(FluidIngredient.of(fluid), CanisterItem.CAPACITY)))));
+        }
+        registration.addRecipes(PACKAGER, filling);
+        registration.addIngredientInfo(ModBlocks.PACKAGER.get(), Component.literal("Also empties full canisters and buckets into its pipes, when those are put in at the back."));
+        registration.addIngredientInfo(ModItems.POWER_SHARD.get(), Component.literal("Put up to 2 in the slot beside a machine, miner or extractor. Each one allows 50% more speed, which takes more power."));
+    }
+
+    private static RecipeInfo info(Ingredient ingredient, ItemStackTemplate result, int ticks, Optional<SizedFluidIngredient> fluid) {
+        return new RecipeInfo(List.of(new SizedIngredient(ingredient, 1)), Optional.of(result), ticks, fluid, Optional.<FluidStackTemplate>empty(), false);
+    }
+
+    @Override
+    public void registerGuiHandlers(IGuiHandlerRegistration registration) {
+        registration.addGenericGuiContainerHandler(ThemedContainerScreen.class, new IGuiContainerHandler<ThemedContainerScreen<?>>() {
+            @Override
+            public List<Rect2i> getGuiExtraAreas(ThemedContainerScreen<?> screen) { return screen.besidePanel(); }
+
+            @Override
+            public Collection<IGuiClickableArea> getGuiClickableAreas(ThemedContainerScreen<?> screen, double mouseX, double mouseY) {
+                if (!(screen instanceof MachineScreen<?> machineScreen)) return List.of();
+                return machines.stream().filter(m -> m.menu == screen.getMenu().getType())
+                        .map(m -> IGuiClickableArea.createBasic(machineScreen.arrowX(), 36, 28, 13, m.type)).toList();
+            }
+        });
+    }
+
+    /** Ingredients, arrow and results in a row, each with its amount per minute below it. */
+    private static class Category extends AbstractRecipeCategory<Entry> {
+
+        private static final int SLOT = 34, TOP = 4, ARROW = 24;
+
+        Category(IRecipeType<Entry> type, Block machine, IGuiHelper gui) {
+            super(type, machine.getName(), gui.createDrawableItemLike(machine), 4 * SLOT + ARROW + 8, 36);
+        }
+
+        private static int inputs(RecipeInfo info) { return info.ingredients().size() + (info.fluidIngredient().isPresent() ? 1 : 0); }
+
+        private static int x(int slot) { return 10 + slot * SLOT; }
+
+        @Override
+        public Identifier getIdentifier(Entry entry) { return entry.id; }
+
+        @Override
+        public void setRecipe(IRecipeLayoutBuilder builder, Entry entry, IFocusGroup focuses) {
+            RecipeInfo info = entry.info;
+            int slot = 0;
+            for (SizedIngredient ingredient : info.ingredients()) {
+                builder.addInputSlot(x(slot++), TOP).setStandardSlotBackground().addItemStacks(
+                        ingredient.ingredient().items().map(item -> new ItemStack(item, ingredient.count())).toList());
+            }
+            if (info.fluidIngredient().isPresent()) {
+                SizedFluidIngredient fluid = info.fluidIngredient().get();
+                fluid(builder.addInputSlot(x(slot++), TOP), fluid.ingredient().fluids().stream().map(f -> new FluidStack(f, fluid.amount())).toList());
+            }
+            int x = x(slot) + ARROW;
+            if (info.result().isPresent()) {
+                builder.addOutputSlot(x, TOP).setStandardSlotBackground().add(info.resultStack());
+                x += SLOT;
+            }
+            if (info.fluidResult().isPresent()) fluid(builder.addOutputSlot(x, TOP), List.of(info.fluidOut()));
+        }
+
+        private static void fluid(IRecipeSlotBuilder slot, List<FluidStack> fluids) {
+            slot.setStandardSlotBackground().setFluidRenderer(1, false, 16, 16).addIngredients(NeoForgeTypes.FLUID_STACK, fluids);
+        }
+
+        @Override
+        public void createRecipeExtras(IRecipeExtrasBuilder builder, Entry entry, IFocusGroup focuses) {
+            RecipeInfo info = entry.info;
+            int slot = 0;
+            for (SizedIngredient ingredient : info.ingredients()) rate(builder, x(slot++), info.perMinute(ingredient.count()));
+            if (info.fluidIngredient().isPresent()) rate(builder, x(slot++), buckets(info, info.fluidIngredient().get().amount()));
+            builder.addAnimatedRecipeArrow(Math.max(1, info.ticks())).setPosition(x(slot) - 8, TOP);
+            rate(builder, x(slot) - 4, "/min");
+            int x = x(slot) + ARROW;
+            if (info.result().isPresent()) {
+                rate(builder, x, info.perMinute(info.resultStack().getCount()));
+                x += SLOT;
+            }
+            if (info.fluidResult().isPresent()) rate(builder, x, buckets(info, info.fluidOut().getAmount()));
+        }
+
+        private static String buckets(RecipeInfo info, int amount) { return RecipeInfo.perMinute(amount, info.ticks() * 1000); }
+
+        private static void rate(IRecipeExtrasBuilder builder, int x, String rate) {
+            builder.addText(Component.literal(rate), SLOT + 6, 9).setPosition(x - 12, TOP + 22)
+                    .setTextAlignment(mezz.jei.api.gui.placement.HorizontalAlignment.CENTER).setColor(0xFF404040);
+        }
+    }
+}

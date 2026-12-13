@@ -1,5 +1,8 @@
 package com.kingcast25.sfactory;
 
+import com.kingcast25.sfactory.init.ModRecipeTypes;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.transfer.fluid.ItemAccessFluidHandler;
 import com.kingcast25.sfactory.item.JetpackItem;
 import com.kingcast25.sfactory.item.CanisterItem;
@@ -221,6 +224,9 @@ public class SFactory {
         NeoForge.EVENT_BUS.addListener(MarkUpgrade::onClickBlock);
         NeoForge.EVENT_BUS.addListener(JetpackItem::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(PipeNetworks::onLevelTick);
+        // only JEI needs these, the machines' menus bring their own
+        NeoForge.EVENT_BUS.addListener((OnDatapackSyncEvent event) -> event.sendRecipes(
+                ModRecipeTypes.RECIPE_TYPES.getEntries().stream().<RecipeType<?>>map(DeferredHolder::get).toList()));
         NeoForge.EVENT_BUS.addListener(PipeNetworks::onLevelUnload);
     }
 

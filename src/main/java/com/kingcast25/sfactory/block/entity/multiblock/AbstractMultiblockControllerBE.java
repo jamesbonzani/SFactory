@@ -223,6 +223,21 @@ public abstract class AbstractMultiblockControllerBE extends BlockEntity impleme
         return Math.max(1, (int) (recipe.duration() / tier.speed()));
     }
 
+    /** What it makes now, at the speed it has now. */
+    public @Nullable RecipeInfo making() {
+        MachineRecipe recipe = currentRecipe();
+        return recipe == null ? null : RecipeInfo.of(recipe, clock.ticks(craftTicks(recipe)));
+    }
+
+    /** Why it stands still, or null if it runs. */
+    public @Nullable String problem() {
+        MachineRecipe recipe = currentRecipe();
+        if (recipe == null) return null;
+        if (!hasIngredients(recipe)) return "Waiting for ingredients";
+        if (!fits(recipe)) return "No room for what it makes";
+        return energyCap.getAmountAsInt() < clock.power(powerPerTick * tier.power()) ? "Not enough power" : null;
+    }
+
     /** Whether there is room for what one craft makes. */
     protected boolean fits(MachineRecipe recipe) { return itemFits(recipe); }
 

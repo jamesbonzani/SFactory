@@ -80,7 +80,7 @@ public class MachineScreen<M extends AbstractMachineMenu> extends ThemedContaine
         return slot.index == menu.outputSlot() ? Theme.OUTPUT : Theme.INPUT;
     }
 
-    protected int arrowX() { return 76; }
+    public int arrowX() { return 76; }
 
     @Override
     protected void drawMachine(GuiGraphicsExtractor g, int mouseX, int mouseY) {
