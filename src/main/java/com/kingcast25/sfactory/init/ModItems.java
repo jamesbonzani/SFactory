@@ -1,5 +1,12 @@
 package com.kingcast25.sfactory.init;
 
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.equipment.EquipmentAssets;
+import net.minecraft.world.item.equipment.Equippable;
+import com.kingcast25.sfactory.item.JetpackItem;
+import com.kingcast25.sfactory.item.CanisterItem;
 import com.kingcast25.sfactory.item.FluidBufferItem;
 import com.kingcast25.sfactory.item.InlinePipeItem;
 import com.kingcast25.sfactory.item.WaterExtractorItem;
@@ -313,6 +320,11 @@ public class ModItems {
     public static final DeferredItem<ItemMagnetItem> ITEM_MAGNET =
             ITEMS.registerItem("item_magnet", ItemMagnetItem::new, p -> p.stacksTo(1));
 
+    public static final DeferredItem<JetpackItem> JETPACK =
+            ITEMS.registerItem("jetpack", JetpackItem::new, p -> p.stacksTo(1).component(DataComponents.EQUIPPABLE,
+                    Equippable.builder(EquipmentSlot.CHEST).setDamageOnHurt(false)
+                            .setAsset(ResourceKey.create(EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath(SFactory.MODID, "jetpack"))).build()));
+
     public static final DeferredItem<ConveyorPlannerItem> CONVEYOR_PLANNER =
             ITEMS.registerItem("conveyor_planner", ConveyorPlannerItem::new);
 
@@ -350,6 +362,12 @@ public class ModItems {
 
     public static final DeferredItem<BlockItem> FLUID_EXTRACTOR =
             ITEMS.registerItem("fluid_extractor", p -> new WaterExtractorItem(ModBlocks.FLUID_EXTRACTOR.get(), p.useBlockDescriptionPrefix()));
+
+    public static final DeferredItem<BlockItem> PACKAGER =
+            ITEMS.registerSimpleBlockItem("packager", ModBlocks.PACKAGER);
+
+    public static final DeferredItem<CanisterItem> FLUID_CANISTER =
+            ITEMS.registerItem("fluid_canister", CanisterItem::new);
 
     public static final DeferredItem<BlockItem> OIL_EXTRACTOR =
             ITEMS.registerSimpleBlockItem("oil_extractor", ModBlocks.OIL_EXTRACTOR);

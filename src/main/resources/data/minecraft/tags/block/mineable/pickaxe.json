@@ -55,6 +55,7 @@
     "sfactory:oil_extractor",
     "sfactory:fuel_generator",
     "sfactory:oil_resource_node",
-    "sfactory:limestone_block"
+    "sfactory:limestone_block",
+    "sfactory:packager"
   ]
 }

@@ -3,6 +3,7 @@
 Two rules: colours show what an item is made of (copper only where the recipe has copper),
 and every item has light parts, because belts are dark.
 """
+import os
 from math import atan2, hypot, pi, sin
 
 from PIL import Image
@@ -633,6 +634,48 @@ def umbrite_fluctuator():
     return outline(grid(f))
 
 
+# a jerrycan with a handle, a cap, and a window that shows the fluid
+CANISTER = outline(art(
+    '................',
+    '....ttttt.ee....',
+    '...tO...tOde....',
+    '...tO...tOtt....',
+    '..tttttttttttO..',
+    '..tuuuuuuuuuOO..',
+    '..tu.......OOi..',
+    '..tu.......OOi..',
+    '..tu.......OOi..',
+    '..tu.......OOi..',
+    '..tu.......OOi..',
+    '..tu.......OOi..',
+    '..tuOOOOOOOOOi..',
+    '..tOOOOOOOOOii..',
+    '..OiiiiiiiiiiT..',
+    '................',
+))
+CANISTER_WINDOW = {(x, y): 'W' for x in range(4, 11) for y in range(6, 12)}
+CANISTER = {p: c for p, c in CANISTER.items() if p not in CANISTER_WINDOW}
+
+# two tanks with nozzles, joined by a harness
+JETPACK = outline(art(
+    '................',
+    '..eed......eed..',
+    '.eeddc....eeddc.',
+    '.eTTdc....eTTdc.',
+    '.etOic.jj.etOic.',
+    '.etOicljjKetOic.',
+    '.etOicl..KetOic.',
+    '.etOicljjKetOic.',
+    '.etOic.jj.etOic.',
+    '.etOiclKKKetOic.',
+    '.eTTdc....eTTdc.',
+    '.eeddc....eeddc.',
+    '..kkk......kkk..',
+    '..dcb......dcb..',
+    '.ddccb....ddccb.',
+    '................',
+))
+
 # a stack of sheets
 PLASTIC = art(
     '................',
@@ -774,6 +817,7 @@ TEXTURES = {
     'raw_bauxite': made_of('bauxite', LUMP), 'aluminum_ingot': made_of('aluminum', INGOT),
     'aluminum_casing': ALUMINUM_CASING, 'alclad_aluminum_sheet': ALCLAD_SHEET,
     'sulfur_crystal': made_of('sulfur', CRYSTALS),
+    'fluid_canister': CANISTER, 'fluid_canister_window': CANISTER_WINDOW, 'jetpack': JETPACK,
     'umbrite_fragment': made_of('umbrite', LUMP), 'umbrite_fluctuator': umbrite_fluctuator(), 'power_shard': power_shard(),
     'plastic': PLASTIC, 'rubber': rubber(), 'polymer_resin': polymer_resin(), 'compacted_coal': COMPACTED_COAL, 'pipe_planner': outline(PIPE_PLANNER), 'node_scanner': NODE_SCANNER, 'item_magnet': ITEM_MAGNET,
 }
@@ -791,6 +835,25 @@ def block_textures():
     yield f'{BLOCKS}oil_node.png', oil_seep()
 
 
+def worn_jetpack():
+    """The jetpack on a player: the body part of an armour texture, with straps in front and the tanks behind."""
+    image = Image.new('RGBA', (64, 32))
+    def fill(x, y, w, h, letter):
+        image.paste(tuple(bytes.fromhex(COLORS[letter][1:])) + (255,), (x, y, x + w, y + h))
+    for x in (20, 26): fill(x, 20, 2, 12, 'K')       # front
+    fill(20, 26, 8, 1, 'K'); fill(23, 25, 2, 3, 'e')
+    for x in (20, 26): fill(x, 16, 2, 4, 'K')        # shoulders
+    for x in (16, 28): fill(x, 26, 4, 1, 'K')        # sides
+    fill(32, 20, 8, 12, 'k')                         # back
+    for x in (32, 37):
+        for column, letters in enumerate(('eteed', 'dOddc', 'ciccb')):
+            fill(x + column, 20, 1, 1, letters[0]); fill(x + column, 21, 1, 7, letters[1]); fill(x + column, 24, 1, 1, letters[2])
+            fill(x + column, 28, 1, 2, letters[3]); fill(x + column, 30, 1, 2, letters[4])
+    path = 'src/main/resources/assets/sfactory/textures/entity/equipment/humanoid/jetpack.png'
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    image.save(path)
+
+
 if __name__ == '__main__':
     files = [(OUT + name + '.png', pixels) for name, pixels in TEXTURES.items()] + list(block_textures())
     for file, pixels in files:
@@ -799,4 +862,5 @@ if __name__ == '__main__':
             if 0 <= x < 16 and 0 <= y < 16:
                 image.putpixel((x, y), tuple(bytes.fromhex(COLORS[c][1:])) + (255,))
         image.save(file)
+    worn_jetpack()
     print(len(files), 'textures')

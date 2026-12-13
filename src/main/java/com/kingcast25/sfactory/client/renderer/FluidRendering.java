@@ -1,5 +1,11 @@
 package com.kingcast25.sfactory.client.renderer;
 
+import com.kingcast25.sfactory.item.CanisterItem;
+import com.mojang.serialization.MapCodec;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.color.item.ItemTintSource;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.util.ARGB;
 import java.util.concurrent.ConcurrentHashMap;
@@ -52,6 +58,19 @@ public final class FluidRendering {
                     ? fluidColor(new FluidStack(pipe.shown(), 1)) : EMPTY_PIPE;
         }
     };
+
+    /** The colour behind the window of a canister. */
+    public static final ItemTintSource ITEM_TINT = new ItemTintSource() {
+        @Override
+        public int calculate(ItemStack stack, @Nullable ClientLevel level, @Nullable LivingEntity holder) {
+            FluidStack fluid = CanisterItem.fluid(stack);
+            return fluid.isEmpty() ? EMPTY_PIPE : fluidColor(fluid);
+        }
+
+        @Override
+        public MapCodec<? extends ItemTintSource> type() { return ITEM_TINT_CODEC; }
+    };
+    public static final MapCodec<ItemTintSource> ITEM_TINT_CODEC = MapCodec.unit(ITEM_TINT);
 
     private static FluidModel model(Fluid fluid) {
         return Minecraft.getInstance().getModelManager().getFluidStateModelSet().get(fluid.defaultFluidState());

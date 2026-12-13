@@ -830,6 +830,22 @@ def water_extractor():
     write('blockstates/fluid_extractor.json', {'variants': {'': {'model': f'{NS}block/fluid_extractor'}}})
 
 
+def packager():
+    """Belts go in at the back and come out at the front, pipes join the other sides. A canister stands behind glass on top."""
+    tex = {k: f'{NS}block/machine_{k}' for k in ('metal', 'pipe', 'grille', 'ceramic', 'power', 'port_in', 'port_out')}
+    tex |= {'paint': f'{NS}block/machine_paint_steel', 'particle': '#metal'}
+    write('blockstates/packager.json', {'variants': {f'facing={facing}': {'model': f'{NS}block/packager'} | ({'y': y} if y else {})
+                                                     for facing, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270))}})
+    write('models/block/packager.json', {'parent': 'minecraft:block/block', 'ambientocclusion': False, 'textures': tex, 'elements': [
+        box(1, 0, 0, 15, 14, 3, 'metal', north='port_out'), box(1, 0, 13, 15, 14, 16, 'metal', south='port_in'),
+        box(2, 0, 3, 14, 13, 13, 'paint', north=None, south=None), box(1.5, 10, 3, 14.5, 11, 13, 'power', north=None, south=None),
+        *[box(*b, 'pipe') for b in ((0, 4, 4, 2, 12, 12), (14, 4, 4, 16, 12, 12))],
+        box(0, 13, 0, 16, 14, 16, 'paint', up='grille'),
+        # the filling head on two posts, with the power port on top
+        box(2, 14, 7, 4, 15, 9, 'metal', down=None), box(12, 14, 7, 14, 15, 9, 'metal', down=None),
+        box(5, 14, 5, 11, 15, 11, 'ceramic', down=None), box(7, 15, 7, 9, 16, 9, 'metal', down=None)]})
+
+
 def oil_extractor():
     """A derrick on four legs, with a drill that reaches into the node. The wire ends at the top centre."""
     tex = {k: f'{NS}block/machine_{k}' for k in ('metal', 'pipe', 'grille', 'ceramic', 'power')}
@@ -909,6 +925,7 @@ if __name__ == '__main__':
     fluid_buffer('large_fluid_buffer', 'steel', (4.5, 7.5, 10.5))
     water_extractor()
     coal_generator()
+    packager()
     oil_extractor()
     fuel_generator()
     write('blockstates/limestone_block.json', {'variants': {'': {'model': f'{NS}block/limestone_block'}}})

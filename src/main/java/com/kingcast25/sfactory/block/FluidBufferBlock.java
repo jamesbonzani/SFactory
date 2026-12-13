@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.block;
 
+import com.kingcast25.sfactory.init.ModItems;
 import com.kingcast25.sfactory.block.entity.FluidBufferBlockEntity;
 import com.kingcast25.sfactory.init.ModBlockEntities;
 import net.minecraft.core.BlockPos;
@@ -38,7 +39,7 @@ public class FluidBufferBlock extends BaseEntityBlock {
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                           InteractionHand hand, BlockHitResult hit) {
-        if (FluidUtil.getFirstStackContained(stack).isEmpty() && !stack.is(Items.BUCKET)) {
+        if (FluidUtil.getFirstStackContained(stack).isEmpty() && !stack.is(Items.BUCKET) && !stack.is(ModItems.FLUID_CANISTER.get())) {
             return super.useItemOn(stack, state, level, pos, player, hand, hit);
         }
         if (!level.isClientSide()) FluidUtil.interactWithFluidHandler(player, hand, level, pos, hit.getDirection(), null);

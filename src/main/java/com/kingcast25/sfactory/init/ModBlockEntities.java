@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.init;
 
+import com.kingcast25.sfactory.block.entity.PackagerBlockEntity;
 import com.kingcast25.sfactory.block.entity.FuelGeneratorBlockEntity;
 import com.kingcast25.sfactory.block.entity.OilExtractorBlockEntity;
 import com.kingcast25.sfactory.block.entity.RefineryBlockEntity;
@@ -110,6 +111,10 @@ public class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<RefineryBlockEntity>> REFINERY =
             BLOCK_ENTITY_TYPES.register("refinery", () ->
                     new BlockEntityType<>(RefineryBlockEntity::new, Set.of(ModBlocks.REFINERY.get())));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PackagerBlockEntity>> PACKAGER =
+            BLOCK_ENTITY_TYPES.register("packager", () ->
+                    new BlockEntityType<>(PackagerBlockEntity::new, Set.of(ModBlocks.PACKAGER.get())));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<OilExtractorBlockEntity>> OIL_EXTRACTOR =
             BLOCK_ENTITY_TYPES.register("oil_extractor", () ->

@@ -1,5 +1,9 @@
 package com.kingcast25.sfactory;
 
+import net.neoforged.neoforge.transfer.fluid.ItemAccessFluidHandler;
+import com.kingcast25.sfactory.item.JetpackItem;
+import com.kingcast25.sfactory.item.CanisterItem;
+import com.kingcast25.sfactory.block.PackagerBlock;
 import net.neoforged.neoforge.registries.datamaps.RegisterDataMapTypesEvent;
 import com.kingcast25.sfactory.init.ModDataMaps;
 import com.kingcast25.sfactory.init.ModFluids;
@@ -142,6 +146,9 @@ public class SFactory {
                         output.accept(ModItems.BUILD_GUN.get());
                         output.accept(ModItems.NODE_SCANNER.get());
                         output.accept(ModItems.ITEM_MAGNET.get());
+                        output.accept(ModItems.JETPACK.get());
+                        output.accept(ModItems.PACKAGER.get());
+                        output.accept(ModItems.FLUID_CANISTER.get());
                         // --- Machines ---
                         output.accept(ModItems.MINER_MK1.get());
                         output.accept(ModItems.MINER_MK2.get());
@@ -212,6 +219,7 @@ public class SFactory {
         modEventBus.addListener(SFactory::onRegisterPayloads);
         modEventBus.addListener(SFactory::onRegisterCapabilities);
         NeoForge.EVENT_BUS.addListener(MarkUpgrade::onClickBlock);
+        NeoForge.EVENT_BUS.addListener(JetpackItem::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(PipeNetworks::onLevelTick);
         NeoForge.EVENT_BUS.addListener(PipeNetworks::onLevelUnload);
     }
@@ -239,6 +247,10 @@ public class SFactory {
         event.registerBlockEntity(Capabilities.Fluid.BLOCK, ModBlockEntities.PIPE.get(),              (be, side) -> be.inlet(side));
         event.registerBlockEntity(Capabilities.Fluid.BLOCK, ModBlockEntities.PUMP.get(),              (be, side) -> be.inlet(side));
         event.registerBlockEntity(Capabilities.Fluid.BLOCK, ModBlockEntities.VALVE.get(),             (be, side) -> be.inlet(side));
+        event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.PACKAGER.get(),         (be, side) -> be.energyCap);
+        event.registerBlockEntity(Capabilities.Fluid.BLOCK,  ModBlockEntities.PACKAGER.get(),         (be, side) ->
+                side != null && side.getAxis() == be.getBlockState().getValue(PackagerBlock.FACING).getAxis() ? null : be.tank);
+        event.registerItem(Capabilities.Fluid.ITEM, (stack, access) -> new ItemAccessFluidHandler(access, ModDataComponents.FLUID.get(), CanisterItem.CAPACITY), ModItems.FLUID_CANISTER.get());
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.PUMP.get(),             (be, side) -> be.energyCap);
         event.registerBlockEntity(Capabilities.Fluid.BLOCK,  ModBlockEntities.COAL_GENERATOR.get(),   (be, side) -> be.fluidCap);
         // Machine frames delegate to their controller's energy handler, so a pole placed

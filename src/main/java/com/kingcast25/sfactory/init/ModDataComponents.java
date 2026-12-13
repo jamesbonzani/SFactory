@@ -20,7 +20,14 @@ public class ModDataComponents {
                     .networkSynchronized(ByteBufCodecs.INT)
                     .build());
 
-    /** What a Fluid Buffer holds while it is an item. */
+    /** Ticks of flight left in a Jetpack. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> JETPACK_FUEL =
+            DATA_COMPONENT_TYPES.register("jetpack_fuel", () -> DataComponentType.<Integer>builder()
+                    .persistent(Codec.INT)
+                    .networkSynchronized(ByteBufCodecs.VAR_INT)
+                    .build());
+
+    /** What a Fluid Buffer holds while it is an item, and what is in a canister. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<SimpleFluidContent>> FLUID =
             DATA_COMPONENT_TYPES.register("fluid", () -> DataComponentType.<SimpleFluidContent>builder()
                     .persistent(SimpleFluidContent.CODEC)

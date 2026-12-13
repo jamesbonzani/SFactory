@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory;
 
+import com.kingcast25.sfactory.screen.PackagerScreen;
 import com.kingcast25.sfactory.block.MultiblockTemplates;
 import net.minecraft.client.multiplayer.ClientAdvancements;
 import net.minecraft.advancements.AdvancementProgress;
@@ -257,6 +258,7 @@ public class SFactoryClient {
         event.register(ModMenuTypes.REFINERY_MENU.get(), RefineryScreen::new);
         event.register(ModMenuTypes.BIOMASS_BURNER_MENU.get(), BiomassBurnerScreen::new);
         event.register(ModMenuTypes.COAL_GENERATOR_MENU.get(), CoalGeneratorScreen::new);
+        event.register(ModMenuTypes.PACKAGER_MENU.get(), PackagerScreen::new);
         event.register(ModMenuTypes.VALVE_MENU.get(), ValveScreen::new);
         event.register(ModMenuTypes.FLUID_EXTRACTOR_MENU.get(), FluidExtractorScreen::new);
     }
@@ -275,6 +277,11 @@ public class SFactoryClient {
         for (ModFluids.Oil fluid : ModFluids.ALL) {
             event.register(new FluidModel.Unbaked(still, flow, null, FluidTintSources.constant(fluid.color())), fluid.still(), fluid.flowing());
         }
+    }
+
+    @SubscribeEvent
+    static void registerItemColors(RegisterColorHandlersEvent.ItemTintSources event) {
+        event.register(Identifier.fromNamespaceAndPath(SFactory.MODID, "fluid"), FluidRendering.ITEM_TINT_CODEC);
     }
 
     @SubscribeEvent

@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.init;
 
+import com.kingcast25.sfactory.block.PackagerBlock;
 import com.kingcast25.sfactory.block.FuelGeneratorBlock;
 import com.kingcast25.sfactory.block.OilExtractorBlock;
 import com.kingcast25.sfactory.block.RefineryBlock;
@@ -516,6 +517,16 @@ public class ModBlocks {
 
     public static final DeferredBlock<FluidExtractorBlock> FLUID_EXTRACTOR =
             BLOCKS.registerBlock("fluid_extractor", FluidExtractorBlock::new, () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .requiresCorrectToolForDrops()
+                            .strength(3f)
+                            .sound(SoundType.METAL)
+                            .noOcclusion()
+            );
+
+    public static final DeferredBlock<PackagerBlock> PACKAGER =
+            BLOCKS.registerBlock("packager", PackagerBlock::new, () ->
                     BlockBehaviour.Properties.of()
                             .mapColor(MapColor.METAL)
                             .requiresCorrectToolForDrops()

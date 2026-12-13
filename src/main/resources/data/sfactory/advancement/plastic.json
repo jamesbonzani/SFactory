@@ -18,5 +18,10 @@
     },
     "title": "Fantastic",
     "description": "Make Plastic in a Refinery. It is the cheap way to Circuit Boards and Computers"
+  },
+  "rewards": {
+    "recipes": [
+      "sfactory:craft_packager"
+    ]
   }
 }

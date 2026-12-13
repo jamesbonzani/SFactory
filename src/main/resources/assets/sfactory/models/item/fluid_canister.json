@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "sfactory:item/fluid_canister",
+    "layer1": "sfactory:item/fluid_canister_window"
+  }
+}

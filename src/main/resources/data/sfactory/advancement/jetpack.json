@@ -1,0 +1,22 @@
+{
+  "parent": "sfactory:packager",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sfactory:jetpack"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "sfactory:jetpack"
+    },
+    "title": "Off the Ground",
+    "description": "Put on a Jetpack. Hold jump to fly, and carry canisters of Fuel to refill it"
+  }
+}

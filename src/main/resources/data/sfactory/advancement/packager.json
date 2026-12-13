@@ -1,0 +1,27 @@
+{
+  "parent": "sfactory:plastic",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sfactory:packager"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "sfactory:packager"
+    },
+    "title": "Bottled Up",
+    "description": "Craft a Packager. It fills canisters and buckets from pipes, and empties full ones into them"
+  },
+  "rewards": {
+    "recipes": [
+      "sfactory:craft_jetpack"
+    ]
+  }
+}

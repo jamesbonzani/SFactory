@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "TDT",
+    "ebe",
+    "ErE"
+  ],
+  "key": {
+    "D": "sfactory:motor",
+    "E": "sfactory:encased_industrial_beam",
+    "T": "sfactory:steel_pipe",
+    "b": "minecraft:bucket",
+    "e": "sfactory:plastic",
+    "r": "sfactory:rubber"
+  },
+  "result": {
+    "id": "sfactory:packager",
+    "count": 1
+  }
+}

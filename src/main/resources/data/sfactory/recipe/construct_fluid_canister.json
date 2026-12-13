@@ -1,0 +1,12 @@
+{
+  "type": "sfactory:constructor",
+  "ingredient": {
+    "ingredient": "sfactory:plastic",
+    "count": 2
+  },
+  "result": {
+    "id": "sfactory:fluid_canister",
+    "count": 4
+  },
+  "duration": 80
+}

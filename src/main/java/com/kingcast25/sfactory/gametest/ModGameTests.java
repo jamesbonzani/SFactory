@@ -1,5 +1,11 @@
 package com.kingcast25.sfactory.gametest;
 
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.minecraft.world.entity.player.Input;
+import net.minecraft.world.entity.EquipmentSlot;
+import com.kingcast25.sfactory.item.JetpackItem;
+import com.kingcast25.sfactory.item.CanisterItem;
+import com.kingcast25.sfactory.block.entity.PackagerBlockEntity;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
@@ -183,6 +189,8 @@ public class ModGameTests {
         FUNCTIONS.register("advancements_unlock_tiers", () -> ModGameTests::advancementsUnlockTiers);
         FUNCTIONS.register("pipes_accept_pushes", () -> ModGameTests::pipesAcceptPushes);
         FUNCTIONS.register("clock_sets_speed", () -> ModGameTests::clockSetsSpeed);
+        FUNCTIONS.register("packager_fills_and_empties", () -> ModGameTests::packagerFillsAndEmpties);
+        FUNCTIONS.register("jetpack_flies_on_fuel", () -> ModGameTests::jetpackFliesOnFuel);
         FUNCTIONS.register("assembler_line", () -> ModGameTests::assemblerLine);
         FUNCTIONS.register("build_gun_copies_machine", () -> ModGameTests::buildGunCopiesMachine);
         FUNCTIONS.register("build_gun_refunds", () -> ModGameTests::buildGunRefunds);
@@ -323,7 +331,7 @@ public class ModGameTests {
             if (building && !waiting.contains(item)) helper.assertTrue(have.contains(item), "no way to get " + item);
         }
         for (ModFluids.Oil oil : ModFluids.ALL) helper.assertTrue(fluids.contains(oil.get()), "no way to get " + oil.still().getId());
-        for (Item tool : List.of(ModItems.BUILD_GUN.get(), ModItems.CONVEYOR_PLANNER.get(), ModItems.PIPE_PLANNER.get(), ModItems.POWER_WIRE.get(), ModItems.NODE_SCANNER.get(), ModItems.ITEM_MAGNET.get())) {
+        for (Item tool : List.of(ModItems.JETPACK.get(), ModItems.BUILD_GUN.get(), ModItems.CONVEYOR_PLANNER.get(), ModItems.PIPE_PLANNER.get(), ModItems.POWER_WIRE.get(), ModItems.NODE_SCANNER.get(), ModItems.ITEM_MAGNET.get())) {
             helper.assertTrue(have.contains(tool), "no way to get " + tool);
         }
 
@@ -754,6 +762,64 @@ public class ModGameTests {
         helper.assertTrue(helper.getBlockEntity(node.above(), MinerBlockEntity.class).clock().percent() == 200, "lost its speed");
         helper.setBlock(node.above(), Blocks.AIR);
         helper.assertItemEntityCountIs(ModItems.POWER_SHARD.get(), node.above(), 2, 2);
+        helper.succeed();
+    }
+
+    /** Fills canisters through a pipe, then empties them through the same pipe. */
+    private static void packagerFillsAndEmpties(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(2, 1, 1);
+        FluidBufferBlockEntity buffer = buffer(helper, pos.west(2), Fluids.LAVA, 10);
+        helper.setBlock(pos, ModBlocks.PACKAGER.get());
+        pipe(helper, pos.west(), ModBlocks.PIPE.get(), Direction.EAST);
+        PackagerBlockEntity packager = helper.getBlockEntity(pos, PackagerBlockEntity.class);
+        helper.onEachTick(() -> packager.energyCap.set(2000));
+        helper.assertTrue(Transfer.pushItem(helper.getLevel(), packager.getBlockPos(), Direction.NORTH, new ItemStack(ModItems.FLUID_CANISTER.get())), "belt can't put in canisters");
+        helper.assertTrue(!packager.canPlaceItem(0, new ItemStack(Items.COAL)), "takes coal");
+        packager.getItem(0).setCount(3);
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(packager.getItem(1).getCount() == 3 && CanisterItem.fluid(packager.getItem(1)).getAmount() == 1000, "not filled"))
+                .thenExecute(() -> {
+                    helper.assertTrue(stored(buffer) + packager.tank.getAmountAsInt(0) == 7_000, "lava got lost or made");
+                    packager.setItem(0, packager.removeItemNoUpdate(1));
+                })
+                .thenWaitUntil(() -> helper.assertTrue(packager.getItem(1).getCount() == 3 && CanisterItem.fluid(packager.getItem(1)).isEmpty() && stored(buffer) == 10_000, "not emptied"))
+                .thenExecute(() -> { // buckets work too, and what can't be emptied stays where it is
+                    packager.removeItemNoUpdate(1);
+                    packager.setItem(0, new ItemStack(Items.LAVA_BUCKET));
+                })
+                .thenWaitUntil(() -> helper.assertTrue(packager.getItem(1).is(Items.BUCKET) && stored(buffer) == 11_000, "bucket not emptied"))
+                .thenSucceed();
+    }
+
+    /** It refuels from a canister, lifts while jump is held, and uses the fuel up. */
+    private static void jetpackFliesOnFuel(GameTestHelper helper) {
+        ServerPlayer connected = helper.makeMockServerPlayerInLevel(); // has the connection that the jetpack needs
+        ServerPlayer player = (ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
+        player.connection = connected.connection;
+        ItemStack canister = new ItemStack(ModItems.FLUID_CANISTER.get());
+        canister.set(ModDataComponents.FLUID.get(), SimpleFluidContent.copyOf(new FluidStack(ModFluids.FUEL.get(), 1000)));
+        player.getInventory().setItem(0, canister);
+        player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(ModItems.JETPACK.get()));
+        player.setPos(helper.absoluteVec(new Vec3(1, 3, 1)));
+        player.setOnGround(false);
+        Consumer<Boolean> tenTicks = jump -> {
+            player.setDeltaMovement(Vec3.ZERO);
+            player.setLastClientInput(new Input(false, false, false, false, jump, false, false));
+            for (int i = 0; i < 10; i++) {
+                player.tickCount = i;
+                JetpackItem.tick(player);
+            }
+        };
+        tenTicks.accept(false);
+        ItemStack pack = player.getItemBySlot(EquipmentSlot.CHEST);
+        helper.assertTrue(JetpackItem.fuel(pack) == 300 && player.getDeltaMovement().y == 0, "not refuelled, or flies by itself");
+        helper.assertTrue(CanisterItem.fluid(player.getInventory().getItem(0)).isEmpty() && player.getInventory().countItem(ModItems.FLUID_CANISTER.get()) == 1, "no empty canister back");
+        tenTicks.accept(true);
+        helper.assertTrue(JetpackItem.fuel(pack) == 290 && player.getDeltaMovement().y > 0.3, "does not fly");
+        pack.set(ModDataComponents.JETPACK_FUEL.get(), 0);
+        tenTicks.accept(true);
+        helper.assertTrue(player.getDeltaMovement().y == 0, "flies without fuel");
+        helper.getLevel().getServer().getPlayerList().remove(connected);
         helper.succeed();
     }
 

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "sfactory:block/packager"
+    },
+    "facing=east": {
+      "model": "sfactory:block/packager",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "sfactory:block/packager",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "sfactory:block/packager",
+      "y": 270
+    }
+  }
+}
