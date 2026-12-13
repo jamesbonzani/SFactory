@@ -1,6 +1,7 @@
 package com.kingcast25.sfactory.network;
 
 import com.kingcast25.sfactory.SFactory;
+import com.kingcast25.sfactory.block.ConveyorBlock;
 import com.kingcast25.sfactory.item.ConveyorPlannerItem;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.chat.Component;
@@ -13,7 +14,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
  * Sent client → server when the player presses the cycle-planner-tier keybind (default R)
- * while holding a Conveyor Planner. Toggles between Mk.1 and Mk.2.
+ * while holding a Conveyor Planner. Switches to the next belt tier.
  */
 public record CyclePlannerTierPayload() implements CustomPacketPayload {
 
@@ -37,9 +38,9 @@ public record CyclePlannerTierPayload() implements CustomPacketPayload {
             }
             if (!(stack.getItem() instanceof ConveyorPlannerItem)) return;
 
-            int newTier = 1 - ConveyorPlannerItem.getTier(stack); // toggle 0 ↔ 1
+            int newTier = (ConveyorPlannerItem.getTier(stack) + 1) % ConveyorBlock.Tier.values().length;
             ConveyorPlannerItem.setTier(stack, newTier);
-            String tierName = newTier == 0 ? "Mk.1" : "Mk.2";
+            String tierName = ConveyorPlannerItem.tierName(newTier);
             player.sendOverlayMessage(
                     Component.literal("Planner: tier set to " + tierName));
         });

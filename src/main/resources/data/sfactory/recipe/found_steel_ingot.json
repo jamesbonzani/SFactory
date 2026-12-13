@@ -1,0 +1,16 @@
+{
+  "type": "sfactory:foundry",
+  "ingredient1": {
+    "ingredient": "minecraft:raw_iron",
+    "count": 3
+  },
+  "ingredient2": {
+    "ingredient": "minecraft:coal",
+    "count": 3
+  },
+  "result": {
+    "id": "sfactory:steel_ingot",
+    "count": 3
+  },
+  "duration": 80
+}

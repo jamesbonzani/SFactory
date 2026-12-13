@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "EDE",
+    "VIV",
+    "T T"
+  ],
+  "key": {
+    "D": "sfactory:motor",
+    "E": "sfactory:encased_industrial_beam",
+    "I": "sfactory:miner_mk1",
+    "T": "sfactory:steel_pipe",
+    "V": "sfactory:versatile_framework"
+  },
+  "result": {
+    "id": "sfactory:miner_mk2",
+    "count": 1
+  }
+}

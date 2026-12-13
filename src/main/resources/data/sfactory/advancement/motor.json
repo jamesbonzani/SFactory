@@ -1,0 +1,22 @@
+{
+  "parent": "sfactory:steel_beam",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sfactory:motor"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "sfactory:motor"
+    },
+    "title": "Motor City",
+    "description": "Assemble a Motor from a Rotor and a Stator"
+  }
+}

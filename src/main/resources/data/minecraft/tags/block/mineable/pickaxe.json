@@ -38,6 +38,11 @@
     "sfactory:splitter",
     "sfactory:merger",
     "sfactory:conveyor_mk1",
-    "sfactory:conveyor_mk2"
+    "sfactory:conveyor_mk2",
+    "sfactory:miner_mk2",
+    "sfactory:conveyor_mk3",
+    "sfactory:conveyor_lift",
+    "sfactory:foundry",
+    "sfactory:limestone_block"
   ]
 }

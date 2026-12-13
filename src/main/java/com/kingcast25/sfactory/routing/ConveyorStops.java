@@ -3,6 +3,7 @@ package com.kingcast25.sfactory.routing;
 import com.kingcast25.sfactory.block.BeltJunctionBlock;
 import com.kingcast25.sfactory.block.ConveyorBlock;
 import com.kingcast25.sfactory.block.ConveyorShape;
+import com.kingcast25.sfactory.block.LiftBlock;
 import com.kingcast25.sfactory.block.MachineFrameBlock;
 import com.kingcast25.sfactory.block.MinerBlock;
 import com.kingcast25.sfactory.block.MultiblockTemplate;
@@ -52,6 +53,11 @@ public final class ConveyorStops {
         }
         if (state.getBlock() instanceof MinerBlock) {
             if (out) stops.add(beside(pos, state.getValue(MinerBlock.FACING), true));
+            return stops;
+        }
+        if (state.getBlock() instanceof LiftBlock) {
+            Direction facing = state.getValue(LiftBlock.FACING);
+            stops.add(beside(LiftBlock.end(level, pos, state.getValue(LiftBlock.UP) == out), out ? facing : facing.getOpposite(), out));
             return stops;
         }
         if (state.getBlock() instanceof BeltJunctionBlock junction) {
@@ -109,14 +115,14 @@ public final class ConveyorStops {
     private static boolean isOpenGround(Level level, BlockPos pos) {
         Block block = level.getBlockState(pos).getBlock();
         return !(block instanceof MachineFrameBlock || block instanceof AbstractMultiblockControllerBlock || block instanceof MinerBlock
-                || block instanceof BeltJunctionBlock || block instanceof ConveyorBlock) && !isStorage(level, pos);
+                || block instanceof BeltJunctionBlock || block instanceof ConveyorBlock || block instanceof LiftBlock) && !isStorage(level, pos);
     }
 
     /** A chest or similar: it doesn't push items out by itself, so a belt leaving it has to import. */
     public static boolean isStorage(Level level, BlockPos pos) {
         return level.getBlockEntity(pos) instanceof Container
                 && !(level.getBlockState(pos).getBlock() instanceof MachineFrameBlock || level.getBlockState(pos).getBlock() instanceof MinerBlock
-                || level.getBlockState(pos).getBlock() instanceof BeltJunctionBlock || level.getBlockState(pos).getBlock() instanceof ConveyorBlock);
+                || level.getBlockState(pos).getBlock() instanceof BeltJunctionBlock || level.getBlockState(pos).getBlock() instanceof ConveyorBlock || level.getBlockState(pos).getBlock() instanceof LiftBlock);
     }
 
     private static Stop beside(BlockPos pos, Direction side, boolean out) {

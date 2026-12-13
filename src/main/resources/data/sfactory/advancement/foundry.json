@@ -1,0 +1,22 @@
+{
+  "parent": "sfactory:concrete",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sfactory:foundry"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "sfactory:foundry"
+    },
+    "title": "Forged Together",
+    "description": "Craft a Foundry. It melts Raw Iron and Coal into Steel Ingots"
+  }
+}

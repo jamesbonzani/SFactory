@@ -6,7 +6,7 @@ import com.kingcast25.sfactory.block.MultiblockTemplate;
 import com.kingcast25.sfactory.block.MultiblockTemplates;
 import com.kingcast25.sfactory.block.PowerPoleBlock;
 import com.kingcast25.sfactory.block.ResourceNodeBlock;
-import com.kingcast25.sfactory.block.entity.ConveyorBlockEntity;
+import com.kingcast25.sfactory.block.entity.BeltBlockEntity;
 import com.kingcast25.sfactory.block.entity.MachineFrameBlockEntity;
 import com.kingcast25.sfactory.block.entity.multiblock.AbstractMultiblockControllerBE;
 import com.kingcast25.sfactory.block.multiblock.AbstractMultiblockControllerBlock;
@@ -123,7 +123,7 @@ public class BuildGunItem extends Item {
 
     /** What dismantling {@code pos} would take down: one building, or a line of belts. Empty if there is nothing. */
     public static List<BlockPos> dismantleTargets(Level level, BlockPos pos, ItemStack gun) {
-        if (takesWholeLines(gun) && level.getBlockEntity(pos) instanceof ConveyorBlockEntity belt) return belt.line();
+        if (takesWholeLines(gun) && level.getBlockEntity(pos) instanceof BeltBlockEntity belt) return belt.line();
         BlockPos target = dismantleTarget(level, pos);
         return target == null ? List.of() : List.of(target);
     }
@@ -293,6 +293,7 @@ public class BuildGunItem extends Item {
         if (template == MultiblockTemplates.SMELTER)      return ModItems.SMELTER_MK1.get();
         if (template == MultiblockTemplates.CONSTRUCTOR)   return ModItems.CONSTRUCTOR_MK1.get();
         if (template == MultiblockTemplates.ASSEMBLER)     return ModItems.ASSEMBLER_MK1.get();
+        if (template == MultiblockTemplates.FOUNDRY)       return ModItems.FOUNDRY.get();
         return null;
     }
 

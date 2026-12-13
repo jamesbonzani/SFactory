@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ZZZ",
+    "ZLZ",
+    "ZZZ"
+  ],
+  "key": {
+    "L": "sfactory:steel_beam",
+    "Z": "sfactory:conveyor_mk2"
+  },
+  "result": {
+    "id": "sfactory:conveyor_mk3",
+    "count": 8
+  }
+}

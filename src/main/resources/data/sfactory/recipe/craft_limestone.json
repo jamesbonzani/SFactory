@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "Y"
+  ],
+  "key": {
+    "Y": "sfactory:limestone_block"
+  },
+  "result": {
+    "id": "sfactory:limestone",
+    "count": 4
+  }
+}

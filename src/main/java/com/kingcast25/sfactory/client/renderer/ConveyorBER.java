@@ -2,6 +2,7 @@ package com.kingcast25.sfactory.client.renderer;
 
 import com.kingcast25.sfactory.block.ConveyorBlock;
 import com.kingcast25.sfactory.block.ConveyorShape;
+import com.kingcast25.sfactory.block.entity.BeltBlockEntity;
 import com.kingcast25.sfactory.block.entity.ConveyorBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
@@ -22,6 +23,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.List;
 
 public class ConveyorBER implements BlockEntityRenderer<ConveyorBlockEntity, ConveyerBlockEntityState> {
 
@@ -44,7 +46,7 @@ public class ConveyorBER implements BlockEntityRenderer<ConveyorBlockEntity, Con
 
         state.facing = be.getBlockState().getValue(ConveyorBlock.FACING);
         state.shape  = be.getBlockState().getValue(ConveyorBlock.SHAPE);
-        state.items  = new ArrayList<>();
+        state.items  = itemStates(context, be, partialTick);
 
         // Determine whether there is a conveyor at the output so the render cap is only applied
         // when items would otherwise float in mid-air at the end of a belt line.
@@ -55,14 +57,17 @@ public class ConveyorBER implements BlockEntityRenderer<ConveyorBlockEntity, Con
             default        -> be.getBlockPos().relative(facing);
         };
         Level level = be.getLevel();
-        state.hasNextBelt = level != null && (level.getBlockEntity(outputPos) instanceof ConveyorBlockEntity
+        state.hasNextBelt = level != null && (level.getBlockEntity(outputPos) instanceof BeltBlockEntity
                 || level.getBlockState(outputPos.below()).getBlock() instanceof ConveyorBlock
                 && level.getBlockState(outputPos.below()).getValue(ConveyorBlock.SHAPE) == ConveyorShape.DESCENDING);
+    }
 
+    static List<ConveyerBlockEntityState.BeltItemState> itemStates(BlockEntityRendererProvider.Context context, BeltBlockEntity be, float partialTick) {
+        List<ConveyerBlockEntityState.BeltItemState> items = new ArrayList<>();
         int seed = (int) be.getBlockPos().asLong();
 
         for (int i = 0; i < be.items.size(); i++) {
-            ConveyorBlockEntity.BeltItem beltItem = be.items.get(i);
+            BeltBlockEntity.BeltItem beltItem = be.items.get(i);
             ItemStack stack = beltItem.stack;
             if (stack.isEmpty()) continue;
 
@@ -74,8 +79,9 @@ public class ConveyorBER implements BlockEntityRenderer<ConveyorBlockEntity, Con
                     be.getLevel(), null, seed + i
             );
 
-            state.items.add(new ConveyerBlockEntityState.BeltItemState(itemState, progress));
+            items.add(new ConveyerBlockEntityState.BeltItemState(itemState, progress));
         }
+        return items;
     }
 
     /** When no belt follows, items are rendered no further than this to avoid floating in mid-air. */

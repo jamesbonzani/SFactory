@@ -22,7 +22,7 @@ TIERS = {
     'steel':      (58, 92, 152),
     'aluminum':   (122, 168, 172),
 }
-BELTS = {'mk1': (222, 122, 40), 'mk2': (30, 155, 175)}
+BELTS = {'mk1': (222, 122, 40), 'mk2': (30, 155, 175), 'mk3': (138, 92, 204)}
 SIZE = 32  # texture size; model UVs run 0..16 over it
 
 
@@ -122,6 +122,17 @@ ASSEMBLY_SCREEN = [
     'dddddddddddddddd',
 ]
 
+# Foundry: molten steel pouring into a mould
+POUR = [
+    'dddddddddddddddd',
+    'dooyywwwwwwyyood',
+    'd######yy######d',
+    'd######yy######d',
+    'd##r###ww###r##d',
+    'drooyywwwwyyoord',
+    'dddddddddddddddd',
+]
+
 # sides where items leave, when facing north
 SPLITTER_OUT = ('north', 'east', 'west')
 MERGER_OUT = ('north',)
@@ -141,14 +152,18 @@ def textures():
     # the output arrow points up, like the old frame ports
     flipped = PORT[:4] + PORT[4:10][::-1] + PORT[10:]
     pixels('machine_port_out', flipped, base | {'c': orange, 'C': orange})
-    pixels('smelter_window', WINDOW, {'d': (44, 46, 52), '#': (58, 40, 32), 'r': (168, 44, 14),
-                                      'o': (232, 92, 20), 'y': (252, 176, 48), 'w': (255, 236, 150)})
+    for name, picture in (('smelter', WINDOW), ('foundry', POUR)):
+        pixels(f'{name}_window', picture, {'d': (44, 46, 52), '#': (58, 40, 32), 'r': (168, 44, 14),
+                                           'o': (232, 92, 20), 'y': (252, 176, 48), 'w': (255, 236, 150)})
 
     screen = {'d': (44, 46, 52), 'k': (12, 34, 42), 'c': (70, 214, 236), 'g': (120, 240, 150), 'o': (248, 150, 50)}
     pixels('constructor_window', SCREEN, screen)
     pixels('assembler_window', ASSEMBLY_SCREEN, screen)
     for tier, trim in BELTS.items():
         belt_textures(tier, trim)
+    lift_belt('lift_up', False)
+    lift_belt('lift_down', True)
+    limestone()
     junction_top('splitter_top', SPLITTER_OUT)
     junction_top('merger_top', MERGER_OUT)
 
@@ -186,6 +201,27 @@ def belt_textures(tier, trim):
     save(f'conveyor_{tier}_top', top)
     save(f'conveyor_{tier}_corner_left_top', left)
     save(f'conveyor_{tier}_corner_right_top', right)
+
+
+def lift_belt(name, down):
+    """The sides of a lift, 12 wide: dark rubber with chevrons that point where items go."""
+    im = Image.new('RGBA', (SIZE, SIZE))
+    for y in range(16):
+        for x in range(12):
+            im.putpixel((x, 15 - y if down else y), belt_pixel(x + 2.5, y + 0.5, (206, 210, 216)) if 3 <= x < 9 else (72, 76, 84, 255))
+    save(name, im)
+
+
+def limestone():
+    """Pale rock in uneven layers."""
+    rnd = random.Random('limestone')
+    im = Image.new('RGBA', (16, 16))
+    layer = [1, 1.04, 0.97, 0.88, 1.03, 1.05, 1, 0.95, 0.87, 1.02, 1.04, 0.98, 0.9, 1.01, 1.05, 0.93]
+    for x in range(16):
+        shift = round(math.sin(x * math.pi / 8))  # the layers meet at the block's edges
+        for y in range(16):
+            im.putpixel((x, y), shade((212, 202, 182), layer[(y + shift) % 16] + rnd.uniform(-0.035, 0.035)))
+    save('limestone_block', im)
 
 
 def junction_top(name, outputs):
@@ -355,6 +391,39 @@ def assembler():
     ])
 
 
+def foundry():
+    """A crucible on top of a casting furnace; ore and coal go in on the left."""
+    return floor(15, 31) + port_in() + port_in(16) + port_out() + power() + [
+        box(-3, 0, 1, 19, 3, 15, 'metal', south=None),
+
+        # furnace body with corner posts
+        box(-2, 3, 7, 18, 17, 28, 'paint', down=None),
+        box(-3, 3, 5, 0, 18, 8, 'metal'), box(16, 3, 5, 19, 18, 8, 'metal'),
+        box(-3, 3, 26, 0, 22, 29, 'metal'), box(16, 3, 26, 19, 22, 29, 'metal'),
+
+        # glowing pour behind the casting table, with fresh ingots on it
+        box(0, 6, 6, 16, 13, 7, 'metal', north='window', glow=True), box(-1, 13, 4, 17, 15, 7, 'metal'),
+        box(-1, 3, 1, 17, 5, 7, 'grille', south=None),
+        box(1, 5, 2, 4, 6, 6, 'ceramic'), box(6.5, 5, 2, 9.5, 6, 6, 'ceramic'), box(12, 5, 2, 15, 6, 6, 'ceramic'),
+
+        # crucible, open at the top
+        box(1, 17, 7, 15, 26, 19, 'metal', down=None), box(0, 20, 6, 16, 22, 20, 'power'),
+        box(0, 26, 6, 16, 28, 8, 'paint'), box(0, 26, 18, 16, 28, 20, 'paint'), box(0, 26, 8, 2, 28, 18, 'paint'), box(14, 26, 8, 16, 28, 18, 'paint'),
+        box(2, 26, 8, 14, 27, 18, 'window', glow=True, down=None, north=None, south=None, east=None, west=None),
+
+        # what the wire stands on
+        box(-1, 17, 20, 17, 23, 27, 'metal', down=None),
+
+        # hopper above the two inputs, feeding the crucible
+        box(21, 16, 4, 30, 18, 28, 'metal'), box(20, 18, 8, 31, 24, 24, 'paint', down=None, up='grille'), box(16, 19, 11, 20, 23, 15, 'pipe', east=None, west=None),
+
+        # chimney
+        box(-14, 3, 18, -5, 15, 29, 'paint', down=None),
+        box(-13, 15, 20, -7, 30, 26, 'pipe', down=None), box(-14, 28, 19, -6, 32, 27, 'metal'),
+        box(-5, 8, 21, -2, 13, 26, 'pipe', east=None, west=None),
+    ]
+
+
 def write(path, data):
     (ASSETS / path).write_text(json.dumps(data, indent=2) + '\n', encoding='utf-8', newline='\n')
 
@@ -446,20 +515,54 @@ def conveyor(tier):
     write(f'blockstates/conveyor_{tier}.json', {'multipart': parts})
 
 
-def miner():
+def lift():
+    """One block of a conveyor lift. The bottom and top of a column, and the belts at its ends, are separate parts."""
+    def shaft(belt):
+        return [box(1, 0, 2, 3, 16, 14, belt, up=None, down=None, north='metal', south='metal'),
+                box(13, 0, 2, 15, 16, 14, belt, up=None, down=None, north='metal', south='metal'),
+                *[box(x, 0, z, x + 3, 16, z + 3, 'metal', up=None, down=None) for x in (0, 13) for z in (0, 13)]]
+    parts = {
+        'up': shaft('lift_up'), 'down': shaft('lift_down'),
+        'top': [box(0, 15, 0, 16, 16, 16, 'paint')],
+        'bottom': [box(0, 0, 0, 16, 1, 16, 'metal')],
+        # like a belt, as far as the middle; the bar on top has the colour of the ports
+        'entry': [box(4, 1, 8, 12, 4, 16, 'metal', up='grille'), box(3, 12, 14, 13, 14, 16, 'port_in')],
+        'exit': [box(4, 1, 0, 12, 4, 8, 'metal', up='grille'), box(3, 12, 0, 13, 14, 2, 'port_out')],
+    }
+    tex = {k: f'{NS}block/machine_{k}' for k in ('metal', 'grille', 'port_in', 'port_out')}
+    tex |= {'lift_up': f'{NS}block/lift_up', 'lift_down': f'{NS}block/lift_down', 'paint': f'{NS}block/machine_paint_basic', 'particle': '#metal'}
+    when = {'up': {'up': 'true'}, 'down': {'up': 'false'}, 'top': {'top': 'true'}, 'bottom': {'bottom': 'true'},
+            'entry': {'OR': [{'up': 'true', 'bottom': 'true'}, {'up': 'false', 'top': 'true'}]},
+            'exit': {'OR': [{'up': 'true', 'top': 'true'}, {'up': 'false', 'bottom': 'true'}]}}
+    states = []
+    for part, elements in parts.items():
+        write(f'models/block/conveyor_lift_{part}.json', {'parent': 'minecraft:block/block', 'ambientocclusion': False, 'textures': tex, 'elements': elements})
+        for facing, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270)):
+            turned = {'OR': [c | {'facing': facing} for c in when[part]['OR']]} if 'OR' in when[part] else when[part] | {'facing': facing}
+            states.append({'when': turned, 'apply': {'model': f'{NS}block/conveyor_lift_{part}'} | ({'y': y} if y else {})})
+    write('blockstates/conveyor_lift.json', {'multipart': states})
+    write('models/block/conveyor_lift.json', {'parent': 'minecraft:block/block', 'ambientocclusion': False, 'textures': tex,
+                                              'elements': [e for part, elements in parts.items() if part != 'down' for e in elements]})
+
+
+def miner(tier, paint):
     """A drill in an open frame over the node, with the belt port at the front. The wire ends at the top centre."""
     tex = {k: f'{NS}block/machine_{k}' for k in ('metal', 'pipe', 'grille', 'ceramic', 'power', 'port_out')}
-    tex |= {'paint': f'{NS}block/machine_paint_basic', 'particle': '#metal'}
+    tex |= {'paint': f'{NS}block/machine_paint_{paint}', 'particle': '#metal'}
+    guards = [box(x, 2.5, 5.5, x + 1, 8.5, 13.5, 'paint') for x in (0, 15)] if tier == 'mk2' else []
     flights = [box(8 - r, y, 10.5 - r, 8 + r, y + 1, 10.5 + r, 'ceramic', rotation={'origin': [8, y, 10.5], 'axis': 'y', 'angle': a})
                for y, r, a in ((1, 1.5, 0), (3, 2.5, 22.5), (5, 3, 45), (7, 3, -22.5))]
-    write('models/block/miner_mk1.json', {'parent': 'minecraft:block/block', 'ambientocclusion': False, 'textures': tex, 'elements': [
+    variants = {f'facing={facing}': {'model': f'{NS}block/miner_{tier}'} | ({'y': y} if y else {})
+                for facing, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270))}
+    write(f'blockstates/miner_{tier}.json', {'variants': variants})
+    write(f'models/block/miner_{tier}.json', {'parent': 'minecraft:block/block', 'ambientocclusion': False, 'textures': tex, 'elements': [
         # output
         box(1, 0, 0, 15, 14, 5, 'metal', north='port_out', south='grille'), box(0, 13, 0, 16, 15, 6, 'paint'),
         # frame
         box(0, 0, 5, 2, 2, 16, 'metal'), box(14, 0, 5, 16, 2, 16, 'metal'), box(2, 0, 14, 14, 2, 16, 'metal'),
         box(0.5, 2, 13.5, 2.5, 10, 15.5, 'metal'), box(13.5, 2, 13.5, 15.5, 10, 15.5, 'metal'),
         # drill
-        box(7, 0, 9.5, 9, 9, 11.5, 'pipe', up=None), *flights,
+        box(7, 0, 9.5, 9, 9, 11.5, 'pipe', up=None), *flights, *guards,
         # motor
         box(5, 8, 7.5, 11, 9, 13.5, 'metal'), box(0, 9, 5, 16, 10, 16, 'power', north=None), box(1, 10, 5, 15, 14, 15, 'paint', north=None),
         box(3, 11, 15, 13, 13, 16, 'grille'),
@@ -501,9 +604,14 @@ if __name__ == '__main__':
     machine('smelter', smelter())
     machine('constructor', constructor())
     machine('assembler', assembler())
+    machine('foundry', foundry())
     junction('splitter', SPLITTER_OUT)
     junction('merger', MERGER_OUT)
     for belt in BELTS:
         conveyor(belt)
-    miner()
+    lift()
+    miner('mk1', 'basic')
+    miner('mk2', 'steel')
+    write('blockstates/limestone_block.json', {'variants': {'': {'model': f'{NS}block/limestone_block'}}})
+    write('models/block/limestone_block.json', {'parent': 'minecraft:block/cube_all', 'textures': {'all': f'{NS}block/limestone_block'}})
     power_pole()

@@ -57,6 +57,7 @@ public class SFactory {
                         output.accept(ModItems.IRON_RESOURCE_NODE.get());
                         output.accept(ModItems.COPPER_RESOURCE_NODE.get());
                         output.accept(ModItems.LIMESTONE_RESOURCE_NODE.get());
+                        output.accept(ModItems.LIMESTONE_BLOCK.get());
                         output.accept(ModItems.COAL_RESOURCE_NODE.get());
                         output.accept(ModItems.CATERIUM_RESOURCE_NODE.get());
                         output.accept(ModItems.BAUXITE_RESOURCE_NODE.get());
@@ -118,14 +119,18 @@ public class SFactory {
                         output.accept(ModItems.SMELTER_MK1.get());
                         output.accept(ModItems.CONSTRUCTOR_MK1.get());
                         output.accept(ModItems.ASSEMBLER_MK1.get());
+                        output.accept(ModItems.FOUNDRY.get());
                         output.accept(ModItems.BUILD_GUN.get());
                         // --- Machines ---
                         output.accept(ModItems.MINER_MK1.get());
+                        output.accept(ModItems.MINER_MK2.get());
                         // --- Conveyors & Logistics ---
                         output.accept(ModItems.SPLITTER.get());
                         output.accept(ModItems.MERGER.get());
                         output.accept(ModItems.CONVEYOR_MK1.get());
                         output.accept(ModItems.CONVEYOR_MK2.get());
+                        output.accept(ModItems.CONVEYOR_MK3.get());
+                        output.accept(ModItems.CONVEYOR_LIFT.get());
                         output.accept(ModItems.CONVEYOR_PLANNER.get());
                         // --- Power ---
                         output.accept(ModItems.POWER_POLE.get());
@@ -160,6 +165,7 @@ public class SFactory {
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.SMELTER.get(),        (be, side) -> be.energyCap);
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.CONSTRUCTOR.get(),    (be, side) -> be.energyCap);
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.ASSEMBLER.get(),      (be, side) -> be.energyCap);
+        event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.FOUNDRY.get(),        (be, side) -> be.energyCap);
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.MINER.get(),          (be, side) -> be.energyCap);
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.POWER_POLE.get(),     (be, side) -> be.energyCap);
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.BIOMASS_BURNER.get(),    (be, side) -> be.energyCap);

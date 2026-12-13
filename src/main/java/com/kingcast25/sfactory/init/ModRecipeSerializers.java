@@ -2,6 +2,7 @@ package com.kingcast25.sfactory.init;
 
 import com.kingcast25.sfactory.SFactory;
 import com.kingcast25.sfactory.recipe.AssemblerRecipe;
+import com.kingcast25.sfactory.recipe.FoundryRecipe;
 import com.kingcast25.sfactory.recipe.ConstructorRecipe;
 import com.kingcast25.sfactory.recipe.MinerRecipe;
 import com.kingcast25.sfactory.recipe.SmelterRecipe;
@@ -30,4 +31,8 @@ public class ModRecipeSerializers {
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<AssemblerRecipe>> ASSEMBLER =
             RECIPE_SERIALIZERS.register("assembler",
                     () -> new RecipeSerializer<>(AssemblerRecipe.CODEC, AssemblerRecipe.STREAM_CODEC));
+
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<FoundryRecipe>> FOUNDRY =
+            RECIPE_SERIALIZERS.register("foundry",
+                    () -> new RecipeSerializer<>(FoundryRecipe.CODEC, FoundryRecipe.STREAM_CODEC));
 }

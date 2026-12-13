@@ -41,5 +41,11 @@
     },
     "title": "Strike the Earth",
     "description": "Place a Miner on a Resource Node. Look for patches of ore on the surface"
+  },
+  "rewards": {
+    "recipes": [
+      "sfactory:craft_limestone_block",
+      "sfactory:craft_limestone"
+    ]
   }
 }

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "XMX",
+    "OfO",
+    "XNX"
+  ],
+  "key": {
+    "M": "sfactory:modular_frame",
+    "N": "sfactory:reinforced_iron_plate",
+    "O": "sfactory:rotor",
+    "X": "sfactory:concrete",
+    "f": "minecraft:furnace"
+  },
+  "result": {
+    "id": "sfactory:foundry",
+    "count": 1
+  }
+}

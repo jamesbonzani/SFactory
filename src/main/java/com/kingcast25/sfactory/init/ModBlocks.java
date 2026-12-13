@@ -2,6 +2,8 @@ package com.kingcast25.sfactory.init;
 
 import com.kingcast25.sfactory.SFactory;
 import com.kingcast25.sfactory.block.AssemblerBlock;
+import com.kingcast25.sfactory.block.FoundryBlock;
+import com.kingcast25.sfactory.block.LiftBlock;
 import com.kingcast25.sfactory.block.BiomassBurnerBlock;
 import com.kingcast25.sfactory.block.CoalGeneratorBlock;
 import com.kingcast25.sfactory.block.ConveyorBlock;
@@ -25,6 +27,8 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
+
+import java.util.List;
 
 public class ModBlocks {
 
@@ -319,12 +323,41 @@ public class ModBlocks {
                             .noOcclusion()
             );
 
+    public static final DeferredBlock<FoundryBlock> FOUNDRY =
+            BLOCKS.registerBlock("foundry", FoundryBlock::new, () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .requiresCorrectToolForDrops()
+                            .strength(5f, 10f)
+                            .sound(SoundType.METAL)
+                            .noOcclusion()
+            );
+
+    public static final DeferredBlock<Block> LIMESTONE_BLOCK =
+            BLOCKS.registerBlock("limestone_block", Block::new, () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.SAND)
+                            .requiresCorrectToolForDrops()
+                            .strength(1.5f, 6f)
+                            .sound(SoundType.STONE)
+            );
+
     // -------------------------------------------------------------------------
     // MACHINES
     // -------------------------------------------------------------------------
 
     public static final DeferredBlock<MinerBlock> MINER_MK1 =
-            BLOCKS.registerBlock("miner_mk1", MinerBlock::new, () ->
+            BLOCKS.registerBlock("miner_mk1", props -> new MinerBlock(props, 1, 5), () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .requiresCorrectToolForDrops()
+                            .strength(5f, 10f)
+                            .sound(SoundType.METAL)
+                            .noOcclusion()
+            );
+
+    public static final DeferredBlock<MinerBlock> MINER_MK2 =
+            BLOCKS.registerBlock("miner_mk2", props -> new MinerBlock(props, 2, 12), () ->
                     BlockBehaviour.Properties.of()
                             .mapColor(MapColor.METAL)
                             .requiresCorrectToolForDrops()
@@ -452,4 +485,30 @@ public class ModBlocks {
                             .sound(SoundType.METAL)
                             .noOcclusion()
             );
+
+    public static final DeferredBlock<ConveyorBlock> CONVEYOR_MK3 =
+            BLOCKS.registerBlock("conveyor_mk3",
+                    props -> new ConveyorBlock(props, ConveyorBlock.Tier.MK3), () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .requiresCorrectToolForDrops()
+                            .strength(2f, 6f)
+                            .sound(SoundType.METAL)
+                            .noOcclusion()
+            );
+
+    public static final DeferredBlock<LiftBlock> CONVEYOR_LIFT =
+            BLOCKS.registerBlock("conveyor_lift", LiftBlock::new, () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .requiresCorrectToolForDrops()
+                            .strength(2f, 6f)
+                            .sound(SoundType.METAL)
+                            .noOcclusion()
+            );
+
+    /** The belt of a tier, 0 for Mk.1. */
+    public static ConveyorBlock conveyor(int tier) {
+        return List.of(CONVEYOR_MK1, CONVEYOR_MK2, CONVEYOR_MK3).get(tier).get();
+    }
 }

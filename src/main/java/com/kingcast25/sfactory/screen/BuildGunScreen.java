@@ -20,8 +20,8 @@ import java.util.List;
 /** The Build Gun's menu: pick a tier, then click a machine to start placing it. */
 public class BuildGunScreen extends Screen {
 
-    private static final int WIDTH = 276, HEIGHT = 194, PAD = 8;
-    private static final int TIER_Y = 22, ROW_Y = 48, ROW_H = 28, LINES_Y = 136;
+    private static final int WIDTH = 276, HEIGHT = 222, PAD = 8;
+    private static final int TIER_Y = 22, ROW_Y = 48, ROW_H = 28, LINES_Y = 164;
 
     private final ItemStack gun;
     private final int template;

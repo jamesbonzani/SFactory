@@ -2,6 +2,7 @@ package com.kingcast25.sfactory.init;
 
 import com.kingcast25.sfactory.SFactory;
 import com.kingcast25.sfactory.screen.AssemblerMenu;
+import com.kingcast25.sfactory.screen.FoundryMenu;
 import com.kingcast25.sfactory.screen.BiomassBurnerMenu;
 import com.kingcast25.sfactory.screen.CoalGeneratorMenu;
 import com.kingcast25.sfactory.screen.ConstructorMenu;
@@ -22,6 +23,10 @@ public class ModMenuTypes {
     public static final DeferredHolder<MenuType<?>, MenuType<AssemblerMenu>> ASSEMBLER_MENU =
             MENU_TYPES.register("assembler", () ->
                     IMenuTypeExtension.create(AssemblerMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<FoundryMenu>> FOUNDRY_MENU =
+            MENU_TYPES.register("foundry", () ->
+                    IMenuTypeExtension.create(FoundryMenu::new));
 
     public static final DeferredHolder<MenuType<?>, MenuType<MinerMenu>> MINER_MENU =
             MENU_TYPES.register("miner", () ->

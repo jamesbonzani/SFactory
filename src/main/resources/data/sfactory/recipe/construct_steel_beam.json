@@ -1,0 +1,12 @@
+{
+  "type": "sfactory:constructor",
+  "ingredient": {
+    "ingredient": "sfactory:steel_ingot",
+    "count": 8
+  },
+  "result": {
+    "id": "sfactory:steel_beam",
+    "count": 1
+  },
+  "duration": 160
+}

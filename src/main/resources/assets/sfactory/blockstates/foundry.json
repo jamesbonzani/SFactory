@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=north,tier=basic": {
+      "model": "sfactory:block/foundry"
+    },
+    "facing=east,tier=basic": {
+      "model": "sfactory:block/foundry",
+      "y": 90
+    },
+    "facing=south,tier=basic": {
+      "model": "sfactory:block/foundry",
+      "y": 180
+    },
+    "facing=west,tier=basic": {
+      "model": "sfactory:block/foundry",
+      "y": 270
+    },
+    "facing=north,tier=reinforced": {
+      "model": "sfactory:block/foundry_reinforced"
+    },
+    "facing=east,tier=reinforced": {
+      "model": "sfactory:block/foundry_reinforced",
+      "y": 90
+    },
+    "facing=south,tier=reinforced": {
+      "model": "sfactory:block/foundry_reinforced",
+      "y": 180
+    },
+    "facing=west,tier=reinforced": {
+      "model": "sfactory:block/foundry_reinforced",
+      "y": 270
+    },
+    "facing=north,tier=steel": {
+      "model": "sfactory:block/foundry_steel"
+    },
+    "facing=east,tier=steel": {
+      "model": "sfactory:block/foundry_steel",
+      "y": 90
+    },
+    "facing=south,tier=steel": {
+      "model": "sfactory:block/foundry_steel",
+      "y": 180
+    },
+    "facing=west,tier=steel": {
+      "model": "sfactory:block/foundry_steel",
+      "y": 270
+    },
+    "facing=north,tier=aluminum": {
+      "model": "sfactory:block/foundry_aluminum"
+    },
+    "facing=east,tier=aluminum": {
+      "model": "sfactory:block/foundry_aluminum",
+      "y": 90
+    },
+    "facing=south,tier=aluminum": {
+      "model": "sfactory:block/foundry_aluminum",
+      "y": 180
+    },
+    "facing=west,tier=aluminum": {
+      "model": "sfactory:block/foundry_aluminum",
+      "y": 270
+    }
+  }
+}

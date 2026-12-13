@@ -28,7 +28,7 @@ public final class Transfer {
         BlockEntity be = level.getBlockEntity(target);
         Direction face = dir.getOpposite();
 
-        if (be instanceof ConveyorBlockEntity belt) {
+        if (be instanceof BeltBlockEntity belt) {
             if (face != belt.getInputFace() || !belt.canAcceptItem()) return false;
             belt.setItem(belt.items.size(), stack.copyWithCount(1));
             return true;

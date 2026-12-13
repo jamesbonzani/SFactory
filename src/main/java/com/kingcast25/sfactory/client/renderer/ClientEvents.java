@@ -3,6 +3,7 @@ package com.kingcast25.sfactory.client.renderer;
 import com.kingcast25.sfactory.SFactoryClient;
 import com.kingcast25.sfactory.block.BeltJunctionBlock;
 import com.kingcast25.sfactory.block.ConveyorBlock;
+import com.kingcast25.sfactory.block.LiftBlock;
 import com.kingcast25.sfactory.block.MultiblockTemplate;
 import com.kingcast25.sfactory.block.MultiblockTemplates;
 import com.kingcast25.sfactory.block.PowerPoleBlock;
@@ -98,17 +99,21 @@ public class ClientEvents {
         // Splitter, Merger, Miner and single belts: where they would go, and which way their belts would run
         if (held.getItem() instanceof BlockItem item && PlacementRotation.applies(held)
                 && Minecraft.getInstance().hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK) {
-            BlockPlaceContext ctx = new BlockPlaceContext(player, InteractionHand.MAIN_HAND, held, hit);
+            BlockPlaceContext aimed = new BlockPlaceContext(player, InteractionHand.MAIN_HAND, held, hit), moved = item.updatePlacementContext(aimed);
+            BlockPlaceContext ctx = moved != null ? moved : aimed;
             BlockPos pos = ctx.getClickedPos();
             boolean belt = item.getBlock() instanceof ConveyorBlock;
             if (!belt || !ctx.canPlace()) submitOutline(pose, collector, pos, Shapes.block(), camPos, ctx.canPlace() ? 0xFFFFFFFF : 0xFFFF0000, 2.0f);
             if (ctx.canPlace()) {
-                Direction facing = item.getBlock().getStateForPlacement(ctx).getValue(BlockStateProperties.HORIZONTAL_FACING);
+                BlockState state = item.getBlock().getStateForPlacement(ctx);
+                Direction facing = state.getValue(BlockStateProperties.HORIZONTAL_FACING);
+                boolean lift = state.getBlock() instanceof LiftBlock;
+                if (lift && LiftBlock.isEntry(state)) submitBeltHint(pose, collector, pos, BlockPos.ZERO.relative(facing.getOpposite()), false, camPos);
                 if (belt) submitBelt(pose, collector, pos, facing, camPos, 0xFFFFFFFF);
                 for (Direction side : Direction.Plane.HORIZONTAL) {
                     if (item.getBlock() instanceof BeltJunctionBlock junction) {
                         submitBeltHint(pose, collector, pos, BlockPos.ZERO.relative(side), junction.isOutput(facing, side), camPos);
-                    } else if (!belt && side == facing) {
+                    } else if (!belt && side == facing && (!lift || LiftBlock.isExit(state))) {
                         submitBeltHint(pose, collector, pos, BlockPos.ZERO.relative(side), true, camPos);
                     }
                 }
@@ -125,6 +130,10 @@ public class ClientEvents {
                 } else {
                     int color = ConveyorPlannerItem.canAfford(player, held, plannedRoute) ? Theme.GOOD : Theme.BAD;
                     for (int i = 0; i < plannedRoute.length(); i++) {
+                        if (plannedRoute.lifts().get(i) != 0) {
+                            submitOutline(pose, collector, plannedRoute.positions().get(i), PORT_BOX, camPos, color, 3.0f);
+                            continue;
+                        }
                         submitBelt(pose, collector, plannedRoute.positions().get(i), plannedRoute.facings().get(i), camPos, color);
                     }
                 }
@@ -181,7 +190,7 @@ public class ClientEvents {
         if (request.equals(plannedFor) && (plannedRoute == null || now - plannedAt < 10)) return;
         plannedFor = request;
         plannedAt = now;
-        plannedRoute = ConveyorPlannerItem.plan(player.level(), held, hit.getBlockPos(), hit.getDirection());
+        plannedRoute = ConveyorPlannerItem.plan(player, held, hit.getBlockPos(), hit.getDirection());
         player.sendOverlayMessage(Component.literal(plannedRoute == null ? ConveyorPlannerItem.NO_ROUTE
                 : ConveyorPlannerItem.describe(player, held, plannedRoute)));
     }

@@ -2,6 +2,7 @@ package com.kingcast25.sfactory.init;
 
 import com.kingcast25.sfactory.SFactory;
 import com.kingcast25.sfactory.block.entity.AssemblerBlockEntity;
+import com.kingcast25.sfactory.block.entity.FoundryBlockEntity;
 import com.kingcast25.sfactory.block.entity.BiomassBurnerBlockEntity;
 import com.kingcast25.sfactory.block.entity.CoalGeneratorBlockEntity;
 import com.kingcast25.sfactory.block.entity.ConstructorBlockEntity;
@@ -9,6 +10,7 @@ import com.kingcast25.sfactory.block.entity.ConveyorBlockEntity;
 import com.kingcast25.sfactory.block.entity.FluidExtractorBlockEntity;
 import com.kingcast25.sfactory.block.entity.MachineFrameBlockEntity;
 import com.kingcast25.sfactory.block.entity.MergerBlockEntity;
+import com.kingcast25.sfactory.block.entity.LiftBlockEntity;
 import com.kingcast25.sfactory.block.entity.MinerBlockEntity;
 import com.kingcast25.sfactory.block.entity.PowerPoleBlockEntity;
 import com.kingcast25.sfactory.block.entity.SmelterBlockEntity;
@@ -46,9 +48,13 @@ public class ModBlockEntities {
             BLOCK_ENTITY_TYPES.register("assembler", () ->
                     new BlockEntityType<>(AssemblerBlockEntity::new, Set.of(ModBlocks.ASSEMBLER_MK1.get())));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FoundryBlockEntity>> FOUNDRY =
+            BLOCK_ENTITY_TYPES.register("foundry", () ->
+                    new BlockEntityType<>(FoundryBlockEntity::new, Set.of(ModBlocks.FOUNDRY.get())));
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MinerBlockEntity>> MINER =
             BLOCK_ENTITY_TYPES.register("miner", () ->
-                    new BlockEntityType<>(MinerBlockEntity::new, Set.of(ModBlocks.MINER_MK1.get())));
+                    new BlockEntityType<>(MinerBlockEntity::new, Set.of(ModBlocks.MINER_MK1.get(), ModBlocks.MINER_MK2.get())));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SplitterBlockEntity>> SPLITTER =
             BLOCK_ENTITY_TYPES.register("splitter", () ->
@@ -61,7 +67,12 @@ public class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ConveyorBlockEntity>> CONVEYOR =
             BLOCK_ENTITY_TYPES.register("conveyor", () ->
                     new BlockEntityType<>(ConveyorBlockEntity::new,
-                            Set.of(ModBlocks.CONVEYOR_MK1.get(), ModBlocks.CONVEYOR_MK2.get())));
+                            Set.of(ModBlocks.CONVEYOR_MK1.get(), ModBlocks.CONVEYOR_MK2.get(), ModBlocks.CONVEYOR_MK3.get())));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<LiftBlockEntity>> CONVEYOR_LIFT =
+            BLOCK_ENTITY_TYPES.register("conveyor_lift", () ->
+                    new BlockEntityType<>(LiftBlockEntity::new,
+                            Set.of(ModBlocks.CONVEYOR_LIFT.get())));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PowerPoleBlockEntity>> POWER_POLE =
             BLOCK_ENTITY_TYPES.register("power_pole", () ->

@@ -26,8 +26,14 @@ public class MinerBlock extends BaseEntityBlock {
 
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 
-    public MinerBlock(BlockBehaviour.Properties props) {
+    /** How many times faster than a Mk.1 it digs. */
+    public final int speed;
+    public final int powerPerTick;
+
+    public MinerBlock(BlockBehaviour.Properties props, int speed, int powerPerTick) {
         super(props);
+        this.speed = speed;
+        this.powerPerTick = powerPerTick;
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
 

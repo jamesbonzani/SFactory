@@ -37,8 +37,15 @@ public final class MultiblockTemplates {
             new String[]{"FFF", "FFF", "FPF"}
     );
 
+    /** Foundry — as small as the Smelter, but with a second input (J) behind the first. */
+    public static final MultiblockTemplate FOUNDRY = MultiblockTemplate.fromLayers(
+            "foundry",
+            new String[]{"OCI", "FFJ"},
+            new String[]{"FFF", "FPF"}
+    );
+
     /** All registered templates — used by Build Gun for cycling. */
-    public static final List<MultiblockTemplate> ALL = List.of(SMELTER, CONSTRUCTOR, ASSEMBLER);
+    public static final List<MultiblockTemplate> ALL = List.of(SMELTER, CONSTRUCTOR, ASSEMBLER, FOUNDRY);
 
     private MultiblockTemplates() {}
 }

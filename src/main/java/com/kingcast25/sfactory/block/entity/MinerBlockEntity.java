@@ -49,7 +49,6 @@ public class MinerBlockEntity extends BlockEntity implements MenuProvider, World
 
     private static final int MAX_ENERGY    = 2000;
     private static final int MAX_RECEIVE   = 1000;
-    private static final int POWER_PER_TICK = 5;
 
     public final SimpleEnergyHandler energyCap = new SimpleEnergyHandler(MAX_ENERGY, MAX_RECEIVE, 0) {
         @Override protected void onEnergyChanged(int previousAmount) { setChanged(); }
@@ -74,17 +73,19 @@ public class MinerBlockEntity extends BlockEntity implements MenuProvider, World
         MinerRecipe recipe = be.recipes.getRecipeFor(new MinerRecipe.Input(nodeState), (ServerLevel) level).map(RecipeHolder::value).orElse(null);
         if (recipe == null) { be.progress = 0; return; }
 
+        MinerBlock miner = (MinerBlock) state.getBlock();
+
         // Pull FE from adjacent sources
         Transfer.pullEnergy(level, pos, be.energyCap, MAX_RECEIVE);
 
-        if (be.energyCap.getAmountAsInt() < POWER_PER_TICK) {
+        if (be.energyCap.getAmountAsInt() < miner.powerPerTick) {
             pushOutput(level, pos, state, be);
             return;
         }
-        be.energyCap.set(be.energyCap.getAmountAsInt() - POWER_PER_TICK);
+        be.energyCap.set(be.energyCap.getAmountAsInt() - miner.powerPerTick);
 
         float multiplier = nodeState.getBlock() instanceof ResourceNodeBlock node ? node.getExtractionMultiplier(nodeState) : 1;
-        be.maxProgress = Math.max(1, Math.round(recipe.duration() / multiplier));
+        be.maxProgress = Math.max(1, Math.round(recipe.duration() / (multiplier * miner.speed)));
 
         ItemStack toOutput = recipe.result().create();
         if (canInsert(be.inventory, toOutput)) {
@@ -187,7 +188,7 @@ public class MinerBlockEntity extends BlockEntity implements MenuProvider, World
 
     @Override
     public Component getDisplayName() {
-        return Component.translatable("menu.sfactory.miner");
+        return getBlockState().getBlock().getName();
     }
 
     @Override

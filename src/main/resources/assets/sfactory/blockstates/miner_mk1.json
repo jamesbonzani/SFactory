@@ -1,8 +1,19 @@
 {
   "variants": {
-    "facing=north": { "model": "sfactory:block/miner_mk1" },
-    "facing=south": { "model": "sfactory:block/miner_mk1", "y": 180 },
-    "facing=east":  { "model": "sfactory:block/miner_mk1", "y": 90 },
-    "facing=west":  { "model": "sfactory:block/miner_mk1", "y": 270 }
+    "facing=north": {
+      "model": "sfactory:block/miner_mk1"
+    },
+    "facing=east": {
+      "model": "sfactory:block/miner_mk1",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "sfactory:block/miner_mk1",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "sfactory:block/miner_mk1",
+      "y": 270
+    }
   }
 }

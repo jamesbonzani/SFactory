@@ -1,0 +1,12 @@
+{
+  "type": "sfactory:constructor",
+  "ingredient": {
+    "ingredient": "sfactory:steel_ingot",
+    "count": 3
+  },
+  "result": {
+    "id": "sfactory:steel_pipe",
+    "count": 1
+  },
+  "duration": 120
+}

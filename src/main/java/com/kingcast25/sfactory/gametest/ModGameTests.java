@@ -1,6 +1,11 @@
 package com.kingcast25.sfactory.gametest;
 
 import net.minecraft.core.registries.BuiltInRegistries;
+import com.kingcast25.sfactory.world.Purity;
+import com.kingcast25.sfactory.recipe.FoundryRecipe;
+import com.kingcast25.sfactory.block.entity.FoundryBlockEntity;
+import com.kingcast25.sfactory.block.entity.BeltBlockEntity;
+import com.kingcast25.sfactory.block.LiftBlock;
 import com.kingcast25.sfactory.block.entity.ConveyorBlockEntity;
 import com.kingcast25.sfactory.SFactory;
 import com.kingcast25.sfactory.block.BeltJunctionBlock;
@@ -115,6 +120,11 @@ public class ModGameTests {
         FUNCTIONS.register("planner_modes", () -> ModGameTests::plannerModes);
         FUNCTIONS.register("miner_mines_node", () -> ModGameTests::minerMinesNode);
         FUNCTIONS.register("miner_recipes_take_any_block", () -> ModGameTests::minerRecipesTakeAnyBlock);
+        FUNCTIONS.register("lifts_carry_both_ways", () -> ModGameTests::liftsCarryBothWays);
+        FUNCTIONS.register("lifts_form_columns", () -> ModGameTests::liftsFormColumns);
+        FUNCTIONS.register("planner_uses_lifts", () -> ModGameTests::plannerUsesLifts);
+        FUNCTIONS.register("foundry_makes_steel", () -> ModGameTests::foundryMakesSteel);
+        FUNCTIONS.register("miners_dig_at_their_rate", () -> ModGameTests::minersDigAtTheirRate);
         FUNCTIONS.register("hand_crafting_is_never_cheaper", () -> ModGameTests::handCraftingIsNeverCheaper);
         FUNCTIONS.register("machines_use_full_amounts", () -> ModGameTests::machinesUseFullAmounts);
         FUNCTIONS.register("belts_carry_their_rate", () -> ModGameTests::beltsCarryTheirRate);
@@ -214,10 +224,14 @@ public class ModGameTests {
             for (RecipeHolder<?> holder : recipes) {
                 List<Ingredient> needs;
                 Item result;
-                if (holder.value() instanceof MachineRecipe recipe) {
+                if (holder.value() instanceof MinerRecipe recipe) {
+                    needs = List.of(Ingredient.of(ModItems.MINER_MK1.get()));
+                    result = recipe.result().create().getItem();
+                } else if (holder.value() instanceof MachineRecipe recipe) {
                     boolean machine = switch (recipe) {
                         case SmelterRecipe r -> have.contains(ModItems.SMELTER_MK1.get()) && have.contains(ModItems.MACHINE_FRAME.get());
                         case ConstructorRecipe r -> have.contains(ModItems.CONSTRUCTOR_MK1.get()) && have.contains(ModItems.MACHINE_FRAME.get());
+                        case FoundryRecipe r -> have.contains(ModItems.FOUNDRY.get()) && have.contains(ModItems.MACHINE_FRAME_REINFORCED.get());
                         default -> have.contains(ModItems.ASSEMBLER_MK1.get()) && have.contains(ModItems.MACHINE_FRAME_REINFORCED.get());
                     };
                     if (!machine) continue;
@@ -236,7 +250,7 @@ public class ModGameTests {
                 if (needs.stream().allMatch(i -> i.items().anyMatch(o -> have.contains(o.value())))) have.add(result);
             }
         }
-        List<Item> waiting = List.of(ModItems.MACHINE_FRAME_STEEL.get(), ModItems.MACHINE_FRAME_ALUMINUM.get()); // need steel and aluminum
+        List<Item> waiting = List.of(ModItems.MACHINE_FRAME_ALUMINUM.get()); // needs aluminum
         for (Item item : BuiltInRegistries.ITEM) {
             Block block = Block.byItem(item);
             boolean building = isOurs(item) && block != Blocks.AIR && block.getClass() != Block.class && !(block instanceof ResourceNodeBlock);
@@ -246,6 +260,20 @@ public class ModGameTests {
             helper.assertTrue(have.contains(tool), "no way to get " + tool);
         }
 
+        // no dead ends: every part that can be made goes into something else
+        Set<Item> used = new HashSet<>();
+        for (RecipeHolder<?> holder : recipes) {
+            List<Ingredient> needs = holder.value() instanceof MachineRecipe recipe ? recipe.ingredients().stream().map(SizedIngredient::ingredient).toList()
+                    : holder.value() instanceof ShapedRecipe recipe ? recipe.getIngredients().stream().flatMap(Optional::stream).toList() : List.of();
+            needs.forEach(i -> i.items().forEach(o -> used.add(o.value())));
+        }
+        Set<Item> later = Set.of(ModItems.AI_LIMITER.get(), ModItems.CIRCUIT_BOARD.get(), ModItems.CATERIUM_INGOT.get()); // for electronics
+        for (RecipeHolder<?> holder : recipes) {
+            if (!(holder.value() instanceof MachineRecipe recipe)) continue;
+            Item part = recipe.result().create().getItem();
+            helper.assertTrue(!isOurs(part) || used.contains(part) || later.contains(part), "nothing uses " + part);
+        }
+
         // the advancements hand out recipes by name, and a wrong name only shows up in the log
         Set<ResourceKey<Recipe<?>>> unlocked = new HashSet<>();
         for (AdvancementHolder advancement : helper.getLevel().getServer().getAdvancements().getAllAdvancements()) {
@@ -253,8 +281,8 @@ public class ModGameTests {
         }
         for (RecipeHolder<?> holder : recipes) {
             if (holder.value() instanceof ShapedRecipe && holder.id().identifier().getNamespace().equals(SFactory.MODID)) {
-                boolean later = waiting.stream().anyMatch(i -> holder.id().identifier().getPath().equals("craft_" + BuiltInRegistries.ITEM.getKey(i).getPath()));
-                helper.assertTrue(unlocked.remove(holder.id()) || later, "no advancement unlocks " + holder.id().identifier());
+                boolean locked = waiting.stream().anyMatch(i -> holder.id().identifier().getPath().equals("craft_" + BuiltInRegistries.ITEM.getKey(i).getPath()));
+                helper.assertTrue(unlocked.remove(holder.id()) || locked, "no advancement unlocks " + holder.id().identifier());
             }
         }
         helper.assertTrue(unlocked.isEmpty(), "advancements unlock unknown recipes " + unlocked);
@@ -305,27 +333,144 @@ public class ModGameTests {
     /** From chest to chest, a belt carries close to the rate its tier promises. */
     private static void beltsCarryTheirRate(GameTestHelper helper) {
         int z = 0;
-        for (Block belt : List.of(ModBlocks.CONVEYOR_MK1.get(), ModBlocks.CONVEYOR_MK2.get())) {
+        for (Block belt : List.of(ModBlocks.CONVEYOR_MK1.get(), ModBlocks.CONVEYOR_MK2.get(), ModBlocks.CONVEYOR_MK3.get())) {
             helper.setBlock(new BlockPos(0, 1, z), Blocks.CHEST);
             for (int x = 1; x <= 4; x++) helper.setBlock(new BlockPos(x, 1, z), belt.defaultBlockState()
                     .setValue(ConveyorBlock.FACING, Direction.EAST).setValue(ConveyorBlock.IMPORTING, x == 1));
             helper.setBlock(new BlockPos(5, 1, z), Blocks.CHEST);
             ChestBlockEntity from = helper.getBlockEntity(new BlockPos(0, 1, z), ChestBlockEntity.class);
-            for (int i = 0; i < 4; i++) from.setItem(i, new ItemStack(Items.COAL, 64));
+            for (int i = 0; i < 8; i++) from.setItem(i, new ItemStack(Items.COAL, 64));
             z += 2;
         }
-        int[] before = new int[2];
+        int[] before = new int[3], promises = {120, 240, 400};
         helper.startSequence()
                 .thenIdle(120)
-                .thenExecute(() -> { for (int i = 0; i < 2; i++) before[i] = coal(helper, i); })
+                .thenExecute(() -> { for (int i = 0; i < 3; i++) before[i] = coal(helper, i); })
                 .thenIdle(600)
                 .thenExecute(() -> {
-                    for (int i = 0; i < 2; i++) {
-                        int perMinute = (coal(helper, i) - before[i]) * 2, promised = 120 * (i + 1);
+                    for (int i = 0; i < 3; i++) {
+                        int perMinute = (coal(helper, i) - before[i]) * 2, promised = promises[i];
                         helper.assertTrue(Math.abs(perMinute - promised) <= promised / 20, "carries " + perMinute + " a minute, not " + promised);
                     }
                 })
                 .thenSucceed();
+    }
+
+    private static BlockState lift(Direction facing, boolean up) {
+        return ModBlocks.CONVEYOR_LIFT.get().defaultBlockState().setValue(LiftBlock.FACING, facing).setValue(LiftBlock.UP, up);
+    }
+
+    /** A chest, a fast belt, five lifts, a fast belt and a chest: once up and once down. Neither may slow the belt. */
+    private static void liftsCarryBothWays(GameTestHelper helper) {
+        for (int i = 0; i < 2; i++) {
+            int in = i == 0 ? 20 : 24, out = 44 - in, z = i * 3;
+            for (int x = 0; x <= 1; x++) helper.setBlock(new BlockPos(x * 4, x == 0 ? in : out, z), Blocks.CHEST);
+            for (int y = 20; y <= 24; y++) helper.setBlock(new BlockPos(2, y, z), lift(Direction.EAST, i == 0));
+            helper.setBlock(new BlockPos(1, in, z), ModBlocks.CONVEYOR_MK3.get().defaultBlockState()
+                    .setValue(ConveyorBlock.FACING, Direction.EAST).setValue(ConveyorBlock.IMPORTING, true));
+            helper.setBlock(new BlockPos(3, out, z), ModBlocks.CONVEYOR_MK3.get().defaultBlockState().setValue(ConveyorBlock.FACING, Direction.EAST));
+            ChestBlockEntity from = helper.getBlockEntity(new BlockPos(0, in, z), ChestBlockEntity.class);
+            for (int slot = 0; slot < 8; slot++) from.setItem(slot, new ItemStack(Items.COAL, 64));
+            int line = helper.getBlockEntity(new BlockPos(1, in, z), BeltBlockEntity.class).line().size();
+            helper.assertTrue(line == 7, "line has " + line + " parts");
+        }
+        BlockPos[] ends = {new BlockPos(4, 24, 0), new BlockPos(4, 20, 3)};
+        int[] before = new int[2];
+        helper.startSequence()
+                .thenIdle(120)
+                .thenExecute(() -> { for (int i = 0; i < 2; i++) before[i] = helper.getBlockEntity(ends[i], ChestBlockEntity.class).countItem(Items.COAL); })
+                .thenIdle(600)
+                .thenExecute(() -> {
+                    for (int i = 0; i < 2; i++) {
+                        int perMinute = (helper.getBlockEntity(ends[i], ChestBlockEntity.class).countItem(Items.COAL) - before[i]) * 2;
+                        helper.assertTrue(Math.abs(perMinute - 400) <= 20, "lift " + i + " carries " + perMinute + " a minute");
+                    }
+                })
+                .thenSucceed();
+    }
+
+    /** Using a lift on a column extends it, an empty hand turns all of it around. */
+    private static void liftsFormColumns(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.CREATIVE);
+        BlockPos bottom = new BlockPos(0, 20, 0);
+        helper.setBlock(bottom, lift(Direction.EAST, true));
+        ItemStack lifts = new ItemStack(ModItems.CONVEYOR_LIFT.get(), 2);
+        for (int i = 0; i < 2; i++) place(helper, player, lifts, bottom, Direction.NORTH);
+        for (int i = 0; i < 2; i++) { // up, then down
+            for (int y = 0; y < 3; y++) {
+                BlockState lift = helper.getBlockState(bottom.above(y));
+                helper.assertTrue(lift.is(ModBlocks.CONVEYOR_LIFT.get()) && lift.getValue(LiftBlock.UP) == (i == 0) && lift.getValue(LiftBlock.FACING) == Direction.EAST
+                        && lift.getValue(LiftBlock.BOTTOM) == (y == 0) && lift.getValue(LiftBlock.TOP) == (y == 2), "wrong lift at " + y + ": " + lift);
+            }
+            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            helper.useBlock(bottom.above(), player);
+        }
+        helper.succeed();
+    }
+
+    /** Where a ramp has no room the planner takes a lift, if the player carries enough of them. */
+    private static void plannerUsesLifts(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Item belt = ModItems.CONVEYOR_MK1.get(), lift = ModItems.CONVEYOR_LIFT.get();
+        List<BlockPos> targets = new ArrayList<>();
+        for (int height : new int[]{8, -8}) {
+            BlockPos from = new BlockPos(0, 40 + height, 0), to = from.offset(4, height, 0);
+            helper.setBlock(from, Blocks.CHEST);
+            helper.setBlock(to, Blocks.CHEST);
+            helper.getBlockEntity(from, ChestBlockEntity.class).setItem(0, new ItemStack(Items.IRON_INGOT));
+            ItemStack planner = new ItemStack(ModItems.CONVEYOR_PLANNER.get());
+            player.getInventory().clearContent();
+            player.getInventory().setItem(10, new ItemStack(belt, 64));
+            player.getInventory().setItem(11, new ItemStack(lift, 2));
+            place(helper, player, planner, from, Direction.EAST);
+            ConveyorRoute without = ConveyorPlannerItem.plan(player, planner, helper.absolutePos(to), Direction.WEST);
+            helper.assertTrue(without == null || without.liftCount() == 0, "route needs lifts the player doesn't have");
+            player.getInventory().setItem(11, new ItemStack(lift, 10));
+            ConveyorRoute route = ConveyorPlannerItem.plan(player, planner, helper.absolutePos(to), Direction.WEST);
+            helper.assertTrue(route != null && route.liftCount() == 9 && route.beltCount() == 2, "expected 9 lifts and 2 belts, got " + route);
+            place(helper, player, planner, to, Direction.WEST);
+            assertHas(helper, player, lift, 1);
+            assertHas(helper, player, belt, 62);
+            targets.add(to);
+        }
+        helper.succeedWhen(() -> targets.forEach(to -> helper.assertContainerContains(to, Items.IRON_INGOT)));
+    }
+
+    /** Belts bring ore and coal to both inputs; steel comes out. */
+    private static void foundryMakesSteel(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(0, 1, 0);
+        FoundryBlockEntity foundry = build(helper, ModBlocks.FOUNDRY.get(), MachineTier.REINFORCED, pos, FoundryBlockEntity.class);
+        foundry.selectRecipe(Identifier.fromNamespaceAndPath(SFactory.MODID, "found_steel_ingot"));
+        BlockPos front = pos.offset(2, 0, 0), back = pos.offset(2, 0, 1);
+        belt(helper, front, Direction.WEST);
+        belt(helper, back, Direction.WEST);
+        belt(helper, pos.west(2), Direction.WEST);
+        helper.setBlock(pos.west(3), Blocks.CHEST);
+        helper.onEachTick(() -> foundry.energyCap.set(2000));
+        for (int i = 0; i < 3; i++) helper.runAfterDelay(1 + 20 * i, () -> {
+            Transfer.pushItem(helper.getLevel(), helper.absolutePos(front), Direction.WEST, new ItemStack(Items.COAL));
+            Transfer.pushItem(helper.getLevel(), helper.absolutePos(back), Direction.WEST, new ItemStack(Items.RAW_IRON));
+        });
+        helper.succeedWhen(() -> helper.assertContainerContains(pos.west(3), ModItems.STEEL_INGOT.get()));
+    }
+
+    /** On the same node a Mk.2 miner digs twice as much as a Mk.1. */
+    private static void minersDigAtTheirRate(GameTestHelper helper) {
+        List<MinerBlockEntity> miners = new ArrayList<>();
+        for (Block block : List.of(ModBlocks.MINER_MK1.get(), ModBlocks.MINER_MK2.get())) {
+            BlockPos pos = new BlockPos(miners.size() * 2, 2, 0);
+            helper.setBlock(pos.below(), ModBlocks.IRON_RESOURCE_NODE.get().defaultBlockState().setValue(ResourceNodeBlock.PURITY, Purity.NORMAL));
+            helper.setBlock(pos, block);
+            miners.add(helper.getBlockEntity(pos, MinerBlockEntity.class));
+        }
+        helper.onEachTick(() -> miners.forEach(miner -> miner.energyCap.set(2000)));
+        helper.runAfterDelay(210, () -> {
+            for (int i = 0; i < 2; i++) {
+                int dug = miners.get(i).inventory.countItem(Items.RAW_IRON);
+                helper.assertTrue(Math.abs(dug - 10 * (i + 1)) <= 1, "miner " + i + " dug " + dug);
+            }
+            helper.succeed();
+        });
     }
 
     private static int coal(GameTestHelper helper, int line) {
@@ -457,7 +602,7 @@ public class ModGameTests {
                 Player player = helper.makeMockPlayer(GameType.CREATIVE);
                 BlockPos first = portFirst ? beside.below() : far, second = portFirst ? far : beside.below();
                 place(helper, player, planner, first, Direction.UP);
-                ConveyorRoute route = ConveyorPlannerItem.plan(helper.getLevel(), planner, helper.absolutePos(second), Direction.UP);
+                ConveyorRoute route = ConveyorPlannerItem.plan(player, planner, helper.absolutePos(second), Direction.UP);
                 helper.assertTrue(route != null, "no route");
                 int end = output ? 0 : route.length() - 1;
                 helper.assertTrue(route.positions().get(end).equals(helper.absolutePos(beside))
@@ -526,7 +671,7 @@ public class ModGameTests {
             helper.getBlockEntity(from, ChestBlockEntity.class).setItem(0, new ItemStack(Items.IRON_INGOT));
             ItemStack planner = new ItemStack(ModItems.CONVEYOR_PLANNER.get());
             place(helper, player, planner, from, Direction.EAST);
-            ConveyorRoute route = ConveyorPlannerItem.plan(helper.getLevel(), planner, helper.absolutePos(to), Direction.WEST);
+            ConveyorRoute route = ConveyorPlannerItem.plan(player, planner, helper.absolutePos(to), Direction.WEST);
             helper.assertTrue(route != null, "no route " + i);
             long turns = IntStream.range(1, route.length()).filter(b -> route.facings().get(b) != route.facings().get(b - 1)).count();
             // the last two are cramped or behind the start, so they have to double back
@@ -588,7 +733,7 @@ public class ModGameTests {
 
     private static List<BlockPos> planned(GameTestHelper helper, ItemStack planner, RouteMode mode, BlockPos to) {
         ConveyorPlannerItem.setMode(planner, mode);
-        return ConveyorPlannerItem.plan(helper.getLevel(), planner, helper.absolutePos(to), Direction.WEST).positions();
+        return ConveyorPlannerItem.plan(helper.makeMockPlayer(GameType.CREATIVE), planner, helper.absolutePos(to), Direction.WEST).positions();
     }
 
     private static void smelterSmeltsIron(GameTestHelper helper) {
@@ -853,7 +998,7 @@ public class ModGameTests {
             helper.setBlock(from, Blocks.CHEST);
             helper.setBlock(to, Blocks.CHEST);
             place(helper, player, planner, from, Direction.EAST);
-            ConveyorRoute route = ConveyorPlannerItem.plan(helper.getLevel(), planner, helper.absolutePos(to), Direction.WEST);
+            ConveyorRoute route = ConveyorPlannerItem.plan(player, planner, helper.absolutePos(to), Direction.WEST);
             player.getInventory().setItem(10, new ItemStack(belt, 64));
             place(helper, player, planner, to, Direction.WEST);
             BlockPos first = from.east(), beside = first.north();

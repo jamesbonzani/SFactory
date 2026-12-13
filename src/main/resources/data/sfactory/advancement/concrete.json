@@ -1,0 +1,27 @@
+{
+  "parent": "sfactory:assembler",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sfactory:concrete"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "sfactory:concrete"
+    },
+    "title": "Set in Stone",
+    "description": "Make Concrete from Limestone in a Constructor. The Foundry needs it"
+  },
+  "rewards": {
+    "recipes": [
+      "sfactory:craft_foundry"
+    ]
+  }
+}

@@ -94,7 +94,7 @@ src/main/java/.../sfactory/
   block/                          # Block classes + multiblock/ subpackage for abstract bases
   block/entity/                   # BlockEntity classes + multiblock/ subpackage for abstract base
   screen/                         # Menus and screens, see "Screens"; multiblock/ has AbstractMachineMenu
-  recipe/                         # Custom recipe types (SmelterRecipe, ConstructorRecipe, AssemblerRecipe, MinerRecipe)
+  recipe/                         # Custom recipe types (SmelterRecipe, ConstructorRecipe, AssemblerRecipe, FoundryRecipe, MinerRecipe)
   network/                        # Payload classes for client→server packets
   item/                           # Special item classes (BuildGunItem, ConveyorPlannerItem, WireItem)
   routing/                        # ConveyorRoute/ConveyorRouter for conveyor item-routing logic
@@ -134,7 +134,7 @@ The most complex system in the mod. Two-layer hierarchy:
 
 **Template system:**
 - `MultiblockTemplate` / `MultiblockTemplates` — string-layer format defining which positions are frames vs. controller vs. ports
-- `BuildGunItem` — right-click a surface to place a template in survival (checks materials in inventory). Machine, tier and copied recipe are stored on the item; set them with `select()` / `copy()`. `BuildGunScreen` is its menu (N), middle click copies a machine. Holding X runs `dismantle()`, which breaks any of the mod's buildings (or a whole line of belts, see `ConveyorBlockEntity.line()`) the normal way and hands the player whatever dropped, so a new building only needs correct drops
+- `BuildGunItem` — right-click a surface to place a template in survival (checks materials in inventory). Machine, tier and copied recipe are stored on the item; set them with `select()` / `copy()`. `BuildGunScreen` is its menu (N), middle click copies a machine. Holding X runs `dismantle()`, which breaks any of the mod's buildings (or a whole line of belts, see `BeltBlockEntity.line()`) the normal way and hands the player whatever dropped, so a new building only needs correct drops
 
 **To add a new multiblock machine:**
 1. Create `XxxBlock extends AbstractMultiblockControllerBlock` — implement `getTemplate()` and `newBlockEntity()`
@@ -145,7 +145,7 @@ The most complex system in the mod. Two-layer hierarchy:
 6. Add its model to `generate_machine_models.py` (writes the blockstate, models and textures), then loot table, item model, `items/` definition, lang entries
 
 ### Custom Recipe System
-Recipes use `MapCodec` + `StreamCodec` (no `CompoundTag`). Types: `smelter`, `constructor`, `assembler`, `miner`. JSON format:
+Recipes use `MapCodec` + `StreamCodec` (no `CompoundTag`). Types: `smelter`, `constructor`, `assembler`, `foundry`, `miner`. JSON format:
 ```json
 { "type": "sfactory:smelter", "ingredient": "minecraft:raw_iron", "result": {"id": "...", "count": 1}, "duration": 40 }
 ```
@@ -159,10 +159,12 @@ Node rarity is set per resource: `rarity_filter` `chance` (1 in N chunks) in `wo
 
 ### Conveyor System
 - `ConveyorBlock`: FACING + SHAPE (STRAIGHT/CORNER_LEFT/CORNER_RIGHT/ASCENDING/DESCENDING) — shape auto-detected on placement and neighbor update
+- `BeltBlockEntity`: what belts and lifts share (items, hand-off, saving, `line()`)
+- `LiftBlock` / `LiftBlockEntity`: one block of a vertical column. Lifts above each other with the same FACING and UP join; belts enter at the back of one end and leave at the front of the other. One tier, as fast as a Mk.3 belt. `LiftItem` extends a clicked column
 - `ConveyorBlockEntity`: hands items on with `Transfer.pushItem`; BER renders items in transit
 - `ConveyorBER`: extracts render state then submits; 5 shape-specific item paths
 - `BeltJunctionBlock`: base of `SplitterBlock` and `MergerBlock`; turns to fit the belts around it when placed, and `isOutput()` says which way each side runs. `BeltJunctionItem` can replace a belt. Models come from `generate_machine_models.py`
-- `ConveyorPlannerItem`: tool for placing conveyors. `ConveyorStops` turns a clicked block into possible belt ends (ports, belts, chests, ground) and `ConveyorRouter` finds the route, with the costs of the chosen `RouteMode`; `plan()` runs both, for the preview and for placing. A move the router allows must match what `ConveyorBlock.determineShape` produces; `CyclePlannerTierPayload` / `TogglePlannerModePayload` for mode switching
+- `ConveyorPlannerItem`: tool for placing conveyors. `ConveyorStops` turns a clicked block into possible belt ends (ports, belts, chests, ground) and `ConveyorRouter` finds the route, with the costs of the chosen `RouteMode`; `plan()` runs both, for the preview and for placing. `ConveyorRoute.lifts` marks the positions that are lifts; the router only lifts to the height of a goal, and only as high as the player has lifts for. A move the router allows must match what `ConveyorBlock.determineShape` produces; `CyclePlannerTierPayload` / `TogglePlannerModePayload` for mode switching
 
 ### Power System
 NeoForge `IEnergyStorage` capability. Machines expose `energyCap` directly. `PowerPoleBlockEntity` stores the wires, so one end of a wire is always a pole; it balances with other poles, takes from generators, gives to machines, and drops wires whose other end is gone. `WireItem.connectionPoint()` decides what can be wired (any block with the energy capability; machines use their power port). `WireRenderer` draws the wires, and while a wire is held the preview and the outlines of valid ends. `MachineFrameBlockEntity` capability delegates to its controller's energy handler.
@@ -171,7 +173,7 @@ NeoForge `IEnergyStorage` capability. Machines expose `energyCap` directly. `Pow
 - `Theme`: every colour plus the panel, slot, gauge and arrow drawing. Don't put colours in a screen
 - `ThemedContainerScreen`: base for screens with slots. It draws the panel, title and all the menu's slots; implement `drawMachine()`
 - `ThemeButton`: flat button with custom contents and a selected state
-- `MachineScreen`: Smelter, Constructor and Assembler, including the recipe grid. `RecipeInfo` carries the recipes to the client
+- `MachineScreen`: Smelter, Constructor, Assembler and Foundry, including the recipe grid. `RecipeInfo` carries the recipes to the client
 
 ### Networking
 All packets are client→server only (`playToServer`). Payload classes in `network/` use `CustomPacketPayload` with a `TYPE` constant and `CODEC`. Registered in `SFactory.onRegisterPayloads`.
@@ -211,4 +213,4 @@ Regenerates most textures (16×16 RGBA PNG) to `src/main/resources/assets/sfacto
 python generate_machine_models.py   # needs Pillow
 ```
 
-Generates the whole-machine models (one model drawn by the controller block), their blockstates and `machine_*` textures, plus the splitter, merger, conveyor, miner and power pole models and textures. Edit the script, not the JSON. A model reaches at most one block from its controller, so a 3-deep machine has its controller in the centre.
+Generates the whole-machine models (one model drawn by the controller block), their blockstates and `machine_*` textures, plus the splitter, merger, conveyor, lift, miner, limestone block and power pole models and textures. Edit the script, not the JSON. A model reaches at most one block from its controller, so a 3-deep machine has its controller in the centre.

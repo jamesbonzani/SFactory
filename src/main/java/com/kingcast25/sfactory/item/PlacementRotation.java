@@ -3,6 +3,7 @@ package com.kingcast25.sfactory.item;
 import com.kingcast25.sfactory.SFactory;
 import com.kingcast25.sfactory.block.BeltJunctionBlock;
 import com.kingcast25.sfactory.block.ConveyorBlock;
+import com.kingcast25.sfactory.block.LiftBlock;
 import com.kingcast25.sfactory.block.MinerBlock;
 import net.minecraft.core.Direction;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -53,7 +54,7 @@ public final class PlacementRotation {
     public static boolean applies(ItemStack stack) {
         if (!(stack.getItem() instanceof BlockItem item)) return stack.getItem() instanceof BuildGunItem;
         Block block = item.getBlock();
-        return block instanceof ConveyorBlock || block instanceof BeltJunctionBlock || block instanceof MinerBlock;
+        return block instanceof ConveyorBlock || block instanceof BeltJunctionBlock || block instanceof MinerBlock || block instanceof LiftBlock;
     }
 
     private PlacementRotation() {}

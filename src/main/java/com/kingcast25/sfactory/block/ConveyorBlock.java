@@ -46,7 +46,8 @@ public class ConveyorBlock extends BaseEntityBlock {
 
     public enum Tier {
         MK1(1.0f / 20),  // 120 items/min (2 items per block)
-        MK2(1.0f / 10);  // 240 items/min
+        MK2(1.0f / 10),  // 240 items/min
+        MK3(1.0f / 6);   // 400 items/min
         public final float speed;
         Tier(float speed) { this.speed = speed; }
     }

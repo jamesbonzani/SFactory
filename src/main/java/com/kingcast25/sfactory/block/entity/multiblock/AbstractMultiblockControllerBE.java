@@ -38,7 +38,7 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * Base class for the crafting machines (Smelter, Constructor, Assembler).
+ * Base class for the crafting machines (Smelter, Constructor, Assembler, Foundry).
  *
  * Handles crafting, power, the selected recipe, saving, and taking the structure apart.
  * Slots: 0..inputs-1 are ingredients, the last slot is the output.

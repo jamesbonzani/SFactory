@@ -7,7 +7,7 @@
         "radius": 2,
         "half_height": 1,
         "state_provider": {
-          "id": "minecraft:calcite"
+          "id": "sfactory:limestone_block"
         },
         "target": {
           "type": "minecraft:matching_block_tag",

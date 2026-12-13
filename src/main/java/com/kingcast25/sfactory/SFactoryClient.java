@@ -10,6 +10,7 @@ import com.kingcast25.sfactory.block.entity.MachineFrameBlockEntity;
 import com.kingcast25.sfactory.block.entity.multiblock.AbstractMultiblockControllerBE;
 import com.kingcast25.sfactory.client.renderer.ClientEvents;
 import com.kingcast25.sfactory.client.renderer.ConveyorBER;
+import com.kingcast25.sfactory.client.renderer.LiftBER;
 import com.kingcast25.sfactory.client.renderer.WireRenderer;
 import com.kingcast25.sfactory.init.ModBlockEntities;
 import com.kingcast25.sfactory.init.ModMenuTypes;
@@ -28,6 +29,7 @@ import com.kingcast25.sfactory.screen.BuildGunScreen;
 import com.kingcast25.sfactory.screen.CoalGeneratorScreen;
 import com.kingcast25.sfactory.screen.ConstructorMenu;
 import com.kingcast25.sfactory.screen.FluidExtractorScreen;
+import com.kingcast25.sfactory.screen.FoundryMenu;
 import com.kingcast25.sfactory.screen.MachineScreen;
 import com.kingcast25.sfactory.screen.MinerScreen;
 import com.kingcast25.sfactory.screen.SmelterMenu;
@@ -212,6 +214,7 @@ public class SFactoryClient {
         event.register(ModMenuTypes.SMELTER_MENU.get(), MachineScreen<SmelterMenu>::new);
         event.register(ModMenuTypes.CONSTRUCTOR_MENU.get(), MachineScreen<ConstructorMenu>::new);
         event.register(ModMenuTypes.ASSEMBLER_MENU.get(), MachineScreen<AssemblerMenu>::new);
+        event.register(ModMenuTypes.FOUNDRY_MENU.get(), MachineScreen<FoundryMenu>::new);
         event.register(ModMenuTypes.BIOMASS_BURNER_MENU.get(), BiomassBurnerScreen::new);
         event.register(ModMenuTypes.COAL_GENERATOR_MENU.get(), CoalGeneratorScreen::new);
         event.register(ModMenuTypes.FLUID_EXTRACTOR_MENU.get(), FluidExtractorScreen::new);
@@ -220,6 +223,7 @@ public class SFactoryClient {
     @SubscribeEvent
     static void registerBER(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(ModBlockEntities.CONVEYOR.get(), ConveyorBER::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.CONVEYOR_LIFT.get(), LiftBER::new);
     }
 
     @SubscribeEvent

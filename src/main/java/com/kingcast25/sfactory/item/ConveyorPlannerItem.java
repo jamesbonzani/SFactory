@@ -1,6 +1,7 @@
 package com.kingcast25.sfactory.item;
 
 import com.kingcast25.sfactory.block.ConveyorBlock;
+import com.kingcast25.sfactory.block.LiftBlock;
 import com.kingcast25.sfactory.init.ModBlocks;
 import com.kingcast25.sfactory.init.ModItems;
 import com.kingcast25.sfactory.routing.ConveyorRoute;
@@ -36,7 +37,7 @@ import java.util.function.Consumer;
  * a conveyor belt path using A* pathfinding (max 64 segments).
  *
  * NBT keys (in CUSTOM_DATA):
- *   tier        int   0 = Mk.1, 1 = Mk.2
+ *   tier        int   0 = Mk.1, 1 = Mk.2, 2 = Mk.3
  *   start       long  the block clicked first
  *   startFace   int   which face of it was clicked
  *   mode        int   RouteMode ordinal
@@ -107,8 +108,9 @@ public class ConveyorPlannerItem extends Item {
     // Planning (also used by the preview on the client)
     // =========================================================================
 
-    /** The route from the first clicked block to this one, or null if there is none. */
-    public static @Nullable ConveyorRoute plan(Level level, ItemStack stack, BlockPos pos, Direction face) {
+    /** The route from the first clicked block to this one, or null if there is none. Only uses lifts that the player carries. */
+    public static @Nullable ConveyorRoute plan(Player player, ItemStack stack, BlockPos pos, Direction face) {
+        Level level = player.level();
         CompoundTag tag = getTag(stack);
         BlockPos start = BlockPos.of(tag.getLongOr(TAG_START, 0));
         Direction startFace = Direction.from3DDataValue(tag.getIntOr(TAG_START_FACE, 1));
@@ -120,28 +122,31 @@ public class ConveyorPlannerItem extends Item {
             starts = ConveyorStops.of(level, pos, face, true);
             goals = ConveyorStops.of(level, start, startFace, false);
         }
-        return ConveyorRouter.route(level, starts, goals, getMode(stack));
+        return ConveyorRouter.route(level, starts, goals, getMode(stack),
+                player.isCreative() ? ConveyorRouter.MAX_PATH : countInInventory(player, ModItems.CONVEYOR_LIFT.get()));
     }
 
     private static int connects(Level level, BlockPos pos, Direction face, boolean out) {
         return ConveyorStops.besidePort(level, pos, face, out).isEmpty() ? 0 : 1;
     }
 
-    /** Whether the player carries enough belts of the planner's tier. */
+    /** Whether the player carries enough lifts, and belts of the planner's tier. */
     public static boolean canAfford(Player player, ItemStack stack, ConveyorRoute route) {
-        return player.isCreative() || countInInventory(player, beltItem(stack)) >= route.length();
+        return player.isCreative() || countInInventory(player, beltItem(stack)) >= route.beltCount()
+                && countInInventory(player, ModItems.CONVEYOR_LIFT.get()) >= route.liftCount();
     }
 
     /** e.g. "12 Mk.1 belts", plus how many the player has if that is too few. */
     public static String describe(Player player, ItemStack stack, ConveyorRoute route) {
-        String text = route.length() + " " + tierName(getTier(stack)) + (route.length() == 1 ? " belt" : " belts") + " (" + getMode(stack).displayName + ")";
-        return canAfford(player, stack, route) ? text : "Needs " + text + ", you have " + countInInventory(player, beltItem(stack));
+        String text = count(stack, route) + " (" + getMode(stack).displayName + ")";
+        return canAfford(player, stack, route) ? text : "Needs " + text + ", you have " + countInInventory(player, beltItem(stack))
+                + (route.liftCount() > 0 ? " + " + countInInventory(player, ModItems.CONVEYOR_LIFT.get()) : "");
     }
 
     public static final String NO_ROUTE = "No route: blocked, or longer than " + ConveyorRouter.MAX_PATH + " belts";
 
     private static Item beltItem(ItemStack stack) {
-        return getTier(stack) == 0 ? ModItems.CONVEYOR_MK1.get() : ModItems.CONVEYOR_MK2.get();
+        return ModBlocks.conveyor(getTier(stack)).asItem();
     }
 
     // =========================================================================
@@ -190,7 +195,7 @@ public class ConveyorPlannerItem extends Item {
         if (player.isShiftKeyDown()) {
             if (clickedState.getBlock() instanceof ConveyorBlock conveyor) {
                 // Copy that belt's tier
-                int newTier = (conveyor.tier == ConveyorBlock.Tier.MK1) ? 0 : 1;
+                int newTier = conveyor.tier.ordinal();
                 setTier(stack, newTier);
                 player.sendOverlayMessage(
                         Component.literal("Planner: tier set to " + tierName(newTier)));
@@ -210,18 +215,26 @@ public class ConveyorPlannerItem extends Item {
         }
 
         // Second click: route and place belts. On failure the start is kept, so the player can try another end.
-        ConveyorRoute route = plan(level, stack, clickedPos, clickedFace);
+        ConveyorRoute route = plan(player, stack, clickedPos, clickedFace);
         if (route == null || !canAfford(player, stack, route)) {
             player.sendOverlayMessage(Component.literal(route == null ? NO_ROUTE : describe(player, stack, route)));
             return InteractionResult.FAIL;
         }
-        if (!player.isCreative()) shrinkFromInventory(player, beltItem(stack), route.length());
+        if (!player.isCreative()) {
+            shrinkFromInventory(player, beltItem(stack), route.beltCount());
+            shrinkFromInventory(player, ModItems.CONVEYOR_LIFT.get(), route.liftCount());
+        }
 
-        Block beltBlock = getTier(stack) == 0 ? ModBlocks.CONVEYOR_MK1.get() : ModBlocks.CONVEYOR_MK2.get();
+        Block beltBlock = ModBlocks.conveyor(getTier(stack));
         // Place belts start → end; compute shape at placement time so slopes auto-detect correctly
         for (int i = 0; i < route.length(); i++) {
             BlockPos bPos = route.positions().get(i);
             Direction bFacing = route.facings().get(i);
+            if (route.lifts().get(i) != 0) {
+                level.setBlockAndUpdate(bPos, LiftBlock.fitted(level, bPos, ModBlocks.CONVEYOR_LIFT.get().defaultBlockState()
+                        .setValue(LiftBlock.FACING, bFacing).setValue(LiftBlock.UP, route.lifts().get(i) > 0)));
+                continue;
+            }
             boolean fromStorage = i == 0 && ConveyorStops.isStorage(level, bPos.relative(bFacing.getOpposite()));
             level.setBlockAndUpdate(bPos, ConveyorBlock.fitted(level, bPos, beltBlock.defaultBlockState()
                     .setValue(ConveyorBlock.FACING, bFacing)
@@ -229,7 +242,7 @@ public class ConveyorPlannerItem extends Item {
         }
 
         clearStart(stack);
-        player.sendOverlayMessage(Component.literal("Placed " + route.length() + (route.length() == 1 ? " belt" : " belts")));
+        player.sendOverlayMessage(Component.literal("Placed " + count(stack, route)));
         return InteractionResult.SUCCESS;
     }
 
@@ -255,8 +268,14 @@ public class ConveyorPlannerItem extends Item {
     // Helpers
     // =========================================================================
 
-    private static String tierName(int tier) {
-        return tier == 0 ? "Mk.1" : "Mk.2";
+    /** e.g. "12 Mk.1 belts + 4 lifts" */
+    private static String count(ItemStack stack, ConveyorRoute route) {
+        int belts = route.beltCount(), lifts = route.liftCount();
+        return belts + " " + tierName(getTier(stack)) + (belts == 1 ? " belt" : " belts") + (lifts > 0 ? " + " + lifts + " lifts" : "");
+    }
+
+    public static String tierName(int tier) {
+        return "Mk." + (tier + 1);
     }
 
     private static int countInInventory(Player player, Item item) {

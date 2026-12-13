@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PBP",
+    "PNP",
+    "PBP"
+  ],
+  "key": {
+    "B": "sfactory:conveyor_mk1",
+    "N": "sfactory:reinforced_iron_plate",
+    "P": "sfactory:iron_plate"
+  },
+  "result": {
+    "id": "sfactory:conveyor_lift",
+    "count": 4
+  }
+}

@@ -9,9 +9,18 @@ import java.util.List;
  * The result of an A* conveyor route: an ordered list of belt positions and their facings.
  * Position 0 is the first belt (at startPos), position length-1 is the last belt (at endPos).
  */
-public record ConveyorRoute(List<BlockPos> positions, List<Direction> facings) {
+public record ConveyorRoute(List<BlockPos> positions, List<Direction> facings, List<Integer> lifts) {
 
     public int length() {
         return positions.size();
+    }
+
+    /** {@code lifts} says for each position whether it is a belt (0) or a lift going up (1) or down (-1). */
+    public int liftCount() {
+        return (int) lifts.stream().filter(lift -> lift != 0).count();
+    }
+
+    public int beltCount() {
+        return length() - liftCount();
     }
 }

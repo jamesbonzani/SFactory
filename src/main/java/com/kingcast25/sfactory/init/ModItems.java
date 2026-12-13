@@ -6,6 +6,7 @@ import com.kingcast25.sfactory.block.entity.SolarPanelBlockEntity;
 import com.kingcast25.sfactory.item.BeltJunctionItem;
 import com.kingcast25.sfactory.item.BuildGunItem;
 import com.kingcast25.sfactory.item.ConveyorPlannerItem;
+import com.kingcast25.sfactory.item.LiftItem;
 import com.kingcast25.sfactory.item.MachineItem;
 import com.kingcast25.sfactory.item.WireItem;
 import net.minecraft.ChatFormatting;
@@ -49,6 +50,9 @@ public class ModItems {
             ITEMS.registerSimpleBlockItem("sam_ore", ModBlocks.SAM_ORE);
     public static final DeferredItem<BlockItem> DEEPSLATE_SAM_ORE =
             ITEMS.registerSimpleBlockItem("deepslate_sam_ore", ModBlocks.DEEPSLATE_SAM_ORE);
+
+    public static final DeferredItem<BlockItem> LIMESTONE_BLOCK =
+            ITEMS.registerSimpleBlockItem("limestone_block", ModBlocks.LIMESTONE_BLOCK);
 
     // Resource node block items
     public static final DeferredItem<BlockItem> IRON_RESOURCE_NODE =
@@ -232,6 +236,10 @@ public class ModItems {
             ITEMS.registerItem("assembler",
                     props -> new MachineItem(ModBlocks.ASSEMBLER_MK1.get(), props.useBlockDescriptionPrefix()));
 
+    public static final DeferredItem<MachineItem> FOUNDRY =
+            ITEMS.registerItem("foundry",
+                    props -> new MachineItem(ModBlocks.FOUNDRY.get(), props.useBlockDescriptionPrefix()));
+
     public static final DeferredItem<BuildGunItem> BUILD_GUN =
             ITEMS.registerItem("build_gun", BuildGunItem::new);
 
@@ -241,6 +249,9 @@ public class ModItems {
 
     public static final DeferredItem<BlockItem> MINER_MK1 =
             ITEMS.registerSimpleBlockItem("miner_mk1", ModBlocks.MINER_MK1);
+
+    public static final DeferredItem<BlockItem> MINER_MK2 =
+            ITEMS.registerSimpleBlockItem("miner_mk2", ModBlocks.MINER_MK2);
 
     public static final DeferredItem<BlockItem> SPLITTER =
             ITEMS.registerItem("splitter", p -> new BeltJunctionItem(ModBlocks.SPLITTER.get(), p.useBlockDescriptionPrefix()));
@@ -253,6 +264,12 @@ public class ModItems {
 
     public static final DeferredItem<BlockItem> CONVEYOR_MK2 =
             ITEMS.registerSimpleBlockItem("conveyor_mk2", ModBlocks.CONVEYOR_MK2);
+
+    public static final DeferredItem<BlockItem> CONVEYOR_MK3 =
+            ITEMS.registerSimpleBlockItem("conveyor_mk3", ModBlocks.CONVEYOR_MK3);
+
+    public static final DeferredItem<BlockItem> CONVEYOR_LIFT =
+            ITEMS.registerItem("conveyor_lift", p -> new LiftItem(ModBlocks.CONVEYOR_LIFT.get(), p.useBlockDescriptionPrefix()));
 
     public static final DeferredItem<ConveyorPlannerItem> CONVEYOR_PLANNER =
             ITEMS.registerItem("conveyor_planner", ConveyorPlannerItem::new);

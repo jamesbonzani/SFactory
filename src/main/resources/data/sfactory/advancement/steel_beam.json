@@ -1,0 +1,28 @@
+{
+  "parent": "sfactory:foundry",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sfactory:steel_beam"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "sfactory:steel_beam"
+    },
+    "title": "Beams of Steel",
+    "description": "Make a Steel Beam. This opens up Steel Machine Frames, twice as fast as Reinforced ones, and Mk.3 belts"
+  },
+  "rewards": {
+    "recipes": [
+      "sfactory:craft_machine_frame_steel",
+      "sfactory:craft_conveyor_mk3"
+    ]
+  }
+}

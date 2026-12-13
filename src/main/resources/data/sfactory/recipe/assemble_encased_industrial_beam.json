@@ -1,7 +1,16 @@
 {
   "type": "sfactory:assembler",
-  "ingredient1": "sfactory:steel_beam",
-  "ingredient2": "sfactory:concrete",
-  "result": { "id": "sfactory:encased_industrial_beam", "count": 1 },
+  "ingredient1": {
+    "ingredient": "sfactory:steel_beam",
+    "count": 3
+  },
+  "ingredient2": {
+    "ingredient": "sfactory:concrete",
+    "count": 2
+  },
+  "result": {
+    "id": "sfactory:encased_industrial_beam",
+    "count": 2
+  },
   "duration": 400
 }
