@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.client.renderer;
 
+import com.kingcast25.sfactory.SFactory;
 import com.kingcast25.sfactory.block.LiftBlock;
 import com.kingcast25.sfactory.block.entity.LiftBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -9,28 +10,40 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-/** Items in a lift: in over the belt at the back, up or down the shaft, and out over the belt at the front. */
+/** Items in a lift: in over the belt at the back, up or down the shaft on a platform, and out over the belt at the front. */
 public class LiftBER implements BlockEntityRenderer<LiftBlockEntity, LiftBER.State> {
 
     private static final float BELT_Y = 0.32f;
+    /** How far the middle of an item is above what it lies on. */
+    private static final float ITEM_HEIGHT = 0.07f;
 
     public static class State extends BlockEntityRenderState {
         Direction facing = Direction.NORTH;
         boolean up, entry, exit;
         List<ConveyerBlockEntityState.BeltItemState> items = List.of();
+        final ItemStackRenderState platform = new ItemStackRenderState();
     }
 
     private final BlockEntityRendererProvider.Context context;
+
+    /** Not a real item, only a way to draw the platform's model. Made on first use: renderers load before items have components. */
+    private @Nullable ItemStack platform;
 
     public LiftBER(BlockEntityRendererProvider.Context context) { this.context = context; }
 
@@ -47,6 +60,11 @@ public class LiftBER implements BlockEntityRenderer<LiftBlockEntity, LiftBER.Sta
         state.entry = LiftBlock.isEntry(block);
         state.exit = LiftBlock.isExit(block);
         state.items = ConveyorBER.itemStates(context, lift, partialTick);
+        if (platform == null) {
+            platform = new ItemStack(Items.STONE);
+            platform.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath(SFactory.MODID, "lift_platform"));
+        }
+        context.itemModelResolver().updateForTopItem(state.platform, platform, ItemDisplayContext.NONE, lift.getLevel(), null, 0);
     }
 
     @Override
@@ -61,6 +79,14 @@ public class LiftBER implements BlockEntityRenderer<LiftBlockEntity, LiftBER.Sta
             } else if (state.exit) {
                 along = Math.max(0, p - 0.5f);
                 y = Mth.lerp(Math.min(1, p * 2), state.up ? 0 : 1, BELT_Y);
+            }
+            boolean inShaft = along == 0 && !(state.entry && state.exit);
+            if (inShaft) {
+                pose.pushPose();
+                pose.translate(0.5, y - ITEM_HEIGHT, 0.5);
+                pose.rotateDegrees(Axis.YP, 180 - state.facing.toYRot());
+                state.platform.submit(pose, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
+                pose.popPose();
             }
             pose.pushPose();
             pose.translate(0.5 + state.facing.getStepX() * along, y, 0.5 + state.facing.getStepZ() * along);

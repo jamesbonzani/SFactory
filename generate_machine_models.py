@@ -543,6 +543,11 @@ def lift():
     write('blockstates/conveyor_lift.json', {'multipart': states})
     write('models/block/conveyor_lift.json', {'parent': 'minecraft:block/block', 'ambientocclusion': False, 'textures': tex,
                                               'elements': [e for part, elements in parts.items() if part != 'down' for e in elements]})
+    # carries one item up or down; LiftBER draws it through an item model. The item lies at the block's middle
+    write('models/block/lift_platform.json', {'textures': tex, 'elements': [
+        box(3, 7, 3, 13, 8, 13, 'metal', up='grille'), box(3, 8, 3, 4, 10, 13, 'paint'), box(12, 8, 3, 13, 10, 13, 'paint'),
+        box(2, 6, 6, 3, 9, 10, 'metal')]})
+    write('items/lift_platform.json', {'model': {'type': 'minecraft:model', 'model': f'{NS}block/lift_platform'}})
 
 
 def miner(tier, paint):
