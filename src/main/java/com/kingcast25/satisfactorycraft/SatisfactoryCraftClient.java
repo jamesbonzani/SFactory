@@ -1,5 +1,8 @@
 package com.kingcast25.satisfactorycraft;
 
+import com.kingcast25.satisfactorycraft.block.MachineTier;
+import com.kingcast25.satisfactorycraft.block.entity.MachineFrameBlockEntity;
+import com.kingcast25.satisfactorycraft.block.entity.multiblock.AbstractMultiblockControllerBE;
 import com.kingcast25.satisfactorycraft.client.renderer.ClientEvents;
 import com.kingcast25.satisfactorycraft.client.renderer.ConveyorBER;
 import com.kingcast25.satisfactorycraft.client.renderer.WireRenderer;
@@ -7,12 +10,13 @@ import com.kingcast25.satisfactorycraft.init.ModBlockEntities;
 import com.kingcast25.satisfactorycraft.init.ModMenuTypes;
 import com.kingcast25.satisfactorycraft.item.BuildGunItem;
 import com.kingcast25.satisfactorycraft.item.ConveyorPlannerItem;
-import com.kingcast25.satisfactorycraft.network.CycleMachinePayload;
-import com.kingcast25.satisfactorycraft.network.CycleMachineTierPayload;
+import com.kingcast25.satisfactorycraft.network.CopyMachinePayload;
+import com.kingcast25.satisfactorycraft.network.SelectMachinePayload;
 import com.kingcast25.satisfactorycraft.network.CyclePlannerTierPayload;
 import com.kingcast25.satisfactorycraft.network.TogglePlannerModePayload;
 import com.kingcast25.satisfactorycraft.screen.AssemblerScreen;
 import com.kingcast25.satisfactorycraft.screen.BiomassBurnerScreen;
+import com.kingcast25.satisfactorycraft.screen.BuildGunScreen;
 import com.kingcast25.satisfactorycraft.screen.CoalGeneratorScreen;
 import com.kingcast25.satisfactorycraft.screen.ConstructorScreen;
 import com.kingcast25.satisfactorycraft.screen.FluidExtractorScreen;
@@ -23,6 +27,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
@@ -31,6 +36,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
@@ -45,8 +51,8 @@ public class SatisfactoryCraftClient {
     public static final KeyMapping.Category SATISFACTORYCRAFT_CATEGORY =
             new KeyMapping.Category(Identifier.fromNamespaceAndPath(SatisfactoryCraft.MODID, "satisfactorycraft"));
 
-    public static final KeyMapping CYCLE_MACHINE_KEY = new KeyMapping(
-            "key.satisfactorycraft.cycle_machine",
+    public static final KeyMapping BUILD_MENU_KEY = new KeyMapping(
+            "key.satisfactorycraft.build_menu",
             InputConstants.Type.KEYBOARD,
             InputConstants.KEY_N,
             SATISFACTORYCRAFT_CATEGORY);
@@ -89,15 +95,15 @@ public class SatisfactoryCraftClient {
         ItemStack main = mc.player.getMainHandItem();
         ItemStack off  = mc.player.getOffhandItem();
 
-        // Build Gun: cycle machine and cycle tier
-        boolean holdingGun = main.getItem() instanceof BuildGunItem
-                          || off.getItem()  instanceof BuildGunItem;
-        if (holdingGun) {
-            if (CYCLE_MACHINE_KEY.consumeClick()) {
-                ClientPacketDistributor.sendToServer(new CycleMachinePayload());
+        // Build Gun: open its menu, or step to the next tier
+        ItemStack gun = BuildGunItem.heldBy(mc.player);
+        if (!gun.isEmpty()) {
+            if (BUILD_MENU_KEY.consumeClick()) {
+                mc.gui.setScreen(new BuildGunScreen(gun));
             }
             if (CYCLE_MACHINE_TIER_KEY.consumeClick()) {
-                ClientPacketDistributor.sendToServer(new CycleMachineTierPayload());
+                ClientPacketDistributor.sendToServer(new SelectMachinePayload(BuildGunItem.getTemplateIndex(gun),
+                        (BuildGunItem.getTierIndex(gun) + 1) % MachineTier.values().length));
             }
         }
 
@@ -111,6 +117,18 @@ public class SatisfactoryCraftClient {
             if (TOGGLE_PLANNER_MODE_KEY.consumeClick()) {
                 ClientPacketDistributor.sendToServer(new TogglePlannerModePayload());
             }
+        }
+    }
+
+    /** Pick-block (middle click) with the Build Gun copies the machine instead of picking the block. */
+    @SubscribeEvent
+    static void onPickBlock(InputEvent.InteractionKeyMappingTriggered event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (!event.isPickBlock() || mc.player == null || BuildGunItem.heldBy(mc.player).isEmpty()) return;
+        if (mc.hitResult instanceof BlockHitResult hit && (mc.level.getBlockEntity(hit.getBlockPos()) instanceof MachineFrameBlockEntity
+                || mc.level.getBlockEntity(hit.getBlockPos()) instanceof AbstractMultiblockControllerBE)) {
+            ClientPacketDistributor.sendToServer(new CopyMachinePayload(hit.getBlockPos()));
+            event.setCanceled(true);
         }
     }
 
@@ -133,7 +151,7 @@ public class SatisfactoryCraftClient {
     @SubscribeEvent
     static void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
         event.registerCategory(SATISFACTORYCRAFT_CATEGORY);
-        event.register(CYCLE_MACHINE_KEY);
+        event.register(BUILD_MENU_KEY);
         event.register(CYCLE_MACHINE_TIER_KEY);
         event.register(CYCLE_PLANNER_TIER_KEY);
         event.register(TOGGLE_PLANNER_MODE_KEY);

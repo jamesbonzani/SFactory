@@ -128,7 +128,7 @@ public abstract class AbstractMultiblockControllerBE extends BlockEntity impleme
     }
 
     /** The recipe to craft now, or null. Falls back to the first recipe if none is picked or it was removed. */
-    protected @Nullable MachineRecipe currentRecipe() {
+    public @Nullable MachineRecipe currentRecipe() {
         if (!(level instanceof ServerLevel server)) return null;
         if (selectedRecipe != null) {
             RecipeHolder<?> holder = server.recipeAccess().recipeMap()
@@ -162,6 +162,9 @@ public abstract class AbstractMultiblockControllerBE extends BlockEntity impleme
             }
         }
     }
+
+    /** The recipe picked in the menu; null for the Smelter, which picks its own. */
+    public @Nullable Identifier getSelectedRecipe() { return selectedRecipe; }
 
     public void selectRecipe(Identifier id) {
         if (id.equals(selectedRecipe)) return;

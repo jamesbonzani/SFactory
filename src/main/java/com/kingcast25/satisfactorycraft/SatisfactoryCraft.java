@@ -4,9 +4,9 @@ import com.kingcast25.satisfactorycraft.block.entity.multiblock.AbstractMultiblo
 import com.kingcast25.satisfactorycraft.gametest.ModGameTests;
 import com.kingcast25.satisfactorycraft.init.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import com.kingcast25.satisfactorycraft.network.CycleMachinePayload;
+import com.kingcast25.satisfactorycraft.network.CopyMachinePayload;
 import com.kingcast25.satisfactorycraft.network.CycleRecipePayload;
-import com.kingcast25.satisfactorycraft.network.CycleMachineTierPayload;
+import com.kingcast25.satisfactorycraft.network.SelectMachinePayload;
 import com.kingcast25.satisfactorycraft.network.CyclePlannerTierPayload;
 import com.kingcast25.satisfactorycraft.network.TogglePlannerModePayload;
 import com.mojang.logging.LogUtils;
@@ -176,13 +176,13 @@ public class SatisfactoryCraft {
     private static void onRegisterPayloads(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(MODID);
         registrar.playToServer(
-                CycleMachinePayload.TYPE,
-                CycleMachinePayload.CODEC,
-                CycleMachinePayload::handle);
+                CopyMachinePayload.TYPE,
+                CopyMachinePayload.CODEC,
+                CopyMachinePayload::handle);
         registrar.playToServer(
-                CycleMachineTierPayload.TYPE,
-                CycleMachineTierPayload.CODEC,
-                CycleMachineTierPayload::handle);
+                SelectMachinePayload.TYPE,
+                SelectMachinePayload.CODEC,
+                SelectMachinePayload::handle);
         registrar.playToServer(
                 CycleRecipePayload.TYPE,
                 CycleRecipePayload.CODEC,

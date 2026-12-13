@@ -1,21 +1,26 @@
 package com.kingcast25.satisfactorycraft.item;
 
-import net.minecraft.world.item.BlockItem;
 import com.kingcast25.satisfactorycraft.block.MachineTier;
 import com.kingcast25.satisfactorycraft.block.MultiblockTemplate;
 import com.kingcast25.satisfactorycraft.block.MultiblockTemplates;
+import com.kingcast25.satisfactorycraft.block.entity.MachineFrameBlockEntity;
 import com.kingcast25.satisfactorycraft.block.entity.multiblock.AbstractMultiblockControllerBE;
 import com.kingcast25.satisfactorycraft.block.multiblock.AbstractMultiblockControllerBlock;
 import com.kingcast25.satisfactorycraft.init.ModBlocks;
 import com.kingcast25.satisfactorycraft.init.ModItems;
+import com.kingcast25.satisfactorycraft.recipe.MachineRecipe;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -29,72 +34,96 @@ import java.util.function.Consumer;
 
 /**
  * Build Gun — right-click on a surface to instantly assemble the selected multiblock machine.
- * Press the cycle-machine keybind (default: N) while holding the gun to switch templates.
- * Press the cycle-tier keybind (default: T) while holding the gun to switch frame tiers.
+ * Its menu (default: N) picks the machine and tier; B steps through the tiers.
+ * Middle-clicking a machine copies it, including its recipe.
  */
 public class BuildGunItem extends Item {
 
     private static final String TAG_TEMPLATE = "template_idx";
     private static final String TAG_TIER = "tier_idx";
+    private static final String TAG_RECIPE = "recipe";
+    private static final String TAG_RECIPE_RESULT = "recipe_result";
 
     public BuildGunItem(Properties props) {
         super(props.stacksTo(1));
     }
 
     // -------------------------------------------------------------------------
-    // Template index NBT helpers
+    // What the gun is set to build (stored on the item)
     // -------------------------------------------------------------------------
 
-    public static int getTemplateIndex(ItemStack stack) {
-        CustomData data = stack.get(DataComponents.CUSTOM_DATA);
-        if (data == null) return 0;
-        return data.copyTag().getIntOr(TAG_TEMPLATE, 0);
+    private static CompoundTag data(ItemStack gun) {
+        return gun.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
     }
 
-    /**
-     * Advances the template index by 1 (wrapping), persists to the item stack,
-     * and returns the display name of the newly selected template.
-     */
-    public static String cycleTemplate(ItemStack stack) {
-        int idx = (getTemplateIndex(stack) + 1) % MultiblockTemplates.ALL.size();
-        CompoundTag tag = new CompoundTag();
-        CustomData existing = stack.get(DataComponents.CUSTOM_DATA);
-        if (existing != null) tag = existing.copyTag();
-        tag.putInt(TAG_TEMPLATE, idx);
-        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
-        return displayName(MultiblockTemplates.ALL.get(idx));
+    public static int getTemplateIndex(ItemStack gun) { return data(gun).getIntOr(TAG_TEMPLATE, 0); }
+
+    public static int getTierIndex(ItemStack gun) { return data(gun).getIntOr(TAG_TIER, 0); }
+
+    /** What the copied recipe makes, or empty if no recipe was copied. */
+    public static ItemStack getRecipeResult(ItemStack gun) {
+        Identifier id = Identifier.tryParse(data(gun).getStringOr(TAG_RECIPE_RESULT, ""));
+        return id == null ? ItemStack.EMPTY : new ItemStack(BuiltInRegistries.ITEM.getValue(id));
     }
 
-    // -------------------------------------------------------------------------
-    // Tier index NBT helpers
-    // -------------------------------------------------------------------------
-
-    public static int getTierIndex(ItemStack stack) {
-        CustomData data = stack.get(DataComponents.CUSTOM_DATA);
-        if (data == null) return 0;
-        return data.copyTag().getIntOr(TAG_TIER, 0);
+    /** Picks a machine and tier. A copied recipe is kept only while the machine stays the same. */
+    public static void select(ItemStack gun, int template, int tier) {
+        int machine = Math.clamp(template, 0, MultiblockTemplates.ALL.size() - 1);
+        CustomData.update(DataComponents.CUSTOM_DATA, gun, tag -> {
+            if (tag.getIntOr(TAG_TEMPLATE, 0) != machine) {
+                tag.remove(TAG_RECIPE);
+                tag.remove(TAG_RECIPE_RESULT);
+            }
+            tag.putInt(TAG_TEMPLATE, machine);
+            tag.putInt(TAG_TIER, MachineTier.fromIndex(tier).ordinal());
+        });
     }
 
-    /**
-     * Advances the tier index by 1 (wrapping), persists to the item stack,
-     * and returns the display name of the newly selected tier.
-     */
-    public static String cycleTier(ItemStack stack) {
-        MachineTier[] tiers = MachineTier.values();
-        int idx = (getTierIndex(stack) + 1) % tiers.length;
-        CompoundTag tag = new CompoundTag();
-        CustomData existing = stack.get(DataComponents.CUSTOM_DATA);
-        if (existing != null) tag = existing.copyTag();
-        tag.putInt(TAG_TIER, idx);
-        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
-        MachineTier tier = MachineTier.fromIndex(idx);
-        return tier.displayName();
+    /** Sets the held gun to build the same machine as the one at {@code pos}, with its tier and recipe. */
+    public static void copy(Player player, BlockPos pos) {
+        ItemStack gun = heldBy(player);
+        if (gun.isEmpty()) return;
+        Level level = player.level();
+        if (level.getBlockEntity(pos) instanceof MachineFrameBlockEntity frame) pos = frame.controllerPos;
+        if (!(level.getBlockEntity(pos) instanceof AbstractMultiblockControllerBE machine) || !machine.isFormed()) return;
+
+        MultiblockTemplate template = ((AbstractMultiblockControllerBlock) machine.getBlockState().getBlock()).getTemplate();
+        select(gun, MultiblockTemplates.ALL.indexOf(template), machine.tier.ordinal());
+        MachineRecipe recipe = machine.currentRecipe();
+        Identifier recipeId = machine.getSelectedRecipe();
+        CustomData.update(DataComponents.CUSTOM_DATA, gun, tag -> {
+            tag.remove(TAG_RECIPE);
+            tag.remove(TAG_RECIPE_RESULT);
+            if (recipe != null && recipeId != null) {
+                tag.putString(TAG_RECIPE, recipeId.toString());
+                tag.putString(TAG_RECIPE_RESULT, BuiltInRegistries.ITEM.getKey(recipe.result().create().getItem()).toString());
+            }
+        });
+        player.sendOverlayMessage(Component.literal("Copied ").append(describe(gun)));
     }
 
+    /** The Build Gun in either hand, or empty. */
+    public static ItemStack heldBy(Player player) {
+        if (player.getMainHandItem().getItem() instanceof BuildGunItem) return player.getMainHandItem();
+        if (player.getOffhandItem().getItem() instanceof BuildGunItem) return player.getOffhandItem();
+        return ItemStack.EMPTY;
+    }
 
-    private static String displayName(MultiblockTemplate t) {
+    /** e.g. "Steel Constructor (Iron Plate)" */
+    public static Component describe(ItemStack gun) {
+        MutableComponent text = Component.literal(MachineTier.fromIndex(getTierIndex(gun)).displayName() + " "
+                + displayName(MultiblockTemplates.ALL.get(getTemplateIndex(gun))));
+        ItemStack result = getRecipeResult(gun);
+        return result.isEmpty() ? text : text.append(" (").append(result.getHoverName()).append(")");
+    }
+
+    public static String displayName(MultiblockTemplate t) {
         String n = t.name();
         return Character.toUpperCase(n.charAt(0)) + n.substring(1);
+    }
+
+    public static AbstractMultiblockControllerBlock machineBlock(MultiblockTemplate template) {
+        return (AbstractMultiblockControllerBlock) ((BlockItem) controllerItem(template)).getBlock();
     }
 
     // -------------------------------------------------------------------------
@@ -119,8 +148,7 @@ public class BuildGunItem extends Item {
 
         List<MultiblockTemplate.WorldEntry> entries = template.getWorldEntries(controllerPos, facing);
 
-        AbstractMultiblockControllerBlock machineBlock =
-                (AbstractMultiblockControllerBlock) ((BlockItem) controllerItem(template)).getBlock();
+        AbstractMultiblockControllerBlock machineBlock = machineBlock(template);
         if (tier.ordinal() < machineBlock.getMinTier().ordinal()) {
             player.sendOverlayMessage(Component.literal(
                     displayName(template) + " needs " + machineBlock.getMinTier().displayName() + " tier or better"));
@@ -163,10 +191,12 @@ public class BuildGunItem extends Item {
         // Wire up block entities
         if (level.getBlockEntity(controllerPos) instanceof AbstractMultiblockControllerBE machine) {
             machineBlock.tryForm(level, controllerPos, facing, machine);
+            Identifier recipe = Identifier.tryParse(data(stack).getStringOr(TAG_RECIPE, ""));
+            if (recipe != null) machine.selectRecipe(recipe);
         }
 
         player.sendOverlayMessage(
-                Component.literal(tier.displayName() + " " + displayName(template) + " built"));
+                Component.empty().append(describe(stack)).append(" built"));
         return InteractionResult.SUCCESS;
     }
 
@@ -223,18 +253,9 @@ public class BuildGunItem extends Item {
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltipAdder, TooltipFlag flag) {
         super.appendHoverText(stack, context, tooltipDisplay, tooltipAdder, flag);
 
-        int idx = getTemplateIndex(stack);
-        MultiblockTemplate t = MultiblockTemplates.ALL.get(idx);
-        tooltipAdder.accept(Component.literal("Selected: " + displayName(t))
-                .withStyle(ChatFormatting.GRAY));
-        tooltipAdder.accept(Component.literal("Press [N] to cycle machines")
-                .withStyle(ChatFormatting.DARK_GRAY));
-
-        MachineTier tier = MachineTier.fromIndex(getTierIndex(stack));
-        tooltipAdder.accept(Component.literal("Tier: " + tier.displayName())
-                .withStyle(ChatFormatting.GRAY));
-        tooltipAdder.accept(Component.literal("Press [B] to cycle tier")
-                .withStyle(ChatFormatting.DARK_GRAY));
+        tooltipAdder.accept(Component.literal("Selected: ").append(describe(stack)).withStyle(ChatFormatting.GRAY));
+        tooltipAdder.accept(Component.literal("[N] Build menu  [B] Cycle tier").withStyle(ChatFormatting.DARK_GRAY));
+        tooltipAdder.accept(Component.literal("Middle-click a machine to copy it").withStyle(ChatFormatting.DARK_GRAY));
     }
 
 }

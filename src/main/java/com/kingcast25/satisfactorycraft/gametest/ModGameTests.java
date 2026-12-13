@@ -5,6 +5,7 @@ import com.kingcast25.satisfactorycraft.block.ConveyorBlock;
 import com.kingcast25.satisfactorycraft.block.MachineTier;
 import com.kingcast25.satisfactorycraft.block.MinerBlock;
 import com.kingcast25.satisfactorycraft.block.MultiblockTemplate;
+import com.kingcast25.satisfactorycraft.block.MultiblockTemplates;
 import com.kingcast25.satisfactorycraft.block.PowerPoleBlock;
 import com.kingcast25.satisfactorycraft.block.ResourceNodeBlock;
 import com.kingcast25.satisfactorycraft.block.SplitterBlock;
@@ -73,6 +74,7 @@ public class ModGameTests {
         FUNCTIONS.register("constructor_filters_and_saves", () -> ModGameTests::constructorFiltersAndSaves);
         FUNCTIONS.register("constructor_menu_and_recipe_change", () -> ModGameTests::constructorMenuAndRecipeChange);
         FUNCTIONS.register("assembler_line", () -> ModGameTests::assemblerLine);
+        FUNCTIONS.register("build_gun_copies_machine", () -> ModGameTests::buildGunCopiesMachine);
         FUNCTIONS.register("build_gun_refunds", () -> ModGameTests::buildGunRefunds);
         FUNCTIONS.register("steel_smelter_is_faster", () -> ModGameTests::steelSmelterIsFaster);
         FUNCTIONS.register("broken_burner_drops_fuel", () -> ModGameTests::brokenBurnerDropsFuel);
@@ -229,6 +231,34 @@ public class ModGameTests {
         helper.succeedWhen(() -> helper.assertContainerContains(pos.west(3), ModItems.REINFORCED_IRON_PLATE.get()));
     }
 
+    /** Copying any part of a machine makes the gun build that machine, tier and recipe. */
+    private static void buildGunCopiesMachine(GameTestHelper helper) {
+        BlockPos original = new BlockPos(0, 1, 0), floor = new BlockPos(0, 3, 0), copyPos = floor.above();
+        ConstructorBlockEntity source = build(helper, ModBlocks.CONSTRUCTOR_MK1.get(), MachineTier.STEEL,
+                original, ConstructorBlockEntity.class);
+        Identifier cable = Identifier.fromNamespaceAndPath(SatisfactoryCraft.MODID, "construct_cable");
+        source.selectRecipe(cable);
+
+        Player player = helper.makeMockPlayer(GameType.CREATIVE);
+        ItemStack gun = new ItemStack(ModItems.BUILD_GUN.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, gun);
+        BuildGunItem.copy(player, helper.absolutePos(original.east())); // a hidden frame, not the controller
+        helper.assertTrue(BuildGunItem.getRecipeResult(gun).is(ModItems.CABLE.get()), "recipe was not copied");
+
+        for (BlockPos pos : BlockPos.betweenClosed(-1, 4, 0, 1, 5, 1)) helper.setBlock(pos, Blocks.AIR);
+        helper.setBlock(floor, Blocks.STONE);
+        gun.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(
+                helper.absoluteVec(Vec3.atCenterOf(floor)), Direction.UP, helper.absolutePos(floor), false)));
+        ConstructorBlockEntity copy = helper.getBlockEntity(copyPos, ConstructorBlockEntity.class);
+        helper.assertTrue(copy.isFormed() && copy.tier == MachineTier.STEEL && cable.equals(copy.getSelectedRecipe()),
+                "the copy differs from the original");
+
+        // another machine can't use the copied recipe
+        BuildGunItem.select(gun, MultiblockTemplates.ALL.indexOf(MultiblockTemplates.ASSEMBLER), 2);
+        helper.assertTrue(BuildGunItem.getRecipeResult(gun).isEmpty(), "recipe kept for a different machine");
+        helper.succeed();
+    }
+
     /** Only the Build Gun places machines, and breaking any part gives back exactly what it cost. */
     private static void buildGunRefunds(GameTestHelper helper) {
         BlockPos floor = new BlockPos(0, 0, 0);
@@ -239,11 +269,12 @@ public class ModGameTests {
         BlockHitResult hit = new BlockHitResult(
                 helper.absoluteVec(Vec3.atCenterOf(floor)), Direction.UP, helper.absolutePos(floor), false);
         ItemStack gun = new ItemStack(ModItems.BUILD_GUN.get());
-        BuildGunItem.cycleTier(gun); // the Assembler needs at least Reinforced
         Item frame = ModItems.MACHINE_FRAME_REINFORCED.get();
 
         for (Block block : new Block[]{ModBlocks.SMELTER_MK1.get(), ModBlocks.CONSTRUCTOR_MK1.get(), ModBlocks.ASSEMBLER_MK1.get()}) {
             MultiblockTemplate template = ((AbstractMultiblockControllerBlock) block).getTemplate();
+            // Reinforced, the lowest tier the Assembler can be
+            BuildGunItem.select(gun, MultiblockTemplates.ALL.indexOf(template), MachineTier.REINFORCED.ordinal());
             BlockPos controller = template.controllerPosFor(floor.above(), Direction.NORTH);
             int frames = template.entries().size() - 1;
             for (BlockPos broken : new BlockPos[]{controller, controller.above()}) {
@@ -266,7 +297,6 @@ public class ModGameTests {
                 helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(controller)).inflate(6))
                         .forEach(ItemEntity::discard);
             }
-            BuildGunItem.cycleTemplate(gun);
         }
         helper.succeed();
     }

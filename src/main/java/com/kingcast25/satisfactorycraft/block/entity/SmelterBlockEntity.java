@@ -24,7 +24,7 @@ public class SmelterBlockEntity extends AbstractMultiblockControllerBE {
 
     /** The Smelter has no recipe picker: it smelts whatever is in the input slot. */
     @Override
-    protected @Nullable MachineRecipe currentRecipe() {
+    public @Nullable MachineRecipe currentRecipe() {
         return recipeFor(inventory.getItem(0));
     }
 
