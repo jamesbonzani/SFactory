@@ -1,0 +1,22 @@
+{
+  "parent": "sfactory:constructor",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sfactory:power_shard"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "sfactory:power_shard"
+    },
+    "title": "Overclocked",
+    "description": "Make a Power Shard from Umbrite, a rare purple ore deep underground. Put it into a machine to make that faster"
+  }
+}

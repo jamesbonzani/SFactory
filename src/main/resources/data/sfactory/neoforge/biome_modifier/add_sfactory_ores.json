@@ -4,7 +4,8 @@
   "features": [
     "sfactory:aurite_ore",
     "sfactory:bauxite_ore",
-    "sfactory:raw_quartz_ore"
+    "sfactory:raw_quartz_ore",
+    "sfactory:umbrite_ore"
   ],
   "step": "underground_ores"
 }

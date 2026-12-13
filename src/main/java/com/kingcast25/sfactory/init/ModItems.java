@@ -214,6 +214,10 @@ public class ModItems {
     // UMBRITE CHAIN  (umbrite fragment → umbrite fluctuator)
     // =========================================================================
 
+    /** Makes machines faster, see {@link com.kingcast25.sfactory.block.entity.Clock}. */
+    public static final DeferredItem<Item> POWER_SHARD =
+            ITEMS.registerSimpleItem("power_shard");
+
     public static final DeferredItem<Item> UMBRITE_FLUCTUATOR =
             ITEMS.registerSimpleItem("umbrite_fluctuator");
 

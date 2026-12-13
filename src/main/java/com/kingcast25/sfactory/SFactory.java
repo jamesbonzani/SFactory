@@ -126,6 +126,7 @@ public class SFactory {
                         output.accept(ModItems.ALCLAD_ALUMINUM_SHEET.get());
                         output.accept(ModItems.ALUMINUM_CASING.get());
                         // --- Umbrite Chain ---
+                        output.accept(ModItems.POWER_SHARD.get());
                         output.accept(ModItems.UMBRITE_FLUCTUATOR.get());
                         // --- Multiblock Machines ---
                         output.accept(ModItems.MACHINE_FRAME.get());

@@ -32,7 +32,7 @@ public class Config {
 
     public static int lift(int blocks) { return Math.max(1, (int) (blocks * PIPE_LIFT.get())); }
 
-    public static int powerUse(int fe) { return (int) Math.ceil(fe * POWER_USE.get()); }
+    public static int powerUse(double fe) { return (int) Math.ceil(fe * POWER_USE.get()); }
 
     public static int powerMade(int fe) { return (int) Math.ceil(fe * POWER_MADE.get()); }
 

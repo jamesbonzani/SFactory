@@ -612,6 +612,16 @@ ALCLAD_SHEET = art(
 # ---- umbrite and plastic ----
 
 
+def power_shard():
+    """One long splinter with a bright edge."""
+    def f(x, y):
+        along, across = (x + 15 - y) / 2, x - (15 - y)
+        half = min(along - 0.5, (14.5 - along) * 1.6, 4)
+        if abs(across) > half: return None
+        return '=' if abs(across) < 1 else ')' if across < -half + 2 else '>' if across < 0 else '(' if across > half - 1.5 else '<' if across > 2 else '('
+    return outline(grid(f))
+
+
 def umbrite_fluctuator():
     """A glowing core held by a metal ring."""
     def f(x, y):
@@ -764,7 +774,7 @@ TEXTURES = {
     'raw_bauxite': made_of('bauxite', LUMP), 'aluminum_ingot': made_of('aluminum', INGOT),
     'aluminum_casing': ALUMINUM_CASING, 'alclad_aluminum_sheet': ALCLAD_SHEET,
     'sulfur_crystal': made_of('sulfur', CRYSTALS),
-    'umbrite_fragment': made_of('umbrite', LUMP), 'umbrite_fluctuator': umbrite_fluctuator(),
+    'umbrite_fragment': made_of('umbrite', LUMP), 'umbrite_fluctuator': umbrite_fluctuator(), 'power_shard': power_shard(),
     'plastic': PLASTIC, 'rubber': rubber(), 'polymer_resin': polymer_resin(), 'compacted_coal': COMPACTED_COAL, 'pipe_planner': outline(PIPE_PLANNER), 'node_scanner': NODE_SCANNER, 'item_magnet': ITEM_MAGNET,
 }
 

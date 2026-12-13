@@ -43,7 +43,7 @@ public class MachineScreen<M extends AbstractMachineMenu> extends ThemedContaine
                     (g, button, mx, my) -> {
                         g.item(result, button.getX() + 1, button.getY() + 1);
                         g.itemDecorations(font, result, button.getX() + 1, button.getY() + 1);
-                        if (button.isHovered()) g.setComponentTooltipForNextFrame(font, describe(recipe), mx, my);
+                        if (button.isHovered()) g.setComponentTooltipForNextFrame(font, describe(recipe.atSpeed(menu.speed())), mx, my);
                     },
                     () -> ClientPacketDistributor.sendToServer(new SelectRecipePayload(index))));
         }

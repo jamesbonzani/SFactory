@@ -1,6 +1,5 @@
 package com.kingcast25.sfactory.block.entity;
 
-import com.kingcast25.sfactory.Config;
 import com.kingcast25.sfactory.block.MinerBlock;
 import com.kingcast25.sfactory.block.ResourceNodeBlock;
 import com.kingcast25.sfactory.init.ModBlockEntities;
@@ -30,7 +29,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
 
-public class MinerBlockEntity extends BlockEntity implements MenuProvider, WorldlyContainer {
+public class MinerBlockEntity extends BlockEntity implements MenuProvider, WorldlyContainer, Clock.Owner {
 
     public static final int OUTPUT_SLOTS = 8;
 
@@ -55,6 +54,8 @@ public class MinerBlockEntity extends BlockEntity implements MenuProvider, World
         @Override protected void onEnergyChanged(int previousAmount) { setChanged(); }
     };
 
+    private final Clock clock = new Clock(this::setChanged);
+
     public final ContainerData containerData = new ContainerData() {
         @Override public int get(int i)         { return switch (i) { case 0 -> progress; case 1 -> maxProgress; case 2 -> energyCap.getAmountAsInt(); case 3 -> energyCap.getCapacityAsInt(); default -> 0; }; }
         @Override public void set(int i, int v) { switch (i) { case 0 -> progress = v; case 1 -> maxProgress = v; case 2 -> energyCap.set(v); default -> {} } }
@@ -63,6 +64,15 @@ public class MinerBlockEntity extends BlockEntity implements MenuProvider, World
 
     public MinerBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.MINER.get(), pos, state);
+    }
+
+    @Override
+    public Clock clock() { return clock; }
+
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        super.preRemoveSideEffects(pos, state);
+        clock.drop(level, pos);
     }
 
     // -------------------------------------------------------------------------
@@ -79,7 +89,7 @@ public class MinerBlockEntity extends BlockEntity implements MenuProvider, World
         // Pull FE from adjacent sources
         Transfer.pullEnergy(level, pos, be.energyCap, MAX_RECEIVE);
 
-        int power = Config.powerUse(miner.powerPerTick);
+        int power = be.clock.power(miner.powerPerTick);
         if (be.energyCap.getAmountAsInt() < power) {
             pushOutput(level, pos, state, be);
             return;
@@ -87,7 +97,7 @@ public class MinerBlockEntity extends BlockEntity implements MenuProvider, World
         be.energyCap.set(be.energyCap.getAmountAsInt() - power);
 
         float multiplier = nodeState.getBlock() instanceof ResourceNodeBlock node ? node.getExtractionMultiplier(nodeState) : 1;
-        be.maxProgress = Math.max(1, Math.round(recipe.duration() / (multiplier * miner.speed)));
+        be.maxProgress = be.clock.ticks(Math.round(recipe.duration() / (multiplier * miner.speed)));
 
         ItemStack toOutput = recipe.result().create();
         if (canInsert(be.inventory, toOutput)) {
@@ -136,6 +146,7 @@ public class MinerBlockEntity extends BlockEntity implements MenuProvider, World
         ContainerHelper.saveAllItems(output, inventory.getItems());
         output.putInt("progress", progress);
         energyCap.serialize(output);
+        clock.save(output);
     }
 
     @Override
@@ -144,6 +155,7 @@ public class MinerBlockEntity extends BlockEntity implements MenuProvider, World
         ContainerHelper.loadAllItems(input, inventory.getItems());
         progress = input.getIntOr("progress", 0);
         energyCap.deserialize(input);
+        clock.load(input);
     }
 
     // -------------------------------------------------------------------------

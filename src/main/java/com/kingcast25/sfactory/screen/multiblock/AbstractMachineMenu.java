@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.screen.multiblock;
 
+import com.kingcast25.sfactory.screen.ClockedMenu;
 import com.kingcast25.sfactory.block.entity.multiblock.AbstractMultiblockControllerBE;
 import com.kingcast25.sfactory.recipe.RecipeInfo;
 import net.minecraft.core.BlockPos;
@@ -9,7 +10,6 @@ import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.SimpleContainerData;
@@ -22,7 +22,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 /** Shared menu for the crafting machines: ingredient slots, output slot, player inventory, synced values. */
-public abstract class AbstractMachineMenu extends AbstractContainerMenu {
+public abstract class AbstractMachineMenu extends ClockedMenu {
 
     private static final int PLAYER_SLOTS = 36;
 
@@ -62,12 +62,13 @@ public abstract class AbstractMachineMenu extends AbstractContainerMenu {
         for (int col = 0; col < 9; col++)
             addSlot(new Slot(playerInv, col, 8 + col * 18, 142));
         addDataSlots(data);
+        addClock(playerInv, blockPos);
     }
 
     @Override
     public ItemStack quickMoveStack(Player player, int index) {
         Slot slot = this.slots.get(index);
-        if (!slot.hasItem()) return ItemStack.EMPTY;
+        if (!slot.hasItem() || quickMoveShard(index)) return ItemStack.EMPTY;
         ItemStack stack     = slot.getItem();
         ItemStack stackCopy = stack.copy();
         boolean moved = index < machineSlots
@@ -96,7 +97,7 @@ public abstract class AbstractMachineMenu extends AbstractContainerMenu {
     /** The recipe the screen should show, or null if there is none. Client only. */
     public @Nullable RecipeInfo currentRecipe() {
         int index = getSelectedRecipeIndex();
-        return index < recipes.size() ? recipes.get(index) : null;
+        return index < recipes.size() ? recipes.get(index).atSpeed(speed()) : null;
     }
 
     public int getProgress()            { return data.get(0); }

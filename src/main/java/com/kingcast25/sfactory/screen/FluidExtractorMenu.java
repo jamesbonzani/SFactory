@@ -7,13 +7,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.item.ItemStack;
 
-public class FluidExtractorMenu extends AbstractContainerMenu {
+public class FluidExtractorMenu extends ClockedMenu {
 
     private static final int PLAYER_INV = 27;
     private static final int HOTBAR     = 9;
@@ -43,6 +42,7 @@ public class FluidExtractorMenu extends AbstractContainerMenu {
             addSlot(new Slot(playerInv, col, 8 + col * 18, 142));
 
         addDataSlots(containerData);
+        addClock(playerInv, pos);
     }
 
     public int getFluidStored()    { return data.get(0); }
@@ -54,7 +54,8 @@ public class FluidExtractorMenu extends AbstractContainerMenu {
 
     @Override
     public ItemStack quickMoveStack(Player player, int index) {
-        return ItemStack.EMPTY; // no item slots in this menu
+        quickMoveShard(index);
+        return ItemStack.EMPTY;
     }
 
     @Override

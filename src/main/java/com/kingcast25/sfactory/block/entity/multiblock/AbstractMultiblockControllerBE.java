@@ -1,6 +1,6 @@
 package com.kingcast25.sfactory.block.entity.multiblock;
 
-import com.kingcast25.sfactory.Config;
+import com.kingcast25.sfactory.block.entity.Clock;
 import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
 import com.kingcast25.sfactory.block.MachineFrameBlock;
 import com.kingcast25.sfactory.block.MachineTier;
@@ -46,7 +46,7 @@ import java.util.List;
  * Slots: 0..inputs-1 are ingredients, the last slot is the output.
  * Subclasses supply the recipe type, input count, power draw and menu.
  */
-public abstract class AbstractMultiblockControllerBE extends BlockEntity implements MenuProvider {
+public abstract class AbstractMultiblockControllerBE extends BlockEntity implements MenuProvider, Clock.Owner {
 
     private static final int MAX_ENERGY  = 2000;
     private static final int MAX_RECEIVE = 1000;
@@ -62,6 +62,8 @@ public abstract class AbstractMultiblockControllerBE extends BlockEntity impleme
     public final SimpleEnergyHandler energyCap = new SimpleEnergyHandler(MAX_ENERGY, MAX_RECEIVE, 0) {
         @Override protected void onEnergyChanged(int previousAmount) { setChanged(); }
     };
+
+    private final Clock clock = new Clock(this::setChanged);
 
     private final RecipeType<? extends MachineRecipe> recipeType;
     private final int inputs;
@@ -111,6 +113,9 @@ public abstract class AbstractMultiblockControllerBE extends BlockEntity impleme
             }
         };
     }
+
+    @Override
+    public Clock clock() { return clock; }
 
     public int outputSlot() { return inputs; }
 
@@ -200,9 +205,9 @@ public abstract class AbstractMultiblockControllerBE extends BlockEntity impleme
             if (be.progress != 0) { be.progress = 0; be.setChanged(); }
             return;
         }
-        be.maxProgress = be.craftTicks(recipe);
+        be.maxProgress = be.clock.ticks(be.craftTicks(recipe));
 
-        int power = Config.powerUse((int) (be.powerPerTick * be.tier.power()));
+        int power = be.clock.power(be.powerPerTick * be.tier.power());
         if (!be.fits(recipe) || be.energyCap.getAmountAsInt() < power) return;
 
         be.energyCap.set(be.energyCap.getAmountAsInt() - power);
@@ -213,6 +218,7 @@ public abstract class AbstractMultiblockControllerBE extends BlockEntity impleme
         be.setChanged();
     }
 
+    /** At normal speed. */
     private int craftTicks(MachineRecipe recipe) {
         return Math.max(1, (int) (recipe.duration() / tier.speed()));
     }
@@ -303,6 +309,7 @@ public abstract class AbstractMultiblockControllerBE extends BlockEntity impleme
             if (!stack.isEmpty()) Block.popResource(level, worldPosition, stack);
         }
         inv.clearContent();
+        clock.drop(level, worldPosition);
 
         // Drop and remove frame blocks — use the actual block's item to preserve tier
         for (BlockPos framePos : posToRemove) {
@@ -340,6 +347,7 @@ public abstract class AbstractMultiblockControllerBE extends BlockEntity impleme
         output.putInt("progress", progress);
         if (selectedRecipe != null) output.putString("recipe", selectedRecipe.toString());
         energyCap.serialize(output);
+        clock.save(output);
     }
 
     @Override
@@ -361,5 +369,6 @@ public abstract class AbstractMultiblockControllerBE extends BlockEntity impleme
         String recipe = input.getStringOr("recipe", "");
         selectedRecipe = recipe.isEmpty() ? null : Identifier.tryParse(recipe);
         energyCap.deserialize(input);
+        clock.load(input);
     }
 }

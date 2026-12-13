@@ -16,7 +16,7 @@ public class FluidExtractorScreen extends ThemedContainerScreen<FluidExtractorMe
     protected void drawMachine(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         int info = menu.getInfo();
         if (menu.block == ModBlocks.OIL_EXTRACTOR.get()) {
-            text(g, info > 0 ? "Pumping " + 120 * info / 100 + " buckets/min" : "No oil node below", info > 0, "Place it on an oil node");
+            text(g, info > 0 ? "Pumping " + 120 * info / 100 * menu.speed() / 100 + " buckets/min" : "No oil node below", info > 0, "Place it on an oil node");
             drawFluid(g, "Oil", 0xFF6A4C5E, mouseX, mouseY, menu.getFluidStored(), menu.getFluidCapacity());
         } else if (menu.block == ModBlocks.FUEL_GENERATOR.get()) {
             String rate = info % 10 == 0 ? "" + info / 10 : "" + info / 10f;

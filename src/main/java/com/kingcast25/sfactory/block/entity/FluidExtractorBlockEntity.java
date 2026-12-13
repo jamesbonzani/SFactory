@@ -1,6 +1,5 @@
 package com.kingcast25.sfactory.block.entity;
 
-import com.kingcast25.sfactory.Config;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import com.kingcast25.sfactory.init.ModBlockEntities;
@@ -33,7 +32,7 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 /** Pumps up 120 buckets of water per minute while it has power and enough water around it. */
-public class FluidExtractorBlockEntity extends BlockEntity implements MenuProvider {
+public class FluidExtractorBlockEntity extends BlockEntity implements MenuProvider, Clock.Owner {
 
     public static final int FLUID_PER_TICK = 100;
     public static final int SOURCES_NEEDED = 2;
@@ -55,6 +54,8 @@ public class FluidExtractorBlockEntity extends BlockEntity implements MenuProvid
         @Override
         protected void onContentsChanged(int index, FluidStack previousContents) { setChanged(); }
     };
+
+    private final Clock clock = new Clock(this::setChanged);
 
     /** What {@link #lookAround} found last. */
     protected int found = 0;
@@ -91,6 +92,15 @@ public class FluidExtractorBlockEntity extends BlockEntity implements MenuProvid
         super(type, pos, state);
     }
 
+    @Override
+    public Clock clock() { return clock; }
+
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        super.preRemoveSideEffects(pos, state);
+        clock.drop(level, pos);
+    }
+
     protected Fluid fluid() { return Fluids.WATER; }
 
     protected int powerPerTick() { return 20; }
@@ -104,7 +114,7 @@ public class FluidExtractorBlockEntity extends BlockEntity implements MenuProvid
         return found;
     }
 
-    /** Millibuckets, as long as there is power. */
+    /** Millibuckets at normal speed, as long as there is power. */
     protected int perTick() { return found >= SOURCES_NEEDED ? FLUID_PER_TICK : 0; }
 
     private void countSource(BlockPos at) {
@@ -120,13 +130,13 @@ public class FluidExtractorBlockEntity extends BlockEntity implements MenuProvid
 
         if (level.getGameTime() % 20 == 0) be.found = be.lookAround();
 
-        int power = Config.powerUse(be.powerPerTick());
+        int power = be.clock.power(be.powerPerTick());
         if (be.energyCap.getAmountAsInt() >= power
                 && be.perTick() > 0
                 && be.fluidCap.getAmountAsInt(0) < MAX_FLUID) {
             be.energyCap.set(be.energyCap.getAmountAsInt() - power);
             int current = be.fluidCap.getAmountAsInt(0);
-            int filled = Math.min(current + be.perTick(), MAX_FLUID);
+            int filled = Math.min(current + be.perTick() * be.clock.percent() / 100, MAX_FLUID);
             if (filled == 0) be.fluidCap.set(0, FluidResource.EMPTY, 0);
             else be.fluidCap.set(0, FluidResource.of(be.fluid()), filled);
             changed = true;
@@ -170,6 +180,7 @@ public class FluidExtractorBlockEntity extends BlockEntity implements MenuProvid
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
         energyCap.serialize(output);
+        clock.save(output);
         output.putInt("water_amount", fluidCap.getAmountAsInt(0));
     }
 
@@ -177,6 +188,7 @@ public class FluidExtractorBlockEntity extends BlockEntity implements MenuProvid
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
         energyCap.deserialize(input);
+        clock.load(input);
         int water = input.getIntOr("water_amount", 0);
         if (water > 0) fluidCap.set(0, FluidResource.of(fluid()), Math.min(water, MAX_FLUID));
         else fluidCap.set(0, FluidResource.EMPTY, 0);

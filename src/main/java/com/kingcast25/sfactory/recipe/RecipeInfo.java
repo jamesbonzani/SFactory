@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.recipe;
 
+import com.kingcast25.sfactory.block.entity.Clock;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -31,6 +32,11 @@ public record RecipeInfo(List<SizedIngredient> ingredients, Optional<ItemStackTe
         return recipe instanceof RefineryRecipe r
                 ? new RecipeInfo(recipe.ingredients(), result, ticks, r.fluidIngredient(), r.fluidResult(), r.fluidIsMain())
                 : new RecipeInfo(recipe.ingredients(), result, ticks, Optional.empty(), Optional.empty(), false);
+    }
+
+    /** The same recipe in a machine that runs at this percentage. */
+    public RecipeInfo atSpeed(int percent) {
+        return new RecipeInfo(ingredients, result, Clock.ticks(ticks, percent), fluidIngredient, fluidResult, fluidIsMain);
     }
 
     /** Items per minute for something used or made {@code count} at a time, e.g. "30" or "7.5". */

@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.gametest;
 
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 import net.minecraft.server.level.ServerPlayer;
@@ -181,6 +182,7 @@ public class ModGameTests {
         FUNCTIONS.register("byproduct_blocks_refinery", () -> ModGameTests::byproductBlocksRefinery);
         FUNCTIONS.register("advancements_unlock_tiers", () -> ModGameTests::advancementsUnlockTiers);
         FUNCTIONS.register("pipes_accept_pushes", () -> ModGameTests::pipesAcceptPushes);
+        FUNCTIONS.register("clock_sets_speed", () -> ModGameTests::clockSetsSpeed);
         FUNCTIONS.register("assembler_line", () -> ModGameTests::assemblerLine);
         FUNCTIONS.register("build_gun_copies_machine", () -> ModGameTests::buildGunCopiesMachine);
         FUNCTIONS.register("build_gun_refunds", () -> ModGameTests::buildGunRefunds);
@@ -326,7 +328,7 @@ public class ModGameTests {
         }
 
         // no dead ends: every part that can be made goes into something else
-        Set<Item> used = new HashSet<>();
+        Set<Item> used = new HashSet<>(Set.of(ModItems.POWER_SHARD.get())); // goes into machines
         for (RecipeHolder<?> holder : recipes) {
             List<Ingredient> needs = holder.value() instanceof MachineRecipe recipe ? recipe.ingredients().stream().map(SizedIngredient::ingredient).toList()
                     : holder.value() instanceof ShapedRecipe recipe ? recipe.getIngredients().stream().flatMap(Optional::stream).toList() : List.of();
@@ -721,6 +723,38 @@ public class ModGameTests {
             helper.assertTrue(stored(target) == perPass, "water did not arrive");
             helper.succeed();
         });
+    }
+
+    /** Shards raise the limit, speed costs power, and everything survives saving and breaking. */
+    private static void clockSetsSpeed(GameTestHelper helper) {
+        BlockPos node = new BlockPos(0, 1, 0);
+        helper.setBlock(node, ModBlocks.IRON_RESOURCE_NODE.get());
+        helper.setBlock(node.above(), ModBlocks.MINER_MK1.get());
+        MinerBlockEntity miner = helper.getBlockEntity(node.above(), MinerBlockEntity.class);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.getInventory().setItem(0, new ItemStack(ModItems.POWER_SHARD.get(), 5));
+        AbstractContainerMenu menu = miner.createMenu(1, player.getInventory(), player);
+        menu.clickMenuButton(player, 200);
+        helper.assertTrue(miner.clock().percent() == 100, "faster without shards");
+        menu.quickMoveStack(player, MinerBlockEntity.OUTPUT_SLOTS + 27); // first slot of the hotbar
+        helper.assertTrue(player.getInventory().countItem(ModItems.POWER_SHARD.get()) == 3, "should take 2 shards");
+        Runnable tick = () -> {
+            miner.energyCap.set(2000);
+            MinerBlockEntity.serverTick(helper.getLevel(), miner.getBlockPos(), miner.getBlockState(), miner);
+        };
+        tick.run();
+        int ticks = miner.containerData.get(1), power = 2000 - miner.energyCap.getAmountAsInt();
+        menu.clickMenuButton(player, 200);
+        tick.run();
+        helper.assertTrue(miner.containerData.get(1) == ticks / 2, "not twice as fast");
+        helper.assertTrue(2000 - miner.energyCap.getAmountAsInt() == (int) Math.ceil(power * 2.5), "wrong power: " + (2000 - miner.energyCap.getAmountAsInt()));
+
+        ItemStack mk2 = new ItemStack(ModBlocks.MINER_MK2.get());
+        helper.assertTrue(MarkUpgrade.tryUpgrade(player, mk2, helper.getLevel(), miner.getBlockPos()), "not upgraded");
+        helper.assertTrue(helper.getBlockEntity(node.above(), MinerBlockEntity.class).clock().percent() == 200, "lost its speed");
+        helper.setBlock(node.above(), Blocks.AIR);
+        helper.assertItemEntityCountIs(ModItems.POWER_SHARD.get(), node.above(), 2, 2);
+        helper.succeed();
     }
 
     /** Places a pipe joined to everything around it, or a pump or valve that sends fluid towards {@code facing}. */
