@@ -11,7 +11,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /** Sent client → server when the player picks a machine or tier for the Build Gun they are holding. */
-public record SelectMachinePayload(int template, int tier) implements CustomPacketPayload {
+public record SelectMachinePayload(int template, int tier, boolean wholeLines) implements CustomPacketPayload {
 
     public static final Type<SelectMachinePayload> TYPE =
             new Type<>(Identifier.fromNamespaceAndPath(SatisfactoryCraft.MODID, "select_machine"));
@@ -19,6 +19,7 @@ public record SelectMachinePayload(int template, int tier) implements CustomPack
     public static final StreamCodec<ByteBuf, SelectMachinePayload> CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, SelectMachinePayload::template,
             ByteBufCodecs.VAR_INT, SelectMachinePayload::tier,
+            ByteBufCodecs.BOOL, SelectMachinePayload::wholeLines,
             SelectMachinePayload::new);
 
     @Override
@@ -31,6 +32,7 @@ public record SelectMachinePayload(int template, int tier) implements CustomPack
             ItemStack gun = BuildGunItem.heldBy(ctx.player());
             if (gun.isEmpty()) return;
             BuildGunItem.select(gun, payload.template(), payload.tier());
+            BuildGunItem.setWholeLines(gun, payload.wholeLines());
             ctx.player().sendOverlayMessage(BuildGunItem.describe(gun));
         });
     }

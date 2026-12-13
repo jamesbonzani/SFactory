@@ -20,12 +20,13 @@ import java.util.List;
 /** The Build Gun's menu: pick a tier, then click a machine to start placing it. */
 public class BuildGunScreen extends Screen {
 
-    private static final int WIDTH = 276, HEIGHT = 166, PAD = 8;
-    private static final int TIER_Y = 22, ROW_Y = 48, ROW_H = 28;
+    private static final int WIDTH = 276, HEIGHT = 194, PAD = 8;
+    private static final int TIER_Y = 22, ROW_Y = 48, ROW_H = 28, LINES_Y = 136;
 
     private final ItemStack gun;
     private final int template;
     private int tier;
+    private boolean wholeLines;
     private final List<ThemeButton> machineButtons = new ArrayList<>();
     private int left, top;
 
@@ -34,6 +35,7 @@ public class BuildGunScreen extends Screen {
         this.gun = gun;
         this.template = BuildGunItem.getTemplateIndex(gun);
         this.tier = BuildGunItem.getTierIndex(gun);
+        this.wholeLines = BuildGunItem.takesWholeLines(gun);
     }
 
     @Override
@@ -48,7 +50,7 @@ public class BuildGunScreen extends Screen {
                     Component.literal(t.displayName()), () -> tier == t.ordinal(), () -> {
                 tier = t.ordinal();
                 updateButtons();
-                ClientPacketDistributor.sendToServer(new SelectMachinePayload(template, tier));
+                ClientPacketDistributor.sendToServer(new SelectMachinePayload(template, tier, wholeLines));
             }));
         }
 
@@ -60,11 +62,19 @@ public class BuildGunScreen extends Screen {
                     left + PAD, top + ROW_Y + i * ROW_H, WIDTH - 2 * PAD - 2, ROW_H - 2,
                     Component.literal(BuildGunItem.displayName(machine)), () -> idx == template,
                     (g, row, mx, my) -> paintMachine(g, row, machine), () -> {
-                ClientPacketDistributor.sendToServer(new SelectMachinePayload(idx, tier));
+                ClientPacketDistributor.sendToServer(new SelectMachinePayload(idx, tier, wholeLines));
                 onClose();
             })));
         }
         updateButtons();
+
+        for (boolean lines : new boolean[]{true, false}) {
+            addRenderableWidget(new ThemeButton(left + WIDTH - PAD - (lines ? 164 : 82), top + LINES_Y, 80, 18,
+                    Component.literal(lines ? "Whole line" : "One belt"), () -> wholeLines == lines, () -> {
+                wholeLines = lines;
+                ClientPacketDistributor.sendToServer(new SelectMachinePayload(template, tier, wholeLines));
+            }));
+        }
     }
 
     private void updateButtons() {
@@ -83,6 +93,8 @@ public class BuildGunScreen extends Screen {
     public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float partialTick) {
         super.extractRenderState(g, mx, my, partialTick);
         g.text(font, title, left + PAD, top + PAD, Theme.TEXT);
+
+        g.text(font, "Dismantling takes", left + PAD, top + LINES_Y + 5, Theme.TEXT);
 
         ItemStack product = BuildGunItem.getRecipeResult(gun);
         if (!product.isEmpty()) {

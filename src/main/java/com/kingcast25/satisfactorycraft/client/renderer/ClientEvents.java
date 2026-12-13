@@ -55,7 +55,7 @@ public class ClientEvents {
         ItemStack held = player.getMainHandItem();
 
         if (SatisfactoryCraftClient.DISMANTLE_KEY.isDown() && !BuildGunItem.heldBy(player).isEmpty()) {
-            if (SatisfactoryCraftClient.dismantling != null) submitDismantling(pose, collector, player.level(), camPos);
+            submitDismantling(pose, collector, player.level(), camPos);
             return;
         }
 
@@ -131,9 +131,19 @@ public class ClientEvents {
         }
     }
 
-    /** Red box around the building, and a second one that rises inside it until the building comes down. */
+    /** Red box around everything that will come down. A building fills up as the key is held, a line lights up belt by belt. */
     private static void submitDismantling(PoseStack pose, SubmitNodeCollector collector, Level level, Vec3 camera) {
-        BlockPos pos = SatisfactoryCraftClient.dismantling;
+        List<BlockPos> targets = SatisfactoryCraftClient.dismantling;
+        if (targets.isEmpty()) return;
+        double done = Math.min(1.0, SatisfactoryCraftClient.dismantleTicks / (double) SatisfactoryCraftClient.dismantleTime(level, targets));
+        if (targets.size() > 1) {
+            for (int i = 0; i < targets.size(); i++) {
+                VoxelShape belt = level.getBlockState(targets.get(i)).getShape(level, targets.get(i));
+                if (!belt.isEmpty()) submitOutline(pose, collector, targets.get(i), belt, camera, Theme.BAD, i < targets.size() * done ? 6.0f : 2.0f);
+            }
+            return;
+        }
+        BlockPos pos = targets.getFirst();
         BlockState state = level.getBlockState(pos);
         if (state.isAir()) return;
         AABB box = state.getShape(level, pos).bounds();
@@ -144,7 +154,6 @@ public class ClientEvents {
             }
         }
         box = box.inflate(0.01);
-        double done = Math.min(1.0, SatisfactoryCraftClient.dismantleTicks / (double) SatisfactoryCraftClient.dismantleTime(level, pos));
         submitOutline(pose, collector, pos, Shapes.create(box), camera, Theme.BAD, 3.0f);
         submitOutline(pose, collector, pos, Shapes.create(box.setMaxY(box.minY + Math.max(0.01, box.getYsize() * done))), camera, Theme.BAD, 5.0f);
     }

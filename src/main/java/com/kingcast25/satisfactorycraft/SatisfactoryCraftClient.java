@@ -49,7 +49,9 @@ import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.common.NeoForge;
-import org.jetbrains.annotations.Nullable;
+
+import java.util.HashSet;
+import java.util.List;
 
 @Mod(value = SatisfactoryCraft.MODID, dist = Dist.CLIENT)
 @EventBusSubscriber(modid = SatisfactoryCraft.MODID, value = Dist.CLIENT)
@@ -116,11 +118,11 @@ public class SatisfactoryCraftClient {
             }
             if (CYCLE_MACHINE_TIER_KEY.consumeClick()) {
                 ClientPacketDistributor.sendToServer(new SelectMachinePayload(BuildGunItem.getTemplateIndex(gun),
-                        (BuildGunItem.getTierIndex(gun) + 1) % MachineTier.values().length));
+                        (BuildGunItem.getTierIndex(gun) + 1) % MachineTier.values().length, BuildGunItem.takesWholeLines(gun)));
             }
         }
 
-        tickDismantling(mc, !gun.isEmpty() && DISMANTLE_KEY.isDown());
+        tickDismantling(mc, gun);
 
         // Conveyor Planner keybinds
         boolean holdingPlanner = main.getItem() instanceof ConveyorPlannerItem
@@ -135,21 +137,24 @@ public class SatisfactoryCraftClient {
         }
     }
 
-    /** The building the dismantle key is being held on, and for how many ticks. */
-    public static @Nullable BlockPos dismantling;
+    /** What the dismantle key is being held on, and for how many ticks. */
+    public static List<BlockPos> dismantling = List.of();
     public static int dismantleTicks;
 
-    /** Machines take longer, so that sweeping along a belt doesn't take the machine behind it too. */
-    public static int dismantleTime(Level level, BlockPos target) {
-        return level.getBlockState(target).getBlock() instanceof AbstractMultiblockControllerBlock ? 20 : 5;
+    /** Machines and lines take longer, so that sweeping along some pipes doesn't take the machine behind them too. */
+    public static int dismantleTime(Level level, List<BlockPos> targets) {
+        return targets.size() > 1 || level.getBlockState(targets.getFirst()).getBlock() instanceof AbstractMultiblockControllerBlock ? 20 : 5;
     }
 
-    private static void tickDismantling(Minecraft mc, boolean held) {
-        BlockPos target = held && mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK
-                ? BuildGunItem.dismantleTarget(mc.level, hit.getBlockPos()) : null;
-        dismantleTicks = target != null && target.equals(dismantling) ? dismantleTicks + 1 : 0;
-        dismantling = target;
-        if (target != null && dismantleTicks == dismantleTime(mc.level, target)) {
+    private static void tickDismantling(Minecraft mc, ItemStack gun) {
+        List<BlockPos> targets = !gun.isEmpty() && DISMANTLE_KEY.isDown()
+                && mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK
+                ? BuildGunItem.dismantleTargets(mc.level, hit.getBlockPos(), gun) : List.of();
+        // aiming at another belt of the same line changes the order, not what comes down
+        boolean same = targets.size() == dismantling.size() && new HashSet<>(dismantling).containsAll(targets);
+        dismantleTicks = same && !targets.isEmpty() ? dismantleTicks + 1 : 0;
+        if (!same) dismantling = targets;
+        if (!targets.isEmpty() && dismantleTicks == dismantleTime(mc.level, targets)) {
             ClientPacketDistributor.sendToServer(new DismantlePayload(((BlockHitResult) mc.hitResult).getBlockPos()));
         }
     }

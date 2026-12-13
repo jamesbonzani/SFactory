@@ -21,8 +21,12 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
+import org.jetbrains.annotations.Nullable;
+
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 public class ConveyorBlockEntity extends BlockEntity implements WorldlyContainer {
 
@@ -158,6 +162,41 @@ public class ConveyorBlockEntity extends BlockEntity implements WorldlyContainer
             case ASCENDING -> pos.relative(facing).above();
             default        -> pos.relative(facing);
         };
+    }
+
+    /** The belt this one hands its items to, or null. Matches {@link #pushFront}. */
+    private @Nullable ConveyorBlockEntity nextBelt() {
+        BlockState state = getBlockState();
+        Direction facing = state.getValue(ConveyorBlock.FACING);
+        if (beltAt(getOutputPos(worldPosition, state)) instanceof ConveyorBlockEntity next
+                && next.getInputFace() == facing.getOpposite()) return next;
+        if (state.getValue(ConveyorBlock.SHAPE) != ConveyorShape.ASCENDING
+                && beltAt(worldPosition.relative(facing).below()) instanceof ConveyorBlockEntity next
+                && next.getBlockState().getValue(ConveyorBlock.SHAPE) == ConveyorShape.DESCENDING
+                && next.getBlockState().getValue(ConveyorBlock.FACING) == facing) return next;
+        return null;
+    }
+
+    private @Nullable ConveyorBlockEntity beltAt(BlockPos pos) {
+        return level.isLoaded(pos) && level.getBlockEntity(pos) instanceof ConveyorBlockEntity belt ? belt : null;
+    }
+
+    /** Every belt that passes items to or from this one, nearest first. Ends at anything that isn't a belt. */
+    public List<BlockPos> line() {
+        Set<BlockPos> seen = new HashSet<>(List.of(worldPosition));
+        List<ConveyorBlockEntity> found = new ArrayList<>(List.of(this));
+        for (int i = 0; i < found.size(); i++) {
+            ConveyorBlockEntity belt = found.get(i);
+            ConveyorBlockEntity next = belt.nextBelt();
+            if (next != null && seen.add(next.worldPosition)) found.add(next);
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                for (int dy = -1; dy <= 1; dy++) {
+                    ConveyorBlockEntity other = beltAt(belt.worldPosition.relative(side).above(dy));
+                    if (other != null && other.nextBelt() == belt && seen.add(other.worldPosition)) found.add(other);
+                }
+            }
+        }
+        return found.stream().map(BlockEntity::getBlockPos).toList();
     }
 
     private static boolean pushFront(Level level, BlockPos pos, BlockState state, ConveyorBlockEntity be) {

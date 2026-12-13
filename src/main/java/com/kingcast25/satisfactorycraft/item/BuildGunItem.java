@@ -6,6 +6,7 @@ import com.kingcast25.satisfactorycraft.block.MultiblockTemplate;
 import com.kingcast25.satisfactorycraft.block.MultiblockTemplates;
 import com.kingcast25.satisfactorycraft.block.PowerPoleBlock;
 import com.kingcast25.satisfactorycraft.block.ResourceNodeBlock;
+import com.kingcast25.satisfactorycraft.block.entity.ConveyorBlockEntity;
 import com.kingcast25.satisfactorycraft.block.entity.MachineFrameBlockEntity;
 import com.kingcast25.satisfactorycraft.block.entity.multiblock.AbstractMultiblockControllerBE;
 import com.kingcast25.satisfactorycraft.block.multiblock.AbstractMultiblockControllerBlock;
@@ -51,6 +52,7 @@ public class BuildGunItem extends Item {
 
     private static final String TAG_TEMPLATE = "template_idx";
     private static final String TAG_TIER = "tier_idx";
+    private static final String TAG_SINGLE_BELTS = "single_belts";
     private static final String TAG_RECIPE = "recipe";
     private static final String TAG_RECIPE_RESULT = "recipe_result";
 
@@ -69,6 +71,13 @@ public class BuildGunItem extends Item {
     public static int getTemplateIndex(ItemStack gun) { return data(gun).getIntOr(TAG_TEMPLATE, 0); }
 
     public static int getTierIndex(ItemStack gun) { return data(gun).getIntOr(TAG_TIER, 0); }
+
+    /** Whether dismantling a belt takes the whole line it is part of. */
+    public static boolean takesWholeLines(ItemStack gun) { return !data(gun).getBooleanOr(TAG_SINGLE_BELTS, false); }
+
+    public static void setWholeLines(ItemStack gun, boolean wholeLines) {
+        CustomData.update(DataComponents.CUSTOM_DATA, gun, tag -> tag.putBoolean(TAG_SINGLE_BELTS, !wholeLines));
+    }
 
     /** What the copied recipe makes, or empty if no recipe was copied. */
     public static ItemStack getRecipeResult(ItemStack gun) {
@@ -112,11 +121,18 @@ public class BuildGunItem extends Item {
         player.sendOverlayMessage(Component.literal("Copied ").append(describe(gun)));
     }
 
+    /** What dismantling {@code pos} would take down: one building, or a line of belts. Empty if there is nothing. */
+    public static List<BlockPos> dismantleTargets(Level level, BlockPos pos, ItemStack gun) {
+        if (takesWholeLines(gun) && level.getBlockEntity(pos) instanceof ConveyorBlockEntity belt) return belt.line();
+        BlockPos target = dismantleTarget(level, pos);
+        return target == null ? List.of() : List.of(target);
+    }
+
     /**
      * The block that stands for the building at {@code pos}: a machine's controller, the bottom of a pole,
      * otherwise the block itself. Null if there is nothing to dismantle, such as an ore or a resource node.
      */
-    public static @Nullable BlockPos dismantleTarget(Level level, BlockPos pos) {
+    private static @Nullable BlockPos dismantleTarget(Level level, BlockPos pos) {
         if (level.getBlockEntity(pos) instanceof MachineFrameBlockEntity frame
                 && level.getBlockEntity(frame.controllerPos) instanceof AbstractMultiblockControllerBE) return frame.controllerPos;
         BlockState state = level.getBlockState(pos);
@@ -130,10 +146,15 @@ public class BuildGunItem extends Item {
     /** Takes down the building at {@code pos}. Its parts and contents go to the player, except in creative. */
     public static void dismantle(Player player, BlockPos pos) {
         if (heldBy(player).isEmpty() || !player.mayBuild() || !(player.level() instanceof ServerLevel level)) return;
-        BlockPos target = dismantleTarget(level, pos);
-        if (target == null || !player.mayInteract(level, pos)) return;
-        Component name = level.getBlockState(target).getBlock().getName();
+        List<BlockPos> targets = dismantleTargets(level, pos, heldBy(player)).stream().filter(p -> player.mayInteract(level, p)).toList();
+        if (targets.isEmpty()) return;
+        Component name = targets.size() > 1 ? Component.literal(targets.size() + " belts")
+                : level.getBlockState(targets.getFirst()).getBlock().getName();
+        targets.forEach(target -> takeDown(player, level, target));
+        player.sendOverlayMessage(Component.literal("Dismantled ").append(name));
+    }
 
+    private static void takeDown(Player player, ServerLevel level, BlockPos target) {
         // Breaking a building already drops everything it should, so let it, and pick up what appeared.
         AABB around = new AABB(target).inflate(5);
         List<ItemEntity> before = level.getEntitiesOfClass(ItemEntity.class, around);
@@ -144,7 +165,6 @@ public class BuildGunItem extends Item {
             if (!player.isCreative()) player.getInventory().placeItemBackInInventory(drop.getItem().copy(), Prediction.SERVER_ONLY);
             drop.discard();
         }
-        player.sendOverlayMessage(Component.literal("Dismantled ").append(name));
     }
 
     /** The Build Gun in either hand, or empty. */

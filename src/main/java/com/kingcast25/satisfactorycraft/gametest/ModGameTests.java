@@ -94,6 +94,7 @@ public class ModGameTests {
         FUNCTIONS.register("build_gun_copies_machine", () -> ModGameTests::buildGunCopiesMachine);
         FUNCTIONS.register("build_gun_refunds", () -> ModGameTests::buildGunRefunds);
         FUNCTIONS.register("dismantling_refunds", () -> ModGameTests::dismantlingRefunds);
+        FUNCTIONS.register("dismantling_takes_line", () -> ModGameTests::dismantlingTakesLine);
         FUNCTIONS.register("steel_smelter_is_faster", () -> ModGameTests::steelSmelterIsFaster);
         FUNCTIONS.register("broken_burner_drops_fuel", () -> ModGameTests::brokenBurnerDropsFuel);
         FUNCTIONS.register("blocks_drop_themselves", () -> ModGameTests::blocksDropThemselves);
@@ -541,6 +542,40 @@ public class ModGameTests {
         BuildGunItem.dismantle(player, helper.absolutePos(belt));
         assertHas(helper, player, Items.COAL, 1);
         helper.assertItemEntityCountIs(Items.COAL, belt, 5, 0);
+        helper.succeed();
+    }
+
+    private static void dismantlingTakesLine(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack planner = new ItemStack(ModItems.CONVEYOR_PLANNER.get()), gun = new ItemStack(ModItems.BUILD_GUN.get());
+        Item belt = ModItems.CONVEYOR_MK1.get();
+
+        // up a hill, down again and round a corner, with a second line running alongside
+        for (int height : new int[]{3, -3}) {
+            BlockPos from = new BlockPos(0, 40 + height * 2, 0), to = from.offset(10, height, 6);
+            helper.setBlock(from, Blocks.CHEST);
+            helper.setBlock(to, Blocks.CHEST);
+            place(helper, player, planner, from, Direction.EAST);
+            ConveyorRoute route = ConveyorPlannerItem.plan(helper.getLevel(), planner, helper.absolutePos(to), Direction.WEST);
+            player.getInventory().setItem(10, new ItemStack(belt, 64));
+            place(helper, player, planner, to, Direction.WEST);
+            BlockPos first = from.east(), beside = first.north();
+            helper.setBlock(beside, ModBlocks.CONVEYOR_MK1.get().defaultBlockState().setValue(ConveyorBlock.FACING, Direction.EAST));
+            for (BlockPos aim : new BlockPos[]{route.positions().getFirst(), route.positions().get(route.length() / 2), route.positions().getLast()}) {
+                int size = helper.getLevel().getBlockEntity(aim) instanceof ConveyorBlockEntity b ? b.line().size() : 0;
+                helper.assertTrue(size == route.length(), "line has " + size + " belts of " + route.length());
+            }
+            player.getInventory().clearContent();
+            player.setItemInHand(InteractionHand.MAIN_HAND, gun);
+
+            BuildGunItem.setWholeLines(gun, false);
+            BuildGunItem.dismantle(player, route.positions().getLast());
+            assertHas(helper, player, belt, 1);
+            BuildGunItem.setWholeLines(gun, true);
+            BuildGunItem.dismantle(player, route.positions().get(route.length() / 2));
+            assertHas(helper, player, belt, route.length());
+            helper.assertBlockPresent(ModBlocks.CONVEYOR_MK1.get(), beside);
+        }
         helper.succeed();
     }
 

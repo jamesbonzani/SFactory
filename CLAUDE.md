@@ -134,7 +134,7 @@ The most complex system in the mod. Two-layer hierarchy:
 
 **Template system:**
 - `MultiblockTemplate` / `MultiblockTemplates` — string-layer format defining which positions are frames vs. controller vs. ports
-- `BuildGunItem` — right-click a surface to place a template in survival (checks materials in inventory). Machine, tier and copied recipe are stored on the item; set them with `select()` / `copy()`. `BuildGunScreen` is its menu (N), middle click copies a machine. Holding X runs `dismantle()`, which breaks any of the mod's buildings the normal way and hands the player whatever dropped, so a new building only needs correct drops
+- `BuildGunItem` — right-click a surface to place a template in survival (checks materials in inventory). Machine, tier and copied recipe are stored on the item; set them with `select()` / `copy()`. `BuildGunScreen` is its menu (N), middle click copies a machine. Holding X runs `dismantle()`, which breaks any of the mod's buildings (or a whole line of belts, see `ConveyorBlockEntity.line()`) the normal way and hands the player whatever dropped, so a new building only needs correct drops
 
 **To add a new multiblock machine:**
 1. Create `XxxBlock extends AbstractMultiblockControllerBlock` — implement `getTemplate()` and `newBlockEntity()`
