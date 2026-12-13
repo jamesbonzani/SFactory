@@ -1,7 +1,13 @@
 {
   "type": "satisfactorycraft:assembler",
   "ingredient1": "satisfactorycraft:reinforced_iron_plate",
-  "ingredient2": "satisfactorycraft:iron_rod",
-  "result": { "id": "satisfactorycraft:modular_frame", "count": 1 },
-  "duration": 400
+  "ingredient2": {
+    "ingredient": "satisfactorycraft:iron_rod",
+    "count": 2
+  },
+  "result": {
+    "id": "satisfactorycraft:modular_frame",
+    "count": 1
+  },
+  "duration": 300
 }

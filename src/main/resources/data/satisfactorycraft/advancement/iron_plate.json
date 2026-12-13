@@ -17,7 +17,7 @@
       "id": "satisfactorycraft:iron_plate"
     },
     "title": "Plate by Plate",
-    "description": "Craft an Iron Plate. Parts cost about half as much once machines make them"
+    "description": "Craft an Iron Plate. Machines make parts for the same price, so let them do the work"
   },
   "rewards": {
     "recipes": [

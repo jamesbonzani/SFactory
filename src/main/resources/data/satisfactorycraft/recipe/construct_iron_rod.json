@@ -1,6 +1,12 @@
 {
   "type": "satisfactorycraft:constructor",
-  "ingredient": "minecraft:iron_ingot",
-  "result": { "id": "satisfactorycraft:iron_rod", "count": 1 },
+  "ingredient": {
+    "ingredient": "minecraft:iron_ingot",
+    "count": 2
+  },
+  "result": {
+    "id": "satisfactorycraft:iron_rod",
+    "count": 1
+  },
   "duration": 160
 }

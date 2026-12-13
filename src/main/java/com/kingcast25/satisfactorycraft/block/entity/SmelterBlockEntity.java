@@ -35,7 +35,7 @@ public class SmelterBlockEntity extends AbstractMultiblockControllerBE {
 
     private @Nullable MachineRecipe recipeFor(ItemStack stack) {
         for (var holder : recipes()) {
-            if (holder.value().ingredients().getFirst().test(stack)) return holder.value();
+            if (holder.value().ingredients().getFirst().ingredient().test(stack)) return holder.value();
         }
         return null;
     }

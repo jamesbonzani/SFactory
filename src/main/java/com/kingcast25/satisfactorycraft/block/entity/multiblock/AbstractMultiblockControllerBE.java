@@ -177,7 +177,7 @@ public abstract class AbstractMultiblockControllerBE extends BlockEntity impleme
     protected boolean acceptsInput(int slot, ItemStack stack) {
         if (level == null || level.isClientSide()) return true;
         MachineRecipe recipe = currentRecipe();
-        return recipe != null && recipe.ingredients().get(slot).test(stack);
+        return recipe != null && recipe.ingredients().get(slot).ingredient().test(stack);
     }
 
     // -------------------------------------------------------------------------
@@ -205,7 +205,7 @@ public abstract class AbstractMultiblockControllerBE extends BlockEntity impleme
         be.energyCap.set(be.energyCap.getAmountAsInt() - power);
         if (++be.progress >= be.maxProgress) {
             be.progress = 0;
-            for (int slot = 0; slot < be.inputs; slot++) be.inventory.removeItem(slot, 1);
+            for (int slot = 0; slot < be.inputs; slot++) be.inventory.removeItem(slot, recipe.ingredients().get(slot).count());
             be.inventory.setItem(be.outputSlot(), result.copyWithCount(output.getCount() + result.getCount()));
         }
         be.setChanged();

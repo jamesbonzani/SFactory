@@ -1,7 +1,16 @@
 {
   "type": "satisfactorycraft:assembler",
-  "ingredient1": "satisfactorycraft:iron_plate",
-  "ingredient2": "satisfactorycraft:screw",
-  "result": { "id": "satisfactorycraft:reinforced_iron_plate", "count": 1 },
-  "duration": 400
+  "ingredient1": {
+    "ingredient": "satisfactorycraft:iron_plate",
+    "count": 3
+  },
+  "ingredient2": {
+    "ingredient": "satisfactorycraft:screw",
+    "count": 3
+  },
+  "result": {
+    "id": "satisfactorycraft:reinforced_iron_plate",
+    "count": 1
+  },
+  "duration": 240
 }

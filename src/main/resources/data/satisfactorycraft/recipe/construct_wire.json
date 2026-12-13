@@ -1,6 +1,12 @@
 {
   "type": "satisfactorycraft:constructor",
-  "ingredient": "minecraft:copper_ingot",
-  "result": { "id": "satisfactorycraft:wire", "count": 2 },
-  "duration": 80
+  "ingredient": {
+    "ingredient": "minecraft:copper_ingot",
+    "count": 2
+  },
+  "result": {
+    "id": "satisfactorycraft:wire",
+    "count": 1
+  },
+  "duration": 160
 }

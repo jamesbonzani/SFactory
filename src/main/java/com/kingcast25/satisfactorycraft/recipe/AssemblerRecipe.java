@@ -13,30 +13,31 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.common.crafting.SizedIngredient;
 
 import java.util.List;
 import java.util.Optional;
 
-public record AssemblerRecipe(Ingredient ingredient1, Ingredient ingredient2, ItemStackTemplate result, int duration)
+public record AssemblerRecipe(SizedIngredient ingredient1, SizedIngredient ingredient2, ItemStackTemplate result, int duration)
         implements MachineRecipe {
 
     public static final MapCodec<AssemblerRecipe> CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
-            Ingredient.CODEC.fieldOf("ingredient1").forGetter(AssemblerRecipe::ingredient1),
-            Ingredient.CODEC.fieldOf("ingredient2").forGetter(AssemblerRecipe::ingredient2),
+            SIZED.fieldOf("ingredient1").forGetter(AssemblerRecipe::ingredient1),
+            SIZED.fieldOf("ingredient2").forGetter(AssemblerRecipe::ingredient2),
             ItemStackTemplate.CODEC.fieldOf("result").forGetter(AssemblerRecipe::result),
             Codec.INT.optionalFieldOf("duration", 400).forGetter(AssemblerRecipe::duration)
     ).apply(inst, AssemblerRecipe::new));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, AssemblerRecipe> STREAM_CODEC =
             StreamCodec.composite(
-                    Ingredient.CONTENTS_STREAM_CODEC, AssemblerRecipe::ingredient1,
-                    Ingredient.CONTENTS_STREAM_CODEC, AssemblerRecipe::ingredient2,
+                    SizedIngredient.STREAM_CODEC, AssemblerRecipe::ingredient1,
+                    SizedIngredient.STREAM_CODEC, AssemblerRecipe::ingredient2,
                     ItemStackTemplate.STREAM_CODEC, AssemblerRecipe::result,
                     ByteBufCodecs.INT, AssemblerRecipe::duration,
                     AssemblerRecipe::new);
 
     @Override
-    public List<Ingredient> ingredients() { return List.of(ingredient1, ingredient2); }
+    public List<SizedIngredient> ingredients() { return List.of(ingredient1, ingredient2); }
 
     @Override
     public boolean matches(SingleRecipeInput input, Level level) {
@@ -66,7 +67,7 @@ public record AssemblerRecipe(Ingredient ingredient1, Ingredient ingredient2, It
 
     @Override
     public PlacementInfo placementInfo() {
-        return PlacementInfo.createFromOptionals(List.of(Optional.of(ingredient1), Optional.of(ingredient2)));
+        return PlacementInfo.createFromOptionals(List.of(Optional.of(ingredient1.ingredient()), Optional.of(ingredient2.ingredient())));
     }
 
     @Override

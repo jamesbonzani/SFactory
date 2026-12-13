@@ -77,6 +77,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
+import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import net.neoforged.neoforge.network.connection.ConnectionType;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -114,6 +115,9 @@ public class ModGameTests {
         FUNCTIONS.register("planner_modes", () -> ModGameTests::plannerModes);
         FUNCTIONS.register("miner_mines_node", () -> ModGameTests::minerMinesNode);
         FUNCTIONS.register("miner_recipes_take_any_block", () -> ModGameTests::minerRecipesTakeAnyBlock);
+        FUNCTIONS.register("hand_crafting_is_never_cheaper", () -> ModGameTests::handCraftingIsNeverCheaper);
+        FUNCTIONS.register("machines_use_full_amounts", () -> ModGameTests::machinesUseFullAmounts);
+        FUNCTIONS.register("belts_carry_their_rate", () -> ModGameTests::beltsCarryTheirRate);
         FUNCTIONS.register("iron_plate_line", () -> ModGameTests::ironPlateLine);
         FUNCTIONS.register("constructor_filters_and_saves", () -> ModGameTests::constructorFiltersAndSaves);
         FUNCTIONS.register("constructor_menu_and_recipe_change", () -> ModGameTests::constructorMenuAndRecipeChange);
@@ -217,7 +221,7 @@ public class ModGameTests {
                         default -> have.contains(ModItems.ASSEMBLER_MK1.get()) && have.contains(ModItems.MACHINE_FRAME_REINFORCED.get());
                     };
                     if (!machine) continue;
-                    needs = recipe.ingredients();
+                    needs = recipe.ingredients().stream().map(SizedIngredient::ingredient).toList();
                     result = recipe.result().create().getItem();
                 } else if (holder.value() instanceof ShapedRecipe recipe && holder.id().identifier().getNamespace().equals(SatisfactoryCraft.MODID)) {
                     needs = recipe.getIngredients().stream().flatMap(Optional::stream).toList();
@@ -255,6 +259,77 @@ public class ModGameTests {
         }
         helper.assertTrue(unlocked.isEmpty(), "advancements unlock unknown recipes " + unlocked);
         helper.succeed();
+    }
+
+    /** Parts that a machine and a crafting table can both make take the same ingredients, at least as many by hand. */
+    private static void handCraftingIsNeverCheaper(GameTestHelper helper) {
+        var recipes = helper.getLevel().recipeAccess().recipeMap().values();
+        int compared = 0;
+        for (RecipeHolder<?> machine : recipes) {
+            if (!(machine.value() instanceof MachineRecipe made)) continue;
+            Item part = made.result().create().getItem();
+            for (RecipeHolder<?> hand : recipes) {
+                if (!hand.id().identifier().equals(Identifier.fromNamespaceAndPath(SatisfactoryCraft.MODID,
+                        "craft_" + BuiltInRegistries.ITEM.getKey(part).getPath())) || !(hand.value() instanceof ShapedRecipe crafted)) continue;
+                int yield = crafted.assemble(CraftingInput.EMPTY).getCount();
+                for (SizedIngredient needed : made.ingredients()) {
+                    long byHand = crafted.getIngredients().stream().flatMap(Optional::stream).filter(needed.ingredient()::equals).count();
+                    helper.assertTrue(byHand * made.result().create().getCount() >= needed.count() * yield, part + " is cheaper by hand");
+                }
+                compared++;
+            }
+        }
+        helper.assertTrue(compared >= 6, "compared only " + compared + " parts");
+        helper.succeed();
+    }
+
+    /** Three ingots make one plate: two are not enough, and a craft takes exactly three. */
+    private static void machinesUseFullAmounts(GameTestHelper helper) {
+        ConstructorBlockEntity constructor = build(helper, ModBlocks.CONSTRUCTOR_MK1.get(), MachineTier.BASIC,
+                new BlockPos(0, 1, 0), ConstructorBlockEntity.class);
+        constructor.selectRecipe(IRON_PLATE_RECIPE);
+        constructor.inventory.setItem(0, new ItemStack(Items.IRON_INGOT, 2));
+        helper.onEachTick(() -> constructor.energyCap.set(2000));
+        helper.startSequence()
+                .thenIdle(150)
+                .thenExecute(() -> {
+                    helper.assertTrue(constructor.inventory.getItem(1).isEmpty(), "made a plate from two ingots");
+                    constructor.inventory.setItem(0, new ItemStack(Items.IRON_INGOT, 5));
+                })
+                .thenIdle(150)
+                .thenExecute(() -> helper.assertTrue(constructor.inventory.getItem(1).getCount() == 1
+                        && constructor.inventory.getItem(0).getCount() == 2, "did not turn exactly 3 ingots into 1 plate"))
+                .thenSucceed();
+    }
+
+    /** From chest to chest, a belt carries close to the rate its tier promises. */
+    private static void beltsCarryTheirRate(GameTestHelper helper) {
+        int z = 0;
+        for (Block belt : List.of(ModBlocks.CONVEYOR_MK1.get(), ModBlocks.CONVEYOR_MK2.get())) {
+            helper.setBlock(new BlockPos(0, 1, z), Blocks.CHEST);
+            for (int x = 1; x <= 4; x++) helper.setBlock(new BlockPos(x, 1, z), belt.defaultBlockState()
+                    .setValue(ConveyorBlock.FACING, Direction.EAST).setValue(ConveyorBlock.IMPORTING, x == 1));
+            helper.setBlock(new BlockPos(5, 1, z), Blocks.CHEST);
+            ChestBlockEntity from = helper.getBlockEntity(new BlockPos(0, 1, z), ChestBlockEntity.class);
+            for (int i = 0; i < 4; i++) from.setItem(i, new ItemStack(Items.COAL, 64));
+            z += 2;
+        }
+        int[] before = new int[2];
+        helper.startSequence()
+                .thenIdle(120)
+                .thenExecute(() -> { for (int i = 0; i < 2; i++) before[i] = coal(helper, i); })
+                .thenIdle(600)
+                .thenExecute(() -> {
+                    for (int i = 0; i < 2; i++) {
+                        int perMinute = (coal(helper, i) - before[i]) * 2, promised = 120 * (i + 1);
+                        helper.assertTrue(Math.abs(perMinute - promised) <= promised / 20, "carries " + perMinute + " a minute, not " + promised);
+                    }
+                })
+                .thenSucceed();
+    }
+
+    private static int coal(GameTestHelper helper, int line) {
+        return helper.getBlockEntity(new BlockPos(5, 1, line * 2), ChestBlockEntity.class).countItem(Items.COAL);
     }
 
     private static boolean isOurs(Item item) {
@@ -553,7 +628,7 @@ public class ModGameTests {
             smelter.energyCap.set(2000);
             constructor.energyCap.set(2000);
         });
-        // The recipe makes 2 plates per ingot, so both chests fill only if the full amount comes out.
+        // Takes 6 ingots, so the splitter has a plate for each chest.
         helper.succeedWhen(() -> {
             helper.assertContainerContains(chestA, ModItems.IRON_PLATE.get());
             helper.assertContainerContains(chestB, ModItems.IRON_PLATE.get());
@@ -628,10 +703,12 @@ public class ModGameTests {
         belt(helper, pos.west(2), Direction.WEST);
         helper.setBlock(pos.west(3), Blocks.CHEST);
         helper.onEachTick(() -> assembler.energyCap.set(2000));
-        helper.assertTrue(Transfer.pushItem(helper.getLevel(), helper.absolutePos(front), Direction.WEST,
-                new ItemStack(ModItems.IRON_PLATE.get())), "belt refused the plate");
-        helper.assertTrue(Transfer.pushItem(helper.getLevel(), helper.absolutePos(back), Direction.WEST,
-                new ItemStack(ModItems.SCREW.get())), "belt refused the screw");
+        for (int i = 0; i < 3; i++) helper.runAfterDelay(1 + 20 * i, () -> {
+            helper.assertTrue(Transfer.pushItem(helper.getLevel(), helper.absolutePos(front), Direction.WEST,
+                    new ItemStack(ModItems.IRON_PLATE.get())), "belt refused the plate");
+            helper.assertTrue(Transfer.pushItem(helper.getLevel(), helper.absolutePos(back), Direction.WEST,
+                    new ItemStack(ModItems.SCREW.get())), "belt refused the screw");
+        });
         helper.succeedWhen(() -> helper.assertContainerContains(pos.west(3), ModItems.REINFORCED_IRON_PLATE.get()));
     }
 

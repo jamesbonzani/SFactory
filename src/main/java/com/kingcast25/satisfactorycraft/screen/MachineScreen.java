@@ -51,11 +51,12 @@ public class MachineScreen<M extends AbstractMachineMenu> extends ThemedContaine
         List<Component> lines = new ArrayList<>();
         lines.add(result.getHoverName());
         for (int i = 0; i < recipe.ingredients().size(); i++) {
-            lines.add(Component.literal("In: " + recipe.perMinute(1) + "/min ")
-                    .append(recipe.ingredientIcon(i).getHoverName()).withStyle(ChatFormatting.AQUA));
+            ItemStack needed = recipe.ingredientIcon(i);
+            lines.add(Component.literal("In: " + needed.getCount() + " ").append(needed.getHoverName())
+                    .append(", " + recipe.perMinute(needed.getCount()) + "/min").withStyle(ChatFormatting.AQUA));
         }
-        lines.add(Component.literal("Out: " + recipe.perMinute(result.getCount()) + "/min ")
-                .append(result.getHoverName()).withStyle(ChatFormatting.GOLD));
+        lines.add(Component.literal("Out: " + result.getCount() + " ").append(result.getHoverName())
+                .append(", " + recipe.perMinute(result.getCount()) + "/min").withStyle(ChatFormatting.GOLD));
         return lines;
     }
 
@@ -75,12 +76,14 @@ public class MachineScreen<M extends AbstractMachineMenu> extends ThemedContaine
                 boolean output = i == menu.outputSlot();
                 Slot slot = menu.getSlot(i);
                 int x = leftPos + slot.x, y = topPos + slot.y;
+                ItemStack perCraft = output ? recipe.result().create() : recipe.ingredientIcon(i);
                 if (!slot.hasItem()) {
-                    // a faded picture of what belongs here
-                    g.item(output ? recipe.result().create() : recipe.ingredientIcon(i), x, y);
+                    // a faded picture of what belongs here, and how much one craft takes or makes
+                    g.item(perCraft, x, y);
                     g.fill(x, y, x + 16, y + 16, GHOST_SHADE);
+                    g.itemDecorations(font, perCraft, x, y);
                 }
-                g.centeredText(font, recipe.perMinute(output ? recipe.result().create().getCount() : 1) + "/min",
+                g.centeredText(font, recipe.perMinute(perCraft.getCount()) + "/min",
                         x + 8, y + 19, output ? Theme.OUTPUT : Theme.INPUT);
             }
         }

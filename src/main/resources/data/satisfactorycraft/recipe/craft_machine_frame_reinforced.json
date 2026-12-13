@@ -2,9 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "NFN",
-    "F F",
-    "NFN"
+    "FNF",
+    "FNF"
   ],
   "key": {
     "F": "satisfactorycraft:machine_frame",

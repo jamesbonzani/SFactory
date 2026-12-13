@@ -33,6 +33,6 @@ public class SmelterMenu extends AbstractMachineMenu {
     @Override
     public @Nullable RecipeInfo currentRecipe() {
         ItemStack input = getSlot(0).getItem();
-        return recipes.stream().filter(r -> r.ingredients().getFirst().test(input)).findFirst().orElse(null);
+        return recipes.stream().filter(r -> r.ingredients().getFirst().ingredient().test(input)).findFirst().orElse(null);
     }
 }

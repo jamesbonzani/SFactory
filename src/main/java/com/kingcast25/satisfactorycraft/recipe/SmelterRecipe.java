@@ -13,28 +13,29 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.common.crafting.SizedIngredient;
 
 import java.util.List;
 import java.util.Optional;
 
-public record SmelterRecipe(Ingredient ingredient, ItemStackTemplate result, int duration)
+public record SmelterRecipe(SizedIngredient ingredient, ItemStackTemplate result, int duration)
         implements MachineRecipe {
 
     public static final MapCodec<SmelterRecipe> CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
-            Ingredient.CODEC.fieldOf("ingredient").forGetter(SmelterRecipe::ingredient),
+            SIZED.fieldOf("ingredient").forGetter(SmelterRecipe::ingredient),
             ItemStackTemplate.CODEC.fieldOf("result").forGetter(SmelterRecipe::result),
             Codec.INT.optionalFieldOf("duration", 200).forGetter(SmelterRecipe::duration)
     ).apply(inst, SmelterRecipe::new));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, SmelterRecipe> STREAM_CODEC =
             StreamCodec.composite(
-                    Ingredient.CONTENTS_STREAM_CODEC, SmelterRecipe::ingredient,
+                    SizedIngredient.STREAM_CODEC, SmelterRecipe::ingredient,
                     ItemStackTemplate.STREAM_CODEC, SmelterRecipe::result,
                     ByteBufCodecs.INT, SmelterRecipe::duration,
                     SmelterRecipe::new);
 
     @Override
-    public List<Ingredient> ingredients() { return List.of(ingredient); }
+    public List<SizedIngredient> ingredients() { return List.of(ingredient); }
 
     @Override
     public boolean matches(SingleRecipeInput input, Level level) {
@@ -64,7 +65,7 @@ public record SmelterRecipe(Ingredient ingredient, ItemStackTemplate result, int
 
     @Override
     public PlacementInfo placementInfo() {
-        return PlacementInfo.createFromOptionals(List.of(Optional.of(ingredient)));
+        return PlacementInfo.createFromOptionals(List.of(Optional.of(ingredient.ingredient())));
     }
 
     @Override

@@ -45,8 +45,8 @@ public class ConveyorBlock extends BaseEntityBlock {
     private final Function<BlockState, VoxelShape> outlines;
 
     public enum Tier {
-        MK1(1.0f / 20),  // 240 items/min (4 items per block)
-        MK2(1.0f / 10);  // 480 items/min
+        MK1(1.0f / 20),  // 120 items/min (2 items per block)
+        MK2(1.0f / 10);  // 240 items/min
         public final float speed;
         Tier(float speed) { this.speed = speed; }
     }

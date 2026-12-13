@@ -1,6 +1,9 @@
 {
   "type": "satisfactorycraft:constructor",
   "ingredient": "satisfactorycraft:wire",
-  "result": { "id": "satisfactorycraft:cable", "count": 1 },
-  "duration": 120
+  "result": {
+    "id": "satisfactorycraft:cable",
+    "count": 1
+  },
+  "duration": 100
 }

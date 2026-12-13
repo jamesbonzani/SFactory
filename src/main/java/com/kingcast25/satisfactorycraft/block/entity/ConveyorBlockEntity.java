@@ -30,9 +30,9 @@ import java.util.Set;
 
 public class ConveyorBlockEntity extends BlockEntity implements WorldlyContainer {
 
-    public static final int MAX_ITEMS = 4;
-    public static final float MIN_SPACING = 1.0f / MAX_ITEMS; // 0.25
-    private static final int IMPORT_COOLDOWN = 8; // ticks between import attempts
+    public static final int MAX_ITEMS = 2;
+    public static final float MIN_SPACING = 1.0f / MAX_ITEMS;
+    private static final int IMPORT_COOLDOWN = 4; // ticks between import attempts
 
     public static class BeltItem {
         public final ItemStack stack;
