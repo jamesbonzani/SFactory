@@ -6,6 +6,9 @@ import com.kingcast25.satisfactorycraft.block.MultiblockTemplates;
 import com.kingcast25.satisfactorycraft.item.BeltJunctionItem;
 import com.kingcast25.satisfactorycraft.item.BuildGunItem;
 import com.kingcast25.satisfactorycraft.item.ConveyorPlannerItem;
+import com.kingcast25.satisfactorycraft.routing.ConveyorRoute;
+import com.kingcast25.satisfactorycraft.routing.ConveyorRouter;
+import com.kingcast25.satisfactorycraft.routing.ConveyorStops;
 import com.kingcast25.satisfactorycraft.screen.Theme;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
@@ -13,6 +16,7 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -24,11 +28,15 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
 
 /** World-space outlines for the Build Gun, Splitter, Merger and Conveyor Planner. */
 public class ClientEvents {
 
     private static final VoxelShape PORT_BOX = Shapes.box(0.04, 0.04, 0.04, 0.96, 0.96, 0.96);
+    private static final VoxelShape BELT_SPACE = Shapes.box(0.04, 0.01, 0.04, 0.96, 0.3, 0.96);
     private static final VoxelShape BELT_X = Shapes.box(0.04, 0.01, 0.25, 0.96, 0.3, 0.75);
     private static final VoxelShape BELT_Z = Shapes.box(0.25, 0.01, 0.04, 0.75, 0.3, 0.96);
 
@@ -88,18 +96,60 @@ public class ClientEvents {
             }
         }
 
-        // Conveyor Planner: green outline at stored start position
-        if (held.getItem() instanceof ConveyorPlannerItem && ConveyorPlannerItem.hasStart(held)) {
-            submitOutline(pose, collector, ConveyorPlannerItem.getStartPos(held), Shapes.block(), camPos, 0xFF00FF00, 3.0f);
+        // Conveyor Planner: the route it would build, or before the first click where a belt would start
+        if (held.getItem() instanceof ConveyorPlannerItem
+                && Minecraft.getInstance().hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK) {
+            if (ConveyorPlannerItem.hasStart(held)) {
+                updatePlan(player, held, hit);
+                if (plannedRoute == null) {
+                    submitOutline(pose, collector, hit.getBlockPos(), Shapes.block(), camPos, Theme.BAD, 3.0f);
+                } else {
+                    int color = ConveyorPlannerItem.canAfford(player, held, plannedRoute) ? Theme.GOOD : Theme.BAD;
+                    for (int i = 0; i < plannedRoute.length(); i++) {
+                        submitBelt(pose, collector, plannedRoute.positions().get(i), plannedRoute.facings().get(i), camPos, color);
+                    }
+                }
+            } else {
+                boolean out = !ConveyorStops.of(player.level(), hit.getBlockPos(), hit.getDirection(), true).isEmpty();
+                List<ConveyorRouter.Stop> stops = ConveyorStops.of(player.level(), hit.getBlockPos(), hit.getDirection(), out);
+                boolean anyDirection = stops.size() > 1 && stops.getFirst().pos().equals(stops.getLast().pos());
+                for (ConveyorRouter.Stop stop : anyDirection ? stops.subList(0, 1) : stops) {
+                    if (anyDirection) submitOutline(pose, collector, stop.pos(), BELT_SPACE, camPos, Theme.GOOD, 3.0f);
+                    else submitBelt(pose, collector, stop.pos(), stop.facing(), camPos, out ? Theme.OUTPUT : Theme.INPUT);
+                }
+            }
         }
+    }
+
+    private static @Nullable ConveyorRoute plannedRoute;
+    private static List<Object> plannedFor = List.of();
+
+    private static long plannedAt;
+
+    /** Looks for a route when the aim changes, and twice a second in case the world did. Finding none is slow, so that isn't repeated. */
+    private static void updatePlan(Player player, ItemStack held, BlockHitResult hit) {
+        List<Object> request = List.of(held.getComponents(), hit.getBlockPos(), hit.getDirection());
+        long now = player.level().getGameTime();
+        if (request.equals(plannedFor) && (plannedRoute == null || now - plannedAt < 10)) return;
+        plannedFor = request;
+        plannedAt = now;
+        plannedRoute = ConveyorPlannerItem.plan(player.level(), held, hit.getBlockPos(), hit.getDirection());
+        player.sendOverlayMessage(Component.literal(plannedRoute == null ? ConveyorPlannerItem.NO_ROUTE
+                : ConveyorPlannerItem.describe(player, held, plannedRoute)));
     }
 
     /** Outline and arrow of a belt next to {@code pos}, on the side {@code out} points to. */
     private static void submitBeltHint(PoseStack pose, SubmitNodeCollector collector, BlockPos pos, BlockPos out,
                                        boolean output, Vec3 camera) {
         int color = output ? Theme.OUTPUT : Theme.INPUT;
-        submitOutline(pose, collector, pos.offset(out), out.getX() != 0 ? BELT_X : BELT_Z, camera, color, 3.0f);
-        submitArrow(pose, collector, pos.offset(out), output ? out : out.multiply(-1), camera, color);
+        BlockPos flow = output ? out : out.multiply(-1);
+        submitBelt(pose, collector, pos.offset(out), Direction.getApproximateNearest(flow.getX(), 0, flow.getZ()), camera, color);
+    }
+
+    private static void submitBelt(PoseStack pose, SubmitNodeCollector collector, BlockPos pos, Direction facing,
+                                   Vec3 camera, int color) {
+        submitOutline(pose, collector, pos, facing.getAxis() == Direction.Axis.X ? BELT_X : BELT_Z, camera, color, 3.0f);
+        submitArrow(pose, collector, pos, BlockPos.ZERO.relative(facing), camera, color);
     }
 
     static void submitOutline(PoseStack pose, SubmitNodeCollector collector, BlockPos pos,

@@ -1,12 +1,12 @@
 package com.kingcast25.satisfactorycraft.item;
 
 import com.kingcast25.satisfactorycraft.block.ConveyorBlock;
-import com.kingcast25.satisfactorycraft.block.ConveyorShape;
-import com.kingcast25.satisfactorycraft.block.MachineFrameBlock;
 import com.kingcast25.satisfactorycraft.init.ModBlocks;
 import com.kingcast25.satisfactorycraft.init.ModItems;
 import com.kingcast25.satisfactorycraft.routing.ConveyorRoute;
 import com.kingcast25.satisfactorycraft.routing.ConveyorRouter;
+import com.kingcast25.satisfactorycraft.routing.ConveyorRouter.Stop;
+import com.kingcast25.satisfactorycraft.routing.ConveyorStops;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -36,19 +36,15 @@ import java.util.function.Consumer;
  *
  * NBT keys (in CUSTOM_DATA):
  *   tier        int   0 = Mk.1, 1 = Mk.2
- *   hasStart    byte  1 if a start position is stored
- *   startX/Y/Z  int   start belt position
- *   startFacing int   Direction ordinal for start facing
+ *   start       long  the block clicked first
+ *   startFace   int   which face of it was clicked
  *   gentleSlope byte  1 = gentle mode, 0 = grouped mode
  */
 public class ConveyorPlannerItem extends Item {
 
     private static final String TAG_TIER          = "tier";
-    private static final String TAG_HAS_START     = "hasStart";
-    private static final String TAG_START_X       = "startX";
-    private static final String TAG_START_Y       = "startY";
-    private static final String TAG_START_Z       = "startZ";
-    private static final String TAG_START_FACING  = "startFacing";
+    private static final String TAG_START         = "start";
+    private static final String TAG_START_FACE    = "startFace";
     private static final String TAG_GENTLE_SLOPE  = "gentleSlope";
 
     public ConveyorPlannerItem(Properties props) {
@@ -89,37 +85,56 @@ public class ConveyorPlannerItem extends Item {
     }
 
     public static boolean hasStart(ItemStack stack) {
-        return getTag(stack).getIntOr(TAG_HAS_START, 0) != 0;
+        return getTag(stack).contains(TAG_START);
     }
 
-    public static BlockPos getStartPos(ItemStack stack) {
+    private static void setStart(ItemStack stack, BlockPos pos, Direction face) {
         CompoundTag tag = getTag(stack);
-        return new BlockPos(
-                tag.getIntOr(TAG_START_X, 0),
-                tag.getIntOr(TAG_START_Y, 0),
-                tag.getIntOr(TAG_START_Z, 0));
-    }
-
-    public static Direction getStartFacing(ItemStack stack) {
-        int ordinal = getTag(stack).getIntOr(TAG_START_FACING, Direction.NORTH.ordinal());
-        Direction[] dirs = Direction.values();
-        return (ordinal >= 0 && ordinal < dirs.length) ? dirs[ordinal] : Direction.NORTH;
-    }
-
-    public static void setStart(ItemStack stack, BlockPos pos, Direction facing) {
-        CompoundTag tag = getTag(stack);
-        tag.putInt(TAG_HAS_START, 1);
-        tag.putInt(TAG_START_X, pos.getX());
-        tag.putInt(TAG_START_Y, pos.getY());
-        tag.putInt(TAG_START_Z, pos.getZ());
-        tag.putInt(TAG_START_FACING, facing.ordinal());
+        tag.putLong(TAG_START, pos.asLong());
+        tag.putInt(TAG_START_FACE, face.get3DDataValue());
         setTag(stack, tag);
     }
 
-    public static void clearStart(ItemStack stack) {
+    private static void clearStart(ItemStack stack) {
         CompoundTag tag = getTag(stack);
-        tag.putInt(TAG_HAS_START, 0);
+        tag.remove(TAG_START);
+        tag.remove(TAG_START_FACE);
         setTag(stack, tag);
+    }
+
+    // =========================================================================
+    // Planning (also used by the preview on the client)
+    // =========================================================================
+
+    /** The route from the first clicked block to this one, or null if there is none. */
+    public static @Nullable ConveyorRoute plan(Level level, ItemStack stack, BlockPos pos, Direction face) {
+        CompoundTag tag = getTag(stack);
+        BlockPos start = BlockPos.of(tag.getLongOr(TAG_START, 0));
+        Direction startFace = Direction.from3DDataValue(tag.getIntOr(TAG_START_FACE, 1));
+        List<Stop> starts = ConveyorStops.of(level, start, startFace, true), goals = ConveyorStops.of(level, pos, face, false);
+        if (starts.isEmpty() || goals.isEmpty()) {
+            // clicked the other way round, e.g. a machine's input first
+            starts = ConveyorStops.of(level, pos, face, true);
+            goals = ConveyorStops.of(level, start, startFace, false);
+        }
+        return ConveyorRouter.route(level, starts, goals, isGentleSlope(stack));
+    }
+
+    /** Whether the player carries enough belts of the planner's tier. */
+    public static boolean canAfford(Player player, ItemStack stack, ConveyorRoute route) {
+        return player.isCreative() || countInInventory(player, beltItem(stack)) >= route.length();
+    }
+
+    /** e.g. "12 Mk.1 belts", plus how many the player has if that is too few. */
+    public static String describe(Player player, ItemStack stack, ConveyorRoute route) {
+        String text = route.length() + " " + tierName(getTier(stack)) + (route.length() == 1 ? " belt" : " belts");
+        return canAfford(player, stack, route) ? text : "Needs " + text + ", you have " + countInInventory(player, beltItem(stack));
+    }
+
+    public static final String NO_ROUTE = "No route: blocked, or longer than " + ConveyorRouter.MAX_PATH + " belts";
+
+    private static Item beltItem(ItemStack stack) {
+        return getTier(stack) == 0 ? ModItems.CONVEYOR_MK1.get() : ModItems.CONVEYOR_MK2.get();
     }
 
     // =========================================================================
@@ -180,89 +195,35 @@ public class ConveyorPlannerItem extends Item {
             return InteractionResult.SUCCESS;
         }
 
-        // -----------------------------------------------------------------------
-        // Resolve connection point and facing
-        // -----------------------------------------------------------------------
-        Direction connectionDir;
-        BlockPos connectionPoint;
-
-        if (clickedState.getBlock() instanceof MachineFrameBlock) {
-            connectionDir   = resolveConnectionDirection(level, clickedPos, clickedFace);
-            connectionPoint = clickedPos.relative(connectionDir);
-        } else {
-            connectionDir   = horizontalFacing(clickedFace, player);
-            connectionPoint = clickedPos.relative(clickedFace);
-        }
-
-        // -----------------------------------------------------------------------
-        // First click: set start
-        // -----------------------------------------------------------------------
+        // First click: remember what was clicked
         if (!hasStart(stack)) {
-            setStart(stack, connectionPoint, connectionDir);
-            String portMsg = buildPortMessage(clickedState, connectionDir, true);
-            player.sendOverlayMessage(
-                    Component.literal(portMsg != null ? portMsg : "Planner: start set at " + connectionPoint.toShortString()));
+            setStart(stack, clickedPos, clickedFace);
+            player.sendOverlayMessage(Component.literal("Planner: now click where the belt should go"));
             return InteractionResult.SUCCESS;
         }
 
-        // -----------------------------------------------------------------------
-        // Second click: route and place belts
-        // -----------------------------------------------------------------------
-        BlockPos startPos      = getStartPos(stack);
-        Direction startFacing  = getStartFacing(stack);
-        int tier               = getTier(stack);
-        boolean gentle         = isGentleSlope(stack);
-
-        // End-facing: last belt approaches end from the connection direction
-        Direction endFacing;
-        if (clickedState.getBlock() instanceof MachineFrameBlock) {
-            endFacing = connectionDir.getOpposite();
-        } else if (clickedFace.getAxis() == Direction.Axis.Y) {
-            endFacing = directionTowards(startPos, connectionPoint);
-        } else {
-            endFacing = clickedFace.getOpposite();
-        }
-
-        Item beltItem  = tier == 0 ? ModItems.CONVEYOR_MK1.get() : ModItems.CONVEYOR_MK2.get();
-        Block beltBlock = tier == 0 ? ModBlocks.CONVEYOR_MK1.get() : ModBlocks.CONVEYOR_MK2.get();
-
-        ConveyorRoute route = ConveyorRouter.route(level, startPos, startFacing, connectionPoint, endFacing, gentle);
-
-        if (route == null) {
-            player.sendOverlayMessage(
-                    Component.literal("Planner: no path found (max " + ConveyorRouter.MAX_PATH + " segments)!"));
-            clearStart(stack);
+        // Second click: route and place belts. On failure the start is kept, so the player can try another end.
+        ConveyorRoute route = plan(level, stack, clickedPos, clickedFace);
+        if (route == null || !canAfford(player, stack, route)) {
+            player.sendOverlayMessage(Component.literal(route == null ? NO_ROUTE : describe(player, stack, route)));
             return InteractionResult.FAIL;
         }
+        if (!player.isCreative()) shrinkFromInventory(player, beltItem(stack), route.length());
 
-        // Survival check
-        if (!player.isCreative()) {
-            int needed    = route.length();
-            int available = countInInventory(player, beltItem);
-            if (available < needed) {
-                player.sendOverlayMessage(
-                        Component.literal("Planner: need " + needed + " " + tierName(tier)
-                                + " belts, have " + available + "!"));
-                return InteractionResult.FAIL;
-            }
-            shrinkFromInventory(player, beltItem, needed);
-        }
-
+        Block beltBlock = getTier(stack) == 0 ? ModBlocks.CONVEYOR_MK1.get() : ModBlocks.CONVEYOR_MK2.get();
         // Place belts start → end; compute shape at placement time so slopes auto-detect correctly
         for (int i = 0; i < route.length(); i++) {
             BlockPos bPos = route.positions().get(i);
             Direction bFacing = route.facings().get(i);
-            ConveyorShape bShape = ConveyorBlock.determineShape(level, bPos, bFacing);
-            level.setBlockAndUpdate(bPos,
-                    beltBlock.defaultBlockState()
-                            .setValue(ConveyorBlock.FACING, bFacing)
-                            .setValue(ConveyorBlock.SHAPE, bShape));
+            boolean fromStorage = i == 0 && ConveyorStops.isStorage(level, bPos.relative(bFacing.getOpposite()));
+            level.setBlockAndUpdate(bPos, beltBlock.defaultBlockState()
+                    .setValue(ConveyorBlock.FACING, bFacing)
+                    .setValue(ConveyorBlock.SHAPE, ConveyorBlock.determineShape(level, bPos, bFacing))
+                    .setValue(ConveyorBlock.IMPORTING, fromStorage));
         }
 
         clearStart(stack);
-        String portMsg = buildPortMessage(clickedState, connectionDir, false);
-        String baseMsg = portMsg != null ? portMsg : "Planner: " + route.length() + " belts placed!";
-        player.sendOverlayMessage(Component.literal(baseMsg));
+        player.sendOverlayMessage(Component.literal("Placed " + route.length() + (route.length() == 1 ? " belt" : " belts")));
         return InteractionResult.SUCCESS;
     }
 
@@ -279,8 +240,7 @@ public class ConveyorPlannerItem extends Item {
         tooltipAdder.accept(Component.literal("Tier: " + tierName(tier)).withStyle(ChatFormatting.GRAY));
         tooltipAdder.accept(Component.literal("Slope: " + (gentle ? "Gentle" : "Grouped")).withStyle(ChatFormatting.GRAY));
         if (hasStart(stack)) {
-            BlockPos p = getStartPos(stack);
-            tooltipAdder.accept(Component.literal("Start: " + p.toShortString()).withStyle(ChatFormatting.AQUA));
+            tooltipAdder.accept(Component.literal("Start set, sneak-click to clear it").withStyle(ChatFormatting.AQUA));
         }
         tooltipAdder.accept(Component.literal("[R] Cycle tier  [M] Toggle slope mode").withStyle(ChatFormatting.DARK_GRAY));
     }
@@ -291,58 +251,6 @@ public class ConveyorPlannerItem extends Item {
 
     private static String tierName(int tier) {
         return tier == 0 ? "Mk.1" : "Mk.2";
-    }
-
-    /**
-     * If the clicked face is horizontal, use it; otherwise use the player's horizontal facing
-     * (only for start-click UP/DOWN fallback).
-     */
-    private static Direction horizontalFacing(Direction face, Player player) {
-        return face.getAxis().isHorizontal() ? face : player.getDirection();
-    }
-
-    /**
-     * Finds a free horizontal face of portPos to use as the connection direction.
-     * Prefers the preferred direction; scans all 4 horizontal faces if preferred is blocked.
-     */
-    private static Direction resolveConnectionDirection(Level level, BlockPos portPos, Direction preferred) {
-        Direction pref = preferred.getAxis().isHorizontal() ? preferred : Direction.NORTH;
-        if (level.getBlockState(portPos.relative(pref)).canBeReplaced()) {
-            return pref;
-        }
-        for (Direction d : Direction.Plane.HORIZONTAL) {
-            if (level.getBlockState(portPos.relative(d)).canBeReplaced()) {
-                return d;
-            }
-        }
-        return pref; // fallback even if blocked
-    }
-
-    /**
-     * Returns a human-readable message for machine-frame port connections, or null for
-     * non-machine-frame blocks.
-     */
-    @Nullable
-    private static String buildPortMessage(BlockState state, Direction dir, boolean isStart) {
-        if (!(state.getBlock() instanceof MachineFrameBlock)) return null;
-        MachineFrameBlock.PortType pt = state.getValue(MachineFrameBlock.PORT_TYPE);
-        if (pt == MachineFrameBlock.PortType.OUTPUT) {
-            return isStart ? "Planner: starting from machine output" : "Planner: connected to machine output";
-        } else if (pt == MachineFrameBlock.PortType.INPUT || pt == MachineFrameBlock.PortType.INPUT2) {
-            return isStart ? "Planner: starting from machine input" : "Planner: connected to machine input";
-        }
-        return null;
-    }
-
-    /** Primary horizontal direction from {@code from} toward {@code to}. */
-    private static Direction directionTowards(BlockPos from, BlockPos to) {
-        int dx = to.getX() - from.getX();
-        int dz = to.getZ() - from.getZ();
-        if (Math.abs(dx) >= Math.abs(dz)) {
-            return dx >= 0 ? Direction.EAST : Direction.WEST;
-        } else {
-            return dz >= 0 ? Direction.SOUTH : Direction.NORTH;
-        }
     }
 
     private static int countInInventory(Player player, Item item) {

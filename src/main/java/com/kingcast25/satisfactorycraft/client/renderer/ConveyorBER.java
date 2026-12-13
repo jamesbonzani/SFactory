@@ -55,7 +55,9 @@ public class ConveyorBER implements BlockEntityRenderer<ConveyorBlockEntity, Con
             default        -> be.getBlockPos().relative(facing);
         };
         Level level = be.getLevel();
-        state.hasNextBelt = (level != null && level.getBlockEntity(outputPos) instanceof ConveyorBlockEntity);
+        state.hasNextBelt = level != null && (level.getBlockEntity(outputPos) instanceof ConveyorBlockEntity
+                || level.getBlockState(outputPos.below()).getBlock() instanceof ConveyorBlock
+                && level.getBlockState(outputPos.below()).getValue(ConveyorBlock.SHAPE) == ConveyorShape.DESCENDING);
 
         int seed = (int) be.getBlockPos().asLong();
 

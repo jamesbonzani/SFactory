@@ -167,12 +167,9 @@ public class ConveyorBlockEntity extends BlockEntity implements WorldlyContainer
         ItemStack stack = be.items.get(0).stack;
         if (Transfer.pushItem(level, getOutputPos(pos, state), facing, stack)) return true;
 
-        // For flat belts, also try one block below the front so items can hand off
+        // Unless going up, also try one block below the front so items can hand off
         // to a DESCENDING belt whose entry is one Y level lower.
-        ConveyorShape shape = state.getValue(ConveyorBlock.SHAPE);
-        if (shape == ConveyorShape.STRAIGHT
-                || shape == ConveyorShape.CORNER_LEFT
-                || shape == ConveyorShape.CORNER_RIGHT) {
+        if (state.getValue(ConveyorBlock.SHAPE) != ConveyorShape.ASCENDING) {
             BlockPos belowFront = pos.relative(facing).below();
             BlockEntity belowFrontBE = level.isLoaded(belowFront) ? level.getBlockEntity(belowFront) : null;
             if (belowFrontBE instanceof ConveyorBlockEntity tc) {

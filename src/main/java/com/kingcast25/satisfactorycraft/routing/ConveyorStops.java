@@ -1,0 +1,101 @@
+package com.kingcast25.satisfactorycraft.routing;
+
+import com.kingcast25.satisfactorycraft.block.BeltJunctionBlock;
+import com.kingcast25.satisfactorycraft.block.ConveyorBlock;
+import com.kingcast25.satisfactorycraft.block.ConveyorShape;
+import com.kingcast25.satisfactorycraft.block.MachineFrameBlock;
+import com.kingcast25.satisfactorycraft.block.MinerBlock;
+import com.kingcast25.satisfactorycraft.block.MultiblockTemplate;
+import com.kingcast25.satisfactorycraft.block.entity.MachineFrameBlockEntity;
+import com.kingcast25.satisfactorycraft.block.multiblock.AbstractMultiblockControllerBlock;
+import com.kingcast25.satisfactorycraft.routing.ConveyorRouter.Stop;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.Container;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** Works out where a belt can connect to the block a player clicked. Works on both sides. */
+public final class ConveyorStops {
+
+    /**
+     * Where a belt can leave ({@code out}) or enter the clicked block. Empty if items never go that way,
+     * such as into a miner. Clicking one particular port picks only that port.
+     */
+    public static List<Stop> of(Level level, BlockPos pos, Direction face, boolean out) {
+        BlockState state = level.getBlockState(pos);
+        List<Stop> stops = new ArrayList<>();
+
+        BlockPos controller = level.getBlockEntity(pos) instanceof MachineFrameBlockEntity frame ? frame.controllerPos : pos;
+        BlockState machine = level.getBlockState(controller);
+        if (machine.getBlock() instanceof AbstractMultiblockControllerBlock block
+                && machine.getValue(AbstractMultiblockControllerBlock.FORMED)) {
+            MachineFrameBlock.PortType clicked = state.getBlock() instanceof MachineFrameBlock
+                    ? state.getValue(MachineFrameBlock.PORT_TYPE) : MachineFrameBlock.PortType.NONE;
+            boolean onItemPort = clicked != MachineFrameBlock.PortType.NONE && clicked != MachineFrameBlock.PortType.POWER_IN;
+            Direction facing = machine.getValue(AbstractMultiblockControllerBlock.FACING);
+            for (MultiblockTemplate.Entry entry : block.getTemplate().entries()) {
+                boolean output = entry.role() == MultiblockTemplate.BlockRole.OUTPUT;
+                boolean input = entry.role() == MultiblockTemplate.BlockRole.INPUT || entry.role() == MultiblockTemplate.BlockRole.INPUT2;
+                if (!(out ? output : input)) continue;
+                BlockPos port = controller.offset(MultiblockTemplate.rotateOffset(entry.offset(), facing));
+                if (onItemPort && !port.equals(pos)) continue;
+                // item ports are on the machine's left and right sides
+                BlockPos side = MultiblockTemplate.rotateOffset(new BlockPos(Integer.signum(entry.offset().getX()), 0, 0), facing);
+                stops.add(beside(port, Direction.getApproximateNearest(side.getX(), 0, side.getZ()), out));
+            }
+            return stops;
+        }
+        if (state.getBlock() instanceof MinerBlock) {
+            if (out) stops.add(beside(pos, state.getValue(MinerBlock.FACING), true));
+            return stops;
+        }
+        if (state.getBlock() instanceof BeltJunctionBlock junction) {
+            Direction facing = state.getValue(BeltJunctionBlock.FACING);
+            if (face.getAxis().isHorizontal() && junction.isOutput(facing, face) == out) return List.of(beside(pos, face, out));
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                if (junction.isOutput(facing, side) == out) stops.add(beside(pos, side, out));
+            }
+            return stops;
+        }
+        if (state.getBlock() instanceof ConveyorBlock) {
+            Direction facing = state.getValue(ConveyorBlock.FACING), left = facing.getCounterClockWise(), right = facing.getClockWise();
+            if (out) {
+                BlockPos front = pos.relative(facing);
+                return List.of(new Stop(front, facing), new Stop(front, left, true), new Stop(front, right, true));
+            }
+            stops.add(beside(pos, facing.getOpposite(), false));
+            // a belt that nothing feeds yet can also be joined from the side, which makes it a corner
+            if (state.getValue(ConveyorBlock.SHAPE) == ConveyorShape.STRAIGHT && level.getBlockState(stops.getFirst().pos()).canBeReplaced()) {
+                stops.add(beside(pos, left, false));
+                stops.add(beside(pos, right, false));
+            }
+            return stops;
+        }
+        if (isStorage(level, pos)) {
+            if (face.getAxis().isHorizontal()) return List.of(beside(pos, face, out));
+            for (Direction side : Direction.Plane.HORIZONTAL) stops.add(beside(pos, side, out));
+            return stops;
+        }
+        // anywhere else: the clicked space, in whichever direction suits the route
+        BlockPos space = state.canBeReplaced() ? pos : pos.relative(face);
+        for (Direction facing : Direction.Plane.HORIZONTAL) stops.add(new Stop(space, facing));
+        return stops;
+    }
+
+    /** A chest or similar: it doesn't push items out by itself, so a belt leaving it has to import. */
+    public static boolean isStorage(Level level, BlockPos pos) {
+        return level.getBlockEntity(pos) instanceof Container
+                && !(level.getBlockState(pos).getBlock() instanceof MachineFrameBlock || level.getBlockState(pos).getBlock() instanceof MinerBlock
+                || level.getBlockState(pos).getBlock() instanceof BeltJunctionBlock || level.getBlockState(pos).getBlock() instanceof ConveyorBlock);
+    }
+
+    private static Stop beside(BlockPos pos, Direction side, boolean out) {
+        return new Stop(pos.relative(side), out ? side : side.getOpposite());
+    }
+
+    private ConveyorStops() {}
+}

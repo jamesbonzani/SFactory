@@ -155,7 +155,7 @@ Recipes use `MapCodec` + `StreamCodec` (no `CompoundTag`). Types: `smelter`, `co
 - `ConveyorBlockEntity`: hands items on with `Transfer.pushItem`; BER renders items in transit
 - `ConveyorBER`: extracts render state then submits; 5 shape-specific item paths
 - `BeltJunctionBlock`: base of `SplitterBlock` and `MergerBlock`; turns to fit the belts around it when placed, and `isOutput()` says which way each side runs. `BeltJunctionItem` can replace a belt. Models come from `generate_machine_models.py`
-- `ConveyorPlannerItem`: tool for placing conveyors; `CyclePlannerTierPayload` / `TogglePlannerModePayload` for mode switching
+- `ConveyorPlannerItem`: tool for placing conveyors. `ConveyorStops` turns a clicked block into possible belt ends (ports, belts, chests, ground) and `ConveyorRouter` finds the route; `plan()` runs both, for the preview and for placing. A move the router allows must match what `ConveyorBlock.determineShape` produces; `CyclePlannerTierPayload` / `TogglePlannerModePayload` for mode switching
 
 ### Power System
 NeoForge `IEnergyStorage` capability. Machines expose `energyCap` directly. `PowerPoleBlockEntity` stores the wires, so one end of a wire is always a pole; it balances with other poles, takes from generators, gives to machines, and drops wires whose other end is gone. `WireItem.connectionPoint()` decides what can be wired (any block with the energy capability; machines use their power port). `WireRenderer` draws the wires, and while a wire is held the preview and the outlines of valid ends. `MachineFrameBlockEntity` capability delegates to its controller's energy handler.

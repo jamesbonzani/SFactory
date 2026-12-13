@@ -21,7 +21,9 @@ import com.kingcast25.satisfactorycraft.block.multiblock.AbstractMultiblockContr
 import com.kingcast25.satisfactorycraft.init.ModBlocks;
 import com.kingcast25.satisfactorycraft.init.ModItems;
 import com.kingcast25.satisfactorycraft.item.BuildGunItem;
+import com.kingcast25.satisfactorycraft.item.ConveyorPlannerItem;
 import com.kingcast25.satisfactorycraft.recipe.RecipeInfo;
+import com.kingcast25.satisfactorycraft.routing.ConveyorRoute;
 import com.kingcast25.satisfactorycraft.screen.ConstructorMenu;
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;
@@ -47,6 +49,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -57,7 +61,10 @@ import net.neoforged.neoforge.network.connection.ConnectionType;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Consumer;
+import java.util.stream.IntStream;
 
 /** In-game tests. Run with: ./gradlew runGameTestServer */
 public class ModGameTests {
@@ -73,6 +80,8 @@ public class ModGameTests {
         FUNCTIONS.register("burner_makes_power", () -> ModGameTests::burnerMakesPower);
         FUNCTIONS.register("wires_carry_power", () -> ModGameTests::wiresCarryPower);
         FUNCTIONS.register("junctions_fit_belts", () -> ModGameTests::junctionsFitBelts);
+        FUNCTIONS.register("planned_belts_deliver", () -> ModGameTests::plannedBeltsDeliver);
+        FUNCTIONS.register("planner_finds_ports", () -> ModGameTests::plannerFindsPorts);
         FUNCTIONS.register("miner_mines_node", () -> ModGameTests::minerMinesNode);
         FUNCTIONS.register("iron_plate_line", () -> ModGameTests::ironPlateLine);
         FUNCTIONS.register("constructor_filters_and_saves", () -> ModGameTests::constructorFiltersAndSaves);
@@ -202,6 +211,51 @@ public class ModGameTests {
             player.getMainHandItem().onItemUseFirst(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(
                     helper.absoluteVec(Vec3.atCenterOf(pos)), Direction.UP, helper.absolutePos(pos), false)));
         }
+    }
+
+    /** Plans belts between chests in open air, at all kinds of offsets. Every one must carry its item to the other end. */
+    private static void plannedBeltsDeliver(GameTestHelper helper) {
+        int[][] offsets = {{10, 0, 8}, {12, 0, 5}, {9, 3, 6}, {8, 3, 0}, {8, 4, 5}, {7, -3, 5}, {3, 2, -1}, {-4, 0, 3}};
+        List<BlockPos> targets = new ArrayList<>();
+        Player player = helper.makeMockPlayer(GameType.CREATIVE);
+        for (int i = 0; i < offsets.length; i++) {
+            BlockPos from = new BlockPos(0, 20 + 10 * i, 0), to = from.offset(offsets[i][0], offsets[i][1], offsets[i][2]);
+            helper.setBlock(from, Blocks.CHEST);
+            helper.setBlock(to, Blocks.CHEST);
+            helper.getBlockEntity(from, ChestBlockEntity.class).setItem(0, new ItemStack(Items.IRON_INGOT));
+            ItemStack planner = new ItemStack(ModItems.CONVEYOR_PLANNER.get());
+            place(helper, player, planner, from, Direction.EAST);
+            ConveyorRoute route = ConveyorPlannerItem.plan(helper.getLevel(), planner, helper.absolutePos(to), Direction.WEST);
+            helper.assertTrue(route != null, "no route " + i);
+            long turns = IntStream.range(1, route.length()).filter(b -> route.facings().get(b) != route.facings().get(b - 1)).count();
+            // the last two are cramped or behind the start, so they have to double back
+            helper.assertTrue(turns <= 2 || offsets[i][0] < 5, "route " + i + " has " + turns + " turns");
+            place(helper, player, planner, to, Direction.WEST);
+            targets.add(to);
+        }
+        helper.succeedWhen(() -> {
+            for (BlockPos to : targets) helper.assertContainerContains(to, Items.IRON_INGOT);
+        });
+    }
+
+    /** Clicking anywhere on a machine uses its ports, and the order of the clicks doesn't matter if only one makes sense. */
+    private static void plannerFindsPorts(GameTestHelper helper) {
+        for (BlockPos pos : BlockPos.betweenClosed(-2, 1, 0, 8, 3, 4)) helper.setBlock(pos, Blocks.AIR);
+        BlockPos minerPos = new BlockPos(0, 1, 1), controller = new BlockPos(6, 1, 1);
+        helper.setBlock(minerPos, ModBlocks.MINER_MK1.get().defaultBlockState().setValue(MinerBlock.FACING, Direction.EAST));
+        build(helper, ModBlocks.SMELTER_MK1.get(), MachineTier.BASIC, controller, Direction.SOUTH, SmelterBlockEntity.class);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack planner = new ItemStack(ModItems.CONVEYOR_PLANNER.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, planner);
+        player.getInventory().add(new ItemStack(ModItems.CONVEYOR_MK1.get(), 10));
+        place(helper, player, planner, controller.above(), Direction.UP); // machine first, then what feeds it
+        place(helper, player, planner, minerPos, Direction.UP);
+        for (int x = 1; x <= 4; x++) {
+            BlockState belt = helper.getBlockState(new BlockPos(x, 1, 1));
+            helper.assertTrue(belt.is(ModBlocks.CONVEYOR_MK1.get()) && belt.getValue(ConveyorBlock.FACING) == Direction.EAST, "no belt east at " + x);
+        }
+        helper.assertTrue(player.getInventory().countItem(ModItems.CONVEYOR_MK1.get()) == 6, "wrong number of belts used");
+        helper.succeed();
     }
 
     private static void smelterSmeltsIron(GameTestHelper helper) {
