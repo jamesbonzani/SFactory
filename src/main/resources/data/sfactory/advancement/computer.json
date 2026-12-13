@@ -1,0 +1,22 @@
+{
+  "parent": "sfactory:manufacturer",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sfactory:computer"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "sfactory:computer"
+    },
+    "title": "It Computes",
+    "description": "Make a Computer in a Manufacturer"
+  }
+}

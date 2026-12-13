@@ -6,7 +6,9 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.registries.BuiltInRegistries;
 import com.kingcast25.sfactory.world.Purity;
 import com.kingcast25.sfactory.recipe.FoundryRecipe;
+import com.kingcast25.sfactory.recipe.ManufacturerRecipe;
 import com.kingcast25.sfactory.block.entity.FoundryBlockEntity;
+import com.kingcast25.sfactory.block.entity.ManufacturerBlockEntity;
 import com.kingcast25.sfactory.block.entity.BeltBlockEntity;
 import com.kingcast25.sfactory.block.LiftBlock;
 import com.kingcast25.sfactory.block.entity.ConveyorBlockEntity;
@@ -129,6 +131,7 @@ public class ModGameTests {
         FUNCTIONS.register("lifts_and_junctions_line_up", () -> ModGameTests::liftsAndJunctionsLineUp);
         FUNCTIONS.register("lifts_form_columns", () -> ModGameTests::liftsFormColumns);
         FUNCTIONS.register("planner_uses_lifts", () -> ModGameTests::plannerUsesLifts);
+        FUNCTIONS.register("manufacturer_takes_three_parts", () -> ModGameTests::manufacturerTakesThreeParts);
         FUNCTIONS.register("foundry_makes_steel", () -> ModGameTests::foundryMakesSteel);
         FUNCTIONS.register("miners_dig_at_their_rate", () -> ModGameTests::minersDigAtTheirRate);
         FUNCTIONS.register("hand_crafting_is_never_cheaper", () -> ModGameTests::handCraftingIsNeverCheaper);
@@ -240,6 +243,7 @@ public class ModGameTests {
                         case SmelterRecipe r -> have.contains(ModItems.SMELTER_MK1.get()) && have.contains(ModItems.MACHINE_FRAME.get());
                         case ConstructorRecipe r -> have.contains(ModItems.CONSTRUCTOR_MK1.get()) && have.contains(ModItems.MACHINE_FRAME.get());
                         case FoundryRecipe r -> have.contains(ModItems.FOUNDRY.get()) && have.contains(ModItems.MACHINE_FRAME_REINFORCED.get());
+                        case ManufacturerRecipe r -> have.contains(ModItems.MANUFACTURER.get()) && have.contains(ModItems.MACHINE_FRAME_STEEL.get());
                         default -> have.contains(ModItems.ASSEMBLER_MK1.get()) && have.contains(ModItems.MACHINE_FRAME_REINFORCED.get());
                     };
                     if (!machine) continue;
@@ -275,7 +279,8 @@ public class ModGameTests {
                     : holder.value() instanceof ShapedRecipe recipe ? recipe.getIngredients().stream().flatMap(Optional::stream).toList() : List.of();
             needs.forEach(i -> i.items().forEach(o -> used.add(o.value())));
         }
-        Set<Item> later = Set.of(ModItems.AI_LIMITER.get(), ModItems.CIRCUIT_BOARD.get(), ModItems.AURITE_INGOT.get()); // for electronics
+        Set<Item> later = Set.of(ModItems.AI_LIMITER.get(), ModItems.COMPUTER.get(), ModItems.HEAVY_MODULAR_FRAME.get(),
+                ModItems.CRYSTAL_OSCILLATOR.get(), ModItems.HIGH_SPEED_CONNECTOR.get()); // for the next buildings
         for (RecipeHolder<?> holder : recipes) {
             if (!(holder.value() instanceof MachineRecipe recipe)) continue;
             Item part = recipe.result().create().getItem();
@@ -510,6 +515,25 @@ public class ModGameTests {
             Transfer.pushItem(helper.getLevel(), helper.absolutePos(back), Direction.WEST, new ItemStack(Items.RAW_IRON));
         });
         helper.succeedWhen(() -> helper.assertContainerContains(pos.west(3), ModItems.STEEL_INGOT.get()));
+    }
+
+    /** One kind of part on each of the three belts, and computers come out. */
+    private static void manufacturerTakesThreeParts(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(0, 1, 1);
+        ManufacturerBlockEntity machine = build(helper, ModBlocks.MANUFACTURER.get(), MachineTier.STEEL, pos, ManufacturerBlockEntity.class);
+        machine.selectRecipe(Identifier.fromNamespaceAndPath(SFactory.MODID, "manufacture_computer_aurite"));
+        belt(helper, pos.west(2), Direction.WEST);
+        helper.setBlock(pos.west(3), Blocks.CHEST);
+        List<Item> parts = List.of(ModItems.CIRCUIT_BOARD.get(), ModItems.CABLE.get(), ModItems.AURITE_WIRE.get());
+        for (int i = 0; i < 3; i++) {
+            BlockPos end = pos.offset(2, 0, i - 1);
+            Item part = parts.get(i);
+            belt(helper, end, Direction.WEST);
+            for (int n = 0; n < i + 2; n++) helper.runAfterDelay(1 + 20 * n,
+                    () -> Transfer.pushItem(helper.getLevel(), helper.absolutePos(end), Direction.WEST, new ItemStack(part)));
+        }
+        helper.onEachTick(() -> machine.energyCap.set(2000));
+        helper.succeedWhen(() -> helper.assertContainerContains(pos.west(3), ModItems.COMPUTER.get()));
     }
 
     /** On the same node a Mk.2 miner digs twice as much as a Mk.1. */

@@ -1,0 +1,22 @@
+{
+  "parent": "sfactory:aurite_wire",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sfactory:ai_limiter"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "sfactory:ai_limiter"
+    },
+    "title": "Know Your Limits",
+    "description": "Assemble an AI Limiter from Copper Sheets and Aurite Wire"
+  }
+}

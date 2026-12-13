@@ -1,0 +1,22 @@
+{
+  "parent": "sfactory:assembler",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sfactory:aurite_wire"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "sfactory:aurite_wire"
+    },
+    "title": "Going Underground",
+    "description": "Make Aurite Wire from Aurite Ingots. Aurite, quartz and bauxite nodes lie on the floors of caves"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "sfactory:assembler",
+  "ingredient1": {
+    "ingredient": "sfactory:copper_sheet",
+    "count": 3
+  },
+  "ingredient2": {
+    "ingredient": "sfactory:silica",
+    "count": 5
+  },
+  "result": {
+    "id": "sfactory:circuit_board",
+    "count": 1
+  },
+  "duration": 400
+}

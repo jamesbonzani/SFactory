@@ -168,6 +168,10 @@ public class ModItems {
             ITEMS.registerSimpleItem("quartz_crystal");
     public static final DeferredItem<Item> SILICA =
             ITEMS.registerSimpleItem("silica");
+
+    /** Made from oil, so nothing makes it yet; every recipe with it has a dearer one without. */
+    public static final DeferredItem<Item> PLASTIC =
+            ITEMS.registerSimpleItem("plastic");
     public static final DeferredItem<Item> CRYSTAL_OSCILLATOR =
             ITEMS.registerSimpleItem("crystal_oscillator");
 
@@ -240,6 +244,10 @@ public class ModItems {
     public static final DeferredItem<MachineItem> FOUNDRY =
             ITEMS.registerItem("foundry",
                     props -> new MachineItem(ModBlocks.FOUNDRY.get(), props.useBlockDescriptionPrefix()));
+
+    public static final DeferredItem<MachineItem> MANUFACTURER =
+            ITEMS.registerItem("manufacturer",
+                    props -> new MachineItem(ModBlocks.MANUFACTURER.get(), props.useBlockDescriptionPrefix()));
 
     public static final DeferredItem<BuildGunItem> BUILD_GUN =
             ITEMS.registerItem("build_gun", BuildGunItem::new);

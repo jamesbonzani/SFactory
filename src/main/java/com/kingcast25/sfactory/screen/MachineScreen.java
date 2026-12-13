@@ -14,7 +14,7 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Screen of the Smelter, Constructor, Assembler and Foundry, with a grid of recipes beside it if the player picks one. */
+/** Screen of every crafting machine, with a grid of recipes beside it if the player picks one. */
 public class MachineScreen<M extends AbstractMachineMenu> extends ThemedContainerScreen<M> {
 
     private static final int GAP = 4, CELL = 20, COLUMNS = 4, PAD = 6, GRID_Y = 20;

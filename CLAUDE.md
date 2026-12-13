@@ -94,7 +94,7 @@ src/main/java/.../sfactory/
   block/                          # Block classes + multiblock/ subpackage for abstract bases
   block/entity/                   # BlockEntity classes + multiblock/ subpackage for abstract base
   screen/                         # Menus and screens, see "Screens"; multiblock/ has AbstractMachineMenu
-  recipe/                         # Custom recipe types (SmelterRecipe, ConstructorRecipe, AssemblerRecipe, FoundryRecipe, MinerRecipe)
+  recipe/                         # Custom recipe types (SmelterRecipe, ConstructorRecipe, AssemblerRecipe, FoundryRecipe, ManufacturerRecipe, MinerRecipe)
   network/                        # Payload classes for client→server packets
   item/                           # Special item classes (BuildGunItem, ConveyorPlannerItem, WireItem)
   routing/                        # ConveyorRoute/ConveyorRouter for conveyor item-routing logic
@@ -145,11 +145,11 @@ The most complex system in the mod. Two-layer hierarchy:
 6. Add its model to `generate_machine_models.py` (writes the blockstate, models and textures), then loot table, item model, `items/` definition, lang entries
 
 ### Custom Recipe System
-Recipes use `MapCodec` + `StreamCodec` (no `CompoundTag`). Types: `smelter`, `constructor`, `assembler`, `foundry`, `miner`. JSON format:
+Recipes use `MapCodec` + `StreamCodec` (no `CompoundTag`). Types: `smelter`, `constructor`, `assembler`, `foundry`, `manufacturer`, `miner`. JSON format:
 ```json
 { "type": "sfactory:smelter", "ingredient": "minecraft:raw_iron", "result": {"id": "...", "count": 1}, "duration": 40 }
 ```
-An ingredient that takes more than one is written `{"ingredient": "minecraft:iron_ingot", "count": 3}`. Amounts and speeds follow Satisfactory, scaled by stack size: a full stack there (500 screws, 200 plates, 100 ingots) equals 64 here (concrete is cheaper than that: 8 limestone, not 15). Crafting a part by hand (`craft_*.json`) must never be cheaper than by machine; a game test checks this.
+An ingredient that takes more than one is written `{"ingredient": "minecraft:iron_ingot", "count": 3}`. Amounts and speeds follow Satisfactory, scaled by stack size: a full stack there (500 screws, 200 plates, 100 ingots) equals 64 here (concrete is cheaper than that: 8 limestone, not 15). Crafting a part by hand (`craft_*.json`) must never be cheaper than by machine; a game test checks this. Plastic can't be made until there is oil, so a recipe with plastic needs a dearer alternate without it.
 
 `miner` recipes say what a Miner gets from the block below it, so datapacks can add their own. `block` is a block, a list or a `#tag`; any block works, and `ResourceNodeBlock`s also apply their purity:
 ```json
@@ -173,7 +173,7 @@ NeoForge `IEnergyStorage` capability. Machines expose `energyCap` directly. `Pow
 - `Theme`: every colour plus the panel, slot, gauge and arrow drawing. Don't put colours in a screen
 - `ThemedContainerScreen`: base for screens with slots. It draws the panel, title and all the menu's slots; implement `drawMachine()`
 - `ThemeButton`: flat button with custom contents and a selected state
-- `MachineScreen`: Smelter, Constructor, Assembler and Foundry, including the recipe grid. `RecipeInfo` carries the recipes to the client
+- `MachineScreen`: every crafting machine, including the recipe grid. `RecipeInfo` carries the recipes to the client
 
 ### Networking
 All packets are client→server only (`playToServer`). Payload classes in `network/` use `CustomPacketPayload` with a `TYPE` constant and `CODEC`. Registered in `SFactory.onRegisterPayloads`.

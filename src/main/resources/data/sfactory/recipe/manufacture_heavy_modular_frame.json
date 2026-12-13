@@ -1,0 +1,20 @@
+{
+  "type": "sfactory:manufacturer",
+  "ingredient1": {
+    "ingredient": "sfactory:modular_frame",
+    "count": 10
+  },
+  "ingredient2": {
+    "ingredient": "sfactory:steel_pipe",
+    "count": 10
+  },
+  "ingredient3": {
+    "ingredient": "sfactory:encased_industrial_beam",
+    "count": 5
+  },
+  "result": {
+    "id": "sfactory:heavy_modular_frame",
+    "count": 2
+  },
+  "duration": 900
+}

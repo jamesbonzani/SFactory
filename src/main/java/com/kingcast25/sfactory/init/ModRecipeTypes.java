@@ -3,6 +3,7 @@ package com.kingcast25.sfactory.init;
 import com.kingcast25.sfactory.SFactory;
 import com.kingcast25.sfactory.recipe.AssemblerRecipe;
 import com.kingcast25.sfactory.recipe.FoundryRecipe;
+import com.kingcast25.sfactory.recipe.ManufacturerRecipe;
 import com.kingcast25.sfactory.recipe.ConstructorRecipe;
 import com.kingcast25.sfactory.recipe.MinerRecipe;
 import com.kingcast25.sfactory.recipe.SmelterRecipe;
@@ -30,4 +31,7 @@ public class ModRecipeTypes {
 
     public static final DeferredHolder<RecipeType<?>, RecipeType<FoundryRecipe>> FOUNDRY =
             RECIPE_TYPES.register("foundry", RecipeType::simple);
+
+    public static final DeferredHolder<RecipeType<?>, RecipeType<ManufacturerRecipe>> MANUFACTURER =
+            RECIPE_TYPES.register("manufacturer", RecipeType::simple);
 }

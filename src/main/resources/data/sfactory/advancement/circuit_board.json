@@ -1,0 +1,27 @@
+{
+  "parent": "sfactory:aurite_wire",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sfactory:circuit_board"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "sfactory:circuit_board"
+    },
+    "title": "Short Circuit",
+    "description": "Assemble a Circuit Board. Plastic is the cheap way, Silica from quartz works too"
+  },
+  "rewards": {
+    "recipes": [
+      "sfactory:craft_manufacturer"
+    ]
+  }
+}

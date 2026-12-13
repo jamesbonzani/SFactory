@@ -30,6 +30,7 @@ import com.kingcast25.sfactory.screen.CoalGeneratorScreen;
 import com.kingcast25.sfactory.screen.ConstructorMenu;
 import com.kingcast25.sfactory.screen.FluidExtractorScreen;
 import com.kingcast25.sfactory.screen.FoundryMenu;
+import com.kingcast25.sfactory.screen.ManufacturerMenu;
 import com.kingcast25.sfactory.screen.MachineScreen;
 import com.kingcast25.sfactory.screen.MinerScreen;
 import com.kingcast25.sfactory.screen.SmelterMenu;
@@ -215,6 +216,7 @@ public class SFactoryClient {
         event.register(ModMenuTypes.CONSTRUCTOR_MENU.get(), MachineScreen<ConstructorMenu>::new);
         event.register(ModMenuTypes.ASSEMBLER_MENU.get(), MachineScreen<AssemblerMenu>::new);
         event.register(ModMenuTypes.FOUNDRY_MENU.get(), MachineScreen<FoundryMenu>::new);
+        event.register(ModMenuTypes.MANUFACTURER_MENU.get(), MachineScreen<ManufacturerMenu>::new);
         event.register(ModMenuTypes.BIOMASS_BURNER_MENU.get(), BiomassBurnerScreen::new);
         event.register(ModMenuTypes.COAL_GENERATOR_MENU.get(), CoalGeneratorScreen::new);
         event.register(ModMenuTypes.FLUID_EXTRACTOR_MENU.get(), FluidExtractorScreen::new);

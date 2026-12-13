@@ -3,6 +3,7 @@ package com.kingcast25.sfactory.init;
 import com.kingcast25.sfactory.SFactory;
 import com.kingcast25.sfactory.block.AssemblerBlock;
 import com.kingcast25.sfactory.block.FoundryBlock;
+import com.kingcast25.sfactory.block.ManufacturerBlock;
 import com.kingcast25.sfactory.block.LiftBlock;
 import com.kingcast25.sfactory.block.BiomassBurnerBlock;
 import com.kingcast25.sfactory.block.CoalGeneratorBlock;
@@ -325,6 +326,16 @@ public class ModBlocks {
 
     public static final DeferredBlock<FoundryBlock> FOUNDRY =
             BLOCKS.registerBlock("foundry", FoundryBlock::new, () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .requiresCorrectToolForDrops()
+                            .strength(5f, 10f)
+                            .sound(SoundType.METAL)
+                            .noOcclusion()
+            );
+
+    public static final DeferredBlock<ManufacturerBlock> MANUFACTURER =
+            BLOCKS.registerBlock("manufacturer", ManufacturerBlock::new, () ->
                     BlockBehaviour.Properties.of()
                             .mapColor(MapColor.METAL)
                             .requiresCorrectToolForDrops()

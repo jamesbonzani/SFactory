@@ -20,8 +20,8 @@ import java.util.List;
 /** The Build Gun's menu: pick a tier, then click a machine to start placing it. */
 public class BuildGunScreen extends Screen {
 
-    private static final int WIDTH = 276, HEIGHT = 222, PAD = 8;
-    private static final int TIER_Y = 22, ROW_Y = 48, ROW_H = 28, LINES_Y = 164;
+    private static final int WIDTH = 276, HEIGHT = 230, PAD = 8;
+    private static final int TIER_Y = 22, ROW_Y = 48, ROW_H = 24, LINES_Y = 172;
 
     private final ItemStack gun;
     private final int template;
@@ -106,7 +106,7 @@ public class BuildGunScreen extends Screen {
 
     private void paintMachine(GuiGraphicsExtractor g, ThemeButton row, MultiblockTemplate machine) {
         ItemStack icon = new ItemStack(BuildGunItem.machineBlock(machine));
-        int y = row.getY() + 5, right = row.getX() + row.getWidth() - 4;
+        int y = row.getY() + 3, right = row.getX() + row.getWidth() - 4;
         g.item(icon, row.getX() + 5, y);
         g.text(font, BuildGunItem.displayName(machine), row.getX() + 26, y + 4, row.active ? Theme.TEXT : Theme.DIM);
         if (row.active) {

@@ -103,6 +103,7 @@ public class SFactory {
                         // --- Quartz Chain ---
                         output.accept(ModItems.QUARTZ_CRYSTAL.get());
                         output.accept(ModItems.SILICA.get());
+                        output.accept(ModItems.PLASTIC.get());
                         output.accept(ModItems.CRYSTAL_OSCILLATOR.get());
                         // --- Electronics ---
                         output.accept(ModItems.CIRCUIT_BOARD.get());
@@ -123,6 +124,7 @@ public class SFactory {
                         output.accept(ModItems.CONSTRUCTOR_MK1.get());
                         output.accept(ModItems.ASSEMBLER_MK1.get());
                         output.accept(ModItems.FOUNDRY.get());
+                        output.accept(ModItems.MANUFACTURER.get());
                         output.accept(ModItems.BUILD_GUN.get());
                         output.accept(ModItems.NODE_SCANNER.get());
                         // --- Machines ---
@@ -186,6 +188,7 @@ public class SFactory {
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.CONSTRUCTOR.get(),    (be, side) -> be.energyCap);
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.ASSEMBLER.get(),      (be, side) -> be.energyCap);
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.FOUNDRY.get(),        (be, side) -> be.energyCap);
+        event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.MANUFACTURER.get(),        (be, side) -> be.energyCap);
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.MINER.get(),          (be, side) -> be.energyCap);
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.POWER_POLE.get(),     (be, side) -> be.energyCap);
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.BIOMASS_BURNER.get(),    (be, side) -> be.energyCap);

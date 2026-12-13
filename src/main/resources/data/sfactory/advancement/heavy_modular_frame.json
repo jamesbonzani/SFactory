@@ -1,0 +1,22 @@
+{
+  "parent": "sfactory:manufacturer",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sfactory:heavy_modular_frame"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "sfactory:heavy_modular_frame"
+    },
+    "title": "Heavy Lifting",
+    "description": "Make a Heavy Modular Frame in a Manufacturer"
+  }
+}

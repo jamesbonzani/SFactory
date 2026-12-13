@@ -43,6 +43,7 @@
     "sfactory:conveyor_mk3",
     "sfactory:conveyor_lift",
     "sfactory:foundry",
+    "sfactory:manufacturer",
     "sfactory:limestone_block"
   ]
 }

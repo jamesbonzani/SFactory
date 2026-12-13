@@ -44,8 +44,15 @@ public final class MultiblockTemplates {
             new String[]{"FFF", "FPF"}
     );
 
+    /** Manufacturer — the Assembler's size with a third input between the other two. */
+    public static final MultiblockTemplate MANUFACTURER = MultiblockTemplate.fromLayers(
+            "manufacturer",
+            new String[]{"FFI", "OCI", "FFJ"},
+            new String[]{"FFF", "FFF", "FPF"}
+    );
+
     /** All registered templates — used by Build Gun for cycling. */
-    public static final List<MultiblockTemplate> ALL = List.of(SMELTER, CONSTRUCTOR, ASSEMBLER, FOUNDRY);
+    public static final List<MultiblockTemplate> ALL = List.of(SMELTER, CONSTRUCTOR, ASSEMBLER, FOUNDRY, MANUFACTURER);
 
     private MultiblockTemplates() {}
 }

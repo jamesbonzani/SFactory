@@ -1,0 +1,17 @@
+{
+  "type": "sfactory:manufacturer",
+  "ingredient1": {
+    "ingredient": "sfactory:aurite_wire",
+    "count": 22
+  },
+  "ingredient2": {
+    "ingredient": "sfactory:cable",
+    "count": 10
+  },
+  "ingredient3": "sfactory:circuit_board",
+  "result": {
+    "id": "sfactory:high_speed_connector",
+    "count": 2
+  },
+  "duration": 1000
+}

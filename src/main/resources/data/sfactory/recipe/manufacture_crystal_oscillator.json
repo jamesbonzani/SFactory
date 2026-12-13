@@ -1,0 +1,20 @@
+{
+  "type": "sfactory:manufacturer",
+  "ingredient1": {
+    "ingredient": "sfactory:quartz_crystal",
+    "count": 18
+  },
+  "ingredient2": {
+    "ingredient": "sfactory:cable",
+    "count": 14
+  },
+  "ingredient3": {
+    "ingredient": "sfactory:reinforced_iron_plate",
+    "count": 5
+  },
+  "result": {
+    "id": "sfactory:crystal_oscillator",
+    "count": 2
+  },
+  "duration": 2400
+}

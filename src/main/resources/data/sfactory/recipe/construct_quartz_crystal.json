@@ -1,0 +1,12 @@
+{
+  "type": "sfactory:constructor",
+  "ingredient": {
+    "ingredient": "sfactory:raw_quartz",
+    "count": 10
+  },
+  "result": {
+    "id": "sfactory:quartz_crystal",
+    "count": 3
+  },
+  "duration": 400
+}

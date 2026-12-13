@@ -294,6 +294,7 @@ public class BuildGunItem extends Item {
         if (template == MultiblockTemplates.CONSTRUCTOR)   return ModItems.CONSTRUCTOR_MK1.get();
         if (template == MultiblockTemplates.ASSEMBLER)     return ModItems.ASSEMBLER_MK1.get();
         if (template == MultiblockTemplates.FOUNDRY)       return ModItems.FOUNDRY.get();
+        if (template == MultiblockTemplates.MANUFACTURER)       return ModItems.MANUFACTURER.get();
         return null;
     }
 

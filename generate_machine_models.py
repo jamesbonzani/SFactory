@@ -133,6 +133,19 @@ POUR = [
     'dddddddddddddddd',
 ]
 
+# Manufacturer: three parts in, a circuit board out
+ORDER_SCREEN = [
+    'dddddddddddddddddddd',
+    'dkkkkkkkkkkkkkkkkkkd',
+    'dkcckkkkkkkkgggggkkd',
+    'dkkkkckkkkkggkgkggkd',
+    'dkcckcckckkkgggggkkd',
+    'dkkkkckkkkkggkgkggkd',
+    'dkcckkkkkkkkgggggkkd',
+    'dkkkkkkkkkkkkkkkkkkd',
+    'dddddddddddddddddddd',
+]
+
 # sides where items leave, when facing north
 SPLITTER_OUT = ('north', 'east', 'west')
 MERGER_OUT = ('north',)
@@ -159,6 +172,7 @@ def textures():
     screen = {'d': (44, 46, 52), 'k': (12, 34, 42), 'c': (70, 214, 236), 'g': (120, 240, 150), 'o': (248, 150, 50)}
     pixels('constructor_window', SCREEN, screen)
     pixels('assembler_window', ASSEMBLY_SCREEN, screen)
+    pixels('manufacturer_window', ORDER_SCREEN, screen)
     for tier, trim in BELTS.items():
         belt_textures(tier, trim)
     lift_belt('lift_up', False)
@@ -428,6 +442,35 @@ def write(path, data):
     (ASSETS / path).write_text(json.dumps(data, indent=2) + '\n', encoding='utf-8', newline='\n')
 
 
+def manufacturer():
+    """A long hall: three feeders on the left, two towers and a cooling duct on the roof. The controller block is in the middle."""
+    def feeder(z):
+        return [box(21, 16, z + 3, 30, 22, z + 13, 'paint', down=None, up='grille'), box(18, 16, z + 5, 21, 20, z + 11, 'pipe', east=None, west=None)]
+    return (floor(-15, 8) + floor(8, 31) + port_in(-16) + port_in(0) + port_in(16) + port_out() + power() + feeder(-16) + feeder(0) + feeder(16) + [
+        # hall, with ribs
+        box(-2, 3, -11, 18, 22, 8, 'paint', down=None, south=None), box(-2, 3, 8, 18, 22, 28, 'paint', down=None, north=None),
+        box(-3, 3, -13, 0, 24, -10, 'metal'), box(16, 3, -13, 19, 24, -10, 'metal'),
+        box(-3, 3, 6, 19, 24, 9, 'metal', down=None),
+        box(-3, 3, 26, 0, 24, 29, 'metal'), box(16, 3, 26, 19, 24, 29, 'metal'),
+
+        # front: the screen above a hatch, under an awning
+        box(-1, 11, -13, 17, 20, -12, 'metal', north='window', glow=True),
+        box(0, 3, -13, 16, 10, -11, 'grille', south=None), box(-1, 10, -14, 17, 11, -11, 'power'),
+        box(-3, 22, -14, 19, 24, -10, 'paint'),
+
+        # roof: two towers with collars and a duct between them
+        box(-1, 22, -10, 17, 24, 6, 'metal', down=None), box(-1, 22, 9, 17, 24, 27, 'metal', down=None),
+        box(0, 24, -8, 7, 31, -1, 'pipe', down=None), box(-1, 27, -9, 8, 29, 0, 'power'),
+        box(9, 24, -8, 16, 31, -1, 'pipe', down=None), box(8, 27, -9, 17, 29, 0, 'power'),
+        box(2, 24, 1, 14, 28, 17, 'paint', down=None, up='grille'),
+
+        # cabinet and stacked crates on the output side
+        box(-14, 3, -13, -4, 18, -3, 'paint', down=None, north='grille'), box(-13, 18, -12, -5, 20, -4, 'metal', down=None),
+        box(-4, 8, -10, -2, 12, -6, 'pipe', east=None, west=None),
+        box(-14, 3, 18, -5, 11, 29, 'metal', down=None, west='grille', south='grille'), box(-13, 11, 19, -6, 17, 27, 'ceramic', down=None),
+    ])
+
+
 def machine(name, elements):
     tex = {k: f'{NS}block/machine_{k}' for k in ('metal', 'pipe', 'grille', 'ceramic', 'power', 'port_in', 'port_out')}
     tex |= {'window': f'{NS}block/{name}_window', 'particle': '#paint', 'paint': f'{NS}block/machine_paint_basic'}
@@ -610,6 +653,7 @@ if __name__ == '__main__':
     machine('constructor', constructor())
     machine('assembler', assembler())
     machine('foundry', foundry())
+    machine('manufacturer', manufacturer())
     junction('splitter', SPLITTER_OUT)
     junction('merger', MERGER_OUT)
     for belt in BELTS:

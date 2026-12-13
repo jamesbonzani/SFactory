@@ -1,0 +1,9 @@
+{
+  "type": "sfactory:constructor",
+  "ingredient": "sfactory:aurite_ingot",
+  "result": {
+    "id": "sfactory:aurite_wire",
+    "count": 1
+  },
+  "duration": 120
+}

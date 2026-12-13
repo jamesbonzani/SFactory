@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CDC",
+    "VtV",
+    "EDE"
+  ],
+  "key": {
+    "C": "sfactory:cable",
+    "D": "sfactory:motor",
+    "E": "sfactory:encased_industrial_beam",
+    "V": "sfactory:steel_framework",
+    "t": "minecraft:crafting_table"
+  },
+  "result": {
+    "id": "sfactory:manufacturer",
+    "count": 1
+  }
+}

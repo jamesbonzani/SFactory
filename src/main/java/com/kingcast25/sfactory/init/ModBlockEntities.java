@@ -3,6 +3,7 @@ package com.kingcast25.sfactory.init;
 import com.kingcast25.sfactory.SFactory;
 import com.kingcast25.sfactory.block.entity.AssemblerBlockEntity;
 import com.kingcast25.sfactory.block.entity.FoundryBlockEntity;
+import com.kingcast25.sfactory.block.entity.ManufacturerBlockEntity;
 import com.kingcast25.sfactory.block.entity.BiomassBurnerBlockEntity;
 import com.kingcast25.sfactory.block.entity.CoalGeneratorBlockEntity;
 import com.kingcast25.sfactory.block.entity.ConstructorBlockEntity;
@@ -51,6 +52,10 @@ public class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FoundryBlockEntity>> FOUNDRY =
             BLOCK_ENTITY_TYPES.register("foundry", () ->
                     new BlockEntityType<>(FoundryBlockEntity::new, Set.of(ModBlocks.FOUNDRY.get())));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ManufacturerBlockEntity>> MANUFACTURER =
+            BLOCK_ENTITY_TYPES.register("manufacturer", () ->
+                    new BlockEntityType<>(ManufacturerBlockEntity::new, Set.of(ModBlocks.MANUFACTURER.get())));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MinerBlockEntity>> MINER =
             BLOCK_ENTITY_TYPES.register("miner", () ->

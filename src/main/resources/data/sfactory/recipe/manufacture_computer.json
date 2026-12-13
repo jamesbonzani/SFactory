@@ -1,0 +1,17 @@
+{
+  "type": "sfactory:manufacturer",
+  "ingredient1": "sfactory:circuit_board",
+  "ingredient2": {
+    "ingredient": "sfactory:cable",
+    "count": 2
+  },
+  "ingredient3": {
+    "ingredient": "sfactory:plastic",
+    "count": 4
+  },
+  "result": {
+    "id": "sfactory:computer",
+    "count": 1
+  },
+  "duration": 400
+}
