@@ -1,0 +1,628 @@
+"""Draws the item textures (16x16), each with its own shape. Run from the repo root; needs Pillow.
+
+Two rules: colours show what an item is made of (copper only where the recipe has copper),
+and every item has light parts, because belts are dark.
+"""
+from math import atan2, hypot, pi, sin
+
+from PIL import Image
+
+OUT = 'src/main/resources/assets/sfactory/textures/item/'
+
+# shades of each material, dark to light, and the letters that stand for them in the drawings
+RAMPS = {
+    'iron':     ('bcdef', '#474d56 #6f7782 #98a1ac #c2cad3 #eef2f5'),
+    'copper':   ('12345', '#54230f #93431f #c76a36 #eda270 #ffd3b0'),
+    'aurite':   ('67890', '#6b4405 #a8730b #dba11b #f7cb45 #fff0a0'),
+    'steel':    ('mnqrs', '#2f3f5c #48608a #6b88b3 #9ab5d8 #d3e3f7'),
+    'aluminum': ('vwxzW', '#7d8f96 #a9bcc2 #cfdee2 #ecf6f8 #ffffff'),
+    'stone':    ('ABCDE', '#6b5f45 #968662 #c2b288 #e3d8b4 #f8f1d8'),
+    'concrete': ('HIJMN', '#5f5d58 #85827b #aaa79f #c9c6be #e3e1da'),
+    'bauxite':  ('PQRSU', '#4f1414 #85261f #b8402f #dd6d52 #f7a98d'),
+    'quartz':   ('VXZ+*', '#7c4a72 #b57aa8 #e0aed3 #f6d8ee #ffffff'),
+    'umbrite':  ('<>()=', '#2c0b4a #5a1c8c #8f3cd0 #bf7bf2 #ecd0ff'),
+    'sulfur':   ('[]{}~', '#5f5a08 #99910f #cfc71f #f2ec55 #fffcbf'),
+    'rubber':   ('kKLlj', '#15171b #343a44 #525a67 #7b8592 #a9b3bf'),
+    'plastic':  ('TiOtu', '#12435c #1c6f95 #2fa3cc #74d3ee #d3f6ff'),
+    'board':    ('gGh', '#0b3820 #17683a #2b9a55'),
+}
+COLORS = {'a': '#24272d'}  # the outline
+for _letters, _colors in RAMPS.values():
+    for _letter, _color in zip(_letters, _colors.split()):
+        assert _letter not in COLORS, _letter
+        COLORS[_letter] = _color
+
+
+def art(*rows):
+    """A texture written out as 16 rows of 16 letters; '.' is see-through."""
+    assert len(rows) == 16 and all(len(r) == 16 for r in rows), [(i, len(r)) for i, r in enumerate(rows) if len(r) != 16]
+    return {(x, y): c for y, r in enumerate(rows) for x, c in enumerate(r) if c != '.'}
+
+
+def outline(pixels):
+    """Adds a dark edge around a shape, so it stands out on any background."""
+    edge = {(x + dx, y + dy) for x, y in pixels for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))}
+    return {**{p: 'a' for p in edge}, **pixels}
+
+
+def grid(f):
+    """A texture from a function of x and y that gives a letter, or None for nothing."""
+    return {(x, y): c for x in range(16) for y in range(16) if (c := f(x, y))}
+
+
+def made_of(material, pixels):
+    """The same drawing, made in iron, in another material."""
+    swap = dict(zip(RAMPS['iron'][0], RAMPS[material][0]))
+    return {p: swap.get(c, c) for p, c in pixels.items()}
+
+
+def bar(profile, start=-13, end=13, tip=None):
+    """A long thing lying diagonally. `profile` has one letter for each step across it."""
+    half = len(profile) // 2
+    def f(x, y):
+        along, across = x - y, x + y - 15
+        if start <= along <= end and abs(across) <= half:
+            return (tip if tip and along >= end - 1 else profile)[across + half]
+    return outline(grid(f))
+
+
+# ---- shared shapes ----
+
+INGOT = art(
+    '................',
+    '................',
+    '................',
+    '....aaaaaaaa....',
+    '...affffffffa...',
+    '...aeffffffea...',
+    '..aeeeeeeeeeea..',
+    '..aeeeeeeeeeda..',
+    '.affffffffffffa.',
+    '.aeddddddddddca.',
+    'aeddddddddddddca',
+    'adddddddddddccba',
+    'acccccccccccbbba',
+    '.aaaaaaaaaaaaaa.',
+    '................',
+    '................',
+)
+
+LUMP = art(
+    '................',
+    '.....aaaa.......',
+    '....afeeda......',
+    '...afeeeddaaa...',
+    '..afeeedddaeea..',
+    '..aeeeddccdfeda.',
+    '.aeeeddcbdfeedca',
+    '.aeddddccbeeddca',
+    '.addaeedcbdddcca',
+    'acdaffeedcbccba.',
+    'acdaeeeddcbbba..',
+    '.abcaeedddcbaa..',
+    '..aacdddccbba...',
+    '....accbbaa.....',
+    '.....aaaa.......',
+    '................',
+)
+
+CRYSTALS = art(
+    '.......aa.......',
+    '......afda......',
+    '......afda......',
+    '.....afedda.....',
+    '.....afedda.aa..',
+    '.aa..afedcaafda.',
+    'afda.afedcaafdca',
+    'afedaafedcafedca',
+    'afedaafedcafedca',
+    '.afedafedcafdca.',
+    '.afedafedcafdca.',
+    '..afedfedcfdca..',
+    '..aeddfdcceccba.',
+    '.abccdddcccbbba.',
+    '..aabbbbbbbaaa..',
+    '....aaaaaaa.....',
+)
+
+# ---- iron ----
+
+# a plain sheet with a hole in each corner
+IRON_PLATE = art(
+    '................',
+    '................',
+    '..aaaaaaaaaaaa..',
+    '.affffffffffffa.',
+    '.afeeeeeeeffeda.',
+    '.afeaeeeeffeada.',
+    '.afeeeeeffeedda.',
+    '.afeeeeffeeddda.',
+    '.afeeeffeedddda.',
+    '.afeeffeeddddda.',
+    '.afeaeeeddddada.',
+    '.afeeeeddddddda.',
+    '.acccccccccccca.',
+    '.abbbbbbbbbbbba.',
+    '..aaaaaaaaaaaa..',
+    '................',
+)
+
+REINFORCED_IRON_PLATE = art(
+    '................',
+    '.aaaaaaaaaaaaaa.',
+    '.afeeeeeeeeeeda.',
+    '.aefcbeeeebfcca.',
+    '.aecdcbddbcdbca.',
+    '.aebccaaaacbdca.',
+    '.aedbaffeeabdca.',
+    '.aeddafeedadcca.',
+    '.aeddaeeddadcca.',
+    '.aedbaeddcabcca.',
+    '.aebccaaaacbcca.',
+    '.aecdcbccbcdbca.',
+    '.aefcbccccbfcca.',
+    '.adccccccccccba.',
+    '.aaaaaaaaaaaaaa.',
+    '................',
+)
+
+
+def screw():
+    def f(x, y):
+        along, across = x - y, x + y - 15            # from the tip at the bottom left to the head at the top right
+        if 5 <= along <= 9 and abs(across) <= 5:
+            return 'f' if along >= 8 else 'e' if across < -1 else 'd' if across < 3 else 'c'
+        if -12 <= along < 5:
+            thread = along % 4 < 2
+            if abs(across) <= (3 if thread else 1) and abs(across) <= (along + 13) / 2:
+                return 'bc'[across < 0] if not thread else 'f' if across < -1 else 'd' if across < 2 else 'c'
+    return outline(grid(f))
+
+
+def rotor():
+    """A shaft through a drum of iron plates, held by bolts."""
+    def f(x, y):
+        along, across = x - y, x + y - 15
+        if abs(along) <= 6 and abs(across) <= 7 - (abs(along) == 6):
+            shade = 0 if across < -4 else 1 if across < 0 else 2 if across < 4 else 3
+            if abs(along) >= 5: return 'fedc'[shade]
+            return 'f' if along == 0 and across % 4 == 3 else 'edcb'[shade] if along % 4 < 2 else 'cbbb'[shade]
+        if abs(along) <= 14 and abs(across) <= 1: return 'fec'[across + 1]
+    return outline(grid(f))
+
+
+MODULAR_FRAME = art(
+    'aaaaa......aaaaa',
+    'afeeaaaaaaaafeea',
+    'aeddffffffffedca',
+    'aedcddddddddccba',
+    'aaceaaaaaaaadcaa',
+    '.afdcea..aecdca.',
+    '.afdaceaaecadca.',
+    '.afda.aeda.adca.',
+    '.afda.adca.adca.',
+    '.afdaecaaceadca.',
+    '.afdeca..aceeca.',
+    'aafdaaaaaaaadcaa',
+    'afeeffffffffeeea',
+    'aeddccccccccedca',
+    'aedcaaaaaaaaecba',
+    'aaaaa......aaaaa',
+)
+
+# ---- copper and aurite ----
+
+WIRE = art(
+    '..aaaaaaaaaaaa..',
+    '.affeeeeeeeddca.',
+    '.aeddddddddccba.',
+    '..aaaaaaaaaaaa..',
+    '...a45544332a...',
+    '...a23322211a...',
+    '...a45544332a...',
+    '...a23322211a...',
+    '...a45544332aaa.',
+    '...a23322211a43a',
+    '...a45544332aa3a',
+    '...a23322211a32a',
+    '..aaaaaaaaaaaaa.',
+    '.affeeeeeeeddca.',
+    '.aeddddddddccba.',
+    '..aaaaaaaaaaaa..',
+)
+
+CABLE = art(
+    '....aaaaaaa.....',
+    '..aajjjjjlkaa...',
+    '.ajllllllllLka..',
+    '.ajlKKKKKKKlLa..',
+    'ajlKjllllLkKlLa.',
+    'ajlKlkkkkkLKlLa.',
+    'ajlKla...aLKlLa.',
+    'ajlKla...aLKlLa.',
+    'ajlKla...aLKlLa.',
+    'ajlKlaaaaaLKlLa.',
+    'ajlKlLLLLLLKlLa.',
+    '.alLKKKKKKKlLLaa',
+    '.aLlLLLLLLLLajla',
+    '..aaKKKKKKKaajla',
+    '....aaaaaaa.a54a',
+    '............a32a',
+)
+
+# a sheet coming off a roll
+COPPER_SHEET = art(
+    '................',
+    '.aaaaaaaaaaaaaa.',
+    'a44555555544433a',
+    'a34444444443332a',
+    'a23333333333221a',
+    '.a111111111111a.',
+    '.a444444455443a.',
+    '.a444444554433a.',
+    '.a444445544333a.',
+    '.a444455443333a.',
+    '.a444554433333a.',
+    '.a445544333333a.',
+    '.a455443333332a.',
+    '.a222222222221a.',
+    '..aaaaaaaaaaaa..',
+    '................',
+)
+
+
+def aurite_wire():
+    """A bundle of fine strands twisted together."""
+    def f(x, y):
+        along, across = x - y, x + y - 15
+        if 8 <= abs(along) <= 13: return '9' if across in (-4, 0, 4) else '8' if across in (-3, 1, 5) else None
+        if abs(along) < 3 and abs(across) <= 5: return 'edc'[(across + 5) // 4]
+        if abs(along) < 8 and abs(across) <= 5: return '09876'[min(4, (along + 2 * across) % 8 // 2 + (across > 2))]
+    return outline(grid(f))
+
+
+# ---- steel ----
+
+ENCASED_BEAM = art(
+    '................',
+    '..aaaaaaaaaaaaaa',
+    '.aNNNNNNNNNNNMIa',
+    'aNNNNNNNNNNNMIIa',
+    'aaaaaaaaaaaaaJIa',
+    'aMMNMMMMMJMMaJIa',
+    'aMssssssssrMaJIa',
+    'aNrrrsrqqqqJaJIa',
+    'aMMMJsrqJMMMaJIa',
+    'aMJMMsrqMMJMaJIa',
+    'aMMMMsrqMMMJaJIa',
+    'aMssssrrrrrMaIIa',
+    'aJrrqqqqqqnJaIa.',
+    'aJJJMJJJJJJJaa..',
+    'aaaaaaaaaaaaa...',
+    '................',
+)
+
+HEAVY_FRAME = art(
+    'aaaaaaaaaaaaaaaa',
+    'assrrrrrrrrrrqna',
+    'asrqqqqqqqqqqqna',
+    'arqNMMMrqMMMJqna',
+    'arqMMMJrqMMJJqna',
+    'arqMMJJrqMJJJqna',
+    'arqMJafffffaJqna',
+    'arrrrfeddddcqqna',
+    'arqqqfdaaaacnnna',
+    'arqNMfdaaaacJqna',
+    'arqMMfddcccbJqna',
+    'arqMJabbbbbaIqna',
+    'arqMJJJrqJJIIqna',
+    'aqqqqqqqqqqqqqna',
+    'annnnnnnnnnnnnma',
+    'aaaaaaaaaaaaaaaa',
+)
+
+
+def steel_pipe():
+    """Wide, with a dark opening at the end."""
+    def f(x, y):
+        along, across = x - y, x + y - 15
+        if abs(across) > 5 or along < -9 or along > 9 - (abs(across) > 3): return None
+        if along >= 5 + (abs(across) > 2): return 'a' if abs(across) <= 3 and along < 9 else 's'
+        return 'rssrrqqqnnn'[across + 5]
+    return outline(grid(f))
+
+
+def steel_framework():
+    """The edges of a cube."""
+    corners = [(7.5, 1), (13.8, 4.3), (13.8, 11), (7.5, 14.3), (1.2, 11), (1.2, 4.3)]
+    middle = (7.5, 7.6)
+    lines = [(corners[i], corners[(i + 1) % 6], 'srqnnr'[i]) for i in range(6)]
+    lines += [(middle, corners[1], 's'), (middle, corners[3], 'q'), (middle, corners[5], 's')]
+    def near(x, y, a, b):
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        t = max(0, min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy)))
+        return hypot(x - a[0] - t * dx, y - a[1] - t * dy)
+    def f(x, y):
+        if min(hypot(x - cx, y - cy) for cx, cy in corners + [middle]) < 1.3: return 'f'  # iron joints
+        for a, b, c in reversed(lines):
+            if near(x, y, a, b) < .85: return c
+    return outline(grid(f))
+
+
+def stator():
+    """A steel ring with copper windings on the inside."""
+    def f(x, y):
+        dx, dy = x - 7.5, y - 7.5
+        r, light = hypot(dx, dy), -(dx + dy)
+        if 5.2 < r < 7.6: return 's' if light > 5 else 'r' if light > 0 else 'q' if light > -6 else 'n'
+        if 2.4 < r <= 5.2:
+            return 'a' if (atan2(dy, dx) / pi * 4 + .5) % 1 < .25 else '5' if r > 4.2 and light > 0 else '4' if light > 0 else '3'
+    return outline(grid(f))
+
+
+MOTOR = art(
+    '................',
+    '....aaaaaa......',
+    '....aedcba......',
+    '..aaaaaaaaaaa...',
+    '.aqa555555aeda..',
+    '.aqa434343aeca..',
+    '.asa434343aeda..',
+    'aera434343aecaaa',
+    'afra434343aedffa',
+    'aeqa434343aeccca',
+    '.aqa434343aecaaa',
+    '.ana323232adba..',
+    '.ana222222adba..',
+    '..aaaaaaaaaaa...',
+    '..aeda..aeda....',
+    '..aaaa..aaaa....',
+)
+
+# ---- concrete and quartz ----
+
+CONCRETE = art(
+    '................',
+    '................',
+    '...aaaaaaaaaaaa.',
+    '..aNNNNNNNNNNNIa',
+    '.aNNNMNNNNNMNIIa',
+    'aNNNNNNMNNNNIIIa',
+    'aaaaaaaaaaaaJIIa',
+    'aMMMMJMMMMMaJIIa',
+    'aMNMMMMMMJMaJIIa',
+    'aMMMMMMNMMMaJIIa',
+    'aJMMJMMMMMJaJIa.',
+    'aMMMMMMMJMMaIa..',
+    'aJJMJJJJJJJaa...',
+    'aaaaaaaaaaaa....',
+    '................',
+    '................',
+)
+
+
+def silica():
+    """A heap of fine grains."""
+    def f(x, y):
+        top = 5 + (x - 7.5) ** 2 / 6 + (x % 3 == 0) * .6
+        if top <= y <= 13 and 1 <= x <= 14:
+            grain = (x * 7 + y * 11 + x * y) % 9
+            return 'Z' if grain == 0 or y == 13 else '+' if grain < 3 or x + y > 18 else '*'
+    return outline(grid(f))
+
+
+CRYSTAL_OSCILLATOR = art(
+    '................',
+    '...aaaaaaaaaa...',
+    '..afeeeeeeeeda..',
+    '..aedddddddcba..',
+    '...aaaaaaaaaa...',
+    '.aaa.a**Za.aaa..',
+    'aela.a*+Za.alea.',
+    'adla.a*+Xa.aldca',
+    'adla.a*+Xa.aldca',
+    'aela.a*+Xa.alea.',
+    '.aaa.a+ZXa.aaa..',
+    '...aaaaaaaaaa...',
+    '..afeeeeeeeeda..',
+    '..aedddddddcba..',
+    '...aaaaaaaaaa...',
+    '....a5a..a5a....',
+)
+
+# ---- electronics ----
+
+CIRCUIT_BOARD = art(
+    '................',
+    '.gggggggggggggg.',
+    '.ghhhhhhhhhhhGg.',
+    '.gh9GGeGGGeG9Gg.',
+    '.ghG7ekkkkkkeGg.',
+    '.ghGGGkLLLKkGGg.',
+    '.gh77ekLKKKke7g.',
+    '.ghGGGkLKKKkGGg.',
+    '.ghG7ekKKKKkeGg.',
+    '.ghG7GkkkkkkG7g.',
+    '.ghG9GeGGGeGG7g.',
+    '.gh44GG9777GdGg.',
+    '.gh33GGGGGGGcGg.',
+    '.gG9G9G9G9G9GGg.',
+    '.gg9g9g9g9g9ggg.',
+    '................',
+)
+
+# a chip on a copper base, with aurite pins
+AI_LIMITER = art(
+    '...90.90.90.90..',
+    '...87.87.87.87..',
+    '.aaaaaaaaaaaaaa.',
+    '9a555555554443a9',
+    '8a5aaaaaaaaaa3a7',
+    '.a4akKKKKKKka3a.',
+    '9a4aK999998Ka3a9',
+    '8a4aK9uuuO7Ka3a7',
+    '.a4aK9utOO7Ka2a.',
+    '9a4aK9uOOi7Ka2a9',
+    '8a3aK877776Ka2a7',
+    '.a3akKKKKKKka2a.',
+    '9a3aaaaaaaaaa2a9',
+    '8a333222222211a7',
+    '.aaaaaaaaaaaaaa.',
+    '...87.87.87.87..',
+)
+
+COMPUTER = art(
+    '................',
+    '.aaaaaaaaaaaaaa.',
+    '.afeeeeeeeeeeda.',
+    '.aeaaaaaaaaaaca.',
+    '.aeaTTTTTTTTaca.',
+    '.aeaTuuTtttTaca.',
+    '.aeaTTTTTTTTaca.',
+    '.aeaTtttttTTaca.',
+    '.aeaTuTttTTTaca.',
+    '.aeaaaaaaaaaaca.',
+    '.adcccccccchcba.',
+    '.aaaaaaaaaaaaaa.',
+    '.....adccba.....',
+    '.aaaaaaaaaaaaaa.',
+    'afcfcfcfcfcfcfda',
+    'aaaaaaaaaaaaaaaa',
+)
+
+HIGH_SPEED_CONNECTOR = art(
+    '...aaaaaaaaaa...',
+    '...a0a0aa0a0a...',
+    '...a9a9aa9a9a...',
+    '...a8a8aa8a8a...',
+    '.aaaaaaaaaaaaaa.',
+    '.ajllllllllllLa.',
+    '.ajhhhhhhhhhhLa.',
+    '.ajh9G9GG9G9hLa.',
+    '.ajhGGGGGGGGhLa.',
+    '.alllllllllllKa.',
+    '..aaLLLLLLLLaa..',
+    '....aaaaaaaa....',
+    '.....ajlLa......',
+    '.....ajlLa......',
+    '.....ajlLaa.....',
+    '......ajlLa.....',
+)
+
+
+def power_wire():
+    """A cable with a plug on each end."""
+    def f(x, y):
+        middle = 7.5 - 4 * sin((x - 7.5) / 4.2)
+        if 3 <= x <= 12:
+            d = y - middle
+            return 'j' if -1.6 < d <= -.5 else 'l' if -.5 < d <= .5 else 'L' if .5 < d <= 1.6 else None
+        near = 10.5 if x < 8 else 4.5
+        if abs(y - near) < 3: return 'f' if y < near - 1 else 'e' if y < near + 1 else 'c'
+    pixels = grid(f)
+    for x in (0, 15): pixels = {p: c for p, c in pixels.items() if p[0] != x or p[1] % 2}
+    return outline(pixels)
+
+
+# ---- aluminum ----
+
+ALUMINUM_CASING = art(
+    '................',
+    '....aaaaaaaa....',
+    '..aaWWWWWWWzaa..',
+    '.aWWwvvvvvvwzxa.',
+    '.aWwvaaaaaavwxa.',
+    '.azWwvvvvvvwxwa.',
+    '.azzWWWWWWWxwwa.',
+    '.azWzzzxxxxwwva.',
+    '.azWzzzxxxxwwva.',
+    '.aaaaaaaaaaaaaa.',
+    '.azWzzzxxxxwwva.',
+    '.azWzzzxxxxwwva.',
+    '.axWzzzxxxxwwva.',
+    '..aaxxxxwwwvaa..',
+    '....aaaaaaaa....',
+    '................',
+)
+
+# an aluminum sheet on a copper one
+ALCLAD_SHEET = art(
+    '................',
+    'aaaaaaaaaaaaa...',
+    'aWWWWWWWWWWxa...',
+    'aWzzzzzzWWxxa...',
+    'aWzzzzzWWxxxaaa.',
+    'aWzzzzWWxxxxa44a',
+    'aWzzzWWxxxxxa43a',
+    'aWzzWWxxxxxxa43a',
+    'aWzWWxxxxxxwa33a',
+    'azWWxxxxxxwwa33a',
+    'aWWxxxxxxwwwa33a',
+    'axxxxwwwwwwva32a',
+    'aaaaaaaaaaaaa32a',
+    '...a44433333322a',
+    '...a22222222222a',
+    '...aaaaaaaaaaaaa',
+)
+
+# ---- umbrite and plastic ----
+
+
+def umbrite_fluctuator():
+    """A glowing core held by a metal ring."""
+    def f(x, y):
+        dx, dy = x - 7.5, y - 7.5
+        r, light = hypot(dx, dy), -(dx + dy)
+        if r < 3.6: return '=' if r < 1.5 else ')' if light > 0 else '('
+        if min(abs(dx), abs(dy)) < 1 and r < 5.8: return '>'
+        if 5.4 < r < 7.6: return 'f' if light > 5 else 'e' if light > 0 else 'd' if light > -6 else 'c'
+    return outline(grid(f))
+
+
+# a stack of sheets
+PLASTIC = art(
+    '................',
+    '................',
+    '...aaaaaaaaaaa..',
+    '..auuuuuuuuuuia.',
+    '.auuuuuuuuuuiia.',
+    '.aaaaaaaaaaaiaa.',
+    '.attttttttOOaua.',
+    '.aaaaaaaaaaauia.',
+    '.auuuuuuuuuuiaa.',
+    '.attttttttOOaua.',
+    '.aaaaaaaaaaauia.',
+    '.auuuuuuuuuuiia.',
+    '.attttttttOOia..',
+    '.aOOOOOOOOOOa...',
+    '..aaaaaaaaaa....',
+    '................',
+)
+
+TEXTURES = {
+    'screw': screw(), 'iron_plate': IRON_PLATE, 'reinforced_iron_plate': REINFORCED_IRON_PLATE,
+    'iron_rod': bar('feedc'), 'rotor': rotor(), 'modular_frame': MODULAR_FRAME,
+    'wire': WIRE, 'cable': CABLE, 'copper_sheet': COPPER_SHEET, 'power_wire': power_wire(),
+    'raw_aurite': made_of('aurite', LUMP), 'aurite_ingot': made_of('aurite', INGOT), 'aurite_wire': aurite_wire(),
+    'steel_ingot': made_of('steel', INGOT), 'steel_beam': bar('ssramnnarrq', -11, 11, 'ssssssssssr'),
+    'steel_pipe': steel_pipe(), 'steel_framework': steel_framework(), 'heavy_modular_frame': HEAVY_FRAME,
+    'stator': stator(), 'motor': MOTOR, 'encased_industrial_beam': ENCASED_BEAM,
+    'limestone': made_of('stone', LUMP), 'concrete': CONCRETE,
+    'raw_quartz': made_of('quartz', LUMP), 'quartz_crystal': made_of('quartz', CRYSTALS), 'silica': silica(),
+    'crystal_oscillator': CRYSTAL_OSCILLATOR,
+    'circuit_board': CIRCUIT_BOARD, 'ai_limiter': AI_LIMITER, 'computer': COMPUTER, 'high_speed_connector': HIGH_SPEED_CONNECTOR,
+    'raw_bauxite': made_of('bauxite', LUMP), 'aluminum_ingot': made_of('aluminum', INGOT),
+    'aluminum_casing': ALUMINUM_CASING, 'alclad_aluminum_sheet': ALCLAD_SHEET,
+    'sulfur_crystal': made_of('sulfur', CRYSTALS),
+    'umbrite_fragment': made_of('umbrite', LUMP), 'umbrite_fluctuator': umbrite_fluctuator(),
+    'plastic': PLASTIC,
+}
+
+if __name__ == '__main__':
+    for name, pixels in TEXTURES.items():
+        image = Image.new('RGBA', (16, 16))
+        for (x, y), c in pixels.items():
+            if 0 <= x < 16 and 0 <= y < 16:
+                image.putpixel((x, y), tuple(bytes.fromhex(COLORS[c][1:])) + (255,))
+        image.save(OUT + name + '.png')
+    print(len(TEXTURES), 'item textures')

@@ -142,51 +142,6 @@ def resource_node(main_rgb, seed):
     return pixels
 
 
-def raw_item(main_rgb, seed):
-    """
-    Irregular mineral-chunk shape with:
-      - top-left highlight, bottom-right shadow
-      - dark inner crevice
-      - transparent background
-      - subtle drop shadow
-    """
-    rng = random.Random(seed + 3333)
-    r0, g0, b0 = main_rgb
-
-    # Pre-compute per-angle radius offsets for irregular silhouette
-    radius_offsets = [rng.uniform(-1.1, 1.1) for _ in range(360)]
-
-    pixels = []
-    for y in range(16):
-        row = []
-        for x in range(16):
-            dx, dy = x - 7.5, y - 8.0
-            dist = math.sqrt(dx*dx + dy*dy)
-            angle_deg = int(math.degrees(math.atan2(dy, dx))) % 360
-            radius = 5.2 + 1.0 * math.sin(math.radians(angle_deg * 3)) + radius_offsets[angle_deg]
-
-            if dist < radius - 0.5:
-                n = rng.gauss(0, 18)
-                # Lighting direction: top-left light source
-                light = 1.0 + 0.35 * (-dx - dy) / 14.0
-                # Inner crevice darkens the very centre
-                if dist < 2.2:
-                    light *= 0.68
-                row.append((
-                    clamp(r0 * light + n),
-                    clamp(g0 * light + n),
-                    clamp(b0 * light + n),
-                    255
-                ))
-            elif dist < radius + 1.2:
-                # Drop shadow / outline
-                alpha = clamp((radius + 1.2 - dist) / 1.7 * 200)
-                row.append((20, 16, 22, alpha))
-            else:
-                row.append((0, 0, 0, 0))
-        pixels.append(row)
-    return pixels
-
 # ---------------------------------------------------------------------------
 # Texture specs  (generator, subdir, name, RGB colour)
 # ---------------------------------------------------------------------------
@@ -214,11 +169,6 @@ SPECS = [
     (resource_node, 'block', 'sulfur_resource_node',        (195, 178,   0)),
     (resource_node, 'block', 'umbrite_resource_node',           ( 88,  12, 140)),
     # --- Raw items ---
-    (raw_item,      'item',  'raw_aurite',                (215, 162,   0)),
-    (raw_item,      'item',  'raw_bauxite',                 (172,  68,  38)),
-    (raw_item,      'item',  'raw_quartz',                  (205, 200, 192)),
-    (raw_item,      'item',  'sulfur_crystal',              (205, 190,  12)),
-    (raw_item,      'item',  'umbrite_fragment',                (105,  15, 162)),
 ]
 
 # ---------------------------------------------------------------------------

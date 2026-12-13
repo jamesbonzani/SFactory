@@ -207,7 +207,13 @@ Since 1.21.x:
 node generate_textures.js
 ```
 
-Regenerates most textures (16×16 RGBA PNG) to `src/main/resources/assets/sfactory/textures/`. Re-run if colors/patterns need updating.
+Regenerates the ore, node and tool textures (16×16 RGBA PNG) to `src/main/resources/assets/sfactory/textures/`. Re-run if colors/patterns need updating.
+
+```bash
+python generate_item_textures.py   # needs Pillow
+```
+
+Draws every other item. Two rules: colours match the ingredients (copper or orange only if the recipe has copper), and each item has its own shape with light parts, because belts are dark.
 
 ```bash
 python generate_machine_models.py   # needs Pillow
