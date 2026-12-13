@@ -1,0 +1,32 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:iron_ingot"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "sfactory:build_gun"
+    },
+    "title": "SFactory",
+    "description": "Smelt iron, then craft Iron Plates from 3 ingots in a row",
+    "background": "minecraft:gui/advancements/backgrounds/stone",
+    "announce_to_chat": false
+  },
+  "rewards": {
+    "recipes": [
+      "sfactory:craft_iron_plate",
+      "sfactory:craft_iron_rod",
+      "sfactory:craft_screw",
+      "sfactory:craft_wire",
+      "sfactory:craft_cable"
+    ]
+  }
+}

@@ -1,9 +1,0 @@
-{
-  "type": "satisfactorycraft:miner",
-  "block": "satisfactorycraft:iron_resource_node",
-  "result": {
-    "id": "minecraft:raw_iron",
-    "count": 1
-  },
-  "duration": 20
-}

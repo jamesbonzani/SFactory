@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "R"
+  ],
+  "key": {
+    "R": "sfactory:iron_rod"
+  },
+  "result": {
+    "id": "sfactory:screw",
+    "count": 2
+  }
+}

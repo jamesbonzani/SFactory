@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PQP",
+    "ObO",
+    "PPP"
+  ],
+  "key": {
+    "O": "sfactory:rotor",
+    "P": "sfactory:iron_plate",
+    "Q": "sfactory:pipe",
+    "b": "minecraft:bucket"
+  },
+  "result": {
+    "id": "sfactory:fluid_extractor",
+    "count": 1
+  }
+}

@@ -1,0 +1,85 @@
+package com.kingcast25.sfactory.init;
+
+import com.kingcast25.sfactory.SFactory;
+import com.kingcast25.sfactory.block.entity.AssemblerBlockEntity;
+import com.kingcast25.sfactory.block.entity.BiomassBurnerBlockEntity;
+import com.kingcast25.sfactory.block.entity.CoalGeneratorBlockEntity;
+import com.kingcast25.sfactory.block.entity.ConstructorBlockEntity;
+import com.kingcast25.sfactory.block.entity.ConveyorBlockEntity;
+import com.kingcast25.sfactory.block.entity.FluidExtractorBlockEntity;
+import com.kingcast25.sfactory.block.entity.MachineFrameBlockEntity;
+import com.kingcast25.sfactory.block.entity.MergerBlockEntity;
+import com.kingcast25.sfactory.block.entity.MinerBlockEntity;
+import com.kingcast25.sfactory.block.entity.PowerPoleBlockEntity;
+import com.kingcast25.sfactory.block.entity.SmelterBlockEntity;
+import com.kingcast25.sfactory.block.entity.SolarPanelBlockEntity;
+import com.kingcast25.sfactory.block.entity.SplitterBlockEntity;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+import java.util.Set;
+
+public class ModBlockEntities {
+
+    public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITY_TYPES =
+            DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, SFactory.MODID);
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MachineFrameBlockEntity>> MACHINE_FRAME =
+            BLOCK_ENTITY_TYPES.register("machine_frame", () ->
+                    new BlockEntityType<>(MachineFrameBlockEntity::new,
+                            Set.of(ModBlocks.MACHINE_FRAME.get(),
+                                   ModBlocks.MACHINE_FRAME_REINFORCED.get(),
+                                   ModBlocks.MACHINE_FRAME_STEEL.get(),
+                                   ModBlocks.MACHINE_FRAME_ALUMINUM.get())));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SmelterBlockEntity>> SMELTER =
+            BLOCK_ENTITY_TYPES.register("smelter", () ->
+                    new BlockEntityType<>(SmelterBlockEntity::new, Set.of(ModBlocks.SMELTER_MK1.get())));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ConstructorBlockEntity>> CONSTRUCTOR =
+            BLOCK_ENTITY_TYPES.register("constructor", () ->
+                    new BlockEntityType<>(ConstructorBlockEntity::new, Set.of(ModBlocks.CONSTRUCTOR_MK1.get())));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AssemblerBlockEntity>> ASSEMBLER =
+            BLOCK_ENTITY_TYPES.register("assembler", () ->
+                    new BlockEntityType<>(AssemblerBlockEntity::new, Set.of(ModBlocks.ASSEMBLER_MK1.get())));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MinerBlockEntity>> MINER =
+            BLOCK_ENTITY_TYPES.register("miner", () ->
+                    new BlockEntityType<>(MinerBlockEntity::new, Set.of(ModBlocks.MINER_MK1.get())));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SplitterBlockEntity>> SPLITTER =
+            BLOCK_ENTITY_TYPES.register("splitter", () ->
+                    new BlockEntityType<>(SplitterBlockEntity::new, Set.of(ModBlocks.SPLITTER.get())));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MergerBlockEntity>> MERGER =
+            BLOCK_ENTITY_TYPES.register("merger", () ->
+                    new BlockEntityType<>(MergerBlockEntity::new, Set.of(ModBlocks.MERGER.get())));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ConveyorBlockEntity>> CONVEYOR =
+            BLOCK_ENTITY_TYPES.register("conveyor", () ->
+                    new BlockEntityType<>(ConveyorBlockEntity::new,
+                            Set.of(ModBlocks.CONVEYOR_MK1.get(), ModBlocks.CONVEYOR_MK2.get())));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PowerPoleBlockEntity>> POWER_POLE =
+            BLOCK_ENTITY_TYPES.register("power_pole", () ->
+                    new BlockEntityType<>(PowerPoleBlockEntity::new, Set.of(ModBlocks.POWER_POLE.get())));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BiomassBurnerBlockEntity>> BIOMASS_BURNER =
+            BLOCK_ENTITY_TYPES.register("biomass_burner", () ->
+                    new BlockEntityType<>(BiomassBurnerBlockEntity::new, Set.of(ModBlocks.BIOMASS_BURNER.get())));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SolarPanelBlockEntity>> SOLAR_PANEL =
+            BLOCK_ENTITY_TYPES.register("solar_panel", () ->
+                    new BlockEntityType<>(SolarPanelBlockEntity::new, Set.of(ModBlocks.SOLAR_PANEL.get())));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FluidExtractorBlockEntity>> FLUID_EXTRACTOR =
+            BLOCK_ENTITY_TYPES.register("fluid_extractor", () ->
+                    new BlockEntityType<>(FluidExtractorBlockEntity::new, Set.of(ModBlocks.FLUID_EXTRACTOR.get())));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CoalGeneratorBlockEntity>> COAL_GENERATOR =
+            BLOCK_ENTITY_TYPES.register("coal_generator", () ->
+                    new BlockEntityType<>(CoalGeneratorBlockEntity::new, Set.of(ModBlocks.COAL_GENERATOR.get())));
+}

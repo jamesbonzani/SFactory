@@ -1,0 +1,58 @@
+{
+  "type": "minecraft:sequence",
+  "features": [
+    {
+      "feature": {
+        "type": "minecraft:disk",
+        "radius": 2,
+        "half_height": 1,
+        "state_provider": {
+          "id": "minecraft:iron_ore"
+        },
+        "target": {
+          "type": "minecraft:matching_block_tag",
+          "tag": "sfactory:surface_node_replaceable"
+        }
+      },
+      "placement": []
+    },
+    {
+      "feature": {
+        "type": "minecraft:simple_block",
+        "to_place": {
+          "type": "minecraft:weighted",
+          "entries": [
+            {
+              "weight": 3,
+              "data": {
+                "id": "sfactory:iron_resource_node",
+                "properties": {
+                  "purity": "impure"
+                }
+              }
+            },
+            {
+              "weight": 4,
+              "data": {
+                "id": "sfactory:iron_resource_node",
+                "properties": {
+                  "purity": "normal"
+                }
+              }
+            },
+            {
+              "weight": 2,
+              "data": {
+                "id": "sfactory:iron_resource_node",
+                "properties": {
+                  "purity": "pure"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "placement": []
+    }
+  ]
+}

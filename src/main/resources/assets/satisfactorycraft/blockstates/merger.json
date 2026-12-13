@@ -1,8 +1,0 @@
-{
-  "variants": {
-    "facing=north": { "model": "satisfactorycraft:block/merger" },
-    "facing=south": { "model": "satisfactorycraft:block/merger", "y": 180 },
-    "facing=east":  { "model": "satisfactorycraft:block/merger", "y": 90 },
-    "facing=west":  { "model": "satisfactorycraft:block/merger", "y": 270 }
-  }
-}

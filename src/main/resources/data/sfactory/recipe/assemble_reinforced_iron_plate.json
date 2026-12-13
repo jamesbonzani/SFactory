@@ -1,0 +1,16 @@
+{
+  "type": "sfactory:assembler",
+  "ingredient1": {
+    "ingredient": "sfactory:iron_plate",
+    "count": 3
+  },
+  "ingredient2": {
+    "ingredient": "sfactory:screw",
+    "count": 3
+  },
+  "result": {
+    "id": "sfactory:reinforced_iron_plate",
+    "count": 1
+  },
+  "duration": 240
+}

@@ -1,8 +1,0 @@
-{
-  "variants": {
-    "facing=north": { "model": "satisfactorycraft:block/miner_mk1" },
-    "facing=south": { "model": "satisfactorycraft:block/miner_mk1", "y": 180 },
-    "facing=east":  { "model": "satisfactorycraft:block/miner_mk1", "y": 90 },
-    "facing=west":  { "model": "satisfactorycraft:block/miner_mk1", "y": 270 }
-  }
-}

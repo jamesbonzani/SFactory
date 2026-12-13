@@ -1,0 +1,7 @@
+{
+  "type": "sfactory:assembler",
+  "ingredient1": "sfactory:steel_pipe",
+  "ingredient2": "sfactory:wire",
+  "result": { "id": "sfactory:stator", "count": 1 },
+  "duration": 400
+}

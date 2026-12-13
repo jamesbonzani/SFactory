@@ -1,0 +1,49 @@
+package com.kingcast25.sfactory.init;
+
+import com.kingcast25.sfactory.SFactory;
+import com.kingcast25.sfactory.screen.AssemblerMenu;
+import com.kingcast25.sfactory.screen.BiomassBurnerMenu;
+import com.kingcast25.sfactory.screen.CoalGeneratorMenu;
+import com.kingcast25.sfactory.screen.ConstructorMenu;
+import com.kingcast25.sfactory.screen.FluidExtractorMenu;
+import com.kingcast25.sfactory.screen.MinerMenu;
+import com.kingcast25.sfactory.screen.SmelterMenu;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.inventory.MenuType;
+import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public class ModMenuTypes {
+
+    public static final DeferredRegister<MenuType<?>> MENU_TYPES =
+            DeferredRegister.create(Registries.MENU, SFactory.MODID);
+
+    public static final DeferredHolder<MenuType<?>, MenuType<AssemblerMenu>> ASSEMBLER_MENU =
+            MENU_TYPES.register("assembler", () ->
+                    IMenuTypeExtension.create(AssemblerMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<MinerMenu>> MINER_MENU =
+            MENU_TYPES.register("miner", () ->
+                    IMenuTypeExtension.create(MinerMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<SmelterMenu>> SMELTER_MENU =
+            MENU_TYPES.register("smelter", () ->
+                    IMenuTypeExtension.create(SmelterMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<ConstructorMenu>> CONSTRUCTOR_MENU =
+            MENU_TYPES.register("constructor", () ->
+                    IMenuTypeExtension.create(ConstructorMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<BiomassBurnerMenu>> BIOMASS_BURNER_MENU =
+            MENU_TYPES.register("biomass_burner", () ->
+                    IMenuTypeExtension.create(BiomassBurnerMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<CoalGeneratorMenu>> COAL_GENERATOR_MENU =
+            MENU_TYPES.register("coal_generator", () ->
+                    IMenuTypeExtension.create(CoalGeneratorMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<FluidExtractorMenu>> FLUID_EXTRACTOR_MENU =
+            MENU_TYPES.register("fluid_extractor", () ->
+                    IMenuTypeExtension.create(FluidExtractorMenu::new));
+}

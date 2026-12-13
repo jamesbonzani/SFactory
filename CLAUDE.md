@@ -82,14 +82,14 @@ In-game tests live in `gametest/ModGameTests.java`. Run them with `./gradlew run
 
 NeoForge Minecraft mod for MC 26.3 that ports Satisfactory factory mechanics into Minecraft. Uses NeoForge 26.3.0.119, Java 25, Gradle 9.2.1.
 
-**Mod ID:** `satisfactorycraft` | **Group:** `com.kingcast25.satisfactorycraft`
+**Mod ID:** `sfactory` | **Group:** `com.kingcast25.sfactory`
 
 ## Source Layout
 
 ```
-src/main/java/.../satisfactorycraft/
-  SatisfactoryCraft.java          # Main mod class: registers all DeferredRegisters, payloads, capabilities
-  SatisfactoryCraftClient.java    # Client-only: screens, BER, key mappings, client tick handler
+src/main/java/.../sfactory/
+  SFactory.java          # Main mod class: registers all DeferredRegisters, payloads, capabilities
+  SFactoryClient.java    # Client-only: screens, BER, key mappings, client tick handler
   init/                           # All DeferredRegister holders (ModBlocks, ModItems, ModBlockEntities, etc.)
   block/                          # Block classes + multiblock/ subpackage for abstract bases
   block/entity/                   # BlockEntity classes + multiblock/ subpackage for abstract base
@@ -103,14 +103,14 @@ src/main/java/.../satisfactorycraft/
   client/renderer/                # ConveyorBER, WireRenderer, ClientEvents
 
 src/main/resources/
-  assets/satisfactorycraft/
+  assets/sfactory/
     blockstates/                  # Block state JSON files
     models/block/                 # Block model JSONs
     models/item/                  # Item model JSONs (geometry/textures)
     items/                        # NEW 1.21.4+ item model definitions (required for inventory display)
     textures/block|item/          # PNG textures (16×16 RGBA)
     lang/en_us.json
-  data/satisfactorycraft/
+  data/sfactory/
     recipe/                       # Custom recipe JSON files
     loot_table/blocks/            # Block loot tables
 ```
@@ -118,7 +118,7 @@ src/main/resources/
 ## Architecture
 
 ### Registration Pattern
-All game objects use `DeferredRegister` in `init/`. Registers are passed to the mod event bus in `SatisfactoryCraft`'s constructor. The client-only class `SatisfactoryCraftClient` uses `@Mod(dist = Dist.CLIENT)` and registers client-side event listeners.
+All game objects use `DeferredRegister` in `init/`. Registers are passed to the mod event bus in `SFactory`'s constructor. The client-only class `SFactoryClient` uses `@Mod(dist = Dist.CLIENT)` and registers client-side event listeners.
 
 ### Multiblock Machine System
 The most complex system in the mod. Two-layer hierarchy:
@@ -141,19 +141,19 @@ The most complex system in the mod. Two-layer hierarchy:
 2. Create `XxxBlockEntity extends AbstractMultiblockControllerBE` — pass recipe type, input count and power draw to `super`; implement `createMenu()`. Its recipe implements `MachineRecipe`
 3. Define the template in `MultiblockTemplates`
 4. Create `XxxMenu extends AbstractMachineMenu`; its screen is the shared `MachineScreen`
-5. Register in `ModBlocks`, `ModItems`, `ModBlockEntities`, `ModMenuTypes`; add to creative tab in `SatisfactoryCraft`; register screen in `SatisfactoryCraftClient`
+5. Register in `ModBlocks`, `ModItems`, `ModBlockEntities`, `ModMenuTypes`; add to creative tab in `SFactory`; register screen in `SFactoryClient`
 6. Add its model to `generate_machine_models.py` (writes the blockstate, models and textures), then loot table, item model, `items/` definition, lang entries
 
 ### Custom Recipe System
 Recipes use `MapCodec` + `StreamCodec` (no `CompoundTag`). Types: `smelter`, `constructor`, `assembler`, `miner`. JSON format:
 ```json
-{ "type": "satisfactorycraft:smelter", "ingredient": "minecraft:raw_iron", "result": {"id": "...", "count": 1}, "duration": 40 }
+{ "type": "sfactory:smelter", "ingredient": "minecraft:raw_iron", "result": {"id": "...", "count": 1}, "duration": 40 }
 ```
 An ingredient that takes more than one is written `{"ingredient": "minecraft:iron_ingot", "count": 3}`. Amounts and speeds follow Satisfactory, scaled by stack size: a full stack there (500 screws, 200 plates, 100 ingots) equals 64 here. Crafting a part by hand (`craft_*.json`) must never be cheaper than by machine; a game test checks this.
 
 `miner` recipes say what a Miner gets from the block below it, so datapacks can add their own. `block` is a block, a list or a `#tag`; any block works, and `ResourceNodeBlock`s also apply their purity:
 ```json
-{ "type": "satisfactorycraft:miner", "block": "satisfactorycraft:iron_resource_node", "result": {"id": "minecraft:raw_iron", "count": 1}, "duration": 20 }
+{ "type": "sfactory:miner", "block": "sfactory:iron_resource_node", "result": {"id": "minecraft:raw_iron", "count": 1}, "duration": 20 }
 ```
 Node rarity is set per resource: `rarity_filter` `chance` (1 in N chunks) in `worldgen/placed_feature/*_resource_node.json`, also replaceable by datapacks.
 
@@ -174,7 +174,7 @@ NeoForge `IEnergyStorage` capability. Machines expose `energyCap` directly. `Pow
 - `MachineScreen`: Smelter, Constructor and Assembler, including the recipe grid. `RecipeInfo` carries the recipes to the client
 
 ### Networking
-All packets are client→server only (`playToServer`). Payload classes in `network/` use `CustomPacketPayload` with a `TYPE` constant and `CODEC`. Registered in `SatisfactoryCraft.onRegisterPayloads`.
+All packets are client→server only (`playToServer`). Payload classes in `network/` use `CustomPacketPayload` with a `TYPE` constant and `CODEC`. Registered in `SFactory.onRegisterPayloads`.
 
 ## MC API Notes
 
@@ -190,7 +190,7 @@ Changed in 26.x:
 
 Since 1.21.x:
 
-- **Item models**: Items need BOTH `models/item/<name>.json` (geometry) AND `items/<name>.json` (new 1.21.4+ definition). Format: `{"model": {"type": "minecraft:model", "model": "satisfactorycraft:item/<name>"}}`
+- **Item models**: Items need BOTH `models/item/<name>.json` (geometry) AND `items/<name>.json` (new 1.21.4+ definition). Format: `{"model": {"type": "minecraft:model", "model": "sfactory:item/<name>"}}`
 - **BlockEntity NBT**: `saveAdditional(ValueOutput)` / `loadAdditional(ValueInput)` — use `output.putInt(k,v)`, `input.getIntOr(k,default)`
 - **No `DirectionProperty`** → use `EnumProperty<Direction>`
 - **No `BlockEntityType.Builder`** → use `new BlockEntityType<>(factory, Set.of(blocks...))`
@@ -205,7 +205,7 @@ Since 1.21.x:
 node generate_textures.js
 ```
 
-Regenerates most textures (16×16 RGBA PNG) to `src/main/resources/assets/satisfactorycraft/textures/`. Re-run if colors/patterns need updating.
+Regenerates most textures (16×16 RGBA PNG) to `src/main/resources/assets/sfactory/textures/`. Re-run if colors/patterns need updating.
 
 ```bash
 python generate_machine_models.py   # needs Pillow

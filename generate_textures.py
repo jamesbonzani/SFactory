@@ -1,5 +1,5 @@
 """
-Generates all Satisfactorycraft block and item textures as 16x16 PNGs.
+Generates all SFactory block and item textures as 16x16 PNGs.
 Uses only Python stdlib — no Pillow required.
 Run from the project root: python generate_textures.py
 """
@@ -7,7 +7,7 @@ Run from the project root: python generate_textures.py
 import struct, zlib, os, math, random
 
 BASE = os.path.join(os.path.dirname(__file__),
-    "src/main/resources/assets/satisfactorycraft/textures")
+    "src/main/resources/assets/sfactory/textures")
 
 # ---------------------------------------------------------------------------
 # PNG writer (pure stdlib)

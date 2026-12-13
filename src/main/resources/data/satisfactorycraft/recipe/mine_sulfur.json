@@ -1,9 +1,0 @@
-{
-  "type": "satisfactorycraft:miner",
-  "block": "satisfactorycraft:sulfur_resource_node",
-  "result": {
-    "id": "satisfactorycraft:sulfur_crystal",
-    "count": 1
-  },
-  "duration": 20
-}

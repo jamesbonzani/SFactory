@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FNF",
+    "FNF"
+  ],
+  "key": {
+    "F": "sfactory:machine_frame",
+    "N": "sfactory:reinforced_iron_plate"
+  },
+  "result": {
+    "id": "sfactory:machine_frame_reinforced",
+    "count": 4
+  }
+}

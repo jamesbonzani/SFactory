@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "sfactory:item/coal_resource_node"
+  }
+}

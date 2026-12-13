@@ -1,5 +1,5 @@
 /**
- * Generates all Satisfactorycraft block and item textures as 16x16 PNGs.
+ * Generates all SFactory block and item textures as 16x16 PNGs.
  * Pure Node.js stdlib — no npm packages required.
  * Run: node generate_textures.js
  */
@@ -9,7 +9,7 @@ const path = require('path');
 const zlib = require('zlib');
 
 const BASE = path.join(__dirname,
-    'src/main/resources/assets/satisfactorycraft/textures');
+    'src/main/resources/assets/sfactory/textures');
 
 // ---------------------------------------------------------------------------
 // CRC32

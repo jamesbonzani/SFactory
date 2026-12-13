@@ -1,0 +1,9 @@
+{
+  "type": "sfactory:smelter",
+  "ingredient": "minecraft:raw_copper",
+  "result": {
+    "id": "minecraft:copper_ingot",
+    "count": 1
+  },
+  "duration": 40
+}

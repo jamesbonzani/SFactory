@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "lit=false": { "model": "sfactory:block/coal_generator" },
+    "lit=true":  { "model": "sfactory:block/coal_generator_lit" }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PPP",
+    "R R"
+  ],
+  "key": {
+    "P": "sfactory:iron_plate",
+    "R": "sfactory:iron_rod"
+  },
+  "result": {
+    "id": "sfactory:conveyor_mk1",
+    "count": 16
+  }
+}

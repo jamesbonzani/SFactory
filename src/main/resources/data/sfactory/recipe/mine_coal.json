@@ -1,0 +1,9 @@
+{
+  "type": "sfactory:miner",
+  "block": "sfactory:coal_resource_node",
+  "result": {
+    "id": "minecraft:coal",
+    "count": 1
+  },
+  "duration": 20
+}

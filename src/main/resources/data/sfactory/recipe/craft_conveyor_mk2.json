@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BBB",
+    "BNB",
+    "BBB"
+  ],
+  "key": {
+    "B": "sfactory:conveyor_mk1",
+    "N": "sfactory:reinforced_iron_plate"
+  },
+  "result": {
+    "id": "sfactory:conveyor_mk2",
+    "count": 8
+  }
+}

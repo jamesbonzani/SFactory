@@ -1,0 +1,9 @@
+{
+  "type": "sfactory:miner",
+  "block": "sfactory:sam_resource_node",
+  "result": {
+    "id": "sfactory:sam_fragment",
+    "count": 1
+  },
+  "duration": 20
+}

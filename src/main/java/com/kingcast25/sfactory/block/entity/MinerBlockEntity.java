@@ -1,0 +1,197 @@
+package com.kingcast25.sfactory.block.entity;
+
+import com.kingcast25.sfactory.block.MinerBlock;
+import com.kingcast25.sfactory.block.ResourceNodeBlock;
+import com.kingcast25.sfactory.init.ModBlockEntities;
+import com.kingcast25.sfactory.init.ModRecipeTypes;
+import com.kingcast25.sfactory.recipe.MinerRecipe;
+import com.kingcast25.sfactory.screen.MinerMenu;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Container;
+import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.WorldlyContainer;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
+
+public class MinerBlockEntity extends BlockEntity implements MenuProvider, WorldlyContainer {
+
+    public static final int OUTPUT_SLOTS = 8;
+
+    // SimpleContainer notifies the BE when its contents change.
+    public final SimpleContainer inventory = new SimpleContainer(OUTPUT_SLOTS) {
+        @Override
+        public void setChanged() {
+            super.setChanged();
+            MinerBlockEntity.this.setChanged();
+        }
+    };
+
+    private int progress    = 0;
+    private int maxProgress = 100;
+
+    private final RecipeManager.CachedCheck<MinerRecipe.Input, MinerRecipe> recipes = RecipeManager.createCheck(ModRecipeTypes.MINER.get());
+
+    private static final int MAX_ENERGY    = 2000;
+    private static final int MAX_RECEIVE   = 1000;
+    private static final int POWER_PER_TICK = 5;
+
+    public final SimpleEnergyHandler energyCap = new SimpleEnergyHandler(MAX_ENERGY, MAX_RECEIVE, 0) {
+        @Override protected void onEnergyChanged(int previousAmount) { setChanged(); }
+    };
+
+    public final ContainerData containerData = new ContainerData() {
+        @Override public int get(int i)         { return switch (i) { case 0 -> progress; case 1 -> maxProgress; case 2 -> energyCap.getAmountAsInt(); case 3 -> energyCap.getCapacityAsInt(); default -> 0; }; }
+        @Override public void set(int i, int v) { switch (i) { case 0 -> progress = v; case 1 -> maxProgress = v; case 2 -> energyCap.set(v); default -> {} } }
+        @Override public int getCount()         { return 4; }
+    };
+
+    public MinerBlockEntity(BlockPos pos, BlockState state) {
+        super(ModBlockEntities.MINER.get(), pos, state);
+    }
+
+    // -------------------------------------------------------------------------
+    // Server tick
+    // -------------------------------------------------------------------------
+
+    public static void serverTick(Level level, BlockPos pos, BlockState state, MinerBlockEntity be) {
+        BlockState nodeState = level.getBlockState(pos.below());
+        MinerRecipe recipe = be.recipes.getRecipeFor(new MinerRecipe.Input(nodeState), (ServerLevel) level).map(RecipeHolder::value).orElse(null);
+        if (recipe == null) { be.progress = 0; return; }
+
+        // Pull FE from adjacent sources
+        Transfer.pullEnergy(level, pos, be.energyCap, MAX_RECEIVE);
+
+        if (be.energyCap.getAmountAsInt() < POWER_PER_TICK) {
+            pushOutput(level, pos, state, be);
+            return;
+        }
+        be.energyCap.set(be.energyCap.getAmountAsInt() - POWER_PER_TICK);
+
+        float multiplier = nodeState.getBlock() instanceof ResourceNodeBlock node ? node.getExtractionMultiplier(nodeState) : 1;
+        be.maxProgress = Math.max(1, Math.round(recipe.duration() / multiplier));
+
+        ItemStack toOutput = recipe.result().create();
+        if (canInsert(be.inventory, toOutput)) {
+            be.progress++;
+            if (be.progress >= be.maxProgress) {
+                be.progress = 0;
+                be.inventory.addItem(toOutput); // SimpleContainer handles slot selection
+                be.setChanged();
+            }
+        }
+
+        pushOutput(level, pos, state, be);
+    }
+
+    // -------------------------------------------------------------------------
+    // Helpers
+    // -------------------------------------------------------------------------
+
+    private static boolean canInsert(SimpleContainer container, ItemStack stack) {
+        int room = 0;
+        for (int i = 0; i < container.getContainerSize(); i++) {
+            ItemStack s = container.getItem(i);
+            if (s.isEmpty()) room += stack.getMaxStackSize();
+            else if (ItemStack.isSameItemSameComponents(s, stack)) room += s.getMaxStackSize() - s.getCount();
+        }
+        return room >= stack.getCount();
+    }
+
+    private static void pushOutput(Level level, BlockPos pos, BlockState state, MinerBlockEntity be) {
+        Direction facing = state.getValue(MinerBlock.FACING);
+        for (int i = 0; i < OUTPUT_SLOTS; i++) {
+            ItemStack stack = be.inventory.getItem(i);
+            if (stack.isEmpty()) continue;
+            if (Transfer.pushItem(level, pos.relative(facing), facing, stack)) be.inventory.removeItem(i, 1);
+            return; // only attempt to push the first non-empty slot per tick
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // NBT
+    // -------------------------------------------------------------------------
+
+    @Override
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        ContainerHelper.saveAllItems(output, inventory.getItems());
+        output.putInt("progress", progress);
+        energyCap.serialize(output);
+    }
+
+    @Override
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        ContainerHelper.loadAllItems(input, inventory.getItems());
+        progress = input.getIntOr("progress", 0);
+        energyCap.deserialize(input);
+    }
+
+    // -------------------------------------------------------------------------
+    // WorldlyContainer — restricts hopper access to the output face only
+    // -------------------------------------------------------------------------
+
+    @Override
+    public int[] getSlotsForFace(Direction side) {
+        if (side == getBlockState().getValue(MinerBlock.FACING)) {
+            int[] slots = new int[OUTPUT_SLOTS];
+            for (int i = 0; i < OUTPUT_SLOTS; i++) slots[i] = i;
+            return slots;
+        }
+        return new int[0];
+    }
+
+    @Override
+    public boolean canPlaceItemThroughFace(int slot, ItemStack stack, Direction dir) {
+        return false; // output only
+    }
+
+    @Override
+    public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction dir) {
+        return dir == getBlockState().getValue(MinerBlock.FACING);
+    }
+
+    // -------------------------------------------------------------------------
+    // Container delegation
+    // -------------------------------------------------------------------------
+
+    @Override public int getContainerSize()                      { return inventory.getContainerSize(); }
+    @Override public boolean isEmpty()                           { return inventory.isEmpty(); }
+    @Override public ItemStack getItem(int slot)                 { return inventory.getItem(slot); }
+    @Override public ItemStack removeItem(int slot, int count)   { return inventory.removeItem(slot, count); }
+    @Override public ItemStack removeItemNoUpdate(int slot)      { return inventory.removeItemNoUpdate(slot); }
+    @Override public void setItem(int slot, ItemStack stack)     { inventory.setItem(slot, stack); }
+    @Override public boolean canPlaceItem(int slot, ItemStack s) { return false; } // output only
+    @Override public void clearContent()                         { inventory.clearContent(); }
+    @Override public boolean stillValid(Player player)           { return Container.stillValidBlockEntity(this, player); }
+
+    // -------------------------------------------------------------------------
+    // MenuProvider
+    // -------------------------------------------------------------------------
+
+    @Override
+    public Component getDisplayName() {
+        return Component.translatable("menu.sfactory.miner");
+    }
+
+    @Override
+    public AbstractContainerMenu createMenu(int id, Inventory playerInv, Player player) {
+        return new MinerMenu(id, playerInv, this.worldPosition, this.inventory, this.containerData);
+    }
+}

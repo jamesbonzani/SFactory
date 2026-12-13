@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " C ",
+    "PfP",
+    " C "
+  ],
+  "key": {
+    "C": "sfactory:cable",
+    "P": "sfactory:iron_plate",
+    "f": "minecraft:furnace"
+  },
+  "result": {
+    "id": "sfactory:smelter",
+    "count": 1
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "AHA",
+    "H H",
+    "AHA"
+  ],
+  "key": {
+    "A": "sfactory:aluminum_casing",
+    "H": "sfactory:machine_frame_steel"
+  },
+  "result": {
+    "id": "sfactory:machine_frame_aluminum",
+    "count": 4
+  }
+}

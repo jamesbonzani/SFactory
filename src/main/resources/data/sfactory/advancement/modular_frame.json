@@ -1,0 +1,28 @@
+{
+  "parent": "sfactory:assembler",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sfactory:modular_frame"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "sfactory:modular_frame"
+    },
+    "title": "Sunny Side Up",
+    "description": "Assemble a Modular Frame. This opens up coal power and Solar Panels"
+  },
+  "rewards": {
+    "recipes": [
+      "sfactory:craft_coal_generator",
+      "sfactory:craft_solar_panel"
+    ]
+  }
+}

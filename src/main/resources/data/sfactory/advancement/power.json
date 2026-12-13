@@ -1,0 +1,21 @@
+{
+  "parent": "sfactory:miner",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "sfactory:biomass_burner"
+        }
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "sfactory:biomass_burner"
+    },
+    "title": "Burn Notice",
+    "description": "Place a Biomass Burner, feed it furnace fuel, and connect it with Power Poles and Power Wire"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "type": "sfactory:miner",
+  "block": "sfactory:caterium_resource_node",
+  "result": {
+    "id": "sfactory:raw_caterium",
+    "count": 1
+  },
+  "duration": 20
+}

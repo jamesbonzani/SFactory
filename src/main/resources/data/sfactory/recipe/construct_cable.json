@@ -1,0 +1,9 @@
+{
+  "type": "sfactory:constructor",
+  "ingredient": "sfactory:wire",
+  "result": {
+    "id": "sfactory:cable",
+    "count": 1
+  },
+  "duration": 100
+}

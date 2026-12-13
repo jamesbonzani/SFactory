@@ -1,0 +1,7 @@
+{
+  "type": "sfactory:assembler",
+  "ingredient1": "sfactory:rotor",
+  "ingredient2": "sfactory:stator",
+  "result": { "id": "sfactory:motor", "count": 1 },
+  "duration": 400
+}

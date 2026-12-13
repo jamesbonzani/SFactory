@@ -1,1 +1,0 @@
-{ "parent": "minecraft:block/cube_all", "textures": { "all": "satisfactorycraft:block/sulfur_resource_node" } }

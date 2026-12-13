@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PBP",
+    "BCB"
+  ],
+  "key": {
+    "B": "sfactory:conveyor_mk1",
+    "C": "sfactory:cable",
+    "P": "sfactory:iron_plate"
+  },
+  "result": {
+    "id": "sfactory:splitter",
+    "count": 1
+  }
+}

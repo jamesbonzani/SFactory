@@ -1,7 +1,0 @@
-{
-  "type": "satisfactorycraft:assembler",
-  "ingredient1": "satisfactorycraft:copper_sheet",
-  "ingredient2": "satisfactorycraft:quickwire",
-  "result": { "id": "satisfactorycraft:ai_limiter", "count": 1 },
-  "duration": 400
-}

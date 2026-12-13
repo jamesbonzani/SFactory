@@ -1,0 +1,29 @@
+{
+  "parent": "sfactory:assembler",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sfactory:rotor"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "sfactory:rotor"
+    },
+    "title": "In a Spin",
+    "description": "Assemble a Rotor from Iron Rods and Screws. This opens up pipes and pumps"
+  },
+  "rewards": {
+    "recipes": [
+      "sfactory:craft_pipe",
+      "sfactory:craft_pump",
+      "sfactory:craft_fluid_extractor"
+    ]
+  }
+}

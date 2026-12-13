@@ -1,0 +1,29 @@
+{
+  "parent": "sfactory:constructor",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sfactory:reinforced_iron_plate"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "sfactory:reinforced_iron_plate"
+    },
+    "title": "Twice the Plate",
+    "description": "Get a Reinforced Iron Plate, the first part of stronger machines"
+  },
+  "rewards": {
+    "recipes": [
+      "sfactory:craft_assembler",
+      "sfactory:craft_machine_frame_reinforced",
+      "sfactory:craft_conveyor_mk2"
+    ]
+  }
+}

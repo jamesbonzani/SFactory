@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "MCM",
+    "OfO",
+    "NNN"
+  ],
+  "key": {
+    "C": "sfactory:cable",
+    "M": "sfactory:modular_frame",
+    "N": "sfactory:reinforced_iron_plate",
+    "O": "sfactory:rotor",
+    "f": "minecraft:furnace"
+  },
+  "result": {
+    "id": "sfactory:coal_generator",
+    "count": 1
+  }
+}

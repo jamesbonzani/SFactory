@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "sfactory:item/iron_resource_node"
+  }
+}

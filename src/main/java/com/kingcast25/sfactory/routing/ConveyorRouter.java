@@ -1,0 +1,179 @@
+package com.kingcast25.sfactory.routing;
+
+import com.kingcast25.sfactory.block.ConveyorBlock;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.PriorityQueue;
+import java.util.Set;
+
+/**
+ * A* pathfinder for conveyor belts. It prefers short routes with few turns and slopes that stay on the ground,
+ * and only makes moves that {@link ConveyorBlock#determineShape} turns into belts that really connect.
+ */
+public class ConveyorRouter {
+
+    public static final int MAX_PATH = 64;
+    /** How many steps to look at before giving up. */
+    private static final int MAX_NODES = 20_000;
+
+    private static final int SLOPE_COST = 1, SLOPE_CHANGE_COST = 2;
+    /** Costs are counted in quarters of a belt, so that avoiding a space can cost less than a whole one. */
+    private static final int BELT = 4, AVOID_COST = 1;
+
+    /** A place where a route may begin or end. {@code corner}: this belt already turns, so it can't also be a ramp. */
+    public record Stop(BlockPos pos, Direction facing, boolean corner) {
+        public Stop(BlockPos pos, Direction facing) { this(pos, facing, false); }
+    }
+
+    /** How a belt continues from the one before it. */
+    private enum Step { FLAT, TURN, UP, DOWN }
+
+    private record Node(BlockPos pos, Direction facing, Step step) {
+        boolean slope() { return step == Step.UP || step == Step.DOWN; }
+    }
+
+    private record Entry(int total, int travelled, Node node) implements Comparable<Entry> {
+        @Override
+        public int compareTo(Entry o) {
+            return total != o.total ? Integer.compare(total, o.total) : Integer.compare(o.travelled, travelled);
+        }
+    }
+
+    /** The best route from any of {@code starts} to any of {@code goals}, or null if there is none. */
+    public static @Nullable ConveyorRoute route(Level level, List<Stop> starts, List<Stop> goals, RouteMode mode) {
+        if (mode != RouteMode.OTHER_CORNER) return route(level, starts, goals, mode, Set.of());
+        ConveyorRoute usual = route(level, starts, goals, RouteMode.DEFAULT, Set.of());
+        return usual == null ? null : route(level, starts, goals, mode, Set.copyOf(usual.positions()));
+    }
+
+    private static @Nullable ConveyorRoute route(Level level, List<Stop> starts, List<Stop> goals, RouteMode mode, Set<BlockPos> avoid) {
+        List<Stop> openGoals = goals.stream().filter(g -> isFree(level, g.pos())).toList();
+        if (openGoals.isEmpty()) return null;
+
+        Map<Node, Node> cameFrom = new HashMap<>();
+        Map<Node, Integer> cost = new HashMap<>();
+        PriorityQueue<Entry> open = new PriorityQueue<>();
+        for (Stop start : starts) {
+            if (!isFree(level, start.pos()) || openGoals.stream().allMatch(g -> distance(start.pos(), g.pos()) >= MAX_PATH)) continue;
+            Node node = new Node(start.pos(), start.facing(), start.corner() ? Step.TURN : Step.FLAT);
+            cost.put(node, 0);
+            open.add(new Entry(estimate(node, openGoals, mode), 0, node));
+        }
+
+        Set<Node> closed = new HashSet<>();
+        while (!open.isEmpty() && closed.size() < MAX_NODES) {
+            Node current = open.poll().node();
+            if (!closed.add(current)) continue;
+            for (Stop goal : openGoals) {
+                if (goal.pos().equals(current.pos()) && goal.facing() == current.facing()) return trace(cameFrom, current);
+            }
+            Set<BlockPos> used = new HashSet<>(trace(cameFrom, current).positions());
+            if (used.size() >= MAX_PATH) continue;
+
+            for (Node next : steps(level, current, used)) {
+                int travelled = cost.get(current) + cost(level, current, next, mode) + (avoid.contains(next.pos()) ? AVOID_COST : 0);
+                if (closed.contains(next) || travelled >= cost.getOrDefault(next, Integer.MAX_VALUE)) continue;
+                cost.put(next, travelled);
+                cameFrom.put(next, current);
+                open.add(new Entry(travelled + estimate(next, openGoals, mode), travelled, next));
+            }
+        }
+        return null;
+    }
+
+    private static List<Node> steps(Level level, Node node, Set<BlockPos> used) {
+        List<Node> steps = new ArrayList<>();
+        Direction facing = node.facing();
+        BlockPos front = node.pos().relative(facing), up = front.above(), down = front.below();
+
+        boolean frontFree = isFree(level, front) && !used.contains(front);
+        if (frontFree && !joinsOtherBelt(level, front, node.pos())) {
+            steps.add(new Node(front, facing, Step.FLAT));
+            steps.add(new Node(front, facing.getClockWise(), Step.TURN));
+            steps.add(new Node(front, facing.getCounterClockWise(), Step.TURN));
+        }
+        // Up turns this belt into a ramp, which a corner or the bottom of a slope can't be. The ramp needs headroom.
+        if ((node.step() == Step.FLAT || node.step() == Step.UP)
+                && isFree(level, node.pos().above()) && !used.contains(node.pos().above())
+                && !used.contains(front) && !(level.getBlockState(front).getBlock() instanceof ConveyorBlock)
+                && isFree(level, up) && !used.contains(up) && !joinsOtherBelt(level, up, node.pos())) {
+            steps.add(new Node(up, facing, Step.UP));
+        }
+        // Down makes the next belt the ramp; items enter it at this belt's height, so that space must be free too.
+        if (frontFree && isFree(level, down) && !used.contains(down) && !joinsOtherBelt(level, down, node.pos())) {
+            steps.add(new Node(down, facing, Step.DOWN));
+        }
+        return steps;
+    }
+
+    private static int cost(Level level, Node from, Node to, RouteMode mode) {
+        int cost = 1;
+        if (to.step() == Step.TURN) cost += mode.turnCost;
+        if (to.slope()) cost += SLOPE_COST;
+        if (from.slope() != to.slope()) cost += SLOPE_CHANGE_COST;
+        if (isFree(level, to.pos().below())) cost += mode.floatingCost;
+        return cost * BELT;
+    }
+
+    private static boolean isFree(Level level, BlockPos pos) {
+        return level.getBlockState(pos).canBeReplaced();
+    }
+
+    /** Whether a belt outside this route runs into {@code pos}; a belt placed there would bend towards it. */
+    private static boolean joinsOtherBelt(Level level, BlockPos pos, BlockPos from) {
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            BlockPos neighbor = pos.relative(side);
+            BlockState state = level.getBlockState(neighbor);
+            if (!neighbor.equals(from) && state.getBlock() instanceof ConveyorBlock
+                    && state.getValue(ConveyorBlock.FACING) == side.getOpposite()) return true;
+        }
+        return false;
+    }
+
+    /** The fewest belts needed. Every belt moves one block sideways and at most one up or down. */
+    private static int distance(BlockPos from, BlockPos to) {
+        return Math.max(Math.abs(to.getY() - from.getY()),
+                Math.abs(to.getX() - from.getX()) + Math.abs(to.getZ() - from.getZ()));
+    }
+
+    /** The least it can cost to reach the nearest goal. */
+    private static int estimate(Node node, List<Stop> goals, RouteMode mode) {
+        int best = Integer.MAX_VALUE;
+        for (Stop goal : goals) {
+            BlockPos way = goal.pos().subtract(node.pos());
+            best = Math.min(best, distance(node.pos(), goal.pos()) + Math.abs(way.getY()) * SLOPE_COST
+                    + minTurns(node.facing(), goal.facing(), way) * mode.turnCost);
+        }
+        return best * BELT;
+    }
+
+    private static int minTurns(Direction from, Direction to, BlockPos way) {
+        int ahead = way.getX() * from.getStepX() + way.getZ() * from.getStepZ();
+        int along = way.getX() * to.getStepX() + way.getZ() * to.getStepZ();
+        if (from == to) return ahead >= 0 && ahead == Math.abs(way.getX()) + Math.abs(way.getZ()) ? 0 : 2;
+        if (from == to.getOpposite()) return 2;
+        return ahead > 0 && along >= 0 ? 1 : 3;
+    }
+
+    private static ConveyorRoute trace(Map<Node, Node> cameFrom, Node end) {
+        List<BlockPos> positions = new ArrayList<>();
+        List<Direction> facings = new ArrayList<>();
+        for (Node node = end; node != null; node = cameFrom.get(node)) {
+            positions.add(node.pos());
+            facings.add(node.facing());
+        }
+        Collections.reverse(positions);
+        Collections.reverse(facings);
+        return new ConveyorRoute(positions, facings);
+    }
+}

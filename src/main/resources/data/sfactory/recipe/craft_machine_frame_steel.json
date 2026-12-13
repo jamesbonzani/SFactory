@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LGL",
+    "G G",
+    "LGL"
+  ],
+  "key": {
+    "G": "sfactory:machine_frame_reinforced",
+    "L": "sfactory:steel_beam"
+  },
+  "result": {
+    "id": "sfactory:machine_frame_steel",
+    "count": 4
+  }
+}

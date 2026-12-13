@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "cPc",
+    "cPc"
+  ],
+  "key": {
+    "P": "sfactory:iron_plate",
+    "c": "minecraft:copper_ingot"
+  },
+  "result": {
+    "id": "sfactory:pipe",
+    "count": 8
+  }
+}

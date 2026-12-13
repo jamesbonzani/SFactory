@@ -1,7 +1,0 @@
-{
-  "variants": {
-    "part=bottom": { "model": "satisfactorycraft:block/power_pole_bottom" },
-    "part=middle": { "model": "satisfactorycraft:block/power_pole_middle" },
-    "part=top":    { "model": "satisfactorycraft:block/power_pole_top"    }
-  }
-}

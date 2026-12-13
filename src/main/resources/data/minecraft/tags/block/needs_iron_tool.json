@@ -1,14 +1,14 @@
 {
   "replace": false,
   "values": [
-    "satisfactorycraft:bauxite_ore",
-    "satisfactorycraft:deepslate_bauxite_ore",
-    "satisfactorycraft:sulfur_ore",
-    "satisfactorycraft:deepslate_sulfur_ore",
-    "satisfactorycraft:caterium_resource_node",
-    "satisfactorycraft:bauxite_resource_node",
-    "satisfactorycraft:raw_quartz_resource_node",
-    "satisfactorycraft:sulfur_resource_node",
-    "satisfactorycraft:miner_mk1"
+    "sfactory:bauxite_ore",
+    "sfactory:deepslate_bauxite_ore",
+    "sfactory:sulfur_ore",
+    "sfactory:deepslate_sulfur_ore",
+    "sfactory:caterium_resource_node",
+    "sfactory:bauxite_resource_node",
+    "sfactory:raw_quartz_resource_node",
+    "sfactory:sulfur_resource_node",
+    "sfactory:miner_mk1"
   ]
 }

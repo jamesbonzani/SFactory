@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " C ",
+    "RpR",
+    "P P"
+  ],
+  "key": {
+    "C": "sfactory:cable",
+    "P": "sfactory:iron_plate",
+    "R": "sfactory:iron_rod",
+    "p": "minecraft:iron_pickaxe"
+  },
+  "result": {
+    "id": "sfactory:miner_mk1",
+    "count": 1
+  }
+}

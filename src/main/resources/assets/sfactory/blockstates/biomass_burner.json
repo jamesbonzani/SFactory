@@ -1,0 +1,5 @@
+{
+  "variants": {
+    "": { "model": "sfactory:block/biomass_burner" }
+  }
+}

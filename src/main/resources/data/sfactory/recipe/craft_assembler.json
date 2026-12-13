@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "NCN",
+    "StS",
+    "NCN"
+  ],
+  "key": {
+    "C": "sfactory:cable",
+    "N": "sfactory:reinforced_iron_plate",
+    "S": "sfactory:screw",
+    "t": "minecraft:crafting_table"
+  },
+  "result": {
+    "id": "sfactory:assembler",
+    "count": 1
+  }
+}

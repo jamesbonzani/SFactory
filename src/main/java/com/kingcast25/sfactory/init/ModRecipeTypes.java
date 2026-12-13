@@ -1,0 +1,29 @@
+package com.kingcast25.sfactory.init;
+
+import com.kingcast25.sfactory.SFactory;
+import com.kingcast25.sfactory.recipe.AssemblerRecipe;
+import com.kingcast25.sfactory.recipe.ConstructorRecipe;
+import com.kingcast25.sfactory.recipe.MinerRecipe;
+import com.kingcast25.sfactory.recipe.SmelterRecipe;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public class ModRecipeTypes {
+
+    public static final DeferredRegister<RecipeType<?>> RECIPE_TYPES =
+            DeferredRegister.create(Registries.RECIPE_TYPE, SFactory.MODID);
+
+    public static final DeferredHolder<RecipeType<?>, RecipeType<SmelterRecipe>> SMELTER =
+            RECIPE_TYPES.register("smelter", RecipeType::simple);
+
+    public static final DeferredHolder<RecipeType<?>, RecipeType<MinerRecipe>> MINER =
+            RECIPE_TYPES.register("miner", RecipeType::simple);
+
+    public static final DeferredHolder<RecipeType<?>, RecipeType<ConstructorRecipe>> CONSTRUCTOR =
+            RECIPE_TYPES.register("constructor", RecipeType::simple);
+
+    public static final DeferredHolder<RecipeType<?>, RecipeType<AssemblerRecipe>> ASSEMBLER =
+            RECIPE_TYPES.register("assembler", RecipeType::simple);
+}

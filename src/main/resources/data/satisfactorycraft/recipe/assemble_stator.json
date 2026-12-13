@@ -1,7 +1,0 @@
-{
-  "type": "satisfactorycraft:assembler",
-  "ingredient1": "satisfactorycraft:steel_pipe",
-  "ingredient2": "satisfactorycraft:wire",
-  "result": { "id": "satisfactorycraft:stator", "count": 1 },
-  "duration": 400
-}

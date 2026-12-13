@@ -1,0 +1,339 @@
+package com.kingcast25.sfactory.item;
+
+import com.kingcast25.sfactory.SFactory;
+import com.kingcast25.sfactory.block.MachineTier;
+import com.kingcast25.sfactory.block.MultiblockTemplate;
+import com.kingcast25.sfactory.block.MultiblockTemplates;
+import com.kingcast25.sfactory.block.PowerPoleBlock;
+import com.kingcast25.sfactory.block.ResourceNodeBlock;
+import com.kingcast25.sfactory.block.entity.ConveyorBlockEntity;
+import com.kingcast25.sfactory.block.entity.MachineFrameBlockEntity;
+import com.kingcast25.sfactory.block.entity.multiblock.AbstractMultiblockControllerBE;
+import com.kingcast25.sfactory.block.multiblock.AbstractMultiblockControllerBlock;
+import com.kingcast25.sfactory.init.ModBlocks;
+import com.kingcast25.sfactory.init.ModItems;
+import com.kingcast25.sfactory.recipe.MachineRecipe;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Prediction;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
+import java.util.function.Consumer;
+
+/**
+ * Build Gun — right-click on a surface to instantly assemble the selected multiblock machine.
+ * Its menu (default: N) picks the machine and tier; B steps through the tiers.
+ * Middle-clicking a machine copies it, including its recipe. Holding X takes a building down for a full refund.
+ */
+public class BuildGunItem extends Item {
+
+    private static final String TAG_TEMPLATE = "template_idx";
+    private static final String TAG_TIER = "tier_idx";
+    private static final String TAG_SINGLE_BELTS = "single_belts";
+    private static final String TAG_RECIPE = "recipe";
+    private static final String TAG_RECIPE_RESULT = "recipe_result";
+
+    public BuildGunItem(Properties props) {
+        super(props.stacksTo(1));
+    }
+
+    // -------------------------------------------------------------------------
+    // What the gun is set to build (stored on the item)
+    // -------------------------------------------------------------------------
+
+    private static CompoundTag data(ItemStack gun) {
+        return gun.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+    }
+
+    public static int getTemplateIndex(ItemStack gun) { return data(gun).getIntOr(TAG_TEMPLATE, 0); }
+
+    public static int getTierIndex(ItemStack gun) { return data(gun).getIntOr(TAG_TIER, 0); }
+
+    /** Whether dismantling a belt takes the whole line it is part of. */
+    public static boolean takesWholeLines(ItemStack gun) { return !data(gun).getBooleanOr(TAG_SINGLE_BELTS, false); }
+
+    public static void setWholeLines(ItemStack gun, boolean wholeLines) {
+        CustomData.update(DataComponents.CUSTOM_DATA, gun, tag -> tag.putBoolean(TAG_SINGLE_BELTS, !wholeLines));
+    }
+
+    /** What the copied recipe makes, or empty if no recipe was copied. */
+    public static ItemStack getRecipeResult(ItemStack gun) {
+        Identifier id = Identifier.tryParse(data(gun).getStringOr(TAG_RECIPE_RESULT, ""));
+        return id == null ? ItemStack.EMPTY : new ItemStack(BuiltInRegistries.ITEM.getValue(id));
+    }
+
+    /** Picks a machine and tier. A copied recipe is kept only while the machine stays the same. */
+    public static void select(ItemStack gun, int template, int tier) {
+        int machine = Math.clamp(template, 0, MultiblockTemplates.ALL.size() - 1);
+        CustomData.update(DataComponents.CUSTOM_DATA, gun, tag -> {
+            if (tag.getIntOr(TAG_TEMPLATE, 0) != machine) {
+                tag.remove(TAG_RECIPE);
+                tag.remove(TAG_RECIPE_RESULT);
+            }
+            tag.putInt(TAG_TEMPLATE, machine);
+            tag.putInt(TAG_TIER, MachineTier.fromIndex(tier).ordinal());
+        });
+    }
+
+    /** Sets the held gun to build the same machine as the one at {@code pos}, with its tier and recipe. */
+    public static void copy(Player player, BlockPos pos) {
+        ItemStack gun = heldBy(player);
+        if (gun.isEmpty()) return;
+        Level level = player.level();
+        if (level.getBlockEntity(pos) instanceof MachineFrameBlockEntity frame) pos = frame.controllerPos;
+        if (!(level.getBlockEntity(pos) instanceof AbstractMultiblockControllerBE machine) || !machine.isFormed()) return;
+
+        MultiblockTemplate template = ((AbstractMultiblockControllerBlock) machine.getBlockState().getBlock()).getTemplate();
+        select(gun, MultiblockTemplates.ALL.indexOf(template), machine.tier.ordinal());
+        MachineRecipe recipe = machine.currentRecipe();
+        Identifier recipeId = machine.getSelectedRecipe();
+        CustomData.update(DataComponents.CUSTOM_DATA, gun, tag -> {
+            tag.remove(TAG_RECIPE);
+            tag.remove(TAG_RECIPE_RESULT);
+            if (recipe != null && recipeId != null) {
+                tag.putString(TAG_RECIPE, recipeId.toString());
+                tag.putString(TAG_RECIPE_RESULT, BuiltInRegistries.ITEM.getKey(recipe.result().create().getItem()).toString());
+            }
+        });
+        player.sendOverlayMessage(Component.literal("Copied ").append(describe(gun)));
+    }
+
+    /** What dismantling {@code pos} would take down: one building, or a line of belts. Empty if there is nothing. */
+    public static List<BlockPos> dismantleTargets(Level level, BlockPos pos, ItemStack gun) {
+        if (takesWholeLines(gun) && level.getBlockEntity(pos) instanceof ConveyorBlockEntity belt) return belt.line();
+        BlockPos target = dismantleTarget(level, pos);
+        return target == null ? List.of() : List.of(target);
+    }
+
+    /**
+     * The block that stands for the building at {@code pos}: a machine's controller, the bottom of a pole,
+     * otherwise the block itself. Null if there is nothing to dismantle, such as an ore or a resource node.
+     */
+    private static @Nullable BlockPos dismantleTarget(Level level, BlockPos pos) {
+        if (level.getBlockEntity(pos) instanceof MachineFrameBlockEntity frame
+                && level.getBlockEntity(frame.controllerPos) instanceof AbstractMultiblockControllerBE) return frame.controllerPos;
+        BlockState state = level.getBlockState(pos);
+        Block block = state.getBlock();
+        if (block instanceof PowerPoleBlock) return PowerPoleBlock.bottomPosOf(pos, state.getValue(PowerPoleBlock.PART));
+        boolean building = BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals(SFactory.MODID)
+                && block.getClass() != Block.class && !(block instanceof ResourceNodeBlock); // ores are plain blocks
+        return building ? pos : null;
+    }
+
+    /** Takes down the building at {@code pos}. Its parts and contents go to the player, except in creative. */
+    public static void dismantle(Player player, BlockPos pos) {
+        if (heldBy(player).isEmpty() || !player.mayBuild() || !(player.level() instanceof ServerLevel level)) return;
+        List<BlockPos> targets = dismantleTargets(level, pos, heldBy(player)).stream().filter(p -> player.mayInteract(level, p)).toList();
+        if (targets.isEmpty()) return;
+        Component name = targets.size() > 1 ? Component.literal(targets.size() + " belts")
+                : level.getBlockState(targets.getFirst()).getBlock().getName();
+        targets.forEach(target -> takeDown(player, level, target));
+        player.sendOverlayMessage(Component.literal("Dismantled ").append(name));
+    }
+
+    private static void takeDown(Player player, ServerLevel level, BlockPos target) {
+        // Breaking a building already drops everything it should, so let it, and pick up what appeared.
+        AABB around = new AABB(target).inflate(5);
+        List<ItemEntity> before = level.getEntitiesOfClass(ItemEntity.class, around);
+        BlockPos point = WireItem.connectionPoint(level, target);
+        int wires = point == null ? 0 : WireItem.disconnect(level, point);
+        if (wires > 0) Block.popResource(level, target, new ItemStack(ModItems.POWER_WIRE.get(), wires));
+        // the pole has no loot table, it drops itself when mined
+        if (level.getBlockState(target).getBlock() instanceof PowerPoleBlock pole) Block.popResource(level, target, new ItemStack(pole));
+        level.destroyBlock(target, true, player);
+        for (ItemEntity drop : level.getEntitiesOfClass(ItemEntity.class, around, e -> !before.contains(e))) {
+            if (!player.isCreative()) player.getInventory().placeItemBackInInventory(drop.getItem().copy(), Prediction.SERVER_ONLY);
+            drop.discard();
+        }
+    }
+
+    /** The Build Gun in either hand, or empty. */
+    public static ItemStack heldBy(Player player) {
+        if (player.getMainHandItem().getItem() instanceof BuildGunItem) return player.getMainHandItem();
+        if (player.getOffhandItem().getItem() instanceof BuildGunItem) return player.getOffhandItem();
+        return ItemStack.EMPTY;
+    }
+
+    /** e.g. "Steel Constructor (Iron Plate)" */
+    public static Component describe(ItemStack gun) {
+        MutableComponent text = Component.literal(MachineTier.fromIndex(getTierIndex(gun)).displayName() + " "
+                + displayName(MultiblockTemplates.ALL.get(getTemplateIndex(gun))));
+        ItemStack result = getRecipeResult(gun);
+        return result.isEmpty() ? text : text.append(" (").append(result.getHoverName()).append(")");
+    }
+
+    public static String displayName(MultiblockTemplate t) {
+        String n = t.name();
+        return Character.toUpperCase(n.charAt(0)) + n.substring(1);
+    }
+
+    public static AbstractMultiblockControllerBlock machineBlock(MultiblockTemplate template) {
+        return (AbstractMultiblockControllerBlock) ((BlockItem) controllerItem(template)).getBlock();
+    }
+
+    // -------------------------------------------------------------------------
+    // Use — right-click on a surface to place the selected machine
+    // -------------------------------------------------------------------------
+
+    @Override
+    public InteractionResult useOn(UseOnContext ctx) {
+        Level level = ctx.getLevel();
+        if (level.isClientSide()) return InteractionResult.SUCCESS;
+
+        Player player = ctx.getPlayer();
+        if (player == null) return InteractionResult.FAIL;
+
+        ItemStack stack = ctx.getItemInHand();
+        int idx = getTemplateIndex(stack);
+        MultiblockTemplate template = MultiblockTemplates.ALL.get(idx);
+        MachineTier tier = MachineTier.fromIndex(getTierIndex(stack));
+
+        Direction facing = PlacementRotation.facing(player);
+        BlockPos controllerPos = template.controllerPosFor(ctx.getClickedPos().relative(ctx.getClickedFace()), facing);
+
+        List<MultiblockTemplate.WorldEntry> entries = template.getWorldEntries(controllerPos, facing);
+
+        AbstractMultiblockControllerBlock machineBlock = machineBlock(template);
+        if (tier.ordinal() < machineBlock.getMinTier().ordinal()) {
+            player.sendOverlayMessage(Component.literal(
+                    displayName(template) + " needs " + machineBlock.getMinTier().displayName() + " tier or better"));
+            return InteractionResult.FAIL;
+        }
+
+        // Check every required position is free
+        for (MultiblockTemplate.WorldEntry entry : entries) {
+            if (level.isOutsideBuildHeight(entry.pos()) || !level.getBlockState(entry.pos()).canBeReplaced()) {
+                player.sendOverlayMessage(
+                        Component.literal("Not enough space to build " + displayName(template) + "!"));
+                return InteractionResult.FAIL;
+            }
+        }
+
+        // Survival material check
+        if (!player.isCreative()) {
+            long frameCount = entries.stream()
+                    .filter(e -> e.role() != MultiblockTemplate.BlockRole.CONTROLLER)
+                    .count();
+            if (!hasMaterials(player, template, tier, (int) frameCount)) {
+                String need = needsMessage(template, tier, (int) frameCount);
+                player.sendOverlayMessage(Component.literal(need));
+                return InteractionResult.FAIL;
+            }
+            consumeMaterials(player, template, tier, (int) frameCount);
+        }
+
+        // Place blocks
+        for (MultiblockTemplate.WorldEntry entry : entries) {
+            BlockPos wp = entry.pos();
+            if (entry.role() == MultiblockTemplate.BlockRole.CONTROLLER) {
+                level.setBlock(wp, machineBlock.defaultBlockState()
+                        .setValue(AbstractMultiblockControllerBlock.FACING, facing), 3);
+            } else {
+                level.setBlock(wp, ModBlocks.frameBlockForTier(tier).defaultBlockState(), 3);
+            }
+        }
+
+        // Wire up block entities
+        if (level.getBlockEntity(controllerPos) instanceof AbstractMultiblockControllerBE machine) {
+            machineBlock.tryForm(level, controllerPos, facing, machine);
+            Identifier recipe = Identifier.tryParse(data(stack).getStringOr(TAG_RECIPE, ""));
+            if (recipe != null) machine.selectRecipe(recipe);
+        }
+
+        player.sendOverlayMessage(
+                Component.empty().append(describe(stack)).append(" built"));
+        return InteractionResult.SUCCESS;
+    }
+
+    // -------------------------------------------------------------------------
+    // Per-template placement and material helpers
+    // -------------------------------------------------------------------------
+
+    private static boolean hasMaterials(Player player, MultiblockTemplate template, MachineTier tier, int frameCount) {
+        int controllers = 0, frames = 0;
+        Item controllerItem = controllerItem(template);
+        Item frameItem = ModItems.frameItemForTier(tier);
+        for (ItemStack s : player.getInventory().getNonEquipmentItems()) {
+            if (controllerItem != null && s.is(controllerItem)) controllers += s.getCount();
+            if (s.is(frameItem)) frames += s.getCount();
+        }
+        return controllers >= 1 && frames >= frameCount;
+    }
+
+    private static void consumeMaterials(Player player, MultiblockTemplate template, MachineTier tier, int frameCount) {
+        Item controllerItem = controllerItem(template);
+        if (controllerItem != null) shrinkFromInventory(player, controllerItem, 1);
+        shrinkFromInventory(player, ModItems.frameItemForTier(tier), frameCount);
+    }
+
+    private static Item controllerItem(MultiblockTemplate template) {
+        if (template == MultiblockTemplates.SMELTER)      return ModItems.SMELTER_MK1.get();
+        if (template == MultiblockTemplates.CONSTRUCTOR)   return ModItems.CONSTRUCTOR_MK1.get();
+        if (template == MultiblockTemplates.ASSEMBLER)     return ModItems.ASSEMBLER_MK1.get();
+        return null;
+    }
+
+    private static String needsMessage(MultiblockTemplate template, MachineTier tier, int frameCount) {
+        return "Need 1 " + displayName(template) + " + " + frameCount + " "
+                + tier.displayName() + " Machine Frames!";
+    }
+
+    private static void shrinkFromInventory(Player player, Item item, int count) {
+        int remaining = count;
+        for (ItemStack s : player.getInventory().getNonEquipmentItems()) {
+            if (remaining <= 0) break;
+            if (s.is(item)) {
+                int n = Math.min(remaining, s.getCount());
+                s.shrink(n);
+                remaining -= n;
+            }
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // Tooltip — show currently selected machine and tier
+    // -------------------------------------------------------------------------
+
+    @Override
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltipAdder, TooltipFlag flag) {
+        super.appendHoverText(stack, context, tooltipDisplay, tooltipAdder, flag);
+
+        tooltipAdder.accept(Component.literal("Selected: ").append(describe(stack)).withStyle(ChatFormatting.GRAY));
+        tooltipAdder.accept(Component.empty().append(keyHint("key.sfactory.build_menu", "Build menu  "))
+                .append(keyHint("key.sfactory.cycle_machine_tier", "Cycle tier  "))
+                .append(keyHint("key.sfactory.rotate", "Rotate")).withStyle(ChatFormatting.DARK_GRAY));
+        tooltipAdder.accept(keyHint("key.pickItem", COPY_HINT).withStyle(ChatFormatting.DARK_GRAY));
+        tooltipAdder.accept(keyHint("key.sfactory.dismantle", "Hold to dismantle").withStyle(ChatFormatting.DARK_GRAY));
+    }
+
+    public static final String COPY_HINT = "Copy the machine you look at";
+
+    /** e.g. "[N] Build menu", with whatever key the player has set. */
+    public static MutableComponent keyHint(String key, String action) {
+        return Component.literal("[").append(Component.keybind(key)).append("] " + action);
+    }
+
+}

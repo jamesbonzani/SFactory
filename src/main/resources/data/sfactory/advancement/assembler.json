@@ -1,0 +1,22 @@
+{
+  "parent": "sfactory:reinforced_iron_plate",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sfactory:assembler"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "sfactory:assembler"
+    },
+    "title": "Putting It Together",
+    "description": "Craft an Assembler. It needs 17 Reinforced Machine Frames"
+  }
+}

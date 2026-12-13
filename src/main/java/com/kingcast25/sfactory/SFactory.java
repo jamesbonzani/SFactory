@@ -1,0 +1,211 @@
+package com.kingcast25.sfactory;
+
+import com.kingcast25.sfactory.block.entity.multiblock.AbstractMultiblockControllerBE;
+import com.kingcast25.sfactory.gametest.ModGameTests;
+import com.kingcast25.sfactory.init.*;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import com.kingcast25.sfactory.network.CopyMachinePayload;
+import com.kingcast25.sfactory.network.DismantlePayload;
+import com.kingcast25.sfactory.network.SelectRecipePayload;
+import com.kingcast25.sfactory.network.SelectMachinePayload;
+import com.kingcast25.sfactory.network.CyclePlannerTierPayload;
+import com.kingcast25.sfactory.item.PlacementRotation;
+import com.kingcast25.sfactory.network.RotatePlacementPayload;
+import com.kingcast25.sfactory.network.TogglePlannerModePayload;
+import com.mojang.logging.LogUtils;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.network.registration.PayloadRegistrar;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import org.slf4j.Logger;
+
+@Mod(SFactory.MODID)
+public class SFactory {
+
+    public static final String MODID = "sfactory";
+    public static final Logger LOGGER = LogUtils.getLogger();
+
+    public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS =
+            DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
+
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> SFACTORY_TAB =
+            CREATIVE_MODE_TABS.register("sfactory_tab", () -> CreativeModeTab.builder()
+                    .title(Component.translatable("itemGroup.sfactory"))
+                    .withTabsBefore(CreativeModeTabs.COMBAT)
+                    .icon(() -> ModItems.CATERIUM_INGOT.get().getDefaultInstance())
+                    .displayItems((parameters, output) -> {
+                        // --- Ore Blocks ---
+                        output.accept(ModItems.CATERIUM_ORE.get());
+                        output.accept(ModItems.DEEPSLATE_CATERIUM_ORE.get());
+                        output.accept(ModItems.BAUXITE_ORE.get());
+                        output.accept(ModItems.DEEPSLATE_BAUXITE_ORE.get());
+                        output.accept(ModItems.RAW_QUARTZ_ORE.get());
+                        output.accept(ModItems.DEEPSLATE_RAW_QUARTZ_ORE.get());
+                        output.accept(ModItems.SULFUR_ORE.get());
+                        output.accept(ModItems.DEEPSLATE_SULFUR_ORE.get());
+                        output.accept(ModItems.SAM_ORE.get());
+                        output.accept(ModItems.DEEPSLATE_SAM_ORE.get());
+                        // --- Resource Nodes ---
+                        output.accept(ModItems.IRON_RESOURCE_NODE.get());
+                        output.accept(ModItems.COPPER_RESOURCE_NODE.get());
+                        output.accept(ModItems.LIMESTONE_RESOURCE_NODE.get());
+                        output.accept(ModItems.COAL_RESOURCE_NODE.get());
+                        output.accept(ModItems.CATERIUM_RESOURCE_NODE.get());
+                        output.accept(ModItems.BAUXITE_RESOURCE_NODE.get());
+                        output.accept(ModItems.RAW_QUARTZ_RESOURCE_NODE.get());
+                        output.accept(ModItems.SULFUR_RESOURCE_NODE.get());
+                        output.accept(ModItems.SAM_RESOURCE_NODE.get());
+                        // --- Raw Resources ---
+                        output.accept(ModItems.LIMESTONE.get());
+                        output.accept(ModItems.RAW_CATERIUM.get());
+                        output.accept(ModItems.RAW_BAUXITE.get());
+                        output.accept(ModItems.RAW_QUARTZ.get());
+                        output.accept(ModItems.SULFUR_CRYSTAL.get());
+                        output.accept(ModItems.SAM_FRAGMENT.get());
+                        // --- Concrete ---
+                        output.accept(ModItems.CONCRETE.get());
+                        // --- Iron Chain ---
+                        output.accept(ModItems.IRON_PLATE.get());
+                        output.accept(ModItems.IRON_ROD.get());
+                        output.accept(ModItems.SCREW.get());
+                        output.accept(ModItems.REINFORCED_IRON_PLATE.get());
+                        output.accept(ModItems.MODULAR_FRAME.get());
+                        // --- Copper Chain ---
+                        output.accept(ModItems.WIRE.get());
+                        output.accept(ModItems.CABLE.get());
+                        output.accept(ModItems.COPPER_SHEET.get());
+                        output.accept(ModItems.ROTOR.get());
+                        output.accept(ModItems.STATOR.get());
+                        output.accept(ModItems.MOTOR.get());
+                        // --- Steel Chain ---
+                        output.accept(ModItems.STEEL_INGOT.get());
+                        output.accept(ModItems.STEEL_BEAM.get());
+                        output.accept(ModItems.STEEL_PIPE.get());
+                        output.accept(ModItems.VERSATILE_FRAMEWORK.get());
+                        output.accept(ModItems.ENCASED_INDUSTRIAL_BEAM.get());
+                        output.accept(ModItems.HEAVY_MODULAR_FRAME.get());
+                        // --- Caterium Chain ---
+                        output.accept(ModItems.CATERIUM_INGOT.get());
+                        output.accept(ModItems.QUICKWIRE.get());
+                        output.accept(ModItems.AI_LIMITER.get());
+                        // --- Quartz Chain ---
+                        output.accept(ModItems.QUARTZ_CRYSTAL.get());
+                        output.accept(ModItems.SILICA.get());
+                        output.accept(ModItems.CRYSTAL_OSCILLATOR.get());
+                        // --- Electronics ---
+                        output.accept(ModItems.CIRCUIT_BOARD.get());
+                        output.accept(ModItems.HIGH_SPEED_CONNECTOR.get());
+                        output.accept(ModItems.COMPUTER.get());
+                        // --- Aluminum Chain ---
+                        output.accept(ModItems.ALUMINUM_INGOT.get());
+                        output.accept(ModItems.ALCLAD_ALUMINUM_SHEET.get());
+                        output.accept(ModItems.ALUMINUM_CASING.get());
+                        // --- SAM Chain ---
+                        output.accept(ModItems.SAM_FLUCTUATOR.get());
+                        // --- Multiblock Machines ---
+                        output.accept(ModItems.MACHINE_FRAME.get());
+                        output.accept(ModItems.MACHINE_FRAME_REINFORCED.get());
+                        output.accept(ModItems.MACHINE_FRAME_STEEL.get());
+                        output.accept(ModItems.MACHINE_FRAME_ALUMINUM.get());
+                        output.accept(ModItems.SMELTER_MK1.get());
+                        output.accept(ModItems.CONSTRUCTOR_MK1.get());
+                        output.accept(ModItems.ASSEMBLER_MK1.get());
+                        output.accept(ModItems.BUILD_GUN.get());
+                        // --- Machines ---
+                        output.accept(ModItems.MINER_MK1.get());
+                        // --- Conveyors & Logistics ---
+                        output.accept(ModItems.SPLITTER.get());
+                        output.accept(ModItems.MERGER.get());
+                        output.accept(ModItems.CONVEYOR_MK1.get());
+                        output.accept(ModItems.CONVEYOR_MK2.get());
+                        output.accept(ModItems.CONVEYOR_PLANNER.get());
+                        // --- Power ---
+                        output.accept(ModItems.POWER_POLE.get());
+                        output.accept(ModItems.BIOMASS_BURNER.get());
+                        output.accept(ModItems.SOLAR_PANEL.get());
+                        output.accept(ModItems.POWER_WIRE.get());
+                        // --- Fluid ---
+                        output.accept(ModItems.PIPE.get());
+                        output.accept(ModItems.PUMP.get());
+                        output.accept(ModItems.FLUID_EXTRACTOR.get());
+                        output.accept(ModItems.COAL_GENERATOR.get());
+                    })
+                    .build());
+
+    public SFactory(IEventBus modEventBus) {
+        ModBlocks.BLOCKS.register(modEventBus);
+        ModItems.ITEMS.register(modEventBus);
+        ModDataComponents.DATA_COMPONENT_TYPES.register(modEventBus);
+        ModBlockEntities.BLOCK_ENTITY_TYPES.register(modEventBus);
+        ModMenuTypes.MENU_TYPES.register(modEventBus);
+        ModRecipeTypes.RECIPE_TYPES.register(modEventBus);
+        ModRecipeSerializers.RECIPE_SERIALIZERS.register(modEventBus);
+        ModRecipeBookCategories.CATEGORIES.register(modEventBus);
+        CREATIVE_MODE_TABS.register(modEventBus);
+        PlacementRotation.ATTACHMENTS.register(modEventBus);
+        ModGameTests.register(modEventBus);
+        modEventBus.addListener(SFactory::onRegisterPayloads);
+        modEventBus.addListener(SFactory::onRegisterCapabilities);
+    }
+
+    private static void onRegisterCapabilities(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.SMELTER.get(),        (be, side) -> be.energyCap);
+        event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.CONSTRUCTOR.get(),    (be, side) -> be.energyCap);
+        event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.ASSEMBLER.get(),      (be, side) -> be.energyCap);
+        event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.MINER.get(),          (be, side) -> be.energyCap);
+        event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.POWER_POLE.get(),     (be, side) -> be.energyCap);
+        event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.BIOMASS_BURNER.get(),    (be, side) -> be.energyCap);
+        event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.SOLAR_PANEL.get(),       (be, side) -> be.energyCap);
+        event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.FLUID_EXTRACTOR.get(),   (be, side) -> be.energyCap);
+        event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.COAL_GENERATOR.get(),    (be, side) -> be.energyCap);
+        event.registerBlockEntity(Capabilities.Fluid.BLOCK,  ModBlockEntities.FLUID_EXTRACTOR.get(),  (be, side) -> be.fluidCap);
+        event.registerBlockEntity(Capabilities.Fluid.BLOCK,  ModBlockEntities.COAL_GENERATOR.get(),   (be, side) -> be.fluidCap);
+        // Machine frames delegate to their controller's energy handler, so a pole placed
+        // against any frame block (including the top of the machine) can deliver power.
+        event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.MACHINE_FRAME.get(), (be, side) -> {
+            if (be.controllerPos.equals(net.minecraft.core.BlockPos.ZERO) || be.getLevel() == null) return null;
+            BlockEntity ctrl = be.getLevel().getBlockEntity(be.controllerPos);
+            return ctrl instanceof AbstractMultiblockControllerBE mc ? mc.energyCap : null;
+        });
+    }
+
+    private static void onRegisterPayloads(RegisterPayloadHandlersEvent event) {
+        PayloadRegistrar registrar = event.registrar(MODID);
+        registrar.playToServer(
+                CopyMachinePayload.TYPE,
+                CopyMachinePayload.CODEC,
+                CopyMachinePayload::handle);
+        registrar.playToServer(
+                DismantlePayload.TYPE,
+                DismantlePayload.CODEC,
+                DismantlePayload::handle);
+        registrar.playToServer(
+                SelectMachinePayload.TYPE,
+                SelectMachinePayload.CODEC,
+                SelectMachinePayload::handle);
+        registrar.playToServer(
+                SelectRecipePayload.TYPE,
+                SelectRecipePayload.CODEC,
+                SelectRecipePayload::handle);
+        registrar.playToServer(
+                CyclePlannerTierPayload.TYPE,
+                CyclePlannerTierPayload.CODEC,
+                CyclePlannerTierPayload::handle);
+        registrar.playToServer(
+                RotatePlacementPayload.TYPE,
+                RotatePlacementPayload.CODEC,
+                RotatePlacementPayload::handle);
+        registrar.playToServer(
+                TogglePlannerModePayload.TYPE,
+                TogglePlannerModePayload.CODEC,
+                TogglePlannerModePayload::handle);
+    }
+}

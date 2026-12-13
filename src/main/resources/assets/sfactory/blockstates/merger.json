@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "sfactory:block/merger" },
+    "facing=south": { "model": "sfactory:block/merger", "y": 180 },
+    "facing=east":  { "model": "sfactory:block/merger", "y": 90 },
+    "facing=west":  { "model": "sfactory:block/merger", "y": 270 }
+  }
+}

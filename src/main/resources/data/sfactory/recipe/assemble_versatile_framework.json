@@ -1,0 +1,7 @@
+{
+  "type": "sfactory:assembler",
+  "ingredient1": "sfactory:modular_frame",
+  "ingredient2": "sfactory:steel_beam",
+  "result": { "id": "sfactory:versatile_framework", "count": 1 },
+  "duration": 400
+}

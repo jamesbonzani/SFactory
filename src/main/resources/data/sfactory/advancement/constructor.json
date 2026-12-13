@@ -1,0 +1,27 @@
+{
+  "parent": "sfactory:smelter",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sfactory:constructor"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "sfactory:constructor"
+    },
+    "title": "Made by Machine",
+    "description": "Craft a Constructor, build it behind a Smelter and choose what it makes"
+  },
+  "rewards": {
+    "recipes": [
+      "sfactory:craft_reinforced_iron_plate"
+    ]
+  }
+}

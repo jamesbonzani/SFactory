@@ -14,8 +14,8 @@ from pathlib import Path
 
 from PIL import Image
 
-ASSETS = Path('src/main/resources/assets/satisfactorycraft')
-NS = 'satisfactorycraft:'
+ASSETS = Path('src/main/resources/assets/sfactory')
+NS = 'sfactory:'
 TIERS = {
     'basic':      (222, 122, 40),
     'reinforced': (126, 58, 44),

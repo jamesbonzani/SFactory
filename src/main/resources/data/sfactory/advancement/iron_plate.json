@@ -1,0 +1,32 @@
+{
+  "parent": "sfactory:root",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sfactory:iron_plate"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "sfactory:iron_plate"
+    },
+    "title": "Plate by Plate",
+    "description": "Craft an Iron Plate. Machines make parts for the same price, so let them do the work"
+  },
+  "rewards": {
+    "recipes": [
+      "sfactory:craft_build_gun",
+      "sfactory:craft_conveyor_mk1",
+      "sfactory:craft_conveyor_planner",
+      "sfactory:craft_splitter",
+      "sfactory:craft_merger",
+      "sfactory:craft_machine_frame"
+    ]
+  }
+}

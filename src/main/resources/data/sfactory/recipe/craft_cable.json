@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "W"
+  ],
+  "key": {
+    "W": "sfactory:wire"
+  },
+  "result": {
+    "id": "sfactory:cable",
+    "count": 1
+  }
+}
