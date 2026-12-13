@@ -125,7 +125,7 @@ The most complex system in the mod. Two-layer hierarchy:
 
 **Block layer:**
 - `AbstractMultiblockControllerBlock` (`block/multiblock/`) — handles FACING + FORMED block state, `useWithoutItem` (form on click, open menu when formed), and static `tryForm()` logic
-- `MachineFrameBlock` — the structural block; has `PORT_TYPE` enum property (NONE/INPUT/INPUT2/OUTPUT/POWER_IN) and `FORMED` bool baked into block state
+- `MachineFrameBlock` — the structural block; has `PORT_TYPE` enum property (NONE/INPUT/INPUT2/OUTPUT/POWER_IN) and `FORMED` bool baked into block state. `HIDDEN` is set when the controller's model draws the whole machine (`hasFullModel()`)
 
 **Block entity layer:**
 - `AbstractMultiblockControllerBE` (`block/entity/multiblock/`) — everything the machines share: crafting tick, inventory, power, selected recipe (saved by ID), tier, menu opening, NBT, and disassembly (drops inventory + frames + controller). Subclasses only give recipe type, input count, power draw and menu
@@ -191,4 +191,10 @@ Since 1.21.x:
 node generate_textures.js
 ```
 
-Regenerates all 75 textures (16×16 RGBA PNG) to `src/main/resources/assets/satisfactorycraft/textures/`. Re-run if colors/patterns need updating.
+Regenerates all 84 textures (16×16 RGBA PNG) to `src/main/resources/assets/satisfactorycraft/textures/`. Re-run if colors/patterns need updating.
+
+```bash
+python generate_machine_models.py   # needs Pillow
+```
+
+Generates the whole-machine models (one model drawn by the controller block), their blockstates and `machine_*` textures. Only the Smelter so far; edit the script, not the JSON.

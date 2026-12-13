@@ -296,6 +296,7 @@ public class ModBlocks {
                             .requiresCorrectToolForDrops()
                             .strength(5f, 10f)
                             .sound(SoundType.METAL)
+                            .noOcclusion()
             );
 
     public static final DeferredBlock<ConstructorBlock> CONSTRUCTOR_MK1 =

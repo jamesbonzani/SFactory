@@ -1,0 +1,224 @@
+"""Generates the compact machine models, their blockstates and textures.
+
+Run from the repo root: python generate_machine_models.py   (needs Pillow)
+
+One model covers the whole machine and is drawn by the controller block. Units are pixels: the
+controller block is 0..16, and a model may reach from -16 to 32 on each axis (3x3x3 blocks).
+The front faces north (z = 0); +x is the left side when you stand in front of the machine.
+Textures are drawn at one pixel per unit, the same density as vanilla blocks.
+"""
+import json
+import random
+from pathlib import Path
+
+from PIL import Image
+
+ASSETS = Path('src/main/resources/assets/satisfactorycraft')
+NS = 'satisfactorycraft:'
+TIERS = {
+    'basic':      (222, 122, 40),
+    'reinforced': (126, 58, 44),
+    'steel':      (58, 92, 152),
+    'aluminum':   (122, 168, 172),
+}
+SIZE = 32  # texture size; model UVs run 0..16 over it
+
+
+# ---------------------------------------------------------------- textures
+
+def shade(c, f):
+    return tuple(max(0, min(255, round(v * f))) for v in c) + (255,)
+
+
+def panel(name, colour, seam_x, seam_y, noise=0.05, rivets=True):
+    """A metal sheet split into plates, lit from the top left."""
+    rnd = random.Random(name)
+    im = Image.new('RGBA', (SIZE, SIZE))
+    for y in range(SIZE):
+        for x in range(SIZE):
+            px, py = x % seam_x, y % seam_y
+            f = 1 + rnd.uniform(-noise, noise)
+            if px == seam_x - 1 or py == seam_y - 1:
+                f *= 0.62
+            elif px == 0 or py == 0:
+                f *= 1.16
+            elif rivets and px in (2, seam_x - 4) and py in (2, seam_y - 4):
+                f *= 1.4
+            im.putpixel((x, y), shade(colour, f))
+    save(name, im)
+
+
+def stripes(name, dark, light, period=4):
+    im = Image.new('RGBA', (SIZE, SIZE))
+    for y in range(SIZE):
+        for x in range(SIZE):
+            im.putpixel((x, y), shade(light if y % period == 0 else dark, 1 if y % period < 2 else 0.8))
+    save(name, im)
+
+
+def pixels(name, rows, palette):
+    """Draw a small picture from text into the top left corner."""
+    im = Image.new('RGBA', (SIZE, SIZE), (0, 0, 0, 255))
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            im.putpixel((x, y), palette[ch] + (255,))
+    save(name, im)
+
+
+def save(name, im):
+    im.save(ASSETS / f'textures/block/{name}.png')
+
+
+PORT = [
+    'ffffffffffffff',
+    'fcccccccccccCf',
+    'fc##########cf',
+    'fc##########cf',
+    'fc####cc####cf',
+    'fc####cc####cf',
+    'fc####cc####cf',
+    'fc##cccccc##cf',
+    'fc###cccc###cf',
+    'fc####cc####cf',
+    'fbbbbbbbbbbbbf',
+    'fbBbBbBbBbBbbf',
+    'fbbbbbbbbbbbbf',
+    'ffffffffffffff',
+]
+WINDOW = [
+    'ddddddddddddddddd'[:16],
+    'dooooooooooooood',
+    'doyyyoyyyyoyyyod',
+    'doywyoywwyoywyod',
+    'd##############d',
+    'dywwwywwwwywwwyd',
+    'dowwyowwwwoywwod',
+    'd##############d',
+    'doywyoywwyoywyod',
+    'drooorooooroood' + 'd',
+    'drrrrrrrrrrrrrrd',
+    'dddddddddddddddd',
+]
+
+
+def textures():
+    for tier, colour in TIERS.items():
+        panel(f'machine_paint_{tier}', colour, 12, 11)
+    panel('machine_metal', (72, 76, 84), 8, 8)
+    panel('machine_pipe', (112, 116, 124), 32, 4, rivets=False)
+    stripes('machine_grille', (30, 32, 36), (96, 100, 108))
+    stripes('machine_ceramic', (206, 200, 186), (240, 236, 226), 3)
+    stripes('machine_power', (46, 48, 52), (255, 206, 40), 3)
+    base = {'f': (52, 55, 61), '#': (16, 17, 20), 'b': (40, 42, 46), 'B': (92, 96, 102)}
+    cyan, orange = (52, 196, 224), (240, 130, 36)
+    pixels('machine_port_in', PORT, base | {'c': cyan, 'C': cyan})
+    # the output arrow points up, like the old frame ports
+    flipped = PORT[:4] + PORT[4:10][::-1] + PORT[10:]
+    pixels('machine_port_out', flipped, base | {'c': orange, 'C': orange})
+    pixels('smelter_window', WINDOW, {'d': (44, 46, 52), '#': (58, 40, 32), 'r': (168, 44, 14),
+                                      'o': (232, 92, 20), 'y': (252, 176, 48), 'w': (255, 236, 150)})
+
+
+# ---------------------------------------------------------------- models
+
+FACES = ('north', 'south', 'east', 'west', 'up', 'down')
+
+
+def box(x0, y0, z0, x1, y1, z1, tex, rotation=None, glow=False, **faces):
+    """One cuboid. `tex` covers every face; name a face to override it, or pass None to leave it out."""
+    for lo, hi in ((x0, x1), (y0, y1), (z0, z1)):
+        assert -16 <= lo < hi <= 32, (x0, y0, z0, x1, y1, z1)
+    size = {'north': (x1 - x0, y1 - y0), 'east': (z1 - z0, y1 - y0), 'up': (x1 - x0, z1 - z0)}
+    size |= {'south': size['north'], 'west': size['east'], 'down': size['up']}
+    out = {}
+    for f in FACES:
+        t = faces.get(f, tex)
+        if t is None:
+            continue
+        w, h = size[f]
+        assert w <= SIZE and h <= SIZE, (f, w, h)
+        out[f] = {'uv': [0, 0, w * 16 / SIZE, h * 16 / SIZE], 'texture': '#' + t}
+    e = {'from': [x0, y0, z0], 'to': [x1, y1, z1], 'faces': out}
+    if rotation:
+        e['rotation'] = rotation
+    if glow:
+        e['light_emission'] = 15
+        e['shade'] = False
+    return e
+
+
+def smelter():
+    return [
+        # floor plate, in two halves because a face can be at most 32 wide
+        box(-15, 0, 15, 8, 3, 31, 'metal', east=None), box(8, 0, 15, 31, 3, 31, 'metal', west=None),
+        box(-3, 0, 1, 19, 3, 15, 'metal', south=None),
+
+        # furnace body with corner posts
+        box(-2, 3, 4, 18, 21, 28, 'paint', down=None),
+        box(-3, 3, 3, 0, 22, 6, 'metal'), box(16, 3, 3, 19, 22, 6, 'metal'),
+        box(-3, 3, 26, 0, 22, 29, 'metal'), box(16, 3, 26, 19, 22, 29, 'metal'),
+
+        # glowing window with a frame and a sloped hood
+        box(0, 5, 3, 16, 17, 4, 'metal', north='window', glow=True),
+        box(-1, 4, 2, 17, 5, 4, 'metal'), box(-1, 17, 2, 17, 18, 4, 'metal'),
+        box(-1, 18, 1, 17, 19, 6, 'paint',
+            rotation={'origin': [8, 18, 6], 'axis': 'x', 'angle': -22.5}),
+
+        # roof, stepping in
+        box(-1, 21, 6, 17, 23, 27, 'metal', down=None),
+        box(1, 23, 8, 15, 26, 18, 'paint', down=None),
+        box(3, 26, 10, 13, 27, 16, 'grille', down=None),
+
+        # chimney
+        box(-13, 3, 19, -5, 17, 28, 'paint', down=None),
+        box(-12, 17, 20, -6, 30, 26, 'pipe', down=None), box(-13, 28, 19, -5, 32, 27, 'metal'),
+        box(-5, 9, 21, -2, 14, 26, 'pipe', east=None, west=None),
+
+        # cooling unit on the other side
+        box(21, 3, 18, 30, 15, 29, 'metal', down=None, east='grille', south='grille'),
+        box(22, 15, 19, 29, 17, 28, 'paint', down=None), box(18, 8, 21, 21, 12, 25, 'pipe', east=None, west=None),
+
+        # belt ports: ingredients in on +x, products out on -x
+        box(20, 0, 1, 32, 14, 15, 'metal', east='port_in'), box(19, 14, 2, 31, 16, 14, 'paint'),
+        box(18, 4, 4, 20, 12, 12, 'pipe', east=None, west=None),
+        box(-16, 0, 1, -4, 14, 15, 'metal', west='port_out'), box(-15, 14, 2, -3, 16, 14, 'paint'),
+        box(-4, 4, 4, -2, 12, 12, 'pipe', east=None, west=None),
+
+        # power connector: the wire ends at the top centre of the back block
+        box(4, 23, 20, 12, 26, 28, 'power', down=None, up='metal'),
+        box(7, 26, 23, 9, 32, 25, 'pipe', down=None),
+        box(5, 27, 21, 11, 29, 27, 'ceramic'), box(6, 30, 22, 10, 31, 26, 'ceramic'),
+    ]
+
+
+def write(path, data):
+    (ASSETS / path).write_text(json.dumps(data, indent=2) + '\n', encoding='utf-8', newline='\n')
+
+
+def machine(name, elements):
+    tex = {k: f'{NS}block/machine_{k}' for k in ('metal', 'pipe', 'grille', 'ceramic', 'power', 'port_in', 'port_out')}
+    tex |= {'window': f'{NS}block/{name}_window', 'particle': '#paint', 'paint': f'{NS}block/machine_paint_basic'}
+    centre = {'rotation': [30, 225, 0], 'translation': [0, -2, 0], 'scale': [0.25, 0.25, 0.25]}
+    write(f'models/block/{name}.json', {
+        'parent': 'minecraft:block/block', 'ambientocclusion': False, 'textures': tex,
+        'display': {'gui': centre,
+                    'fixed': {'translation': [0, -2, 0], 'scale': [0.25, 0.25, 0.25]},
+                    'ground': {'translation': [0, 1, 0], 'scale': [0.15, 0.15, 0.15]},
+                    'thirdperson_righthand': {'rotation': [75, 45, 0], 'translation': [0, 1, 0], 'scale': [0.18, 0.18, 0.18]},
+                    'firstperson_righthand': {'rotation': [0, 45, 0], 'translation': [0, 1, 0], 'scale': [0.2, 0.2, 0.2]}},
+        'elements': elements})
+    variants = {}
+    for tier in TIERS:
+        model = f'{NS}block/{name}'
+        if tier != 'basic':
+            write(f'models/block/{name}_{tier}.json',
+                  {'parent': model, 'textures': {'paint': f'{NS}block/machine_paint_{tier}'}})
+            model += f'_{tier}'
+        for facing, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270)):
+            variants[f'facing={facing},tier={tier}'] = {'model': model} | ({'y': y} if y else {})
+    write(f'blockstates/{name}.json', {'variants': variants})
+
+
+if __name__ == '__main__':
+    textures()
+    machine('smelter', smelter())

@@ -505,53 +505,6 @@ function machineFrameOutput(_, seed) {
     );
 }
 
-/** Smelter front face — dark panel with an orange glowing furnace circle. */
-function smelterFront(_, seed) {
-    const rng = makePrng(seed + 5100);
-    const cx = 7.5, cy = 7.5, r = 4.5;
-    return Array.from({length:16}, (_, y) =>
-        Array.from({length:16}, (_, x) => {
-            const n = rng.gauss(0, 8);
-            const isBorder = (x === 0 || x === 15 || y === 0 || y === 15);
-            if (isBorder) return [clamp(30+n), clamp(32+n), clamp(36+n), 255];
-            const dx = x - cx, dy = y - cy;
-            const dist = Math.sqrt(dx*dx + dy*dy);
-            // Outer ring
-            if (dist <= r && dist >= r - 1.5) {
-                return [clamp(190+n), clamp(145+n), clamp(30+n), 255];
-            }
-            // Inner glow — orange core with radial falloff
-            if (dist < r - 1.5) {
-                const glow = 1.0 - 0.45 * (dist / (r - 1.5));
-                return [clamp(230*glow+n), clamp(100*glow+n), clamp(10*glow+n), 255];
-            }
-            // Panel rivet/bolt dots at corners
-            const isRivet = ((x === 2 || x === 13) && (y === 2 || y === 13));
-            if (isRivet) return [clamp(150+n), clamp(148+n), clamp(145+n), 255];
-            const stripe = Math.floor(y / 4) % 2 === 0 ? 4 : -4;
-            return [clamp(68+stripe+n), clamp(72+stripe+n), clamp(80+stripe+n), 255];
-        })
-    );
-}
-
-/** Smelter side / top face — dark industrial steel panel matching the frame style. */
-function smelterSide(_, seed) {
-    const rng = makePrng(seed + 5200);
-    return Array.from({length:16}, (_, y) =>
-        Array.from({length:16}, (_, x) => {
-            const n = rng.gauss(0, 5);
-            const isBorder = (x === 0 || x === 15 || y === 0 || y === 15);
-            const isRivet = ((x === 2 || x === 13) && (y === 2 || y === 13));
-            const isSeam = (y === 7 || y === 8);
-            if (isBorder) return [clamp(30+n), clamp(32+n), clamp(36+n), 255];
-            if (isRivet)  return [clamp(170+n), clamp(168+n), clamp(165+n), 255];
-            if (isSeam)   return [clamp(50+n), clamp(53+n), clamp(60+n), 255];
-            const stripe = Math.floor(y / 4) % 2 === 0 ? 4 : -4;
-            return [clamp(70+stripe+n), clamp(74+stripe+n), clamp(82+stripe+n), 255];
-        })
-    );
-}
-
 /** Constructor front face — dark panel with a teal rectangular forming slot. */
 function constructorFront(_, seed) {
     const rng = makePrng(seed + 5400);
@@ -1268,9 +1221,6 @@ const SPECS = [
     [machineFrame,       'block', 'machine_frame',        null],
     [machineFrameInput,  'block', 'machine_frame_input',  null],
     [machineFrameOutput, 'block', 'machine_frame_output', null],
-    [smelterFront,      'block', 'smelter_front',          null],
-    [smelterSide,       'block', 'smelter_side',          null],
-    [smelterSide,       'block', 'smelter_top',           null],
     [constructorFront,  'block', 'constructor_front',     null],
     [constructorSide,   'block', 'constructor_side',      null],
     [constructorSide,   'block', 'constructor_top',       null],

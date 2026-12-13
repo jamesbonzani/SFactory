@@ -47,17 +47,19 @@ public abstract class AbstractMultiblockControllerBlock extends BaseEntityBlock 
 
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty FORMED = BooleanProperty.create("formed");
+    public static final EnumProperty<MachineTier> TIER = EnumProperty.create("tier", MachineTier.class);
 
     protected AbstractMultiblockControllerBlock(BlockBehaviour.Properties props) {
         super(props);
         this.registerDefaultState(this.stateDefinition.any()
                 .setValue(FACING, Direction.NORTH)
-                .setValue(FORMED, false));
+                .setValue(FORMED, false)
+                .setValue(TIER, MachineTier.BASIC));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, FORMED);
+        builder.add(FACING, FORMED, TIER);
     }
 
     @Override
@@ -75,6 +77,9 @@ public abstract class AbstractMultiblockControllerBlock extends BaseEntityBlock 
     // -------------------------------------------------------------------------
 
     public abstract MultiblockTemplate getTemplate();
+
+    /** True if this block's model draws the whole machine, so the frames inside it are hidden. */
+    protected boolean hasFullModel() { return false; }
 
     public MachineTier getMinTier() { return MachineTier.BASIC; }
 
@@ -163,7 +168,8 @@ public abstract class AbstractMultiblockControllerBlock extends BaseEntityBlock 
             level.setBlock(entry.pos(),
                     level.getBlockState(entry.pos())
                             .setValue(MachineFrameBlock.PORT_TYPE, portType)
-                            .setValue(MachineFrameBlock.FORMED, true), 3);
+                            .setValue(MachineFrameBlock.FORMED, true)
+                            .setValue(MachineFrameBlock.HIDDEN, hasFullModel()), 3);
 
             BlockEntity frameBE = level.getBlockEntity(entry.pos());
             if (frameBE instanceof MachineFrameBlockEntity frame) {
@@ -179,7 +185,7 @@ public abstract class AbstractMultiblockControllerBlock extends BaseEntityBlock 
 
         // Update controller blockstate so clients see FORMED=true
         level.setBlock(controllerPos,
-                level.getBlockState(controllerPos).setValue(FORMED, true), 3);
+                level.getBlockState(controllerPos).setValue(FORMED, true).setValue(TIER, frameTier), 3);
 
         return true;
     }

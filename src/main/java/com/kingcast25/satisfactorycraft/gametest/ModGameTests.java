@@ -30,15 +30,21 @@ import net.minecraft.gametest.framework.TestEnvironmentDefinition;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.network.connection.ConnectionType;
@@ -63,6 +69,7 @@ public class ModGameTests {
         FUNCTIONS.register("iron_plate_line", () -> ModGameTests::ironPlateLine);
         FUNCTIONS.register("constructor_filters_and_saves", () -> ModGameTests::constructorFiltersAndSaves);
         FUNCTIONS.register("constructor_menu_and_recipe_change", () -> ModGameTests::constructorMenuAndRecipeChange);
+        FUNCTIONS.register("build_gun_smelter_refunds", () -> ModGameTests::buildGunSmelterRefunds);
         FUNCTIONS.register("steel_smelter_is_faster", () -> ModGameTests::steelSmelterIsFaster);
         FUNCTIONS.register("broken_burner_drops_fuel", () -> ModGameTests::brokenBurnerDropsFuel);
         FUNCTIONS.register("blocks_drop_themselves", () -> ModGameTests::blocksDropThemselves);
@@ -86,12 +93,19 @@ public class ModGameTests {
     /** Places frames and controller the way the Build Gun does, then forms the machine. Faces north. */
     private static <T extends AbstractMultiblockControllerBE> T build(
             GameTestHelper helper, AbstractMultiblockControllerBlock block, MachineTier tier, BlockPos controller, Class<T> type) {
-        for (MultiblockTemplate.WorldEntry entry : block.getTemplate().getWorldEntries(controller, Direction.NORTH)) {
+        return build(helper, block, tier, controller, Direction.NORTH, type);
+    }
+
+    private static <T extends AbstractMultiblockControllerBE> T build(
+            GameTestHelper helper, AbstractMultiblockControllerBlock block, MachineTier tier, BlockPos controller,
+            Direction facing, Class<T> type) {
+        for (MultiblockTemplate.WorldEntry entry : block.getTemplate().getWorldEntries(controller, facing)) {
             helper.setBlock(entry.pos(), entry.role() == MultiblockTemplate.BlockRole.CONTROLLER
-                    ? block : ModBlocks.frameBlockForTier(tier));
+                    ? block.defaultBlockState().setValue(AbstractMultiblockControllerBlock.FACING, facing)
+                    : ModBlocks.frameBlockForTier(tier).defaultBlockState());
         }
         T machine = helper.getBlockEntity(controller, type);
-        helper.assertTrue(block.tryForm(helper.getLevel(), helper.absolutePos(controller), Direction.NORTH, machine),
+        helper.assertTrue(block.tryForm(helper.getLevel(), helper.absolutePos(controller), facing, machine),
                 "machine did not form");
         return machine;
     }
@@ -113,7 +127,7 @@ public class ModGameTests {
                 .setValue(MinerBlock.FACING, Direction.EAST));
         belt(helper, new BlockPos(-2, y, z), Direction.EAST);
         SmelterBlockEntity smelter = build(helper, ModBlocks.SMELTER_MK1.get(), MachineTier.BASIC,
-                new BlockPos(0, y - 1, 0), SmelterBlockEntity.class);
+                new BlockPos(0, y, z), Direction.SOUTH, SmelterBlockEntity.class);
         belt(helper, new BlockPos(2, y, z), Direction.EAST);
         ConstructorBlockEntity constructor = build(helper, ModBlocks.CONSTRUCTOR_MK1.get(), MachineTier.BASIC,
                 new BlockPos(4, y, 0), ConstructorBlockEntity.class);
@@ -189,6 +203,39 @@ public class ModGameTests {
         }
         helper.assertTrue(constructor.inventory.getItem(0).isEmpty()
                 && player.getInventory().countItem(Items.IRON_INGOT) == 3, "ingredients were not returned");
+        helper.succeed();
+    }
+
+    /** Only the Build Gun places a Smelter, and breaking any part of it gives back exactly what it cost. */
+    private static void buildGunSmelterRefunds(GameTestHelper helper) {
+        BlockPos floor = new BlockPos(0, 0, 0), controller = floor.above();
+        // the test area is one block wide with barriers around it
+        for (BlockPos pos : BlockPos.betweenClosed(-1, 1, 0, 1, 2, 1)) helper.setBlock(pos, Blocks.AIR);
+        helper.setBlock(floor, Blocks.STONE);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        BlockHitResult hit = new BlockHitResult(
+                helper.absoluteVec(Vec3.atCenterOf(floor)), Direction.UP, helper.absolutePos(floor), false);
+
+        for (BlockPos broken : new BlockPos[]{controller, controller.above()}) {
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.SMELTER_MK1.get()));
+            player.getMainHandItem().useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, hit));
+            helper.assertBlockPresent(Blocks.AIR, controller);
+
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.BUILD_GUN.get()));
+            player.getInventory().setItem(10, new ItemStack(ModItems.SMELTER_MK1.get()));
+            player.getInventory().setItem(11, new ItemStack(ModItems.MACHINE_FRAME.get(), 11));
+            player.getMainHandItem().useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, hit));
+            helper.assertTrue(helper.getBlockEntity(controller, SmelterBlockEntity.class).isFormed(), "not built");
+            helper.assertTrue(player.getInventory().countItem(ModItems.MACHINE_FRAME.get()) == 0
+                    && player.getInventory().countItem(ModItems.SMELTER_MK1.get()) == 0, "materials not used up");
+
+            helper.getLevel().destroyBlock(helper.absolutePos(broken), true);
+            helper.assertBlockPresent(Blocks.AIR, controller);
+            helper.assertItemEntityCountIs(ModItems.MACHINE_FRAME.get(), controller, 5, 11);
+            helper.assertItemEntityCountIs(ModItems.SMELTER_MK1.get(), controller, 5, 1);
+            helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(controller)).inflate(6))
+                    .forEach(ItemEntity::discard);
+        }
         helper.succeed();
     }
 

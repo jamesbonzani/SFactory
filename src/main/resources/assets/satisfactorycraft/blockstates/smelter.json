@@ -1,12 +1,64 @@
 {
   "variants": {
-    "facing=north,formed=false": { "model": "satisfactorycraft:block/smelter" },
-    "facing=south,formed=false": { "model": "satisfactorycraft:block/smelter", "y": 180 },
-    "facing=east,formed=false":  { "model": "satisfactorycraft:block/smelter", "y": 90 },
-    "facing=west,formed=false":  { "model": "satisfactorycraft:block/smelter", "y": 270 },
-    "facing=north,formed=true":  { "model": "satisfactorycraft:block/smelter" },
-    "facing=south,formed=true":  { "model": "satisfactorycraft:block/smelter", "y": 180 },
-    "facing=east,formed=true":   { "model": "satisfactorycraft:block/smelter", "y": 90 },
-    "facing=west,formed=true":   { "model": "satisfactorycraft:block/smelter", "y": 270 }
+    "facing=north,tier=basic": {
+      "model": "satisfactorycraft:block/smelter"
+    },
+    "facing=east,tier=basic": {
+      "model": "satisfactorycraft:block/smelter",
+      "y": 90
+    },
+    "facing=south,tier=basic": {
+      "model": "satisfactorycraft:block/smelter",
+      "y": 180
+    },
+    "facing=west,tier=basic": {
+      "model": "satisfactorycraft:block/smelter",
+      "y": 270
+    },
+    "facing=north,tier=reinforced": {
+      "model": "satisfactorycraft:block/smelter_reinforced"
+    },
+    "facing=east,tier=reinforced": {
+      "model": "satisfactorycraft:block/smelter_reinforced",
+      "y": 90
+    },
+    "facing=south,tier=reinforced": {
+      "model": "satisfactorycraft:block/smelter_reinforced",
+      "y": 180
+    },
+    "facing=west,tier=reinforced": {
+      "model": "satisfactorycraft:block/smelter_reinforced",
+      "y": 270
+    },
+    "facing=north,tier=steel": {
+      "model": "satisfactorycraft:block/smelter_steel"
+    },
+    "facing=east,tier=steel": {
+      "model": "satisfactorycraft:block/smelter_steel",
+      "y": 90
+    },
+    "facing=south,tier=steel": {
+      "model": "satisfactorycraft:block/smelter_steel",
+      "y": 180
+    },
+    "facing=west,tier=steel": {
+      "model": "satisfactorycraft:block/smelter_steel",
+      "y": 270
+    },
+    "facing=north,tier=aluminum": {
+      "model": "satisfactorycraft:block/smelter_aluminum"
+    },
+    "facing=east,tier=aluminum": {
+      "model": "satisfactorycraft:block/smelter_aluminum",
+      "y": 90
+    },
+    "facing=south,tier=aluminum": {
+      "model": "satisfactorycraft:block/smelter_aluminum",
+      "y": 180
+    },
+    "facing=west,tier=aluminum": {
+      "model": "satisfactorycraft:block/smelter_aluminum",
+      "y": 270
+    }
   }
 }

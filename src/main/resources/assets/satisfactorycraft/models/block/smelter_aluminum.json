@@ -1,0 +1,6 @@
+{
+  "parent": "satisfactorycraft:block/smelter",
+  "textures": {
+    "paint": "satisfactorycraft:block/machine_paint_aluminum"
+  }
+}

@@ -3,6 +3,7 @@ package com.kingcast25.satisfactorycraft.init;
 import com.kingcast25.satisfactorycraft.SatisfactoryCraft;
 import com.kingcast25.satisfactorycraft.block.MachineTier;
 import com.kingcast25.satisfactorycraft.item.BuildGunItem;
+import com.kingcast25.satisfactorycraft.item.MachineItem;
 import com.kingcast25.satisfactorycraft.item.ConveyorPlannerItem;
 import com.kingcast25.satisfactorycraft.item.WireItem;
 import net.minecraft.world.item.BlockItem;
@@ -211,8 +212,9 @@ public class ModItems {
         };
     }
 
-    public static final DeferredItem<BlockItem> SMELTER_MK1 =
-            ITEMS.registerSimpleBlockItem("smelter", ModBlocks.SMELTER_MK1);
+    public static final DeferredItem<MachineItem> SMELTER_MK1 =
+            ITEMS.registerItem("smelter",
+                    props -> new MachineItem(ModBlocks.SMELTER_MK1.get(), props.useBlockDescriptionPrefix()));
 
     public static final DeferredItem<BlockItem> CONSTRUCTOR_MK1 =
             ITEMS.registerSimpleBlockItem("constructor", ModBlocks.CONSTRUCTOR_MK1);

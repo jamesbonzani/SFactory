@@ -9,23 +9,14 @@ import java.util.List;
 public final class MultiblockTemplates {
 
     /**
-     * Smelter Mk.1 — 3×3×3 multiblock.
-     * Controller at front-bottom-center (y=0, z=0, x=center).
-     * z=0 is the front face; machine body extends behind (z>0).
-     * Bottom layer: "FCF" = [frame, controller, frame] at the front row.
-     */
-    /**
-     * Smelter Mk.1 — 3×3×3 multiblock.
-     * Controller at front-bottom-center (y=0, z=0, x=center).
-     * I = input port  (left side,  mid height, mid depth) — insert raw ore here.
-     * O = output port (right side, mid height, mid depth) — extract ingots here.
-     * Facing the front, left is the player's left when looking at the machine.
+     * Smelter Mk.1 — 3 wide, 2 deep, 2 tall, drawn as one model (see generate_machine_models.py).
+     * Standing in front of it: ore goes in on the left (I), ingots come out on the right (O),
+     * both at belt height. The wire connects on top at the back (P).
      */
     public static final MultiblockTemplate SMELTER = MultiblockTemplate.fromLayers(
             "smelter",
-            new String[]{"FCF", "FFF", "FFF"},  // y=0 bottom
-            new String[]{"FFF", "IFO", "FPF"},  // y=1 middle: I=input, O=output, P=power-in
-            new String[]{"FFF", "FFF", "FFF"}   // y=2 top
+            new String[]{"OCI", "FFF"},  // y=0, front row first
+            new String[]{"FFF", "FPF"}   // y=1
     );
 
     /**

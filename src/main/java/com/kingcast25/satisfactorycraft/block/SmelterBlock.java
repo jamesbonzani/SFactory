@@ -26,6 +26,9 @@ public class SmelterBlock extends AbstractMultiblockControllerBlock {
     }
 
     @Override
+    protected boolean hasFullModel() { return true; }
+
+    @Override
     protected Component getFormedMessage() {
         return Component.literal("Smelter Mk.1 formed!");
     }
