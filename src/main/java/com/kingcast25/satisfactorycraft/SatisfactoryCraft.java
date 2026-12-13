@@ -1,15 +1,13 @@
 package com.kingcast25.satisfactorycraft;
 
-import com.kingcast25.satisfactorycraft.block.entity.IMultiblockController;
-import com.kingcast25.satisfactorycraft.block.entity.MachineFrameBlockEntity;
+import com.kingcast25.satisfactorycraft.block.entity.multiblock.AbstractMultiblockControllerBE;
 import com.kingcast25.satisfactorycraft.gametest.ModGameTests;
 import com.kingcast25.satisfactorycraft.init.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import com.kingcast25.satisfactorycraft.network.CycleMachinePayload;
+import com.kingcast25.satisfactorycraft.network.CycleRecipePayload;
 import com.kingcast25.satisfactorycraft.network.CycleMachineTierPayload;
 import com.kingcast25.satisfactorycraft.network.CyclePlannerTierPayload;
-import com.kingcast25.satisfactorycraft.network.SetAssemblerRecipePayload;
-import com.kingcast25.satisfactorycraft.network.SetConstructorRecipePayload;
 import com.kingcast25.satisfactorycraft.network.TogglePlannerModePayload;
 import com.mojang.logging.LogUtils;
 import net.minecraft.core.registries.Registries;
@@ -171,7 +169,7 @@ public class SatisfactoryCraft {
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.MACHINE_FRAME.get(), (be, side) -> {
             if (be.controllerPos.equals(net.minecraft.core.BlockPos.ZERO) || be.getLevel() == null) return null;
             BlockEntity ctrl = be.getLevel().getBlockEntity(be.controllerPos);
-            return ctrl instanceof IMultiblockController mc ? mc.getEnergyHandler() : null;
+            return ctrl instanceof AbstractMultiblockControllerBE mc ? mc.energyCap : null;
         });
     }
 
@@ -186,13 +184,9 @@ public class SatisfactoryCraft {
                 CycleMachineTierPayload.CODEC,
                 CycleMachineTierPayload::handle);
         registrar.playToServer(
-                SetConstructorRecipePayload.TYPE,
-                SetConstructorRecipePayload.CODEC,
-                SetConstructorRecipePayload::handle);
-        registrar.playToServer(
-                SetAssemblerRecipePayload.TYPE,
-                SetAssemblerRecipePayload.CODEC,
-                SetAssemblerRecipePayload::handle);
+                CycleRecipePayload.TYPE,
+                CycleRecipePayload.CODEC,
+                CycleRecipePayload::handle);
         registrar.playToServer(
                 CyclePlannerTierPayload.TYPE,
                 CyclePlannerTierPayload.CODEC,

@@ -1,5 +1,9 @@
 package com.kingcast25.satisfactorycraft.screen.multiblock;
 
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.client.gui.components.Button;
+import com.kingcast25.satisfactorycraft.network.CycleRecipePayload;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
@@ -30,6 +34,16 @@ public abstract class AbstractMachineScreen<M extends AbstractMachineMenu> exten
     protected static final int COL_ARROW_BG   = 0xFF323232;
     protected static final int COL_DIVIDER    = 0xFF808080;
 
+    // Recipe picker, below the progress arrow
+    private static final int COL_RECIPE_BG = 0xFF9E9E9E;
+    private static final int RECIPE_ICON_X = 80;
+    private static final int RECIPE_ICON_Y = 57;
+    private static final int RECIPE_BTN_Y  = 55;
+    private static final int PREV_BTN_X    = 63;
+    private static final int NEXT_BTN_X    = 100;
+    private static final int BTN_W         = 14;
+    private static final int BTN_H         = 10;
+
     protected AbstractMachineScreen(M menu, Inventory playerInv, Component title) {
         super(menu, playerInv, title);
         this.inventoryLabelY = GUI_HEIGHT - 94;
@@ -48,10 +62,36 @@ public abstract class AbstractMachineScreen<M extends AbstractMachineMenu> exten
         drawSlotHole(g, leftPos + 116, topPos + 35);
     }
 
-    /**
-     * Override to add machine-specific rendering after the standard elements.
-     */
-    protected void renderMachineExtras(GuiGraphicsExtractor g, int mx, int my, float partialTick) {}
+    /** Whether the player chooses the recipe (the Smelter picks its own). */
+    protected boolean hasRecipePicker() { return false; }
+
+    @Override
+    protected void init() {
+        super.init();
+        if (hasRecipePicker()) {
+            addCycleButton("<", PREV_BTN_X, -1);
+            addCycleButton(">", NEXT_BTN_X, 1);
+        }
+    }
+
+    private void addCycleButton(String label, int x, int delta) {
+        addRenderableWidget(Button.builder(Component.literal(label),
+                b -> ClientPacketDistributor.sendToServer(new CycleRecipePayload(delta)))
+                .bounds(leftPos + x, topPos + RECIPE_BTN_Y, BTN_W, BTN_H)
+                .build());
+    }
+
+    private void renderRecipePicker(GuiGraphicsExtractor g) {
+        g.fill(leftPos + PREV_BTN_X - 2, topPos + RECIPE_ICON_Y - 2,
+               leftPos + NEXT_BTN_X + BTN_W + 2, topPos + RECIPE_ICON_Y + 18, COL_RECIPE_BG);
+        if (menu.recipeResults.isEmpty()) return;
+        int idx = Math.floorMod(menu.getSelectedRecipeIndex(), menu.recipeResults.size());
+        ItemStack result = menu.recipeResults.get(idx);
+        g.item(result, leftPos + RECIPE_ICON_X, topPos + RECIPE_ICON_Y);
+        g.itemDecorations(font, result, leftPos + RECIPE_ICON_X, topPos + RECIPE_ICON_Y);
+        g.centeredText(font, result.getHoverName().getString(), leftPos + imageWidth / 2, topPos + 47, 0xFF404040);
+        g.centeredText(font, (idx + 1) + " / " + menu.recipeResults.size(), leftPos + imageWidth / 2, topPos + 22, 0xFF404040);
+    }
 
     // -------------------------------------------------------------------------
     // Rendering
@@ -84,8 +124,7 @@ public abstract class AbstractMachineScreen<M extends AbstractMachineMenu> exten
         // Energy bar
         renderEnergyBar(g);
 
-        // Machine-specific extras
-        renderMachineExtras(g, mx, my, partialTick);
+        if (hasRecipePicker()) renderRecipePicker(g);
     }
 
     protected void renderProgressArrow(GuiGraphicsExtractor g) {

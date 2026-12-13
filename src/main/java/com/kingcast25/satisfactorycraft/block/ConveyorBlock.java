@@ -40,8 +40,8 @@ public class ConveyorBlock extends BaseEntityBlock {
     private static final VoxelShape SHAPE_SLOPE = box(0, 0, 0, 16, 16, 16);
 
     public enum Tier {
-        MK1(1.0f / 20),  // 60 items/min
-        MK2(1.0f / 10);  // 120 items/min
+        MK1(1.0f / 20),  // 240 items/min (4 items per block)
+        MK2(1.0f / 10);  // 480 items/min
         public final float speed;
         Tier(float speed) { this.speed = speed; }
     }

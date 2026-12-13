@@ -51,7 +51,7 @@ public class SplitterBlockEntity extends BlockEntity implements WorldlyContainer
         ItemStack stack = be.queue.get(0);
         for (int i = 0; i < 3; i++) {
             int outIdx = (be.nextOutput + i) % 3;
-            if (tryPushTo(level, pos.relative(outputs[outIdx]), outputs[outIdx], stack)) {
+            if (Transfer.pushItem(level, pos.relative(outputs[outIdx]), outputs[outIdx], stack)) {
                 be.queue.remove(0);
                 be.nextOutput = (outIdx + 1) % 3;
                 be.setChanged();
@@ -59,39 +59,6 @@ public class SplitterBlockEntity extends BlockEntity implements WorldlyContainer
                 return;
             }
         }
-    }
-
-    // -------------------------------------------------------------------------
-    // Push helper — mirrors ConveyorBlockEntity.doPush logic
-    // -------------------------------------------------------------------------
-
-    private static boolean tryPushTo(Level level, BlockPos targetPos, Direction pushDir, ItemStack stack) {
-        BlockEntity targetBE = level.getBlockEntity(targetPos);
-        if (targetBE == null) return false;
-
-        if (targetBE instanceof ConveyorBlockEntity conv) {
-            if (!pushDir.getOpposite().equals(conv.getInputFace())) return false;
-            if (!conv.canAcceptItem()) return false;
-            conv.setItem(0, stack);
-            return true;
-        }
-
-        if (!(targetBE instanceof Container target)) return false;
-        for (int j = 0; j < target.getContainerSize(); j++) {
-            if (!target.canPlaceItem(j, stack)) continue;
-            ItemStack dest = target.getItem(j);
-            if (dest.isEmpty()) {
-                target.setItem(j, stack.copyWithCount(1));
-                target.setChanged();
-                return true;
-            }
-            if (ItemStack.isSameItemSameComponents(dest, stack) && dest.getCount() < dest.getMaxStackSize()) {
-                target.setItem(j, dest.copyWithCount(dest.getCount() + 1));
-                target.setChanged();
-                return true;
-            }
-        }
-        return false;
     }
 
     // -------------------------------------------------------------------------
@@ -181,9 +148,9 @@ public class SplitterBlockEntity extends BlockEntity implements WorldlyContainer
     @Override
     public ItemStack removeItem(int slot, int count) {
         if (slot >= queue.size()) return ItemStack.EMPTY;
-        queue.remove(slot);
+        ItemStack removed = queue.remove(slot);
         setChanged();
-        return ItemStack.EMPTY;
+        return removed;
     }
 
     @Override

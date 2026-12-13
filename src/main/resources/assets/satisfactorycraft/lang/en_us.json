@@ -1,6 +1,5 @@
 {
   "itemGroup.satisfactorycraft": "Satisfactorycraft",
-
   "block.satisfactorycraft.caterium_ore": "Caterium Ore",
   "block.satisfactorycraft.deepslate_caterium_ore": "Deepslate Caterium Ore",
   "block.satisfactorycraft.bauxite_ore": "Bauxite Ore",
@@ -11,7 +10,6 @@
   "block.satisfactorycraft.deepslate_sulfur_ore": "Deepslate Sulfur Ore",
   "block.satisfactorycraft.sam_ore": "SAM Ore",
   "block.satisfactorycraft.deepslate_sam_ore": "Deepslate SAM Ore",
-
   "block.satisfactorycraft.iron_resource_node": "Iron Resource Node",
   "block.satisfactorycraft.copper_resource_node": "Copper Resource Node",
   "block.satisfactorycraft.limestone_resource_node": "Limestone Resource Node",
@@ -21,82 +19,71 @@
   "block.satisfactorycraft.raw_quartz_resource_node": "Raw Quartz Resource Node",
   "block.satisfactorycraft.sulfur_resource_node": "Sulfur Resource Node",
   "block.satisfactorycraft.sam_resource_node": "SAM Resource Node",
-
   "item.satisfactorycraft.raw_caterium": "Raw Caterium",
   "item.satisfactorycraft.raw_bauxite": "Raw Bauxite",
   "item.satisfactorycraft.raw_quartz": "Raw Quartz",
   "item.satisfactorycraft.sulfur_crystal": "Sulfur Crystal",
   "item.satisfactorycraft.sam_fragment": "SAM Fragment",
   "item.satisfactorycraft.limestone": "Limestone",
-
   "item.satisfactorycraft.iron_plate": "Iron Plate",
   "item.satisfactorycraft.iron_rod": "Iron Rod",
   "item.satisfactorycraft.screw": "Screw",
   "item.satisfactorycraft.reinforced_iron_plate": "Reinforced Iron Plate",
   "item.satisfactorycraft.modular_frame": "Modular Frame",
-
   "item.satisfactorycraft.wire": "Wire",
   "item.satisfactorycraft.cable": "Cable",
   "item.satisfactorycraft.copper_sheet": "Copper Sheet",
   "item.satisfactorycraft.rotor": "Rotor",
   "item.satisfactorycraft.stator": "Stator",
   "item.satisfactorycraft.motor": "Motor",
-
   "item.satisfactorycraft.steel_ingot": "Steel Ingot",
   "item.satisfactorycraft.steel_beam": "Steel Beam",
   "item.satisfactorycraft.steel_pipe": "Steel Pipe",
   "item.satisfactorycraft.versatile_framework": "Versatile Framework",
   "item.satisfactorycraft.encased_industrial_beam": "Encased Industrial Beam",
   "item.satisfactorycraft.heavy_modular_frame": "Heavy Modular Frame",
-
   "item.satisfactorycraft.concrete": "Concrete",
-
   "item.satisfactorycraft.caterium_ingot": "Caterium Ingot",
   "item.satisfactorycraft.quickwire": "Quickwire",
   "item.satisfactorycraft.ai_limiter": "AI Limiter",
-
   "item.satisfactorycraft.quartz_crystal": "Quartz Crystal",
   "item.satisfactorycraft.silica": "Silica",
   "item.satisfactorycraft.crystal_oscillator": "Crystal Oscillator",
-
   "item.satisfactorycraft.circuit_board": "Circuit Board",
   "item.satisfactorycraft.high_speed_connector": "High-Speed Connector",
   "item.satisfactorycraft.computer": "Computer",
-
   "item.satisfactorycraft.aluminum_ingot": "Aluminum Ingot",
   "item.satisfactorycraft.alclad_aluminum_sheet": "Alclad Aluminum Sheet",
   "item.satisfactorycraft.aluminum_casing": "Aluminum Casing",
-
   "item.satisfactorycraft.sam_fluctuator": "SAM Fluctuator",
-
   "block.satisfactorycraft.miner_mk1": "Miner Mk.1",
   "menu.satisfactorycraft.miner": "Miner Mk.1",
-
   "block.satisfactorycraft.conveyor_mk1": "Conveyor Belt Mk.1",
   "block.satisfactorycraft.conveyor_mk2": "Conveyor Belt Mk.2",
-
   "block.satisfactorycraft.machine_frame": "Machine Frame",
   "block.satisfactorycraft.smelter": "Smelter Mk.1",
   "block.satisfactorycraft.constructor": "Constructor Mk.1",
   "block.satisfactorycraft.assembler": "Assembler Mk.1",
   "item.satisfactorycraft.build_gun": "Build Gun",
-  "menu.satisfactorycraft.smelter": "Smelter Mk.1",
-  "menu.satisfactorycraft.constructor": "Constructor Mk.1",
-  "menu.satisfactorycraft.assembler": "Assembler Mk.1",
-
   "block.satisfactorycraft.splitter": "Conveyor Splitter",
   "block.satisfactorycraft.merger": "Conveyor Merger",
-
   "key.category.satisfactorycraft.satisfactorycraft": "Satisfactorycraft",
   "key.satisfactorycraft.cycle_machine": "Cycle Build Gun Machine",
-
   "item.satisfactorycraft.conveyor_planner": "Conveyor Planner",
   "key.satisfactorycraft.cycle_planner_tier": "Cycle Planner Tier",
   "key.satisfactorycraft.toggle_planner_mode": "Toggle Planner Slope Mode",
-
   "block.satisfactorycraft.power_pole": "Power Pole",
   "block.satisfactorycraft.biomass_burner": "Biomass Burner",
   "block.satisfactorycraft.solar_panel": "Solar Panel",
   "item.satisfactorycraft.power_wire": "Power Wire",
-  "menu.satisfactorycraft.biomass_burner": "Biomass Burner"
+  "menu.satisfactorycraft.biomass_burner": "Biomass Burner",
+  "block.satisfactorycraft.coal_generator": "Coal Generator",
+  "block.satisfactorycraft.fluid_extractor": "Fluid Extractor",
+  "block.satisfactorycraft.pipe": "Pipe",
+  "block.satisfactorycraft.pump": "Pump",
+  "block.satisfactorycraft.machine_frame_reinforced": "Reinforced Machine Frame",
+  "block.satisfactorycraft.machine_frame_steel": "Steel Machine Frame",
+  "block.satisfactorycraft.machine_frame_aluminum": "Aluminum Machine Frame",
+  "menu.satisfactorycraft.coal_generator": "Coal Generator",
+  "menu.satisfactorycraft.fluid_extractor": "Fluid Extractor"
 }

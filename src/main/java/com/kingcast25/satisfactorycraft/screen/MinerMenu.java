@@ -1,5 +1,6 @@
 package com.kingcast25.satisfactorycraft.screen;
 
+import com.kingcast25.satisfactorycraft.screen.multiblock.AbstractMachineMenu;
 import com.kingcast25.satisfactorycraft.block.entity.MinerBlockEntity;
 import com.kingcast25.satisfactorycraft.init.ModMenuTypes;
 import net.minecraft.core.BlockPos;
@@ -26,6 +27,7 @@ public class MinerMenu extends AbstractContainerMenu {
     private static final int SLOT_ROW2_Y    = 40;
 
     public final ContainerData data;
+    private final BlockPos blockPos;
 
     // -------------------------------------------------------------------------
     // Client constructor — receives BlockPos from the server packet
@@ -36,6 +38,7 @@ public class MinerMenu extends AbstractContainerMenu {
 
     private MinerMenu(int id, Inventory playerInv, BlockPos pos) {
         super(ModMenuTypes.MINER_MENU.get(), id);
+        this.blockPos = pos;
         Level level = playerInv.player.level();
         MinerBlockEntity be = (MinerBlockEntity) level.getBlockEntity(pos);
 
@@ -60,6 +63,7 @@ public class MinerMenu extends AbstractContainerMenu {
     public MinerMenu(int id, Inventory playerInv, BlockPos pos,
                      Container container, ContainerData containerData) {
         super(ModMenuTypes.MINER_MENU.get(), id);
+        this.blockPos = pos;
         this.data = containerData;
         addMinerSlots(container);
         addPlayerSlots(playerInv);
@@ -116,7 +120,7 @@ public class MinerMenu extends AbstractContainerMenu {
     }
 
     @Override
-    public boolean stillValid(Player player) { return true; }
+    public boolean stillValid(Player player) { return AbstractMachineMenu.isInReach(player, blockPos); }
 
     public int getProgress()      { return data.get(0); }
     public int getMaxProgress()   { return data.get(1); }

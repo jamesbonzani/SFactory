@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Optional;
 
 public record ConstructorRecipe(Ingredient ingredient, ItemStackTemplate result, int duration)
-        implements Recipe<SingleRecipeInput> {
+        implements MachineRecipe {
 
     public static final MapCodec<ConstructorRecipe> CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
             Ingredient.CODEC.fieldOf("ingredient").forGetter(ConstructorRecipe::ingredient),
@@ -32,6 +32,9 @@ public record ConstructorRecipe(Ingredient ingredient, ItemStackTemplate result,
                     ItemStackTemplate.STREAM_CODEC, ConstructorRecipe::result,
                     ByteBufCodecs.INT, ConstructorRecipe::duration,
                     ConstructorRecipe::new);
+
+    @Override
+    public List<Ingredient> ingredients() { return List.of(ingredient); }
 
     @Override
     public boolean matches(SingleRecipeInput input, Level level) {

@@ -27,11 +27,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.transfer.energy.EnergyHandler;
-import net.neoforged.neoforge.transfer.energy.EnergyHandlerUtil;
 import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -101,14 +97,7 @@ public class MinerBlockEntity extends BlockEntity implements MenuProvider, World
         if (outputItem == null) { be.progress = 0; return; }
 
         // Pull FE from adjacent sources
-        for (Direction dir : Direction.values()) {
-            if (be.energyCap.getAmountAsInt() >= MAX_ENERGY) break;
-            EnergyHandler src = level.getCapability(Capabilities.Energy.BLOCK, pos.relative(dir), dir.getOpposite());
-            if (src == null) continue;
-            try (Transaction tx = Transaction.openRoot()) {
-                if (EnergyHandlerUtil.move(src, be.energyCap, MAX_RECEIVE, tx) > 0) tx.commit();
-            }
-        }
+        Transfer.pullEnergy(level, pos, be.energyCap, MAX_RECEIVE);
 
         if (be.energyCap.getAmountAsInt() < POWER_PER_TICK) {
             pushOutput(level, pos, state, be);
@@ -147,36 +136,11 @@ public class MinerBlockEntity extends BlockEntity implements MenuProvider, World
 
     private static void pushOutput(Level level, BlockPos pos, BlockState state, MinerBlockEntity be) {
         Direction facing = state.getValue(MinerBlock.FACING);
-        BlockEntity targetBE = level.getBlockEntity(pos.relative(facing));
-        if (!(targetBE instanceof Container target)) return;
-
-        // Items enter the target through the face opposite to the miner's facing direction.
-        Direction insertFace = facing.getOpposite();
-
         for (int i = 0; i < OUTPUT_SLOTS; i++) {
             ItemStack stack = be.inventory.getItem(i);
             if (stack.isEmpty()) continue;
-
-            for (int j = 0; j < target.getContainerSize(); j++) {
-                boolean canPlace = (target instanceof WorldlyContainer worldly)
-                        ? worldly.canPlaceItemThroughFace(j, stack, insertFace)
-                        : target.canPlaceItem(j, stack);
-                if (!canPlace) continue;
-                ItemStack dest = target.getItem(j);
-                if (dest.isEmpty()) {
-                    target.setItem(j, stack.copyWithCount(1));
-                    be.inventory.removeItem(i, 1);
-                    target.setChanged();
-                    return;
-                }
-                if (ItemStack.isSameItemSameComponents(dest, stack) && dest.getCount() < dest.getMaxStackSize()) {
-                    target.setItem(j, dest.copyWithCount(dest.getCount() + 1));
-                    be.inventory.removeItem(i, 1);
-                    target.setChanged();
-                    return;
-                }
-            }
-            break; // only attempt to push the first non-empty slot per tick
+            if (Transfer.pushItem(level, pos.relative(facing), facing, stack)) be.inventory.removeItem(i, 1);
+            return; // only attempt to push the first non-empty slot per tick
         }
     }
 

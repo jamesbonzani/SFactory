@@ -128,6 +128,7 @@ public class PowerPoleBlockEntity extends BlockEntity {
         // 2. Push FE to adjacent non-pole machines
         for (Direction dir : Direction.values()) {
             if (be.energyCap.getAmountAsInt() <= 0) break;
+            if (!level.isLoaded(pos.relative(dir))) continue;
             BlockEntity neighbor = level.getBlockEntity(pos.relative(dir));
             if (neighbor instanceof PowerPoleBlockEntity) continue; // poles handle themselves
             EnergyHandler dest = level.getCapability(Capabilities.Energy.BLOCK, pos.relative(dir), dir.getOpposite());

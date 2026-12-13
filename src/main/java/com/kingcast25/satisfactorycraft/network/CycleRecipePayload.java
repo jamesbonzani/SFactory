@@ -1,0 +1,40 @@
+package com.kingcast25.satisfactorycraft.network;
+
+import com.kingcast25.satisfactorycraft.SatisfactoryCraft;
+import com.kingcast25.satisfactorycraft.block.entity.multiblock.AbstractMultiblockControllerBE;
+import com.kingcast25.satisfactorycraft.screen.multiblock.AbstractMachineMenu;
+import io.netty.buffer.ByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.player.Player;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
+
+/**
+ * Sent client → server when the player clicks < or > in a machine's recipe selector.
+ * Acts on the machine whose menu the player has open, so it can't reach any other block.
+ */
+public record CycleRecipePayload(int delta) implements CustomPacketPayload {
+
+    public static final Type<CycleRecipePayload> TYPE =
+            new Type<>(Identifier.fromNamespaceAndPath(SatisfactoryCraft.MODID, "cycle_recipe"));
+
+    public static final StreamCodec<ByteBuf, CycleRecipePayload> CODEC =
+            ByteBufCodecs.INT.map(CycleRecipePayload::new, CycleRecipePayload::delta);
+
+    @Override
+    public Type<? extends CustomPacketPayload> type() {
+        return TYPE;
+    }
+
+    public static void handle(CycleRecipePayload payload, IPayloadContext ctx) {
+        ctx.enqueueWork(() -> {
+            Player player = ctx.player();
+            if (player.containerMenu instanceof AbstractMachineMenu menu && menu.stillValid(player)
+                    && player.level().getBlockEntity(menu.blockPos) instanceof AbstractMultiblockControllerBE machine) {
+                machine.cycleRecipe(payload.delta(), player);
+            }
+        });
+    }
+}

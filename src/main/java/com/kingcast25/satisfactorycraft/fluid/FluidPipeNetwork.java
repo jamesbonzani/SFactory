@@ -56,6 +56,7 @@ public class FluidPipeNetwork {
         // Seed from all faces of the source
         for (Direction dir : Direction.values()) {
             BlockPos neighbor = sourcePos.relative(dir);
+            if (!level.isLoaded(neighbor)) continue;
             BlockState ns = level.getBlockState(neighbor);
             Block nb = ns.getBlock();
 
@@ -89,6 +90,7 @@ public class FluidPipeNetwork {
                 BlockPos next = current.relative(dir);
                 if (next.equals(sourcePos)) continue;
 
+                if (!level.isLoaded(next)) continue;
                 BlockState ns = level.getBlockState(next);
                 Block nb = ns.getBlock();
 

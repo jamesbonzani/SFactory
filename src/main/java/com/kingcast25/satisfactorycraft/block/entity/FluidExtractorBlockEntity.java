@@ -24,8 +24,6 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
-import net.neoforged.neoforge.transfer.energy.EnergyHandler;
-import net.neoforged.neoforge.transfer.energy.EnergyHandlerUtil;
 import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
@@ -93,18 +91,7 @@ public class FluidExtractorBlockEntity extends BlockEntity implements MenuProvid
         boolean changed = false;
 
         // Pull FE from adjacent energy sources (poles, generators)
-        for (Direction dir : Direction.values()) {
-            if (be.energyCap.getAmountAsInt() >= MAX_FE) break;
-            EnergyHandler src = level.getCapability(
-                    Capabilities.Energy.BLOCK, pos.relative(dir), dir.getOpposite());
-            if (src == null) continue;
-            try (Transaction tx = Transaction.openRoot()) {
-                if (EnergyHandlerUtil.move(src, be.energyCap, MAX_FE_RECEIVE, tx) > 0) {
-                    tx.commit();
-                    changed = true;
-                }
-            }
-        }
+        Transfer.pullEnergy(level, pos, be.energyCap, MAX_FE_RECEIVE);
 
         // Re-scan network every 20 ticks
         be.scanTimer++;
@@ -116,7 +103,7 @@ public class FluidExtractorBlockEntity extends BlockEntity implements MenuProvid
         // Count adjacent water source blocks (require ≥2)
         be.sourceCount = 0;
         for (Direction dir : Direction.values()) {
-            if (level.getFluidState(pos.relative(dir)).isSource()) {
+            if (level.getFluidState(pos.relative(dir)).isSourceOfType(Fluids.WATER)) {
                 be.sourceCount++;
             }
         }
@@ -137,6 +124,7 @@ public class FluidExtractorBlockEntity extends BlockEntity implements MenuProvid
         if (be.cachedNetwork != null && be.fluidCap.getAmountAsInt(0) > 0) {
             for (BlockPos consumerPos : be.cachedNetwork.consumers()) {
                 if (be.fluidCap.getAmountAsInt(0) <= 0) break;
+                if (!level.isLoaded(consumerPos)) continue;
                 // Try each side to find a fluid handler (null direction works for most impls)
                 ResourceHandler<FluidResource> dest = null;
                 for (Direction side : Direction.values()) {

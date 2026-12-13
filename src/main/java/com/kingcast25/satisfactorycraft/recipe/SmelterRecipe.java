@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Optional;
 
 public record SmelterRecipe(Ingredient ingredient, ItemStackTemplate result, int duration)
-        implements Recipe<SingleRecipeInput> {
+        implements MachineRecipe {
 
     public static final MapCodec<SmelterRecipe> CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
             Ingredient.CODEC.fieldOf("ingredient").forGetter(SmelterRecipe::ingredient),
@@ -32,6 +32,9 @@ public record SmelterRecipe(Ingredient ingredient, ItemStackTemplate result, int
                     ItemStackTemplate.STREAM_CODEC, SmelterRecipe::result,
                     ByteBufCodecs.INT, SmelterRecipe::duration,
                     SmelterRecipe::new);
+
+    @Override
+    public List<Ingredient> ingredients() { return List.of(ingredient); }
 
     @Override
     public boolean matches(SingleRecipeInput input, Level level) {

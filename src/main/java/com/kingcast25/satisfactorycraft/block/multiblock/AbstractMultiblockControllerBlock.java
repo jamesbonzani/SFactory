@@ -1,5 +1,8 @@
 package com.kingcast25.satisfactorycraft.block.multiblock;
 
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import org.jetbrains.annotations.Nullable;
 import com.kingcast25.satisfactorycraft.block.MachineTier;
 import com.kingcast25.satisfactorycraft.block.MachineFrameBlock;
 import com.kingcast25.satisfactorycraft.block.MultiblockTemplate;
@@ -7,7 +10,6 @@ import com.kingcast25.satisfactorycraft.block.entity.MachineFrameBlockEntity;
 import com.kingcast25.satisfactorycraft.block.entity.multiblock.AbstractMultiblockControllerBE;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -37,10 +39,9 @@ import java.util.List;
  *  - Static tryForm() logic shared by all machines
  *
  * Subclasses must implement:
- *  - codec(), newBlockEntity(), getTicker() — block-entity-type specifics
+ *  - newBlockEntity()
  *  - getTemplate() — the MultiblockTemplate for this machine
  *  - getFormedMessage() / getIncompleteMessage() — player feedback text
- *  - writeMenuOpenData() — write extra data into the menu-open packet (default: nothing)
  */
 public abstract class AbstractMultiblockControllerBlock extends BaseEntityBlock {
 
@@ -75,17 +76,19 @@ public abstract class AbstractMultiblockControllerBlock extends BaseEntityBlock 
 
     public abstract MultiblockTemplate getTemplate();
 
-    protected MachineTier getMinTier() { return MachineTier.BASIC; }
+    public MachineTier getMinTier() { return MachineTier.BASIC; }
 
     protected abstract Component getFormedMessage();
 
     protected abstract Component getIncompleteMessage();
 
-    /**
-     * Write any extra data into the menu-open packet after the BlockPos.
-     * Override for machines that need to send recipe lists, etc.
-     */
-    protected void writeMenuOpenData(FriendlyByteBuf buf, Level level) {}
+    @Override
+    public @Nullable <T extends BlockEntity> BlockEntityTicker<T> getTicker(
+            Level level, BlockState state, BlockEntityType<T> type) {
+        if (level.isClientSide()) return null;
+        return (l, p, s, be) ->
+                AbstractMultiblockControllerBE.serverTick(l, p, s, (AbstractMultiblockControllerBE) be);
+    }
 
     // -------------------------------------------------------------------------
     // Interaction
@@ -99,16 +102,10 @@ public abstract class AbstractMultiblockControllerBlock extends BaseEntityBlock 
             if (be instanceof AbstractMultiblockControllerBE machine) {
                 Direction facing = state.getValue(FACING);
                 if (machine.formed) {
-                    player.openMenu(machine, buf -> {
-                        buf.writeBlockPos(pos);
-                        writeMenuOpenData(buf, level);
-                    });
+                    machine.openMenu(player);
                 } else if (tryForm(level, pos, facing, machine)) {
                     player.sendOverlayMessage(getFormedMessage());
-                    player.openMenu(machine, buf -> {
-                        buf.writeBlockPos(pos);
-                        writeMenuOpenData(buf, level);
-                    });
+                    machine.openMenu(player);
                 } else {
                     player.sendOverlayMessage(getIncompleteMessage());
                 }

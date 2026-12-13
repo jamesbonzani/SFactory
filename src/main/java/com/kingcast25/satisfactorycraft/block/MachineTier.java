@@ -13,6 +13,9 @@ public enum MachineTier {
 
     public float speed() { return speed; }
     public float power() { return power; }
+    /** e.g. "Steel" */
+    public String displayName() { return name().charAt(0) + serialName().substring(1); }
+
     public String serialName() { return name().toLowerCase(); }
 
     public static MachineTier fromIndex(int i) {

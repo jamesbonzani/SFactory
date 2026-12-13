@@ -2,7 +2,6 @@ package com.kingcast25.satisfactorycraft.item;
 
 import com.kingcast25.satisfactorycraft.block.MachineFrameBlock;
 import com.kingcast25.satisfactorycraft.block.PowerPoleBlock;
-import com.kingcast25.satisfactorycraft.block.entity.IMultiblockController;
 import com.kingcast25.satisfactorycraft.block.entity.MachineFrameBlockEntity;
 import com.kingcast25.satisfactorycraft.block.entity.PowerPoleBlockEntity;
 import com.kingcast25.satisfactorycraft.block.entity.multiblock.AbstractMultiblockControllerBE;

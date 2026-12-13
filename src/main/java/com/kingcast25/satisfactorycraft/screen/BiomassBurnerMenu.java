@@ -1,6 +1,6 @@
 package com.kingcast25.satisfactorycraft.screen;
 
-import com.kingcast25.satisfactorycraft.block.entity.BiomassBurnerBlockEntity;
+import com.kingcast25.satisfactorycraft.screen.multiblock.AbstractMachineMenu;
 import com.kingcast25.satisfactorycraft.init.ModMenuTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
@@ -13,7 +13,6 @@ import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 
 public class BiomassBurnerMenu extends AbstractContainerMenu {
 
@@ -74,5 +73,5 @@ public class BiomassBurnerMenu extends AbstractContainerMenu {
     }
 
     @Override
-    public boolean stillValid(Player player) { return true; }
+    public boolean stillValid(Player player) { return AbstractMachineMenu.isInReach(player, blockPos); }
 }

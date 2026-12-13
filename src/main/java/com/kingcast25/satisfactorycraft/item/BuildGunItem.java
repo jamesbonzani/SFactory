@@ -1,11 +1,9 @@
 package com.kingcast25.satisfactorycraft.item;
 
-import com.kingcast25.satisfactorycraft.block.AssemblerBlock;
-import com.kingcast25.satisfactorycraft.block.ConstructorBlock;
+import net.minecraft.world.item.BlockItem;
 import com.kingcast25.satisfactorycraft.block.MachineTier;
 import com.kingcast25.satisfactorycraft.block.MultiblockTemplate;
 import com.kingcast25.satisfactorycraft.block.MultiblockTemplates;
-import com.kingcast25.satisfactorycraft.block.SmelterBlock;
 import com.kingcast25.satisfactorycraft.block.entity.multiblock.AbstractMultiblockControllerBE;
 import com.kingcast25.satisfactorycraft.block.multiblock.AbstractMultiblockControllerBlock;
 import com.kingcast25.satisfactorycraft.init.ModBlocks;
@@ -40,8 +38,7 @@ public class BuildGunItem extends Item {
     private static final String TAG_TIER = "tier_idx";
 
     public BuildGunItem(Properties props) {
-        super(props);
-        props.stacksTo(1);
+        super(props.stacksTo(1));
     }
 
     // -------------------------------------------------------------------------
@@ -91,13 +88,9 @@ public class BuildGunItem extends Item {
         tag.putInt(TAG_TIER, idx);
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
         MachineTier tier = MachineTier.fromIndex(idx);
-        return tierDisplayName(tier);
+        return tier.displayName();
     }
 
-    private static String tierDisplayName(MachineTier tier) {
-        String n = tier.serialName();
-        return Character.toUpperCase(n.charAt(0)) + n.substring(1);
-    }
 
     private static String displayName(MultiblockTemplate t) {
         String n = t.name();
@@ -130,9 +123,17 @@ public class BuildGunItem extends Item {
 
         List<MultiblockTemplate.WorldEntry> entries = template.getWorldEntries(controllerPos, facing);
 
+        AbstractMultiblockControllerBlock machineBlock =
+                (AbstractMultiblockControllerBlock) ((BlockItem) controllerItem(template)).getBlock();
+        if (tier.ordinal() < machineBlock.getMinTier().ordinal()) {
+            player.sendOverlayMessage(Component.literal(
+                    displayName(template) + " needs " + machineBlock.getMinTier().displayName() + " tier or better"));
+            return InteractionResult.FAIL;
+        }
+
         // Check every required position is free
         for (MultiblockTemplate.WorldEntry entry : entries) {
-            if (!level.getBlockState(entry.pos()).canBeReplaced()) {
+            if (level.isOutsideBuildHeight(entry.pos()) || !level.getBlockState(entry.pos()).canBeReplaced()) {
                 player.sendOverlayMessage(
                         Component.literal("Not enough space to build " + displayName(template) + "!"));
                 return InteractionResult.FAIL;
@@ -156,39 +157,26 @@ public class BuildGunItem extends Item {
         for (MultiblockTemplate.WorldEntry entry : entries) {
             BlockPos wp = entry.pos();
             if (entry.role() == MultiblockTemplate.BlockRole.CONTROLLER) {
-                placeController(level, wp, facing, template);
+                level.setBlock(wp, machineBlock.defaultBlockState()
+                        .setValue(AbstractMultiblockControllerBlock.FACING, facing), 3);
             } else {
                 level.setBlock(wp, ModBlocks.frameBlockForTier(tier).defaultBlockState(), 3);
             }
         }
 
         // Wire up block entities
-        if (level.getBlockState(controllerPos).getBlock() instanceof AbstractMultiblockControllerBlock machineBlock
-                && level.getBlockEntity(controllerPos) instanceof AbstractMultiblockControllerBE machine) {
+        if (level.getBlockEntity(controllerPos) instanceof AbstractMultiblockControllerBE machine) {
             machineBlock.tryForm(level, controllerPos, facing, machine);
         }
 
         player.sendOverlayMessage(
-                Component.literal(displayName(template) + " assembled!"));
+                Component.literal(tier.displayName() + " " + displayName(template) + " built"));
         return InteractionResult.SUCCESS;
     }
 
     // -------------------------------------------------------------------------
     // Per-template placement and material helpers
     // -------------------------------------------------------------------------
-
-    private static void placeController(Level level, BlockPos pos, Direction facing, MultiblockTemplate template) {
-        if (template == MultiblockTemplates.SMELTER) {
-            level.setBlock(pos, ModBlocks.SMELTER_MK1.get().defaultBlockState()
-                    .setValue(SmelterBlock.FACING, facing), 3);
-        } else if (template == MultiblockTemplates.CONSTRUCTOR) {
-            level.setBlock(pos, ModBlocks.CONSTRUCTOR_MK1.get().defaultBlockState()
-                    .setValue(ConstructorBlock.FACING, facing), 3);
-        } else if (template == MultiblockTemplates.ASSEMBLER) {
-            level.setBlock(pos, ModBlocks.ASSEMBLER_MK1.get().defaultBlockState()
-                    .setValue(AssemblerBlock.FACING, facing), 3);
-        }
-    }
 
     private static boolean hasMaterials(Player player, MultiblockTemplate template, MachineTier tier, int frameCount) {
         int controllers = 0, frames = 0;
@@ -216,7 +204,7 @@ public class BuildGunItem extends Item {
 
     private static String needsMessage(MultiblockTemplate template, MachineTier tier, int frameCount) {
         return "Need 1 " + displayName(template) + " + " + frameCount + " "
-                + tierDisplayName(tier) + " Machine Frames!";
+                + tier.displayName() + " Machine Frames!";
     }
 
     private static void shrinkFromInventory(Player player, Item item, int count) {
@@ -247,7 +235,7 @@ public class BuildGunItem extends Item {
                 .withStyle(ChatFormatting.DARK_GRAY));
 
         MachineTier tier = MachineTier.fromIndex(getTierIndex(stack));
-        tooltipAdder.accept(Component.literal("Tier: " + tierDisplayName(tier))
+        tooltipAdder.accept(Component.literal("Tier: " + tier.displayName())
                 .withStyle(ChatFormatting.GRAY));
         tooltipAdder.accept(Component.literal("Press [B] to cycle tier")
                 .withStyle(ChatFormatting.DARK_GRAY));

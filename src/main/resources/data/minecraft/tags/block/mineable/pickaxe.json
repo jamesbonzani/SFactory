@@ -20,6 +20,24 @@
     "satisfactorycraft:raw_quartz_resource_node",
     "satisfactorycraft:sulfur_resource_node",
     "satisfactorycraft:sam_resource_node",
-    "satisfactorycraft:miner_mk1"
+    "satisfactorycraft:miner_mk1",
+    "satisfactorycraft:machine_frame",
+    "satisfactorycraft:machine_frame_reinforced",
+    "satisfactorycraft:machine_frame_steel",
+    "satisfactorycraft:machine_frame_aluminum",
+    "satisfactorycraft:smelter",
+    "satisfactorycraft:constructor",
+    "satisfactorycraft:assembler",
+    "satisfactorycraft:power_pole",
+    "satisfactorycraft:biomass_burner",
+    "satisfactorycraft:solar_panel",
+    "satisfactorycraft:pipe",
+    "satisfactorycraft:pump",
+    "satisfactorycraft:fluid_extractor",
+    "satisfactorycraft:coal_generator",
+    "satisfactorycraft:splitter",
+    "satisfactorycraft:merger",
+    "satisfactorycraft:conveyor_mk1",
+    "satisfactorycraft:conveyor_mk2"
   ]
 }

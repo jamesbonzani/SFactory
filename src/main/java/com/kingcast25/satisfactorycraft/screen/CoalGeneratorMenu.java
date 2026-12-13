@@ -1,5 +1,6 @@
 package com.kingcast25.satisfactorycraft.screen;
 
+import com.kingcast25.satisfactorycraft.screen.multiblock.AbstractMachineMenu;
 import com.kingcast25.satisfactorycraft.init.ModMenuTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
@@ -72,5 +73,5 @@ public class CoalGeneratorMenu extends AbstractContainerMenu {
     }
 
     @Override
-    public boolean stillValid(Player player) { return true; }
+    public boolean stillValid(Player player) { return AbstractMachineMenu.isInReach(player, blockPos); }
 }

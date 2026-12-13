@@ -1,13 +1,10 @@
 package com.kingcast25.satisfactorycraft.block.entity;
 
+import net.minecraft.world.Containers;
 import com.kingcast25.satisfactorycraft.init.ModBlockEntities;
 import com.kingcast25.satisfactorycraft.screen.BiomassBurnerMenu;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.MenuProvider;
@@ -18,16 +15,11 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.transfer.energy.EnergyHandler;
-import net.neoforged.neoforge.transfer.energy.EnergyHandlerUtil;
 import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 public class BiomassBurnerBlockEntity extends BlockEntity implements MenuProvider {
 
@@ -103,24 +95,16 @@ public class BiomassBurnerBlockEntity extends BlockEntity implements MenuProvide
         }
 
         // Push FE to adjacent IEnergyStorage (poles or machines)
-        if (be.energyCap.getAmountAsInt() > 0) {
-            for (Direction dir : Direction.values()) {
-                EnergyHandler dest = level.getCapability(
-                        Capabilities.Energy.BLOCK, pos.relative(dir), dir.getOpposite());
-                if (dest == null) continue;
-                try (Transaction tx = Transaction.openRoot()) {
-                    if (EnergyHandlerUtil.move(be.energyCap, dest, MAX_EXTRACT, tx) > 0) {
-                        tx.commit();
-                        changed = true;
-                    }
-                }
-            }
-        }
+        Transfer.pushEnergy(level, pos, be.energyCap, MAX_EXTRACT);
 
-        if (changed) {
-            be.setChanged();
-            level.sendBlockUpdated(pos, state, state, Block.UPDATE_CLIENTS);
-        }
+        if (changed) be.setChanged();
+    }
+
+    /** Drop stored fuel when the block is broken. */
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        super.preRemoveSideEffects(pos, state);
+        if (level != null) Containers.dropContents(level, pos, inventory);
     }
 
     // -------------------------------------------------------------------------
@@ -159,22 +143,4 @@ public class BiomassBurnerBlockEntity extends BlockEntity implements MenuProvide
         maxBurnTime = input.getIntOr("max_burn",  0);
     }
 
-    // -------------------------------------------------------------------------
-    // Client sync
-    // -------------------------------------------------------------------------
-
-    @Override
-    public ClientboundBlockEntityDataPacket getUpdatePacket() {
-        return ClientboundBlockEntityDataPacket.create(this);
-    }
-
-    @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        return saveCustomOnly(registries);
-    }
-
-    @Override
-    public void handleUpdateTag(ValueInput input) {
-        loadAdditional(input);
-    }
 }

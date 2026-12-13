@@ -1,5 +1,6 @@
 package com.kingcast25.satisfactorycraft.block.entity;
 
+import com.kingcast25.satisfactorycraft.block.entity.multiblock.AbstractMultiblockControllerBE;
 import com.kingcast25.satisfactorycraft.block.MachineFrameBlock;
 import com.kingcast25.satisfactorycraft.init.ModBlockEntities;
 import net.minecraft.core.BlockPos;
@@ -13,6 +14,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.stream.IntStream;
 
 /**
  * Block entity for a machine frame block.
@@ -51,7 +54,7 @@ public class MachineFrameBlockEntity extends BlockEntity implements WorldlyConta
         super.setRemoved();
         if (level == null || level.isClientSide() || controllerPos.equals(BlockPos.ZERO) || isChunkUnloading) return;
         BlockEntity cbe = level.getBlockEntity(controllerPos);
-        if (cbe instanceof IMultiblockController controller && controller.isFormed()) {
+        if (cbe instanceof AbstractMultiblockControllerBE controller && controller.isFormed()) {
             controller.disassemble(level);
         }
     }
@@ -63,23 +66,21 @@ public class MachineFrameBlockEntity extends BlockEntity implements WorldlyConta
     public static void serverTick(Level level, BlockPos pos, BlockState state, MachineFrameBlockEntity be) {
         if (state.getValue(MachineFrameBlock.PORT_TYPE) != MachineFrameBlock.PortType.OUTPUT) return;
 
-        IMultiblockController controller = be.getController();
+        AbstractMultiblockControllerBE controller = be.getController();
         if (controller == null) return;
 
-        int outputSlot = controller.getInventory().getContainerSize() - 1;
-        ItemStack output = controller.getInventory().getItem(outputSlot);
+        int outputSlot = controller.outputSlot();
+        ItemStack output = controller.inventory.getItem(outputSlot);
         if (output.isEmpty()) return;
 
         for (Direction dir : Direction.values()) {
-            BlockEntity neighbor = level.getBlockEntity(pos.relative(dir));
-            if (!(neighbor instanceof ConveyorBlockEntity conveyor)) continue;
-
-            int nextSlot = conveyor.items.size();
-            if (!conveyor.canPlaceItemThroughFace(nextSlot, output, dir.getOpposite())) continue;
-
-            conveyor.setItem(nextSlot, output.copyWithCount(1));
-            controller.getInventory().removeItem(outputSlot, 1);
-            return;
+            BlockPos target = pos.relative(dir);
+            // Belts only: pushing into any container would also feed the machine's own input ports.
+            if (!level.isLoaded(target) || !(level.getBlockEntity(target) instanceof ConveyorBlockEntity)) continue;
+            if (Transfer.pushItem(level, target, dir, output)) {
+                controller.inventory.removeItem(outputSlot, 1);
+                return;
+            }
         }
     }
 
@@ -87,25 +88,16 @@ public class MachineFrameBlockEntity extends BlockEntity implements WorldlyConta
     // Port type helpers — read from block state
     // -------------------------------------------------------------------------
 
-    private boolean isInputPort() {
-        if (level == null) return false;
-        BlockState state = level.getBlockState(worldPosition);
-        return state.getBlock() instanceof MachineFrameBlock
-                && state.getValue(MachineFrameBlock.PORT_TYPE) == MachineFrameBlock.PortType.INPUT;
+    private MachineFrameBlock.PortType port() {
+        return getBlockState().getValue(MachineFrameBlock.PORT_TYPE);
     }
 
-    private boolean isInput2Port() {
-        if (level == null) return false;
-        BlockState state = level.getBlockState(worldPosition);
-        return state.getBlock() instanceof MachineFrameBlock
-                && state.getValue(MachineFrameBlock.PORT_TYPE) == MachineFrameBlock.PortType.INPUT2;
+    private boolean isInputPort() {
+        return port() == MachineFrameBlock.PortType.INPUT || port() == MachineFrameBlock.PortType.INPUT2;
     }
 
     private boolean isOutputPort() {
-        if (level == null) return false;
-        BlockState state = level.getBlockState(worldPosition);
-        return state.getBlock() instanceof MachineFrameBlock
-                && state.getValue(MachineFrameBlock.PORT_TYPE) == MachineFrameBlock.PortType.OUTPUT;
+        return port() == MachineFrameBlock.PortType.OUTPUT;
     }
 
     // -------------------------------------------------------------------------
@@ -113,10 +105,10 @@ public class MachineFrameBlockEntity extends BlockEntity implements WorldlyConta
     // -------------------------------------------------------------------------
 
     @Nullable
-    private IMultiblockController getController() {
+    private AbstractMultiblockControllerBE getController() {
         if (level == null || controllerPos.equals(BlockPos.ZERO)) return null;
         BlockEntity be = level.getBlockEntity(controllerPos);
-        return (be instanceof IMultiblockController ctrl && ctrl.isFormed()) ? ctrl : null;
+        return (be instanceof AbstractMultiblockControllerBE ctrl && ctrl.isFormed()) ? ctrl : null;
     }
 
     // -------------------------------------------------------------------------
@@ -125,27 +117,24 @@ public class MachineFrameBlockEntity extends BlockEntity implements WorldlyConta
 
     @Override
     public int[] getSlotsForFace(Direction side) {
-        IMultiblockController c = getController();
+        AbstractMultiblockControllerBE c = getController();
         if (c == null) return new int[0];
-        if (isInputPort())  return new int[]{0};
-        if (isInput2Port()) return new int[]{1};
-        if (isOutputPort()) return new int[]{c.getInventory().getContainerSize() - 1};
+        // Either input port takes any ingredient, so belts can't be connected the wrong way round.
+        if (isInputPort())  return IntStream.range(0, c.outputSlot()).toArray();
+        if (isOutputPort()) return new int[]{c.outputSlot()};
         return new int[0];
     }
 
     @Override
     public boolean canPlaceItemThroughFace(int slot, ItemStack stack, Direction dir) {
-        if (getController() == null) return false;
-        if (isInputPort())  return slot == 0;
-        if (isInput2Port()) return slot == 1;
-        return false;
+        return canPlaceItem(slot, stack);
     }
 
     @Override
     public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction dir) {
-        IMultiblockController c = getController();
+        AbstractMultiblockControllerBE c = getController();
         if (c == null || !isOutputPort()) return false;
-        return slot == c.getInventory().getContainerSize() - 1;
+        return slot == c.outputSlot();
     }
 
     // -------------------------------------------------------------------------
@@ -154,52 +143,50 @@ public class MachineFrameBlockEntity extends BlockEntity implements WorldlyConta
 
     @Override
     public int getContainerSize() {
-        IMultiblockController c = getController();
-        return c != null ? c.getInventory().getContainerSize() : 0;
+        AbstractMultiblockControllerBE c = getController();
+        return c != null ? c.inventory.getContainerSize() : 0;
     }
 
     @Override
     public boolean isEmpty() {
-        IMultiblockController c = getController();
-        return c == null || c.getInventory().isEmpty();
+        AbstractMultiblockControllerBE c = getController();
+        return c == null || c.inventory.isEmpty();
     }
 
     @Override
     public ItemStack getItem(int slot) {
-        IMultiblockController c = getController();
-        return c != null ? c.getInventory().getItem(slot) : ItemStack.EMPTY;
+        AbstractMultiblockControllerBE c = getController();
+        return c != null ? c.inventory.getItem(slot) : ItemStack.EMPTY;
     }
 
     @Override
     public ItemStack removeItem(int slot, int count) {
-        IMultiblockController c = getController();
-        return c != null ? c.getInventory().removeItem(slot, count) : ItemStack.EMPTY;
+        AbstractMultiblockControllerBE c = getController();
+        return c != null ? c.inventory.removeItem(slot, count) : ItemStack.EMPTY;
     }
 
     @Override
     public ItemStack removeItemNoUpdate(int slot) {
-        IMultiblockController c = getController();
-        return c != null ? c.getInventory().removeItemNoUpdate(slot) : ItemStack.EMPTY;
+        AbstractMultiblockControllerBE c = getController();
+        return c != null ? c.inventory.removeItemNoUpdate(slot) : ItemStack.EMPTY;
     }
 
     @Override
     public void setItem(int slot, ItemStack stack) {
-        IMultiblockController c = getController();
-        if (c != null) c.getInventory().setItem(slot, stack);
+        AbstractMultiblockControllerBE c = getController();
+        if (c != null) c.inventory.setItem(slot, stack);
     }
 
     @Override
     public boolean canPlaceItem(int slot, ItemStack s) {
-        if (getController() == null) return false;
-        if (isInputPort())  return slot == 0;
-        if (isInput2Port()) return slot == 1;
-        return false;
+        AbstractMultiblockControllerBE c = getController();
+        return c != null && isInputPort() && c.inventory.canPlaceItem(slot, s);
     }
 
     @Override
     public void clearContent() {
-        IMultiblockController c = getController();
-        if (c != null) c.getInventory().clearContent();
+        AbstractMultiblockControllerBE c = getController();
+        if (c != null) c.inventory.clearContent();
     }
 
     @Override

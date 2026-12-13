@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Optional;
 
 public record AssemblerRecipe(Ingredient ingredient1, Ingredient ingredient2, ItemStackTemplate result, int duration)
-        implements Recipe<SingleRecipeInput> {
+        implements MachineRecipe {
 
     public static final MapCodec<AssemblerRecipe> CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
             Ingredient.CODEC.fieldOf("ingredient1").forGetter(AssemblerRecipe::ingredient1),
@@ -35,10 +35,8 @@ public record AssemblerRecipe(Ingredient ingredient1, Ingredient ingredient2, It
                     ByteBufCodecs.INT, AssemblerRecipe::duration,
                     AssemblerRecipe::new);
 
-    /** Full match — checks both ingredients against the two input slots. */
-    public boolean matches(ItemStack in1, ItemStack in2) {
-        return ingredient1.test(in1) && ingredient2.test(in2);
-    }
+    @Override
+    public List<Ingredient> ingredients() { return List.of(ingredient1, ingredient2); }
 
     @Override
     public boolean matches(SingleRecipeInput input, Level level) {

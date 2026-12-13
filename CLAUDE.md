@@ -128,16 +128,17 @@ The most complex system in the mod. Two-layer hierarchy:
 - `MachineFrameBlock` — the structural block; has `PORT_TYPE` enum property (NONE/INPUT/INPUT2/OUTPUT/POWER_IN) and `FORMED` bool baked into block state
 
 **Block entity layer:**
-- `AbstractMultiblockControllerBE` (`block/entity/multiblock/`) — stores `formed`, `structurePositions`, `tier`; handles disassembly (drops inventory + frames + controller), chunk-unload guard, NBT via `saveMachineData`/`loadMachineData` hooks
-- `MachineFrameBlockEntity` — stores only `controllerPos`; delegates `WorldlyContainer` to the controller
+- `AbstractMultiblockControllerBE` (`block/entity/multiblock/`) — everything the machines share: crafting tick, inventory, power, selected recipe (saved by ID), tier, menu opening, NBT, and disassembly (drops inventory + frames + controller). Subclasses only give recipe type, input count, power draw and menu
+- `MachineFrameBlockEntity` — stores only `controllerPos`; delegates `WorldlyContainer` to the controller. Both input port types accept any ingredient of the current recipe
+- `Transfer` (`block/entity/`) — the one place that pushes items or moves FE between neighbours; use it instead of looping over directions
 
 **Template system:**
 - `MultiblockTemplate` / `MultiblockTemplates` — string-layer format defining which positions are frames vs. controller vs. ports
 - `BuildGunItem` — right-click a surface to place a template in survival (checks materials in inventory)
 
 **To add a new multiblock machine:**
-1. Create `XxxBlock extends AbstractMultiblockControllerBlock` — implement `getTemplate()`, `newBlockEntity()`, `codec()`, `getTicker()`, `getFormedMessage/IncompleteMessage()`
-2. Create `XxxBlockEntity extends AbstractMultiblockControllerBE` — implement `isControllerBlock()`, `getControllerDrop()`, `getInventory()`; override `saveMachineData`/`loadMachineData` for custom fields
+1. Create `XxxBlock extends AbstractMultiblockControllerBlock` — implement `getTemplate()`, `newBlockEntity()`, `getFormedMessage/IncompleteMessage()`
+2. Create `XxxBlockEntity extends AbstractMultiblockControllerBE` — pass recipe type, input count and power draw to `super`; implement `createMenu()`. Its recipe implements `MachineRecipe`
 3. Define the template in `MultiblockTemplates`
 4. Create `XxxMenu extends AbstractMachineMenu` and `XxxScreen extends AbstractMachineScreen`
 5. Register in `ModBlocks`, `ModItems`, `ModBlockEntities`, `ModMenuTypes`; add to creative tab in `SatisfactoryCraft`; register screen in `SatisfactoryCraftClient`
@@ -151,7 +152,7 @@ Recipes use `MapCodec` + `StreamCodec` (no `CompoundTag`). Types: `smelter`, `co
 
 ### Conveyor System
 - `ConveyorBlock`: FACING + SHAPE (STRAIGHT/CORNER_LEFT/CORNER_RIGHT/ASCENDING/DESCENDING) — shape auto-detected on placement and neighbor update
-- `ConveyorBlockEntity`: item transfer via direct `insertSorted()` calls (bypasses `WorldlyContainer` for conveyor-to-conveyor); BER renders items in transit
+- `ConveyorBlockEntity`: hands items on with `Transfer.pushItem`; BER renders items in transit
 - `ConveyorBER`: extracts render state then submits; 5 shape-specific item paths
 - `ConveyorPlannerItem`: tool for placing conveyors; `CyclePlannerTierPayload` / `TogglePlannerModePayload` for mode switching
 

@@ -1,6 +1,6 @@
 package com.kingcast25.satisfactorycraft.block;
 
-import com.kingcast25.satisfactorycraft.block.entity.IMultiblockController;
+import com.kingcast25.satisfactorycraft.block.entity.multiblock.AbstractMultiblockControllerBE;
 import com.kingcast25.satisfactorycraft.block.entity.MachineFrameBlockEntity;
 import com.kingcast25.satisfactorycraft.init.ModBlockEntities;
 import net.minecraft.core.BlockPos;
@@ -89,12 +89,8 @@ public class MachineFrameBlock extends BaseEntityBlock {
             if (be instanceof MachineFrameBlockEntity frame
                     && !frame.controllerPos.equals(BlockPos.ZERO)) {
                 BlockEntity cbe = level.getBlockEntity(frame.controllerPos);
-                if (cbe instanceof IMultiblockController controller && controller.isFormed()) {
-                    BlockPos cp = frame.controllerPos;
-                    player.openMenu(controller, buf -> {
-                        buf.writeBlockPos(cp);
-                        controller.writeMenuOpenData(buf, level);
-                    });
+                if (cbe instanceof AbstractMultiblockControllerBE controller && controller.isFormed()) {
+                    controller.openMenu(player);
                 }
             }
         }

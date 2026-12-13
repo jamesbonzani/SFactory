@@ -164,7 +164,8 @@ public class ConveyorBlockEntity extends BlockEntity implements WorldlyContainer
         Direction facing = state.getValue(ConveyorBlock.FACING);
 
         // Primary output position (accounts for slope shapes).
-        if (doPush(level, facing, be, level.getBlockEntity(getOutputPos(pos, state)))) return true;
+        ItemStack stack = be.items.get(0).stack;
+        if (Transfer.pushItem(level, getOutputPos(pos, state), facing, stack)) return true;
 
         // For flat belts, also try one block below the front so items can hand off
         // to a DESCENDING belt whose entry is one Y level lower.
@@ -172,12 +173,13 @@ public class ConveyorBlockEntity extends BlockEntity implements WorldlyContainer
         if (shape == ConveyorShape.STRAIGHT
                 || shape == ConveyorShape.CORNER_LEFT
                 || shape == ConveyorShape.CORNER_RIGHT) {
-            BlockEntity belowFrontBE = level.getBlockEntity(pos.relative(facing).below());
+            BlockPos belowFront = pos.relative(facing).below();
+            BlockEntity belowFrontBE = level.isLoaded(belowFront) ? level.getBlockEntity(belowFront) : null;
             if (belowFrontBE instanceof ConveyorBlockEntity tc) {
                 BlockState ts = tc.getBlockState();
                 if (ts.getValue(ConveyorBlock.SHAPE) == ConveyorShape.DESCENDING
                         && ts.getValue(ConveyorBlock.FACING) == facing) {
-                    return doPush(level, facing, be, belowFrontBE);
+                    return Transfer.pushItem(level, belowFront, facing, stack);
                 }
             }
         }
@@ -188,6 +190,7 @@ public class ConveyorBlockEntity extends BlockEntity implements WorldlyContainer
     private static boolean pullFromBehind(Level level, BlockPos pos, BlockState state, ConveyorBlockEntity be) {
         Direction facing = state.getValue(ConveyorBlock.FACING);
         BlockPos behindPos = pos.relative(facing.getOpposite());
+        if (!level.isLoaded(behindPos)) return false;
         BlockEntity behindBE = level.getBlockEntity(behindPos);
         if (behindBE == null || behindBE instanceof ConveyorBlockEntity) return false;
 
@@ -224,71 +227,6 @@ public class ConveyorBlockEntity extends BlockEntity implements WorldlyContainer
         }
 
         return false;
-    }
-
-    private static boolean doPush(Level level, Direction facing, ConveyorBlockEntity be, BlockEntity targetBE) {
-        if (targetBE == null) return false;
-
-        ItemStack stack = be.items.get(0).stack;
-
-        // Conveyor-to-conveyor: bypass the Container API entirely to avoid silent failures.
-        // Only allow entry through the target belt's designated input face (no side-feeding).
-        if (targetBE instanceof ConveyorBlockEntity targetConveyor) {
-            if (!facing.getOpposite().equals(targetConveyor.getInputFace())) return false;
-            if (!targetConveyor.canInsertAt(0.0f)) return false;
-            targetConveyor.insertSorted(stack, 0.0f);
-            targetConveyor.setChanged();
-            level.sendBlockUpdated(targetConveyor.worldPosition, targetConveyor.getBlockState(),
-                    targetConveyor.getBlockState(), Block.UPDATE_CLIENTS);
-            return true;
-        }
-
-        // WorldlyContainer — respect per-face insertion rules (splitter, merger, machine frames, etc.)
-        if (targetBE instanceof WorldlyContainer worldly) {
-            Direction inFace = facing.getOpposite();
-            for (int j : worldly.getSlotsForFace(inFace)) {
-                if (!worldly.canPlaceItemThroughFace(j, stack, inFace)) continue;
-                ItemStack dest = worldly.getItem(j);
-                if (dest.isEmpty()) {
-                    worldly.setItem(j, stack.copyWithCount(1));
-                    worldly.setChanged();
-                    return true;
-                }
-                if (ItemStack.isSameItemSameComponents(dest, stack) && dest.getCount() < dest.getMaxStackSize()) {
-                    worldly.setItem(j, dest.copyWithCount(dest.getCount() + 1));
-                    worldly.setChanged();
-                    return true;
-                }
-            }
-            return false;
-        }
-
-        // Generic container fallback (hoppers, chests, etc.)
-        if (!(targetBE instanceof Container target)) return false;
-        for (int j = 0; j < target.getContainerSize(); j++) {
-            if (!target.canPlaceItem(j, stack)) continue;
-            ItemStack dest = target.getItem(j);
-            if (dest.isEmpty()) {
-                target.setItem(j, stack.copyWithCount(1));
-                target.setChanged();
-                return true;
-            }
-            if (ItemStack.isSameItemSameComponents(dest, stack) && dest.getCount() < dest.getMaxStackSize()) {
-                target.setItem(j, dest.copyWithCount(dest.getCount() + 1));
-                target.setChanged();
-                return true;
-            }
-        }
-        return false;
-    }
-
-    // Returns true if an item can be inserted at the given progress without violating MIN_SPACING
-    public boolean canInsertAt(float progress) {
-        if (items.size() >= MAX_ITEMS) return false;
-        for (BeltItem item : items) {
-            if (Math.abs(item.progress - progress) < MIN_SPACING) return false;
-        }
-        return true;
     }
 
     // Inserts a new item in the correct sorted position (items kept highest→lowest progress)
@@ -416,9 +354,9 @@ public class ConveyorBlockEntity extends BlockEntity implements WorldlyContainer
     @Override
     public ItemStack removeItem(int slot, int count) {
         if (slot >= items.size()) return ItemStack.EMPTY;
-        items.remove(slot);
+        ItemStack removed = items.remove(slot).stack;
         setChanged();
-        return ItemStack.EMPTY;
+        return removed;
     }
 
     @Override
