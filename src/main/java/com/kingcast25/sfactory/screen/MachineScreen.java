@@ -81,7 +81,10 @@ public class MachineScreen<M extends AbstractMachineMenu> extends ThemedContaine
                     // a faded picture of what belongs here, and how much one craft takes or makes
                     g.item(perCraft, x, y);
                     g.fill(x, y, x + 16, y + 16, GHOST_SHADE);
-                    g.itemDecorations(font, perCraft, x, y);
+                    if (perCraft.getCount() > 1) {
+                        String count = "" + perCraft.getCount();
+                        g.text(font, count, x + 17 - font.width(count), y + 9, Theme.DIM);
+                    }
                 }
                 g.centeredText(font, recipe.perMinute(perCraft.getCount()) + "/min",
                         x + 8, y + 19, output ? Theme.OUTPUT : Theme.INPUT);

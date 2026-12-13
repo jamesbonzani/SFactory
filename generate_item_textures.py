@@ -662,6 +662,23 @@ ITEM_MAGNET = art(
     '......aaaa......',
 )
 
+def crystal():
+    """Solid crystal for a resource node: a bright cross with crystals growing out of its corners. One corner is drawn, the rest mirror it."""
+    corner = ('bccbcbbc',
+              'cdccbcbd',
+              'ccedcccd',
+              'bcdfdcce',
+              'cbcdedde',
+              'bccddfde',
+              'bbccddef',
+              'cddeeeff')
+    def f(x, y):
+        shade = 'bcdef'.index(corner[min(y, 15 - y)][min(x, 15 - x)])
+        dark = (x > 8 or y > 8) and (x + y) % 3 == 0  # light comes from the top left
+        return 'bcdef'[max(shade - dark, 0)]
+    return grid(f)
+
+
 TEXTURES = {
     'screw': screw(), 'iron_plate': IRON_PLATE, 'reinforced_iron_plate': REINFORCED_IRON_PLATE,
     'iron_rod': bar('feedc'), 'rotor': rotor(), 'modular_frame': MODULAR_FRAME,
@@ -690,7 +707,7 @@ def block_textures():
     for material in NODES:
         name = BLOCK_NAMES.get(material, material)
         if material in ORES: yield f'{BLOCKS}{name}_vein.png', made_of(material, VEIN)
-        yield f'{BLOCKS}{name}_node.png', made_of(material, LUMP)
+        yield f'{BLOCKS}{name}_node.png', made_of(material, crystal())
 
 
 if __name__ == '__main__':
