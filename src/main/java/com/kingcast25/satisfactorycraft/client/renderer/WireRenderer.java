@@ -1,15 +1,25 @@
 package com.kingcast25.satisfactorycraft.client.renderer;
 
+import com.kingcast25.satisfactorycraft.block.entity.MachineFrameBlockEntity;
 import com.kingcast25.satisfactorycraft.block.entity.PowerPoleBlockEntity;
+import com.kingcast25.satisfactorycraft.item.WireItem;
+import com.kingcast25.satisfactorycraft.screen.Theme;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.HashSet;
 import java.util.List;
@@ -20,8 +30,9 @@ public class WireRenderer {
     private static final int SEGMENTS   = 24;
     private static final float SAG_FACTOR = 0.15f;
 
-    // Orange/copper color (0–255 per channel)
-    private static final int R = 0xCC, G = 0x88, B = 0x20, A = 0xFF;
+    private static final int COPPER = 0xFFCC8820;
+    private static final int HINT_RANGE = 16;
+    private static final VoxelShape POLE_BOX = Shapes.box(0.25, 0, 0.25, 0.75, 3, 0.75);
 
     /** Canonical key to deduplicate bidirectional pole–pole connections. */
     private record WirePair(long lo, long hi) {
@@ -37,8 +48,11 @@ public class WireRenderer {
         ClientLevel level = mc.level;
 
         Vec3 cam   = event.getLevelRenderState().cameraRenderState.pos;
-        PoseStack pose = event.getPoseStack();
 
+        ItemStack held = mc.player.getMainHandItem();
+        boolean wiring = held.getItem() instanceof WireItem;
+        BlockPos start = wiring ? WireItem.getStart(held) : null;
+        if (start != null) submitPreview(event, mc, start, cam);
 
         Set<WirePair> drawn = new HashSet<>();
 
@@ -52,6 +66,10 @@ public class WireRenderer {
                 if (chunk == null) continue;
 
                 for (var entry : chunk.getBlockEntities().entrySet()) {
+                    if (wiring && !(entry.getValue() instanceof MachineFrameBlockEntity)
+                            && entry.getKey().closerThan(mc.player.blockPosition(), HINT_RANGE)) {
+                        submitHint(event, level, WireItem.connectionPoint(level, entry.getKey()), start, cam);
+                    }
                     if (!(entry.getValue() instanceof PowerPoleBlockEntity pole)) continue;
                     BlockPos polePos = entry.getKey();
 
@@ -60,18 +78,7 @@ public class WireRenderer {
                     for (BlockPos connPos : conns) {
                         if (!drawn.add(WirePair.of(polePos, connPos))) continue;
 
-                        // Pole block entity sits at BOTTOM block; cap top is 3 blocks up.
-                        // Machine connections attach at the connected block's top-centre.
-                        boolean connIsPole = level.getBlockEntity(connPos) instanceof PowerPoleBlockEntity;
-                        double x1 = polePos.getX() + 0.5 - cam.x;
-                        double y1 = polePos.getY() + 3.0 - cam.y;
-                        double z1 = polePos.getZ() + 0.5 - cam.z;
-                        double x2 = connPos.getX() + 0.5 - cam.x;
-                        double y2 = connPos.getY() + (connIsPole ? 3.0 : 1.0) - cam.y;
-                        double z2 = connPos.getZ() + 0.5 - cam.z;
-
-                        event.getSubmitNodeCollector().submitCustomGeometry(pose, RenderTypes.lines(),
-                                (poseEntry, vc) -> drawCatenary(poseEntry, vc, x1, y1, z1, x2, y2, z2));
+                        submitWire(event, anchor(level, polePos).subtract(cam), anchor(level, connPos).subtract(cam), COPPER);
                     }
                 }
             }
@@ -79,9 +86,43 @@ public class WireRenderer {
 
     }
 
+    /** Outlines a place the wire can go to: everything before the first click, only valid other ends after it. */
+    private static void submitHint(SubmitCustomGeometryEvent event, ClientLevel level, @Nullable BlockPos point,
+                                   @Nullable BlockPos start, Vec3 cam) {
+        if (point == null || start != null && !point.equals(start) && !WireItem.canConnect(level, start, point)) return;
+        boolean pole = level.getBlockEntity(point) instanceof PowerPoleBlockEntity;
+        ClientEvents.submitOutline(event.getPoseStack(), event.getSubmitNodeCollector(), point,
+                pole ? POLE_BOX : level.getBlockState(point).getShape(level, point),
+                cam, point.equals(start) ? Theme.TEXT : Theme.POWER, 3.0f);
+    }
+
+    /** The wire being placed, from its start to where the player looks: green if it can connect there, red if not. */
+    private static void submitPreview(SubmitCustomGeometryEvent event, Minecraft mc, BlockPos start, Vec3 cam) {
+        if (mc.hitResult == null || WireItem.connectionPoint(mc.level, start) == null) return;
+        BlockPos target = mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK
+                ? WireItem.connectionPoint(mc.level, hit.getBlockPos()) : null;
+        if (start.equals(target)) return;
+        Vec3 end = target != null ? anchor(mc.level, target) : mc.hitResult.getLocation();
+        int color = target == null && WireItem.inRange(start, BlockPos.containing(end)) ? Theme.POWER
+                : target != null && WireItem.canConnect(mc.level, start, target) ? Theme.GOOD : Theme.BAD;
+        submitWire(event, anchor(mc.level, start).subtract(cam), end.subtract(cam), color);
+    }
+
+    /** Where a wire touches a block: the top of a pole, or the top centre of anything else. */
+    private static Vec3 anchor(ClientLevel level, BlockPos pos) {
+        if (level.getBlockEntity(pos) instanceof PowerPoleBlockEntity) return Vec3.atLowerCornerWithOffset(pos, 0.5, 3, 0.5);
+        VoxelShape shape = level.getBlockState(pos).getShape(level, pos);
+        return Vec3.atLowerCornerWithOffset(pos, 0.5, shape.isEmpty() ? 1 : shape.max(Direction.Axis.Y), 0.5);
+    }
+
+    private static void submitWire(SubmitCustomGeometryEvent event, Vec3 a, Vec3 b, int color) {
+        event.getSubmitNodeCollector().submitCustomGeometry(event.getPoseStack(), RenderTypes.lines(),
+                (poseEntry, vc) -> drawCatenary(poseEntry, vc, a.x, a.y, a.z, b.x, b.y, b.z, color));
+    }
+
     private static void drawCatenary(PoseStack.Pose pose, VertexConsumer vc,
                                      double x1, double y1, double z1,
-                                     double x2, double y2, double z2) {
+                                     double x2, double y2, double z2, int color) {
         double dx = x2 - x1, dy = y2 - y1, dz = z2 - z1;
         double hDist = Math.sqrt(dx * dx + dz * dz);
         double sag   = hDist * SAG_FACTOR;
@@ -100,11 +141,11 @@ public class WireRenderer {
             if (len > 1e-6) { sdx /= len; sdy /= len; sdz /= len; }
 
             vc.addVertex(pose, (float) px, (float) py, (float) pz)
-              .setColor(R, G, B, A)
+              .setColor(color)
               .setNormal(pose, (float) sdx, (float) sdy, (float) sdz)
               .setLineWidth(2.0f);
             vc.addVertex(pose, (float) nx, (float) ny, (float) nz)
-              .setColor(R, G, B, A)
+              .setColor(color)
               .setNormal(pose, (float) sdx, (float) sdy, (float) sdz)
               .setLineWidth(2.0f);
 

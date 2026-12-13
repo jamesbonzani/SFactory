@@ -157,7 +157,7 @@ Recipes use `MapCodec` + `StreamCodec` (no `CompoundTag`). Types: `smelter`, `co
 - `ConveyorPlannerItem`: tool for placing conveyors; `CyclePlannerTierPayload` / `TogglePlannerModePayload` for mode switching
 
 ### Power System
-NeoForge `IEnergyStorage` capability. Machines expose `energyCap` directly. `PowerPoleBlockEntity` links poles via `WireItem` connections; `WireRenderer` draws the wire lines. `MachineFrameBlockEntity` capability delegates to its controller's energy handler.
+NeoForge `IEnergyStorage` capability. Machines expose `energyCap` directly. `PowerPoleBlockEntity` stores the wires, so one end of a wire is always a pole; it balances with other poles, takes from generators, gives to machines, and drops wires whose other end is gone. `WireItem.connectionPoint()` decides what can be wired (any block with the energy capability; machines use their power port). `WireRenderer` draws the wires, and while a wire is held the preview and the outlines of valid ends. `MachineFrameBlockEntity` capability delegates to its controller's energy handler.
 
 ### Screens
 - `Theme`: every colour plus the panel, slot, gauge and arrow drawing. Don't put colours in a screen

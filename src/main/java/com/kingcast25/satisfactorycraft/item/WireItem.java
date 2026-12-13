@@ -1,13 +1,12 @@
 package com.kingcast25.satisfactorycraft.item;
 
-import com.kingcast25.satisfactorycraft.block.MachineFrameBlock;
+import com.kingcast25.satisfactorycraft.block.MultiblockTemplate;
 import com.kingcast25.satisfactorycraft.block.PowerPoleBlock;
 import com.kingcast25.satisfactorycraft.block.entity.MachineFrameBlockEntity;
 import com.kingcast25.satisfactorycraft.block.entity.PowerPoleBlockEntity;
-import com.kingcast25.satisfactorycraft.block.entity.multiblock.AbstractMultiblockControllerBE;
+import com.kingcast25.satisfactorycraft.block.multiblock.AbstractMultiblockControllerBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -16,242 +15,139 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
+import java.util.List;
 
+/**
+ * Click two things to wire them together, or a wired pair to remove the wire. Sneak-click removes every wire.
+ * Anything with power can be wired, but one end must be a Power Pole, because the poles store the wires.
+ */
 public class WireItem extends Item {
 
-    private static final String TAG_HAS_PENDING  = "hasPending";
-    private static final String TAG_PENDING_X    = "pendingX";
-    private static final String TAG_PENDING_Y    = "pendingY";
-    private static final String TAG_PENDING_Z    = "pendingZ";
-    private static final String TAG_PENDING_POLE = "pendingIsPole";
+    private static final String TAG_START = "wire_start";
 
     public WireItem(Properties props) {
         super(props);
     }
 
+    // -------------------------------------------------------------------------
+    // What can be wired (also used by WireRenderer on the client)
+    // -------------------------------------------------------------------------
+
+    /** Where a wire to the block at {@code pos} attaches: pole base, machine power port or the block itself. Null if it has no power. */
+    public static @Nullable BlockPos connectionPoint(Level level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        if (state.getBlock() instanceof PowerPoleBlock) {
+            return PowerPoleBlock.bottomPosOf(pos, state.getValue(PowerPoleBlock.PART));
+        }
+        if (level.getBlockEntity(pos) instanceof MachineFrameBlockEntity frame) {
+            pos = frame.controllerPos;
+            state = level.getBlockState(pos);
+            if (!(state.getBlock() instanceof AbstractMultiblockControllerBlock)) return null;
+        }
+        if (state.getBlock() instanceof AbstractMultiblockControllerBlock machine) {
+            if (!state.getValue(AbstractMultiblockControllerBlock.FORMED)) return null;
+            return machine.getTemplate().getWorldEntries(pos, state.getValue(AbstractMultiblockControllerBlock.FACING)).stream()
+                    .filter(e -> e.role() == MultiblockTemplate.BlockRole.POWER_IN)
+                    .map(MultiblockTemplate.WorldEntry::pos).findFirst().orElse(null);
+        }
+        return level.getCapability(Capabilities.Energy.BLOCK, pos, null) != null ? pos : null;
+    }
+
+    public static boolean inRange(BlockPos a, BlockPos b) {
+        return a.distSqr(b) <= PowerPoleBlockEntity.MAX_RANGE_SQ;
+    }
+
+    /** Whether a wire may join these two connection points. */
+    public static boolean canConnect(Level level, BlockPos a, BlockPos b) {
+        return !a.equals(b) && inRange(a, b) && (pole(level, a) != null || pole(level, b) != null);
+    }
+
+    /** The connection point clicked first, or null. */
+    public static @Nullable BlockPos getStart(ItemStack stack) {
+        return stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag()
+                .getLong(TAG_START).map(BlockPos::of).orElse(null);
+    }
+
+    private static @Nullable PowerPoleBlockEntity pole(Level level, BlockPos pos) {
+        return level.getBlockEntity(pos) instanceof PowerPoleBlockEntity pole ? pole : null;
+    }
+
+    // -------------------------------------------------------------------------
+    // Clicking
+    // -------------------------------------------------------------------------
+
+    /** Runs before the block's own click, so that wiring a machine doesn't open its menu. */
     @Override
-    public InteractionResult useOn(UseOnContext ctx) {
+    public InteractionResult onItemUseFirst(ItemStack stack, UseOnContext ctx) {
         Level level = ctx.getLevel();
-        BlockPos clickedPos = ctx.getClickedPos();
         Player player = ctx.getPlayer();
-        if (player == null) return InteractionResult.PASS;
+        BlockPos point = connectionPoint(level, ctx.getClickedPos());
+        if (player == null || point == null) return InteractionResult.PASS;
+        if (level.isClientSide()) return InteractionResult.SUCCESS;
 
-        // ── Client-side early return ───────────────────────────────────────────────
-        // The machine's `formed` flag is not synced to the client, so we can't do
-        // full validation there. Return SUCCESS for any relevant block type so that
-        // Block.useWithoutItem (menu-opening) is never triggered. All real logic runs
-        // server-side and the resulting item-stack changes are synced back to the client.
-        if (level.isClientSide()) {
-            BlockState cs = level.getBlockState(clickedPos);
-            if (cs.getBlock() instanceof PowerPoleBlock) return InteractionResult.SUCCESS;
-            BlockEntity cbe = level.getBlockEntity(clickedPos);
-            if (cbe instanceof PowerPoleBlockEntity
-                    || cbe instanceof MachineFrameBlockEntity
-                    || cbe instanceof AbstractMultiblockControllerBE) {
-                return InteractionResult.SUCCESS;
-            }
-            return InteractionResult.PASS;
-        }
-
-        // ── Resolve the clicked block to either a pole or a machine controller pos ──
-
-        // If a MIDDLE or TOP pole part was clicked, redirect to the BOTTOM block which holds the BE.
-        BlockState clickedState = level.getBlockState(clickedPos);
-        if (clickedState.getBlock() instanceof PowerPoleBlock) {
-            clickedPos = PowerPoleBlock.bottomPosOf(clickedPos, clickedState.getValue(PowerPoleBlock.PART));
-        }
-
-        BlockEntity be = level.getBlockEntity(clickedPos);
-        PowerPoleBlockEntity clickedPole = null;
-        BlockPos resolvedPos = null;
-
-        if (be instanceof PowerPoleBlockEntity ppe) {
-            clickedPole = ppe;
-            resolvedPos = clickedPos;
-        } else if (be instanceof MachineFrameBlockEntity frame
-                && !frame.controllerPos.equals(BlockPos.ZERO)) {
-            // Any frame block: auto-locate the POWER_IN port on this machine.
-            BlockEntity ctrlBE = level.getBlockEntity(frame.controllerPos);
-            if (ctrlBE instanceof AbstractMultiblockControllerBE ctrl && ctrl.formed) {
-                resolvedPos = findPowerInPort(level, ctrl);
-            }
-            if (resolvedPos == null) {
-                if (!level.isClientSide())
-                    player.sendOverlayMessage(Component.literal("Wire: machine has no power input port"));
-                return InteractionResult.FAIL;
-            }
-        } else if (be instanceof AbstractMultiblockControllerBE ctrl && ctrl.formed) {
-            // Controller block clicked: auto-locate the POWER_IN port.
-            resolvedPos = findPowerInPort(level, ctrl);
-            if (resolvedPos == null) {
-                if (!level.isClientSide())
-                    player.sendOverlayMessage(Component.literal("Wire: machine has no power input port"));
-                return InteractionResult.FAIL;
-            }
-        } else {
-            return InteractionResult.PASS;
-        }
-
-        boolean clickedIsPole = (clickedPole != null);
-        ItemStack stack = ctx.getItemInHand();
-
-        // ── Sneak + right-click: disconnect ──────────────────────────────────────
-        if (player.isShiftKeyDown()) {
-            if (!level.isClientSide()) {
-                if (clickedIsPole) {
-                    for (BlockPos connPos : new ArrayList<>(clickedPole.connections)) {
-                        BlockEntity connBE = level.getBlockEntity(connPos);
-                        if (connBE instanceof PowerPoleBlockEntity connPole) {
-                            connPole.removeConnection(clickedPos);
-                        }
-                    }
-                    clickedPole.clearConnections();
-                    player.sendOverlayMessage(Component.literal("Wire: disconnected all"));
-                } else {
-                    player.sendOverlayMessage(
-                            Component.literal("Wire: sneak-click the Power Pole to disconnect"));
-                }
-                clearPending(stack);
-            }
-            return InteractionResult.SUCCESS;
-        }
-
-        // ── First or second click ─────────────────────────────────────────────────
-        PendingState pending = getPending(stack);
-
-        if (pending == null) {
-            // First click — record this endpoint
-            if (!level.isClientSide()) {
-                setPending(stack, resolvedPos, clickedIsPole);
-                String kind = clickedIsPole ? "pole" : "machine";
-                player.sendOverlayMessage(
-                        Component.literal("Wire: first end set (" + kind + ") at "
-                                + resolvedPos.toShortString()));
-            }
-            return InteractionResult.SUCCESS;
-        }
-
-        // Second click — attempt to connect
-        if (pending.pos().equals(resolvedPos)) {
-            if (!level.isClientSide()) {
-                clearPending(stack);
-                player.sendOverlayMessage(Component.literal("Wire: cancelled"));
-            }
-            return InteractionResult.SUCCESS;
-        }
-
-        if (pending.pos().distSqr(resolvedPos) > PowerPoleBlockEntity.MAX_RANGE_SQ) {
-            if (!level.isClientSide()) {
-                clearPending(stack);
-                player.sendOverlayMessage(
-                        Component.literal("Wire: too far apart (max 8 blocks)"));
-            }
-            return InteractionResult.FAIL;
-        }
-
-        if (!level.isClientSide()) {
-            // At least one end must be a pole
-            if (!pending.isPole() && !clickedIsPole) {
-                clearPending(stack);
-                player.sendOverlayMessage(
-                        Component.literal("Wire: at least one end must be a Power Pole"));
-                return InteractionResult.FAIL;
-            }
-
-            if (pending.isPole() && clickedIsPole) {
-                // Pole ↔ pole (bidirectional)
-                BlockEntity pendingBE = level.getBlockEntity(pending.pos());
-                if (!(pendingBE instanceof PowerPoleBlockEntity pendingPole)) {
-                    clearPending(stack);
-                    player.sendOverlayMessage(
-                            Component.literal("Wire: first pole no longer valid, reset"));
-                    return InteractionResult.FAIL;
-                }
-                boolean ok = pendingPole.addConnection(resolvedPos)
-                           & clickedPole.addConnection(pending.pos());
-                clearPending(stack);
-                player.sendOverlayMessage(ok
-                        ? Component.literal("Wire: poles connected!")
-                        : Component.literal("Wire: already connected or max connections reached"));
-
-            } else {
-                // Pole → machine (one-directional; only the pole stores the machine pos)
-                BlockPos polePos    = pending.isPole() ? pending.pos() : resolvedPos;
-                BlockPos machinePos = pending.isPole() ? resolvedPos   : pending.pos();
-
-                BlockEntity poleBE = level.getBlockEntity(polePos);
-                if (!(poleBE instanceof PowerPoleBlockEntity pole)) {
-                    clearPending(stack);
-                    player.sendOverlayMessage(
-                            Component.literal("Wire: pole no longer valid, reset"));
-                    return InteractionResult.FAIL;
-                }
-                boolean ok = pole.addConnection(machinePos);
-                clearPending(stack);
-                player.sendOverlayMessage(ok
-                        ? Component.literal("Wire: pole wired to machine!")
-                        : Component.literal("Wire: already connected or max connections reached"));
-            }
-        }
+        player.sendOverlayMessage(player.isShiftKeyDown() ? removeAll(level, stack, point) : click(level, stack, point));
         return InteractionResult.SUCCESS;
     }
 
-    // ── Helpers ───────────────────────────────────────────────────────────────
+    private static Component removeAll(Level level, ItemStack stack, BlockPos point) {
+        setStart(stack, null);
+        PowerPoleBlockEntity clicked = pole(level, point);
+        int range = (int) Math.sqrt(PowerPoleBlockEntity.MAX_RANGE_SQ);
+        // only poles know their wires, so for anything else look for the poles wired to it
+        List<BlockPos> others = clicked != null ? List.copyOf(clicked.connections)
+                : BlockPos.betweenClosedStream(point.offset(-range, -range, -range), point.offset(range, range, range))
+                        .filter(p -> pole(level, p) instanceof PowerPoleBlockEntity pole && pole.connections.contains(point))
+                        .map(BlockPos::immutable).toList();
+        for (BlockPos other : others) unlink(level, point, other);
+        return Component.literal(others.size() == 1 ? "Removed 1 wire" : "Removed " + others.size() + " wires");
+    }
 
-    /** Searches a formed machine's frame positions for the POWER_IN port. */
-    @org.jetbrains.annotations.Nullable
-    private static BlockPos findPowerInPort(Level level, AbstractMultiblockControllerBE ctrl) {
-        for (BlockPos pos : ctrl.structurePositions) {
-            BlockState s = level.getBlockState(pos);
-            if (s.getBlock() instanceof MachineFrameBlock
-                    && s.getValue(MachineFrameBlock.PORT_TYPE) == MachineFrameBlock.PortType.POWER_IN) {
-                return pos;
-            }
+    private static Component click(Level level, ItemStack stack, BlockPos point) {
+        BlockPos start = getStart(stack);
+        if (start == null || !inRange(start, point) || connectionPoint(level, start) == null) {
+            setStart(stack, point);
+            String tooFar = start != null && !inRange(start, point) ? "Too far, 8 blocks at most. " : "";
+            return Component.literal(tooFar + "Wiring from ").append(name(level, point)).append(": click the other end");
         }
-        return null;
+        if (start.equals(point)) {
+            setStart(stack, null);
+            return Component.literal("Wire cancelled");
+        }
+        PowerPoleBlockEntity a = pole(level, start), b = pole(level, point);
+        if (a == null && b == null) return Component.literal("One end must be a Power Pole");
+
+        setStart(stack, null);
+        Component names = Component.empty().append(name(level, start)).append(" and ").append(name(level, point));
+        if ((a != null ? a : b).connections.contains(a != null ? point : start)) {
+            unlink(level, start, point);
+            return Component.literal("Removed the wire between ").append(names);
+        }
+        if (a != null && a.isFull() || b != null && b.isFull()) {
+            return Component.literal("A Power Pole can hold " + PowerPoleBlockEntity.MAX_CONNECTIONS + " wires at most");
+        }
+        if (a != null) a.addConnection(point);
+        if (b != null) b.addConnection(start);
+        return Component.literal("Connected ").append(names);
     }
 
-    // ── Pending state helpers ─────────────────────────────────────────────────
-
-    private record PendingState(BlockPos pos, boolean isPole) {}
-
-    private static PendingState getPending(ItemStack stack) {
-        CustomData data = stack.get(DataComponents.CUSTOM_DATA);
-        if (data == null) return null;
-        CompoundTag tag = data.copyTag();
-        if (!tag.getBooleanOr(TAG_HAS_PENDING, false)) return null;
-        int x = tag.getIntOr(TAG_PENDING_X, Integer.MIN_VALUE);
-        int y = tag.getIntOr(TAG_PENDING_Y, Integer.MIN_VALUE);
-        int z = tag.getIntOr(TAG_PENDING_Z, Integer.MIN_VALUE);
-        if (x == Integer.MIN_VALUE) return null;
-        boolean isPole = tag.getBooleanOr(TAG_PENDING_POLE, false);
-        return new PendingState(new BlockPos(x, y, z), isPole);
+    private static void unlink(Level level, BlockPos a, BlockPos b) {
+        if (pole(level, a) instanceof PowerPoleBlockEntity pole) pole.removeConnection(b);
+        if (pole(level, b) instanceof PowerPoleBlockEntity pole) pole.removeConnection(a);
     }
 
-    private static void setPending(ItemStack stack, BlockPos pos, boolean isPole) {
-        CustomData existing = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY);
-        CompoundTag tag = existing.copyTag();
-        tag.putBoolean(TAG_HAS_PENDING, true);
-        tag.putInt(TAG_PENDING_X, pos.getX());
-        tag.putInt(TAG_PENDING_Y, pos.getY());
-        tag.putInt(TAG_PENDING_Z, pos.getZ());
-        tag.putBoolean(TAG_PENDING_POLE, isPole);
-        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+    private static Component name(Level level, BlockPos point) {
+        BlockPos pos = level.getBlockEntity(point) instanceof MachineFrameBlockEntity frame ? frame.controllerPos : point;
+        return level.getBlockState(pos).getBlock().getName();
     }
 
-    private static void clearPending(ItemStack stack) {
-        CustomData existing = stack.get(DataComponents.CUSTOM_DATA);
-        if (existing == null) return;
-        CompoundTag tag = existing.copyTag();
-        tag.remove(TAG_HAS_PENDING);
-        tag.remove(TAG_PENDING_X);
-        tag.remove(TAG_PENDING_Y);
-        tag.remove(TAG_PENDING_Z);
-        tag.remove(TAG_PENDING_POLE);
-        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+    private static void setStart(ItemStack stack, @Nullable BlockPos start) {
+        CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> {
+            if (start == null) tag.remove(TAG_START);
+            else tag.putLong(TAG_START, start.asLong());
+        });
     }
 }

@@ -14,9 +14,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.transfer.energy.EnergyHandler;
-import net.neoforged.neoforge.transfer.energy.EnergyHandlerUtil;
 import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -28,12 +26,10 @@ public class PowerPoleBlockEntity extends BlockEntity {
 
     private static final int MAX_ENERGY       = 40_000;
     private static final int MAX_TRANSFER     = 2_000;  // max FE/t between two poles
-    private static final int MAX_PUSH_MACHINE = 1_000;  // max FE/t pushed to a machine
+    private static final int MAX_PUSH_MACHINE = 1_000;  // max FE/t to or from a machine or generator
 
-    /** Positions of all poles this pole is wired to. */
+    /** Everything this pole is wired to. A wired pole lists this one too. */
     public final List<BlockPos> connections = new ArrayList<>();
-
-    private boolean isChunkUnloading = false;
 
     public final SimpleEnergyHandler energyCap = new SimpleEnergyHandler(MAX_ENERGY, MAX_TRANSFER, MAX_TRANSFER) {
         @Override protected void onEnergyChanged(int previousAmount) { setChanged(); }
@@ -43,56 +39,24 @@ public class PowerPoleBlockEntity extends BlockEntity {
         super(ModBlockEntities.POWER_POLE.get(), pos, state);
     }
 
-    @Override
-    public void onChunkUnloaded() {
-        isChunkUnloading = true;
-        super.onChunkUnloaded();
-    }
-
-    @Override
-    public void setRemoved() {
-        super.setRemoved();
-        if (!isChunkUnloading && level != null && !level.isClientSide()) {
-            // Notify all connected poles to drop their reference to this pole
-            for (BlockPos connPos : connections) {
-                if (!level.isLoaded(connPos)) continue;
-                BlockEntity connBE = level.getBlockEntity(connPos);
-                if (connBE instanceof PowerPoleBlockEntity connPole) {
-                    connPole.removeConnection(worldPosition);
-                }
-            }
-        }
-    }
-
     // -------------------------------------------------------------------------
     // Connection management
     // -------------------------------------------------------------------------
 
-    public boolean addConnection(BlockPos other) {
-        if (connections.size() >= MAX_CONNECTIONS) return false;
-        if (connections.contains(other)) return false;
+    public boolean isFull() { return connections.size() >= MAX_CONNECTIONS; }
+
+    public void addConnection(BlockPos other) {
         connections.add(other);
-        setChanged();
-        if (level != null && !level.isClientSide()) {
-            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
-        }
-        return true;
+        connectionsChanged();
     }
 
     public void removeConnection(BlockPos other) {
-        connections.remove(other);
-        setChanged();
-        if (level != null && !level.isClientSide()) {
-            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
-        }
+        if (connections.remove(other)) connectionsChanged();
     }
 
-    public void clearConnections() {
-        connections.clear();
+    private void connectionsChanged() {
         setChanged();
-        if (level != null && !level.isClientSide()) {
-            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
-        }
+        level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
     }
 
     // -------------------------------------------------------------------------
@@ -100,28 +64,20 @@ public class PowerPoleBlockEntity extends BlockEntity {
     // -------------------------------------------------------------------------
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, PowerPoleBlockEntity be) {
-        // 1. Equalize with connected poles; push directly to wired machines
-        for (BlockPos connPos : be.connections) {
+        // 1. Equalize with wired poles; take power from wired generators and give it to wired machines
+        for (BlockPos connPos : List.copyOf(be.connections)) {
             if (!level.isLoaded(connPos)) continue;
-            BlockEntity connBE = level.getBlockEntity(connPos);
-            if (connBE instanceof PowerPoleBlockEntity connPole) {
-                // Pole ↔ pole: equalize buffers
-                int myFE    = be.energyCap.getAmountAsInt();
-                int theirFE = connPole.energyCap.getAmountAsInt();
-                if (myFE > theirFE) {
-                    int delta = Math.min((myFE - theirFE) / 2, MAX_TRANSFER);
-                    try (Transaction tx = Transaction.openRoot()) {
-                        if (EnergyHandlerUtil.move(be.energyCap, connPole.energyCap, delta, tx) > 0) tx.commit();
-                    }
-                }
+            EnergyHandler other = level.getCapability(Capabilities.Energy.BLOCK, connPos, null);
+            PowerPoleBlockEntity pole = level.getBlockEntity(connPos) instanceof PowerPoleBlockEntity p ? p : null;
+            if (other == null || pole != null && !pole.connections.contains(pos)) {
+                be.removeConnection(connPos); // whatever was wired here is gone
+            } else if (pole != null) {
+                int surplus = be.energyCap.getAmountAsInt() - other.getAmountAsInt();
+                if (surplus > 1) Transfer.moveEnergy(be.energyCap, other, Math.min(surplus / 2, MAX_TRANSFER));
             } else {
-                // Pole → machine: push up to MAX_PUSH_MACHINE FE/t via capability
-                if (be.energyCap.getAmountAsInt() <= 0) continue;
-                EnergyHandler dest = level.getCapability(Capabilities.Energy.BLOCK, connPos, null);
-                if (dest == null) continue;
-                try (Transaction tx = Transaction.openRoot()) {
-                    if (EnergyHandlerUtil.move(be.energyCap, dest, MAX_PUSH_MACHINE, tx) > 0) tx.commit();
-                }
+                // generators only give and machines only take, so one of these does nothing
+                Transfer.moveEnergy(other, be.energyCap, MAX_PUSH_MACHINE);
+                Transfer.moveEnergy(be.energyCap, other, MAX_PUSH_MACHINE);
             }
         }
 
@@ -131,11 +87,8 @@ public class PowerPoleBlockEntity extends BlockEntity {
             if (!level.isLoaded(pos.relative(dir))) continue;
             BlockEntity neighbor = level.getBlockEntity(pos.relative(dir));
             if (neighbor instanceof PowerPoleBlockEntity) continue; // poles handle themselves
-            EnergyHandler dest = level.getCapability(Capabilities.Energy.BLOCK, pos.relative(dir), dir.getOpposite());
-            if (dest == null) continue;
-            try (Transaction tx = Transaction.openRoot()) {
-                if (EnergyHandlerUtil.move(be.energyCap, dest, MAX_PUSH_MACHINE, tx) > 0) tx.commit();
-            }
+            Transfer.moveEnergy(be.energyCap,
+                    level.getCapability(Capabilities.Energy.BLOCK, pos.relative(dir), dir.getOpposite()), MAX_PUSH_MACHINE);
         }
     }
 

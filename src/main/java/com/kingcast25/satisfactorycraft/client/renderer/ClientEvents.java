@@ -76,7 +76,7 @@ public class ClientEvents {
         }
     }
 
-    private static void submitOutline(PoseStack pose, SubmitNodeCollector collector, BlockPos pos,
+    static void submitOutline(PoseStack pose, SubmitNodeCollector collector, BlockPos pos,
                                       VoxelShape shape, Vec3 camera, int color, float lineWidth) {
         pose.pushPose();
         pose.translate(pos.getX() - camera.x, pos.getY() - camera.y, pos.getZ() - camera.z);

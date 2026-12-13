@@ -13,6 +13,7 @@ import com.kingcast25.satisfactorycraft.block.entity.AssemblerBlockEntity;
 import com.kingcast25.satisfactorycraft.block.entity.BiomassBurnerBlockEntity;
 import com.kingcast25.satisfactorycraft.block.entity.ConstructorBlockEntity;
 import com.kingcast25.satisfactorycraft.block.entity.MinerBlockEntity;
+import com.kingcast25.satisfactorycraft.block.entity.PowerPoleBlockEntity;
 import com.kingcast25.satisfactorycraft.block.entity.SmelterBlockEntity;
 import com.kingcast25.satisfactorycraft.block.entity.Transfer;
 import com.kingcast25.satisfactorycraft.block.entity.multiblock.AbstractMultiblockControllerBE;
@@ -70,6 +71,7 @@ public class ModGameTests {
     static {
         FUNCTIONS.register("smelter_smelts_iron", () -> ModGameTests::smelterSmeltsIron);
         FUNCTIONS.register("burner_makes_power", () -> ModGameTests::burnerMakesPower);
+        FUNCTIONS.register("wires_carry_power", () -> ModGameTests::wiresCarryPower);
         FUNCTIONS.register("miner_mines_node", () -> ModGameTests::minerMinesNode);
         FUNCTIONS.register("iron_plate_line", () -> ModGameTests::ironPlateLine);
         FUNCTIONS.register("constructor_filters_and_saves", () -> ModGameTests::constructorFiltersAndSaves);
@@ -115,6 +117,52 @@ public class ModGameTests {
         helper.assertTrue(block.tryForm(helper.getLevel(), helper.absolutePos(controller), facing, machine),
                 "machine did not form");
         return machine;
+    }
+
+    /** Burner → pole → pole → miner and smelter, wired by clicking. */
+    private static void wiresCarryPower(GameTestHelper helper) {
+        BlockPos source = new BlockPos(0, 1, 0), poleA = new BlockPos(2, 1, 0), poleB = new BlockPos(8, 1, 0);
+        BlockPos minerPos = new BlockPos(11, 1, 0), smelterPos = new BlockPos(8, 1, 4);
+        for (BlockPos pos : BlockPos.betweenClosed(0, 1, 0, 11, 3, 5)) helper.setBlock(pos, Blocks.AIR);
+        helper.setBlock(source, ModBlocks.BIOMASS_BURNER.get());
+        helper.setBlock(poleA, ModBlocks.POWER_POLE.get());
+        helper.setBlock(poleB, ModBlocks.POWER_POLE.get());
+        helper.setBlock(minerPos, ModBlocks.MINER_MK1.get());
+        SmelterBlockEntity smelter = build(helper, ModBlocks.SMELTER_MK1.get(), MachineTier.BASIC, smelterPos, SmelterBlockEntity.class);
+        MinerBlockEntity miner = helper.getBlockEntity(minerPos, MinerBlockEntity.class);
+        PowerPoleBlockEntity pole = helper.getBlockEntity(poleB, PowerPoleBlockEntity.class);
+
+        Player player = helper.makeMockPlayer(GameType.CREATIVE);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.POWER_WIRE.get()));
+        wire(helper, player, source, minerPos); // too far, so this starts again from the miner
+        wire(helper, player, poleB.above(2));
+        wire(helper, player, source, poleA, poleA.above(), poleB);
+        wire(helper, player, poleB, smelterPos.above()); // a frame, not the controller
+        helper.assertTrue(pole.connections.size() == 3, "expected 3 wires, got " + pole.connections.size());
+        wire(helper, player, poleB, minerPos);
+        helper.assertTrue(pole.connections.size() == 2, "wiring the same pair again should remove the wire");
+        wire(helper, player, poleB, minerPos);
+
+        helper.getBlockEntity(source, BiomassBurnerBlockEntity.class).energyCap.set(10_000);
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(miner.energyCap.getAmountAsInt() > 0
+                        && smelter.energyCap.getAmountAsInt() > 0, "no power yet"))
+                .thenExecute(() -> helper.setBlock(minerPos, Blocks.AIR))
+                .thenWaitUntil(() -> helper.assertTrue(pole.connections.size() == 2, "wire to the broken miner is still there"))
+                .thenExecute(() -> {
+                    player.setShiftKeyDown(true);
+                    wire(helper, player, smelterPos);
+                    helper.assertTrue(pole.connections.size() == 1, "sneak-click did not remove the smelter's wire");
+                })
+                .thenSucceed();
+    }
+
+    /** Clicks each block with the held wire. */
+    private static void wire(GameTestHelper helper, Player player, BlockPos... clicks) {
+        for (BlockPos pos : clicks) {
+            player.getMainHandItem().onItemUseFirst(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(
+                    helper.absoluteVec(Vec3.atCenterOf(pos)), Direction.UP, helper.absolutePos(pos), false)));
+        }
     }
 
     private static void smelterSmeltsIron(GameTestHelper helper) {

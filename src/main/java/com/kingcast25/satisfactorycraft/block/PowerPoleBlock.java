@@ -4,8 +4,10 @@ import com.kingcast25.satisfactorycraft.block.entity.PowerPoleBlockEntity;
 import com.kingcast25.satisfactorycraft.init.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
@@ -24,6 +26,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -166,6 +169,21 @@ public class PowerPoleBlock extends BaseEntityBlock {
             Level level, BlockState state, BlockEntityType<T> type) {
         if (level.isClientSide() || state.getValue(PART) != Part.BOTTOM) return null;
         return createTickerHelper(type, ModBlockEntities.POWER_POLE.get(), PowerPoleBlockEntity::serverTick);
+    }
+
+    // -------------------------------------------------------------------------
+    // Empty-handed click: show stored power and wires
+    // -------------------------------------------------------------------------
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (!player.getMainHandItem().isEmpty()) return InteractionResult.PASS;
+        if (!level.isClientSide() && level.getBlockEntity(bottomPosOf(pos, state.getValue(PART))) instanceof PowerPoleBlockEntity pole) {
+            player.sendOverlayMessage(Component.literal("Power: " + pole.energyCap.getAmountAsInt() + " / "
+                    + pole.energyCap.getCapacityAsInt() + " FE, wires: " + pole.connections.size() + " / "
+                    + PowerPoleBlockEntity.MAX_CONNECTIONS));
+        }
+        return InteractionResult.SUCCESS;
     }
 
     // -------------------------------------------------------------------------

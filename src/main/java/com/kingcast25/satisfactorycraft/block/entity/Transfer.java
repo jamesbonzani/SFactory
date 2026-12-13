@@ -77,7 +77,7 @@ public final class Transfer {
                 ? level.getCapability(Capabilities.Energy.BLOCK, target, dir.getOpposite()) : null;
     }
 
-    private static void moveEnergy(EnergyHandler from, EnergyHandler to, int amount) {
+    static void moveEnergy(EnergyHandler from, EnergyHandler to, int amount) {
         if (from == null || to == null) return;
         try (Transaction tx = Transaction.openRoot()) {
             if (EnergyHandlerUtil.move(from, to, amount, tx) > 0) tx.commit();
