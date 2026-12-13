@@ -2,7 +2,7 @@ package com.kingcast25.satisfactorycraft.screen;
 
 import com.kingcast25.satisfactorycraft.network.SetConstructorRecipePayload;
 import com.kingcast25.satisfactorycraft.screen.multiblock.AbstractMachineScreen;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -47,7 +47,7 @@ public class ConstructorScreen extends AbstractMachineScreen<ConstructorMenu> {
     }
 
     @Override
-    protected void renderMachineExtras(GuiGraphics g, float partialTick, int mx, int my) {
+    protected void renderMachineExtras(GuiGraphicsExtractor g, int mx, int my, float partialTick) {
         // Recipe selector panel background
         g.fill(leftPos + PREV_BTN_X - 2, topPos + RECIPE_ICON_Y - 2,
                leftPos + NEXT_BTN_X + BTN_W + 2, topPos + RECIPE_ICON_Y + 18, COL_RECIPE_BG);

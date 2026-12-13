@@ -1,25 +1,10 @@
 package com.kingcast25.satisfactorycraft.screen.multiblock;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
-/**
- * Base screen class for multiblock machine GUIs.
- *
- * Provides:
- *  - Standard 176x166 GUI size and inventoryLabelY
- *  - Shared color constants
- *  - drawSlotHole() helper
- *  - renderBg() handling: background, machine slots, player slots, divider, progress arrow
- *  - render() calling renderTooltip()
- *
- * Subclasses provide:
- *  - getArrowFillColor() — the fill color for the progress arrow
- *  - renderMachineSlots(g) — draw slot holes at machine-specific positions
- *  - renderMachineExtras(g, partial, mx, my) — optional extra rendering (recipe selector, etc.)
- */
 public abstract class AbstractMachineScreen<M extends AbstractMachineMenu> extends AbstractContainerScreen<M> {
 
     protected static final int GUI_WIDTH  = 176;
@@ -47,8 +32,6 @@ public abstract class AbstractMachineScreen<M extends AbstractMachineMenu> exten
 
     protected AbstractMachineScreen(M menu, Inventory playerInv, Component title) {
         super(menu, playerInv, title);
-        this.imageWidth      = GUI_WIDTH;
-        this.imageHeight     = GUI_HEIGHT;
         this.inventoryLabelY = GUI_HEIGHT - 94;
     }
 
@@ -56,29 +39,28 @@ public abstract class AbstractMachineScreen<M extends AbstractMachineMenu> exten
     protected abstract int getArrowFillColor();
 
     /**
-     * Draw the machine-specific slot holes (called from renderBg).
+     * Draw the machine-specific slot holes (called from extractBackground).
      * Default: input slot at (56,35) and output slot at (116,35).
      * Override for machines with different slot layouts.
      */
-    protected void renderMachineSlots(GuiGraphics g) {
+    protected void renderMachineSlots(GuiGraphicsExtractor g) {
         drawSlotHole(g, leftPos + 56, topPos + 35);
         drawSlotHole(g, leftPos + 116, topPos + 35);
     }
 
     /**
-     * Override to add machine-specific rendering after the standard elements
-     * (e.g. recipe selector panel for the Constructor).
+     * Override to add machine-specific rendering after the standard elements.
      */
-    protected void renderMachineExtras(GuiGraphics g, float partialTick, int mx, int my) {}
+    protected void renderMachineExtras(GuiGraphicsExtractor g, int mx, int my, float partialTick) {}
 
     // -------------------------------------------------------------------------
     // Rendering
     // -------------------------------------------------------------------------
 
     @Override
-    protected void renderBg(GuiGraphics g, float partialTick, int mx, int my) {
+    public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float partialTick) {
         // Background panel
-        g.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, COL_BG);
+        g.fill(leftPos, topPos, leftPos + GUI_WIDTH, topPos + GUI_HEIGHT, COL_BG);
 
         // Machine slots
         renderMachineSlots(g);
@@ -102,10 +84,10 @@ public abstract class AbstractMachineScreen<M extends AbstractMachineMenu> exten
         renderEnergyBar(g);
 
         // Machine-specific extras
-        renderMachineExtras(g, partialTick, mx, my);
+        renderMachineExtras(g, mx, my, partialTick);
     }
 
-    protected void renderProgressArrow(GuiGraphics g) {
+    protected void renderProgressArrow(GuiGraphicsExtractor g) {
         g.fill(leftPos + ARROW_X - 1, topPos + ARROW_Y - 1,
                leftPos + ARROW_X + ARROW_WIDTH + 1, topPos + ARROW_Y + ARROW_HEIGHT + 1, COL_BORDER_DK);
         g.fill(leftPos + ARROW_X, topPos + ARROW_Y,
@@ -120,7 +102,7 @@ public abstract class AbstractMachineScreen<M extends AbstractMachineMenu> exten
         }
     }
 
-    protected void renderEnergyBar(GuiGraphics g) {
+    protected void renderEnergyBar(GuiGraphicsExtractor g) {
         int bx = leftPos + ENERGY_BAR_X;
         int by = topPos  + ENERGY_BAR_Y;
         // Border + background
@@ -139,17 +121,11 @@ public abstract class AbstractMachineScreen<M extends AbstractMachineMenu> exten
                 by + ENERGY_BAR_H + 4, COL_ENERGY_FILL, false);
     }
 
-    protected void drawSlotHole(GuiGraphics g, int x, int y) {
+    protected void drawSlotHole(GuiGraphicsExtractor g, int x, int y) {
         g.fill(x - 1, y - 1, x + 16, y,      COL_BORDER_DK);
         g.fill(x - 1, y,     x,      y + 16,  COL_BORDER_DK);
         g.fill(x,     y + 16, x + 17, y + 17, COL_BORDER_LT);
         g.fill(x + 16, y,    x + 17,  y + 16, COL_BORDER_LT);
         g.fill(x, y, x + 16, y + 16, COL_SLOT_INNER);
-    }
-
-    @Override
-    public void render(GuiGraphics g, int mx, int my, float partialTick) {
-        super.render(g, mx, my, partialTick);
-        this.renderTooltip(g, mx, my);
     }
 }

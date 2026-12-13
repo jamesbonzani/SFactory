@@ -1,6 +1,6 @@
 package com.kingcast25.satisfactorycraft.screen;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -23,14 +23,12 @@ public class BiomassBurnerScreen extends AbstractContainerScreen<BiomassBurnerMe
 
     public BiomassBurnerScreen(BiomassBurnerMenu menu, Inventory playerInv, Component title) {
         super(menu, playerInv, title);
-        this.imageWidth      = GUI_WIDTH;
-        this.imageHeight     = GUI_HEIGHT;
         this.inventoryLabelY = GUI_HEIGHT - 94;
     }
 
     @Override
-    protected void renderBg(GuiGraphics g, float partialTick, int mx, int my) {
-        g.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, COL_BG);
+    public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float partialTick) {
+        g.fill(leftPos, topPos, leftPos + GUI_WIDTH, topPos + GUI_HEIGHT, COL_BG);
 
         // Fuel slot
         drawSlotHole(g, leftPos + 80, topPos + 42);
@@ -52,7 +50,7 @@ public class BiomassBurnerScreen extends AbstractContainerScreen<BiomassBurnerMe
         renderEnergyBar(g);
     }
 
-    private void renderFlame(GuiGraphics g) {
+    private void renderFlame(GuiGraphicsExtractor g) {
         int fx = leftPos + 80;
         int fy = topPos  + 20;
         int fw = 14;
@@ -67,7 +65,7 @@ public class BiomassBurnerScreen extends AbstractContainerScreen<BiomassBurnerMe
         }
     }
 
-    private void renderEnergyBar(GuiGraphics g) {
+    private void renderEnergyBar(GuiGraphicsExtractor g) {
         int bx = leftPos + 152;
         int by = topPos  + 20;
         int bw = 8;
@@ -82,17 +80,11 @@ public class BiomassBurnerScreen extends AbstractContainerScreen<BiomassBurnerMe
         }
     }
 
-    private void drawSlotHole(GuiGraphics g, int x, int y) {
+    private void drawSlotHole(GuiGraphicsExtractor g, int x, int y) {
         g.fill(x - 1, y - 1, x + 16, y,      COL_BORDER_DK);
         g.fill(x - 1, y,     x,      y + 16,  COL_BORDER_DK);
         g.fill(x,     y + 16, x + 17, y + 17, COL_BORDER_LT);
         g.fill(x + 16, y,    x + 17,  y + 16, COL_BORDER_LT);
         g.fill(x, y, x + 16, y + 16, COL_SLOT_INNER);
-    }
-
-    @Override
-    public void render(GuiGraphics g, int mx, int my, float partialTick) {
-        super.render(g, mx, my, partialTick);
-        this.renderTooltip(g, mx, my);
     }
 }

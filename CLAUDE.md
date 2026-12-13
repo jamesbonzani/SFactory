@@ -57,9 +57,11 @@ These guidelines are working if: fewer unnecessary changes in diffs, fewer rewri
 
 ## Build & Run Commands
 
+JAVA_HOME must be set to run Gradle. On this machine: `C:/Users/jvbon/.jdks/corretto-22.0.2`
+
 ```bash
 # Run the Minecraft client (primary development workflow)
-./gradlew runClient
+JAVA_HOME="C:/Users/jvbon/.jdks/corretto-22.0.2" ./gradlew runClient
 
 # Run the dedicated server
 ./gradlew runServer

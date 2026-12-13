@@ -2,7 +2,7 @@ package com.kingcast25.satisfactorycraft.screen;
 
 import com.kingcast25.satisfactorycraft.network.SetAssemblerRecipePayload;
 import com.kingcast25.satisfactorycraft.screen.multiblock.AbstractMachineScreen;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -32,7 +32,7 @@ public class AssemblerScreen extends AbstractMachineScreen<AssemblerMenu> {
     protected int getArrowFillColor() { return COL_ARROW_FILL; }
 
     @Override
-    protected void renderMachineSlots(GuiGraphics g) {
+    protected void renderMachineSlots(GuiGraphicsExtractor g) {
         drawSlotHole(g, leftPos + 35,  topPos + 22);  // ingredient A
         drawSlotHole(g, leftPos + 35,  topPos + 48);  // ingredient B
         drawSlotHole(g, leftPos + 116, topPos + 35);  // output
@@ -54,7 +54,7 @@ public class AssemblerScreen extends AbstractMachineScreen<AssemblerMenu> {
     }
 
     @Override
-    protected void renderMachineExtras(GuiGraphics g, float partialTick, int mx, int my) {
+    protected void renderMachineExtras(GuiGraphicsExtractor g, int mx, int my, float partialTick) {
         // Recipe selector panel background
         g.fill(leftPos + PREV_BTN_X - 2, topPos + RECIPE_ICON_Y - 2,
                leftPos + NEXT_BTN_X + BTN_W + 2, topPos + RECIPE_ICON_Y + 18, COL_RECIPE_BG);

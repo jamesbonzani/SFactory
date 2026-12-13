@@ -9,7 +9,10 @@
       "Bash(head:*)",
       "Bash(grep LevelRenderState:*)",
       "Bash(grep CameraRenderState:*)",
-      "WebFetch(domain:neoforged.net)"
+      "WebFetch(domain:neoforged.net)",
+      "Bash(JAVA_HOME=\"C:/Users/jvbon/.jdks/corretto-22.0.2\" \"$JAVA_HOME/bin/jar\" tf:*)",
+      "Bash(\"C:/Users/jvbon/.jdks/corretto-22.0.2/bin/jar.exe\" tf:*)",
+      "Bash(find:*)"
     ]
   }
 }

@@ -1,6 +1,6 @@
 package com.kingcast25.satisfactorycraft.screen;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -36,15 +36,13 @@ public class MinerScreen extends AbstractContainerScreen<MinerMenu> {
 
     public MinerScreen(MinerMenu menu, Inventory playerInv, Component title) {
         super(menu, playerInv, title);
-        this.imageWidth      = GUI_WIDTH;
-        this.imageHeight     = GUI_HEIGHT;
         this.inventoryLabelY = GUI_HEIGHT - 94;
     }
 
     @Override
-    protected void renderBg(GuiGraphics g, float partialTick, int mx, int my) {
+    public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float partialTick) {
         // Main panel
-        g.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, COL_BG);
+        g.fill(leftPos, topPos, leftPos + GUI_WIDTH, topPos + GUI_HEIGHT, COL_BG);
 
         // Miner output slots (4 columns × 2 rows, starting at x=52, y=22/40)
         for (int col = 0; col < 4; col++) {
@@ -97,21 +95,11 @@ public class MinerScreen extends AbstractContainerScreen<MinerMenu> {
                 by + ENERGY_BAR_H + 4, COL_ENERGY_FILL, false);
     }
 
-    /** Draws a single 16×16 slot hole with dark top/left and light bottom/right border. */
-    private void drawSlotHole(GuiGraphics g, int x, int y) {
-        // Top and left border (dark)
-        g.fill(x - 1, y - 1, x + 16, y,      COL_BORDER_DK); // top
-        g.fill(x - 1, y,     x,      y + 16,  COL_BORDER_DK); // left
-        // Bottom and right border (light)
-        g.fill(x,     y + 16, x + 17, y + 17, COL_BORDER_LT); // bottom
-        g.fill(x + 16, y,    x + 17,  y + 16, COL_BORDER_LT); // right
-        // Interior
+    private void drawSlotHole(GuiGraphicsExtractor g, int x, int y) {
+        g.fill(x - 1, y - 1, x + 16, y,      COL_BORDER_DK);
+        g.fill(x - 1, y,     x,      y + 16,  COL_BORDER_DK);
+        g.fill(x,     y + 16, x + 17, y + 17, COL_BORDER_LT);
+        g.fill(x + 16, y,    x + 17,  y + 16, COL_BORDER_LT);
         g.fill(x, y, x + 16, y + 16, COL_SLOT_INNER);
-    }
-
-    @Override
-    public void render(GuiGraphics g, int mx, int my, float partialTick) {
-        super.render(g, mx, my, partialTick);
-        this.renderTooltip(g, mx, my);
     }
 }
