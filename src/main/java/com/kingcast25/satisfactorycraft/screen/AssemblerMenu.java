@@ -11,7 +11,7 @@ import net.minecraft.world.inventory.ContainerData;
 public class AssemblerMenu extends AbstractMachineMenu {
 
     /** Slot positions: inputs first, output last. */
-    private static final int[][] SLOTS = {{35, 22}, {35, 48}, {116, 35}};
+    private static final int[][] SLOTS = {{44, 20}, {44, 49}, {116, 35}};
 
     /** Client side. */
     public AssemblerMenu(int id, Inventory playerInv, RegistryFriendlyByteBuf buf) {

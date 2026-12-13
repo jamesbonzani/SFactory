@@ -1,6 +1,7 @@
 package com.kingcast25.satisfactorycraft.screen.multiblock;
 
 import com.kingcast25.satisfactorycraft.block.entity.multiblock.AbstractMultiblockControllerBE;
+import com.kingcast25.satisfactorycraft.recipe.RecipeInfo;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -14,8 +15,9 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.level.block.entity.BlockEntity;
+
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
@@ -26,17 +28,16 @@ public abstract class AbstractMachineMenu extends AbstractContainerMenu {
 
     public final ContainerData data;
     public final BlockPos blockPos;
-    /** Results of every recipe this machine knows, in selection order. Only filled on the client. */
-    public List<ItemStack> recipeResults = List.of();
+    /** Every recipe this machine knows, in selection order. Only filled on the client. */
+    public List<RecipeInfo> recipes = List.of();
 
     private final int machineSlots;
 
-    /** Client side: the server sends the position and the recipe results. */
+    /** Client side: the server sends the position and the recipes. */
     protected AbstractMachineMenu(MenuType<?> type, int id, Inventory playerInv, RegistryFriendlyByteBuf buf, int[][] slots) {
         this(type, id, playerInv, buf.readBlockPos(), new SimpleContainer(slots.length),
                 new SimpleContainerData(AbstractMultiblockControllerBE.DATA_COUNT), slots);
-        this.recipeResults = ItemStackTemplate.STREAM_CODEC.apply(ByteBufCodecs.list()).decode(buf)
-                .stream().map(ItemStackTemplate::create).toList();
+        this.recipes = RecipeInfo.STREAM_CODEC.apply(ByteBufCodecs.list()).decode(buf);
     }
 
     /** Server side. {@code slots} are screen positions, inputs first and output last. */
@@ -85,6 +86,17 @@ public abstract class AbstractMachineMenu extends AbstractContainerMenu {
     public static boolean isInReach(Player player, BlockPos pos) {
         BlockEntity be = player.level().getBlockEntity(pos);
         return be != null && Container.stillValidBlockEntity(be, player);
+    }
+
+    public int outputSlot() { return machineSlots - 1; }
+
+    /** Whether the player chooses the recipe (the Smelter picks its own). */
+    public boolean canPickRecipe() { return true; }
+
+    /** The recipe the screen should show, or null if there is none. Client only. */
+    public @Nullable RecipeInfo currentRecipe() {
+        int index = getSelectedRecipeIndex();
+        return index < recipes.size() ? recipes.get(index) : null;
     }
 
     public int getProgress()            { return data.get(0); }

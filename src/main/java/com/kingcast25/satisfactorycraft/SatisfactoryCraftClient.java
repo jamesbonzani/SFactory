@@ -14,14 +14,15 @@ import com.kingcast25.satisfactorycraft.network.CopyMachinePayload;
 import com.kingcast25.satisfactorycraft.network.SelectMachinePayload;
 import com.kingcast25.satisfactorycraft.network.CyclePlannerTierPayload;
 import com.kingcast25.satisfactorycraft.network.TogglePlannerModePayload;
-import com.kingcast25.satisfactorycraft.screen.AssemblerScreen;
+import com.kingcast25.satisfactorycraft.screen.AssemblerMenu;
 import com.kingcast25.satisfactorycraft.screen.BiomassBurnerScreen;
 import com.kingcast25.satisfactorycraft.screen.BuildGunScreen;
 import com.kingcast25.satisfactorycraft.screen.CoalGeneratorScreen;
-import com.kingcast25.satisfactorycraft.screen.ConstructorScreen;
+import com.kingcast25.satisfactorycraft.screen.ConstructorMenu;
 import com.kingcast25.satisfactorycraft.screen.FluidExtractorScreen;
+import com.kingcast25.satisfactorycraft.screen.MachineScreen;
 import com.kingcast25.satisfactorycraft.screen.MinerScreen;
-import com.kingcast25.satisfactorycraft.screen.SmelterScreen;
+import com.kingcast25.satisfactorycraft.screen.SmelterMenu;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -135,9 +136,9 @@ public class SatisfactoryCraftClient {
     @SubscribeEvent
     static void registerScreens(RegisterMenuScreensEvent event) {
         event.register(ModMenuTypes.MINER_MENU.get(), MinerScreen::new);
-        event.register(ModMenuTypes.SMELTER_MENU.get(), SmelterScreen::new);
-        event.register(ModMenuTypes.CONSTRUCTOR_MENU.get(), ConstructorScreen::new);
-        event.register(ModMenuTypes.ASSEMBLER_MENU.get(), AssemblerScreen::new);
+        event.register(ModMenuTypes.SMELTER_MENU.get(), MachineScreen<SmelterMenu>::new);
+        event.register(ModMenuTypes.CONSTRUCTOR_MENU.get(), MachineScreen<ConstructorMenu>::new);
+        event.register(ModMenuTypes.ASSEMBLER_MENU.get(), MachineScreen<AssemblerMenu>::new);
         event.register(ModMenuTypes.BIOMASS_BURNER_MENU.get(), BiomassBurnerScreen::new);
         event.register(ModMenuTypes.COAL_GENERATOR_MENU.get(), CoalGeneratorScreen::new);
         event.register(ModMenuTypes.FLUID_EXTRACTOR_MENU.get(), FluidExtractorScreen::new);

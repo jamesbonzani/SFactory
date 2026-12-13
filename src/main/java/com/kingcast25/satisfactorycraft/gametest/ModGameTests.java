@@ -20,6 +20,7 @@ import com.kingcast25.satisfactorycraft.block.multiblock.AbstractMultiblockContr
 import com.kingcast25.satisfactorycraft.init.ModBlocks;
 import com.kingcast25.satisfactorycraft.init.ModItems;
 import com.kingcast25.satisfactorycraft.item.BuildGunItem;
+import com.kingcast25.satisfactorycraft.recipe.RecipeInfo;
 import com.kingcast25.satisfactorycraft.screen.ConstructorMenu;
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;
@@ -200,12 +201,16 @@ public class ModGameTests {
         constructor.writeMenuData(buf);
         ConstructorMenu menu = new ConstructorMenu(0, player.getInventory(), buf);
         helper.assertTrue(buf.readableBytes() == 0 && menu.blockPos.equals(constructor.getBlockPos()), "menu data mismatch");
-        helper.assertTrue(menu.recipeResults.get(constructor.containerData.get(2)).is(ModItems.IRON_PLATE.get()),
+        RecipeInfo shown = menu.recipes.get(constructor.containerData.get(2));
+        helper.assertTrue(shown.result().create().is(ModItems.IRON_PLATE.get()) && shown.ingredientIcon(0).is(Items.IRON_INGOT),
                 "the menu shows a different recipe from the one selected");
+        helper.assertTrue(RecipeInfo.perMinute(2, 80).equals("30") && RecipeInfo.perMinute(1, 160).equals("7.5"), "wrong rate");
 
-        // Step until the recipe no longer uses iron ingots: the ingots must come back to the player.
-        for (int i = 0; i < menu.recipeResults.size() && !constructor.inventory.getItem(0).isEmpty(); i++) {
-            constructor.cycleRecipe(1, player);
+        // A recipe that doesn't use iron ingots: they must come back to the player.
+        constructor.pickRecipe(99, player);
+        helper.assertTrue(constructor.getSelectedRecipe().equals(IRON_PLATE_RECIPE), "accepted a recipe that doesn't exist");
+        for (int i = 0; i < menu.recipes.size(); i++) {
+            if (menu.recipes.get(i).result().create().is(ModItems.CABLE.get())) constructor.pickRecipe(i, player);
         }
         helper.assertTrue(constructor.inventory.getItem(0).isEmpty()
                 && player.getInventory().countItem(Items.IRON_INGOT) == 3, "ingredients were not returned");

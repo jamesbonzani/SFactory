@@ -4,6 +4,7 @@ import com.kingcast25.satisfactorycraft.block.MultiblockTemplate;
 import com.kingcast25.satisfactorycraft.block.MultiblockTemplates;
 import com.kingcast25.satisfactorycraft.item.BuildGunItem;
 import com.kingcast25.satisfactorycraft.item.ConveyorPlannerItem;
+import com.kingcast25.satisfactorycraft.screen.Theme;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -23,8 +24,6 @@ import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 /** World-space outlines for the Build Gun and Conveyor Planner. */
 public class ClientEvents {
 
-    // same colours as the port arrows on the machine models
-    private static final int INPUT_COLOR = 0xFF34C4E0, OUTPUT_COLOR = 0xFFF08224, POWER_COLOR = 0xFFFFCE28;
     private static final VoxelShape PORT_BOX = Shapes.box(0.04, 0.04, 0.04, 0.96, 0.96, 0.96);
     private static final VoxelShape BELT_BOX = Shapes.box(0.04, 0.01, 0.04, 0.96, 0.25, 0.96);
 
@@ -52,10 +51,10 @@ public class ClientEvents {
                 fits &= player.level().getBlockState(pos).canBeReplaced();
                 bounds = bounds.minmax(new AABB(pos));
                 switch (entry.role()) {
-                    case POWER_IN -> submitOutline(pose, collector, pos, PORT_BOX, camPos, POWER_COLOR, 3.0f);
+                    case POWER_IN -> submitOutline(pose, collector, pos, PORT_BOX, camPos, Theme.POWER, 3.0f);
                     case INPUT, INPUT2, OUTPUT -> {
                         boolean in = entry.role() != MultiblockTemplate.BlockRole.OUTPUT;
-                        int color = in ? INPUT_COLOR : OUTPUT_COLOR;
+                        int color = in ? Theme.INPUT : Theme.OUTPUT;
                         // item ports are on the machine's left and right sides; belts connect straight out
                         BlockPos out = MultiblockTemplate.rotateOffset(
                                 new BlockPos(Integer.signum(entry.offset().getX()), 0, 0), facing);

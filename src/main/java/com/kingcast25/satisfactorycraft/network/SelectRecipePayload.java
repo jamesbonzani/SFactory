@@ -12,28 +12,28 @@ import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
- * Sent client → server when the player clicks < or > in a machine's recipe selector.
+ * Sent client → server when the player clicks a recipe in a machine's grid.
  * Acts on the machine whose menu the player has open, so it can't reach any other block.
  */
-public record CycleRecipePayload(int delta) implements CustomPacketPayload {
+public record SelectRecipePayload(int index) implements CustomPacketPayload {
 
-    public static final Type<CycleRecipePayload> TYPE =
-            new Type<>(Identifier.fromNamespaceAndPath(SatisfactoryCraft.MODID, "cycle_recipe"));
+    public static final Type<SelectRecipePayload> TYPE =
+            new Type<>(Identifier.fromNamespaceAndPath(SatisfactoryCraft.MODID, "select_recipe"));
 
-    public static final StreamCodec<ByteBuf, CycleRecipePayload> CODEC =
-            ByteBufCodecs.INT.map(CycleRecipePayload::new, CycleRecipePayload::delta);
+    public static final StreamCodec<ByteBuf, SelectRecipePayload> CODEC =
+            ByteBufCodecs.VAR_INT.map(SelectRecipePayload::new, SelectRecipePayload::index);
 
     @Override
     public Type<? extends CustomPacketPayload> type() {
         return TYPE;
     }
 
-    public static void handle(CycleRecipePayload payload, IPayloadContext ctx) {
+    public static void handle(SelectRecipePayload payload, IPayloadContext ctx) {
         ctx.enqueueWork(() -> {
             Player player = ctx.player();
             if (player.containerMenu instanceof AbstractMachineMenu menu && menu.stillValid(player)
                     && player.level().getBlockEntity(menu.blockPos) instanceof AbstractMultiblockControllerBE machine) {
-                machine.cycleRecipe(payload.delta(), player);
+                machine.pickRecipe(payload.index(), player);
             }
         });
     }

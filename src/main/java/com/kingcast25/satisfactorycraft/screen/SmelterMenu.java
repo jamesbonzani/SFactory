@@ -1,12 +1,15 @@
 package com.kingcast25.satisfactorycraft.screen;
 
 import com.kingcast25.satisfactorycraft.init.ModMenuTypes;
+import com.kingcast25.satisfactorycraft.recipe.RecipeInfo;
 import com.kingcast25.satisfactorycraft.screen.multiblock.AbstractMachineMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
 
 public class SmelterMenu extends AbstractMachineMenu {
 
@@ -21,5 +24,15 @@ public class SmelterMenu extends AbstractMachineMenu {
     /** Server side. */
     public SmelterMenu(int id, Inventory playerInv, BlockPos pos, Container container, ContainerData data) {
         super(ModMenuTypes.SMELTER_MENU.get(), id, playerInv, pos, container, data, SLOTS);
+    }
+
+    @Override
+    public boolean canPickRecipe() { return false; }
+
+    /** The Smelter's recipe depends on what is in its input slot. */
+    @Override
+    public @Nullable RecipeInfo currentRecipe() {
+        ItemStack input = getSlot(0).getItem();
+        return recipes.stream().filter(r -> r.ingredients().getFirst().test(input)).findFirst().orElse(null);
     }
 }

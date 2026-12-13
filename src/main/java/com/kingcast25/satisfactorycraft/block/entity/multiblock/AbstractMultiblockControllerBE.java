@@ -4,6 +4,7 @@ import com.kingcast25.satisfactorycraft.block.MachineFrameBlock;
 import com.kingcast25.satisfactorycraft.block.MachineTier;
 import com.kingcast25.satisfactorycraft.block.entity.Transfer;
 import com.kingcast25.satisfactorycraft.recipe.MachineRecipe;
+import com.kingcast25.satisfactorycraft.recipe.RecipeInfo;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -19,7 +20,6 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
@@ -150,11 +150,11 @@ public abstract class AbstractMultiblockControllerBE extends BlockEntity impleme
         return 0;
     }
 
-    /** Step through the recipe list, handing ingredients the new recipe can't use back to the player. */
-    public void cycleRecipe(int delta, Player player) {
+    /** Switch to a recipe from the list, handing ingredients it can't use back to the player. */
+    public void pickRecipe(int index, Player player) {
         var all = recipes();
-        if (all.isEmpty()) return;
-        selectRecipe(all.get(Math.floorMod(selectedIndex() + delta, all.size())).id().identifier());
+        if (index < 0 || index >= all.size()) return;
+        selectRecipe(all.get(index).id().identifier());
         for (int slot = 0; slot < inputs; slot++) {
             ItemStack stack = inventory.getItem(slot);
             if (!stack.isEmpty() && !acceptsInput(slot, stack)) {
@@ -193,7 +193,7 @@ public abstract class AbstractMultiblockControllerBE extends BlockEntity impleme
             if (be.progress != 0) { be.progress = 0; be.setChanged(); }
             return;
         }
-        be.maxProgress = Math.max(1, (int) (recipe.duration() / be.tier.speed()));
+        be.maxProgress = be.craftTicks(recipe);
 
         ItemStack result = recipe.result().create();
         ItemStack output = be.inventory.getItem(be.outputSlot());
@@ -209,6 +209,10 @@ public abstract class AbstractMultiblockControllerBE extends BlockEntity impleme
             be.inventory.setItem(be.outputSlot(), result.copyWithCount(output.getCount() + result.getCount()));
         }
         be.setChanged();
+    }
+
+    private int craftTicks(MachineRecipe recipe) {
+        return Math.max(1, (int) (recipe.duration() / tier.speed()));
     }
 
     private boolean hasIngredients(MachineRecipe recipe) {
@@ -234,10 +238,13 @@ public abstract class AbstractMultiblockControllerBE extends BlockEntity impleme
 
     /** Read back by the client constructor of AbstractMachineMenu. */
     public void writeMenuData(RegistryFriendlyByteBuf buf) {
-        List<ItemStackTemplate> results = new ArrayList<>();
-        for (var holder : recipes()) results.add(holder.value().result());
+        List<RecipeInfo> infos = new ArrayList<>();
+        for (var holder : recipes()) {
+            MachineRecipe recipe = holder.value();
+            infos.add(new RecipeInfo(recipe.ingredients(), recipe.result(), craftTicks(recipe)));
+        }
         buf.writeBlockPos(worldPosition);
-        ItemStackTemplate.STREAM_CODEC.apply(ByteBufCodecs.list()).encode(buf, results);
+        RecipeInfo.STREAM_CODEC.apply(ByteBufCodecs.list()).encode(buf, infos);
     }
 
     // -------------------------------------------------------------------------

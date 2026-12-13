@@ -93,7 +93,7 @@ src/main/java/.../satisfactorycraft/
   init/                           # All DeferredRegister holders (ModBlocks, ModItems, ModBlockEntities, etc.)
   block/                          # Block classes + multiblock/ subpackage for abstract bases
   block/entity/                   # BlockEntity classes + multiblock/ subpackage for abstract base
-  screen/                         # Menu + Screen pairs; multiblock/ subpackage for AbstractMachine*
+  screen/                         # Menus and screens, see "Screens"; multiblock/ has AbstractMachineMenu
   recipe/                         # Custom recipe types (SmelterRecipe, ConstructorRecipe, AssemblerRecipe)
   network/                        # Payload classes for client→server packets
   item/                           # Special item classes (BuildGunItem, ConveyorPlannerItem, WireItem)
@@ -140,7 +140,7 @@ The most complex system in the mod. Two-layer hierarchy:
 1. Create `XxxBlock extends AbstractMultiblockControllerBlock` — implement `getTemplate()` and `newBlockEntity()`
 2. Create `XxxBlockEntity extends AbstractMultiblockControllerBE` — pass recipe type, input count and power draw to `super`; implement `createMenu()`. Its recipe implements `MachineRecipe`
 3. Define the template in `MultiblockTemplates`
-4. Create `XxxMenu extends AbstractMachineMenu` and `XxxScreen extends AbstractMachineScreen`
+4. Create `XxxMenu extends AbstractMachineMenu`; its screen is the shared `MachineScreen`
 5. Register in `ModBlocks`, `ModItems`, `ModBlockEntities`, `ModMenuTypes`; add to creative tab in `SatisfactoryCraft`; register screen in `SatisfactoryCraftClient`
 6. Add its model to `generate_machine_models.py` (writes the blockstate, models and textures), then loot table, item model, `items/` definition, lang entries
 
@@ -158,6 +158,12 @@ Recipes use `MapCodec` + `StreamCodec` (no `CompoundTag`). Types: `smelter`, `co
 
 ### Power System
 NeoForge `IEnergyStorage` capability. Machines expose `energyCap` directly. `PowerPoleBlockEntity` links poles via `WireItem` connections; `WireRenderer` draws the wire lines. `MachineFrameBlockEntity` capability delegates to its controller's energy handler.
+
+### Screens
+- `Theme`: every colour plus the panel, slot, gauge and arrow drawing. Don't put colours in a screen
+- `ThemedContainerScreen`: base for screens with slots. It draws the panel, title and all the menu's slots; implement `drawMachine()`
+- `ThemeButton`: flat button with custom contents and a selected state
+- `MachineScreen`: Smelter, Constructor and Assembler, including the recipe grid. `RecipeInfo` carries the recipes to the client
 
 ### Networking
 All packets are client→server only (`playToServer`). Payload classes in `network/` use `CustomPacketPayload` with a `TYPE` constant and `CODEC`. Registered in `SatisfactoryCraft.onRegisterPayloads`.
