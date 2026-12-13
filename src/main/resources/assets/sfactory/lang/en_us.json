@@ -82,6 +82,7 @@
   "key.sfactory.cycle_machine_tier": "Cycle Tier (Build Gun, Planner)",
   "key.sfactory.dismantle": "Dismantle (hold, Build Gun)",
   "item.sfactory.conveyor_planner": "Conveyor Planner",
+  "item.sfactory.pipe_planner": "Pipe Planner",
   "key.sfactory.rotate": "Rotate Before Placing",
   "key.sfactory.toggle_planner_mode": "Change Planner Route Mode",
   "block.sfactory.power_pole": "Power Pole",

@@ -13,6 +13,7 @@ import com.kingcast25.sfactory.item.LiftItem;
 import com.kingcast25.sfactory.item.ItemMagnetItem;
 import com.kingcast25.sfactory.item.MachineItem;
 import com.kingcast25.sfactory.item.NodeScannerItem;
+import com.kingcast25.sfactory.item.PipePlannerItem;
 import com.kingcast25.sfactory.item.WireItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
@@ -298,6 +299,9 @@ public class ModItems {
 
     public static final DeferredItem<ConveyorPlannerItem> CONVEYOR_PLANNER =
             ITEMS.registerItem("conveyor_planner", ConveyorPlannerItem::new);
+
+    public static final DeferredItem<PipePlannerItem> PIPE_PLANNER =
+            ITEMS.registerItem("pipe_planner", PipePlannerItem::new);
 
     // =========================================================================
     // POWER

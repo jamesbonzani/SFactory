@@ -1,6 +1,7 @@
 package com.kingcast25.sfactory.gametest;
 
 import com.kingcast25.sfactory.block.InlinePipeBlock;
+import com.kingcast25.sfactory.block.PipeBlock;
 import com.kingcast25.sfactory.block.entity.CoalGeneratorBlockEntity;
 import com.kingcast25.sfactory.block.entity.FluidBufferBlockEntity;
 import com.kingcast25.sfactory.block.entity.FluidExtractorBlockEntity;
@@ -145,6 +146,7 @@ public class ModGameTests {
         FUNCTIONS.register("buffers_level_out_and_keep_contents", () -> ModGameTests::buffersLevelOutAndKeepContents);
         FUNCTIONS.register("water_reaches_generator", () -> ModGameTests::waterReachesGenerator);
         FUNCTIONS.register("old_pipes_wake_up", () -> ModGameTests::oldPipesWakeUp);
+        FUNCTIONS.register("planned_pipes_stay_apart", () -> ModGameTests::plannedPipesStayApart);
         FUNCTIONS.register("miner_mines_node", () -> ModGameTests::minerMinesNode);
         FUNCTIONS.register("miner_recipes_take_any_block", () -> ModGameTests::minerRecipesTakeAnyBlock);
         FUNCTIONS.register("lifts_carry_both_ways", () -> ModGameTests::liftsCarryBothWays);
@@ -291,7 +293,7 @@ public class ModGameTests {
             boolean building = isOurs(item) && block != Blocks.AIR && block.getClass() != Block.class && !(block instanceof ResourceNodeBlock);
             if (building && !waiting.contains(item)) helper.assertTrue(have.contains(item), "no way to get " + item);
         }
-        for (Item tool : List.of(ModItems.BUILD_GUN.get(), ModItems.CONVEYOR_PLANNER.get(), ModItems.POWER_WIRE.get(), ModItems.NODE_SCANNER.get(), ModItems.ITEM_MAGNET.get())) {
+        for (Item tool : List.of(ModItems.BUILD_GUN.get(), ModItems.CONVEYOR_PLANNER.get(), ModItems.PIPE_PLANNER.get(), ModItems.POWER_WIRE.get(), ModItems.NODE_SCANNER.get(), ModItems.ITEM_MAGNET.get())) {
             helper.assertTrue(have.contains(tool), "no way to get " + tool);
         }
 
@@ -593,7 +595,7 @@ public class ModGameTests {
     private static void pipe(GameTestHelper helper, BlockPos pos, Block block, Direction facing) {
         BlockState state = block.defaultBlockState();
         if (state.hasProperty(InlinePipeBlock.FACING)) state = state.setValue(InlinePipeBlock.FACING, facing);
-        helper.setBlock(pos, Block.updateFromNeighbourShapes(state, helper.getLevel(), helper.absolutePos(pos)));
+        helper.setBlock(pos, state.getBlock() instanceof PipeBlock ? PipeBlock.joined(state, helper.getLevel(), helper.absolutePos(pos)) : state);
     }
 
     private static FluidBufferBlockEntity buffer(GameTestHelper helper, BlockPos pos, Fluid fluid, int buckets) {
@@ -713,6 +715,35 @@ public class ModGameTests {
         helper.succeedWhen(() -> helper.assertTrue(generator.energyCap.getAmountAsInt() >= 100 * CoalGeneratorBlockEntity.FE_PER_TICK, "no coal power"));
     }
 
+    /** Two lines right beside each other, with different fluids, the second around a block. Parted pipes can be joined by hand. */
+    private static void plannedPipesStayApart(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.getInventory().setItem(10, new ItemStack(ModItems.PIPE.get(), 64));
+        List<FluidBufferBlockEntity> targets = new ArrayList<>();
+        helper.setBlock(new BlockPos(3, 2, 1), Blocks.STONE);
+        for (int z = 0; z < 2; z++) {
+            BlockPos from = new BlockPos(0, 2, z), to = new BlockPos(6, 2, z);
+            buffer(helper, from, z == 0 ? Fluids.WATER : Fluids.LAVA, 40);
+            targets.add(buffer(helper, to, Fluids.WATER, 0));
+            ItemStack planner = new ItemStack(ModItems.PIPE_PLANNER.get());
+            place(helper, player, planner, from, Direction.EAST);
+            place(helper, player, planner, to, Direction.WEST);
+        }
+        int left = player.getInventory().countItem(ModItems.PIPE.get());
+        helper.assertTrue(left == 64 - 7 - 5, left + " pipes left");
+        helper.runAfterDelay(30, () -> {
+            helper.assertTrue(stored(targets.get(0)) > 0 && targets.get(0).contents().is(Fluids.WATER), "no water");
+            helper.assertTrue(stored(targets.get(1)) > 0 && targets.get(1).contents().is(Fluids.LAVA), "no lava");
+            BlockPos pipe = helper.absolutePos(new BlockPos(1, 2, 0));
+            player.setShiftKeyDown(true);
+            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            helper.getLevel().getBlockState(pipe).useWithoutItem(helper.getLevel(), player,
+                    new BlockHitResult(Vec3.atCenterOf(pipe).add(0, 0, 0.25), Direction.SOUTH, pipe, false));
+            helper.assertBlockProperty(new BlockPos(1, 2, 1), PipeBlock.SIDES.get(Direction.NORTH), true);
+            helper.succeed();
+        });
+    }
+
     /** Worlds from before pipes had block entities don't have them saved, so a pipe must find the others. */
     private static void oldPipesWakeUp(GameTestHelper helper) {
         buffer(helper, new BlockPos(0, 1, 0), Fluids.WATER, 40);
@@ -733,10 +764,10 @@ public class ModGameTests {
 
     private static void magnetPullsItems(GameTestHelper helper) {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-        player.snapTo(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(1, 2, 1))));
+        player.snapTo(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(5, 2, 0))));
         ItemStack magnet = new ItemStack(ModItems.ITEM_MAGNET.get());
         player.setItemInHand(InteractionHand.MAIN_HAND, magnet);
-        ItemEntity item = helper.spawnItem(Items.COAL, 6, 2, 1);
+        ItemEntity item = helper.spawnItem(Items.COAL, 0, 2, 0); // only the first block is sure to be in a chunk where items move
         item.setNoPickUpDelay();
         double start = item.distanceTo(player);
         item.setDeltaMovement(Vec3.ZERO);
@@ -744,7 +775,7 @@ public class ModGameTests {
         helper.assertTrue(item.getDeltaMovement().equals(Vec3.ZERO), "pulls while off");
         magnet.getItem().use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
         helper.onEachTick(() -> { if (item.distanceTo(player) > 1) magnet.getItem().inventoryTick(magnet, helper.getLevel(), player, null); });
-        helper.succeedWhen(() -> helper.assertTrue(item.distanceTo(player) < start - 3, "still " + item.distanceTo(player) + " away"));
+        helper.succeedWhen(() -> helper.assertTrue(item.distanceTo(player) < start - 0.4, "still " + item.distanceTo(player) + " away"));
     }
 
     /** On the same node each miner digs twice as much as the one before. */

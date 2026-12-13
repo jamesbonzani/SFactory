@@ -30,7 +30,7 @@ import org.jetbrains.annotations.Nullable;
 /** How fluids look in pipes and buffers. */
 public final class FluidRendering {
 
-    private static final int EMPTY_PIPE = 0xFF1B1E23;
+    private static final int EMPTY_PIPE = 0xFF1B1E23, LAVA = 0xFFE8681C;
 
     /**
      * The colour behind the windows of a pipe. It becomes part of the chunk, so thousands of pipes cost nothing to draw.
@@ -57,6 +57,7 @@ public final class FluidRendering {
 
     /** One colour for a whole fluid. Lava and others have theirs in the texture instead of a tint, so take the one from maps. */
     private static int fluidColor(FluidStack stack) {
+        if (stack.is(Fluids.LAVA)) return LAVA; // pure red on maps
         int tint = tint(stack);
         return tint != -1 ? tint : 0xFF000000 | stack.getFluid().defaultFluidState().createLegacyBlock().getBlock().defaultMapColor().col;
     }

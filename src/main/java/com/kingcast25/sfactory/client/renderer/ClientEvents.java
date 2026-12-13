@@ -10,10 +10,12 @@ import com.kingcast25.sfactory.block.PowerPoleBlock;
 import com.kingcast25.sfactory.block.multiblock.AbstractMultiblockControllerBlock;
 import com.kingcast25.sfactory.item.BuildGunItem;
 import com.kingcast25.sfactory.item.ConveyorPlannerItem;
+import com.kingcast25.sfactory.item.PipePlannerItem;
 import com.kingcast25.sfactory.item.PlacementRotation;
 import com.kingcast25.sfactory.routing.ConveyorRoute;
 import com.kingcast25.sfactory.routing.ConveyorRouter;
 import com.kingcast25.sfactory.routing.ConveyorStops;
+import com.kingcast25.sfactory.routing.PipeRouter;
 import com.kingcast25.sfactory.screen.Theme;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
@@ -45,6 +47,7 @@ import java.util.List;
 public class ClientEvents {
 
     private static final VoxelShape PORT_BOX = Shapes.box(0.04, 0.04, 0.04, 0.96, 0.96, 0.96);
+    private static final VoxelShape PIPE_BOX = Shapes.box(0.25, 0.25, 0.25, 0.75, 0.75, 0.75);
     private static final VoxelShape BELT_SPACE = Shapes.box(0.04, 0.01, 0.04, 0.96, 0.3, 0.96);
     private static final VoxelShape BELT_X = Shapes.box(0.04, 0.01, 0.25, 0.96, 0.3, 0.75);
     private static final VoxelShape BELT_Z = Shapes.box(0.25, 0.01, 0.04, 0.75, 0.3, 0.96);
@@ -134,8 +137,13 @@ public class ClientEvents {
                             submitOutline(pose, collector, plannedRoute.positions().get(i), PORT_BOX, camPos, color, 3.0f);
                             continue;
                         }
-                        submitBelt(pose, collector, plannedRoute.positions().get(i), plannedRoute.facings().get(i), camPos, color);
+                        if (held.getItem() instanceof PipePlannerItem) submitOutline(pose, collector, plannedRoute.positions().get(i), PIPE_BOX, camPos, color, 3.0f);
+                        else submitBelt(pose, collector, plannedRoute.positions().get(i), plannedRoute.facings().get(i), camPos, color);
                     }
+                }
+            } else if (held.getItem() instanceof PipePlannerItem) {
+                for (BlockPos stop : PipeRouter.stops(player.level(), hit.getBlockPos(), hit.getDirection())) {
+                    submitOutline(pose, collector, stop, PIPE_BOX, camPos, Theme.GOOD, 3.0f);
                 }
             } else {
                 boolean out = !ConveyorStops.of(player.level(), hit.getBlockPos(), hit.getDirection(), true).isEmpty()

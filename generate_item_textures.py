@@ -70,6 +70,26 @@ def bar(profile, start=-13, end=13, tip=None):
 
 # ---- shared shapes ----
 
+# an elbow of pipe with copper flanges, and dots where it will go on
+PIPE_PLANNER = art(
+    '................',
+    '.......uu.uu.uu.',
+    '.......tt.tt.tt.',
+    '................',
+    '......2445......',
+    '......cdfd......',
+    '......cdfd......',
+    '......cdfd......',
+    '......cdfd......',
+    '.3ddddddfd......',
+    '.4fffffffd......',
+    '.4ddddddcd......',
+    '.2cccccccc......',
+    '................',
+    '................',
+    '................',
+)
+
 INGOT = art(
     '................',
     '................',
@@ -695,7 +715,7 @@ TEXTURES = {
     'aluminum_casing': ALUMINUM_CASING, 'alclad_aluminum_sheet': ALCLAD_SHEET,
     'sulfur_crystal': made_of('sulfur', CRYSTALS),
     'umbrite_fragment': made_of('umbrite', LUMP), 'umbrite_fluctuator': umbrite_fluctuator(),
-    'plastic': PLASTIC, 'node_scanner': NODE_SCANNER, 'item_magnet': ITEM_MAGNET,
+    'plastic': PLASTIC, 'pipe_planner': outline(PIPE_PLANNER), 'node_scanner': NODE_SCANNER, 'item_magnet': ITEM_MAGNET,
 }
 
 ORES = ('aurite', 'bauxite', 'quartz', 'sulfur', 'umbrite')

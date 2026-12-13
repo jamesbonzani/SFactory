@@ -1,7 +1,6 @@
 package com.kingcast25.sfactory.network;
 
 import com.kingcast25.sfactory.SFactory;
-import com.kingcast25.sfactory.block.ConveyorBlock;
 import com.kingcast25.sfactory.item.ConveyorPlannerItem;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.chat.Component;
@@ -38,9 +37,8 @@ public record CyclePlannerTierPayload() implements CustomPacketPayload {
             }
             if (!(stack.getItem() instanceof ConveyorPlannerItem)) return;
 
-            int newTier = (ConveyorPlannerItem.getTier(stack) + 1) % ConveyorBlock.Tier.values().length;
-            ConveyorPlannerItem.setTier(stack, newTier);
-            String tierName = ConveyorPlannerItem.tierName(newTier);
+            ConveyorPlannerItem.cycleTier(stack);
+            String tierName = ConveyorPlannerItem.tierName(ConveyorPlannerItem.getTier(stack));
             player.sendOverlayMessage(
                     Component.literal("Planner: tier set to " + tierName));
         });

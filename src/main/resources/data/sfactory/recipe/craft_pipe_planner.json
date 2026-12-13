@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "PC",
+    "QR"
+  ],
+  "key": {
+    "C": "sfactory:cable",
+    "P": "sfactory:iron_plate",
+    "Q": "sfactory:pipe",
+    "R": "sfactory:iron_rod"
+  },
+  "result": {
+    "id": "sfactory:pipe_planner",
+    "count": 1
+  }
+}
