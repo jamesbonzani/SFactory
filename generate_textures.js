@@ -455,102 +455,6 @@ function machineFrame(_, seed) {
     );
 }
 
-/** Machine Frame Input Port — same base as machineFrame but with a cyan ↓ arrow indicating items flow in. */
-function machineFrameInput(_, seed) {
-    const rng = makePrng(seed + 5010);
-    function isArrow(x, y) {
-        if (y >= 3 && y <= 8 && x >= 7 && x <= 8) return true; // stem
-        if (y === 9  && x >= 5 && x <= 10) return true;         // arrowhead wing
-        if (y === 10 && x >= 6 && x <=  9) return true;         // arrowhead body
-        if (y === 11 && x >= 7 && x <=  8) return true;         // tip
-        return false;
-    }
-    return Array.from({length:16}, (_, y) =>
-        Array.from({length:16}, (_, x) => {
-            const n = rng.gauss(0, 5);
-            const isBorder = (x === 0 || x === 15 || y === 0 || y === 15);
-            const isRivet  = ((x === 2 || x === 13) && (y === 2 || y === 13));
-            const isGrid   = (x % 4 === 0 || y % 4 === 0);
-            if (isBorder)       return [clamp(30+n),  clamp(32+n),  clamp(36+n),  255];
-            if (isRivet)        return [clamp(190+n), clamp(188+n), clamp(185+n), 255];
-            if (isArrow(x, y))  return [clamp(20+n),  clamp(190+n), clamp(220+n), 255]; // cyan
-            if (isGrid)         return [clamp(52+n),  clamp(55+n),  clamp(62+n),  255];
-            return [clamp(78+n), clamp(82+n), clamp(90+n), 255];
-        })
-    );
-}
-
-/** Machine Frame Output Port — same base as machineFrame but with an orange ↑ arrow indicating items flow out. */
-function machineFrameOutput(_, seed) {
-    const rng = makePrng(seed + 5020);
-    function isArrow(x, y) {
-        if (y === 4  && x >= 7 && x <= 8) return true;          // tip
-        if (y === 5  && x >= 6 && x <= 9) return true;          // arrowhead body
-        if (y === 6  && x >= 5 && x <= 10) return true;         // arrowhead wing
-        if (y >= 7  && y <= 12 && x >= 7 && x <= 8) return true; // stem
-        return false;
-    }
-    return Array.from({length:16}, (_, y) =>
-        Array.from({length:16}, (_, x) => {
-            const n = rng.gauss(0, 5);
-            const isBorder = (x === 0 || x === 15 || y === 0 || y === 15);
-            const isRivet  = ((x === 2 || x === 13) && (y === 2 || y === 13));
-            const isGrid   = (x % 4 === 0 || y % 4 === 0);
-            if (isBorder)       return [clamp(30+n),  clamp(32+n),  clamp(36+n),  255];
-            if (isRivet)        return [clamp(190+n), clamp(188+n), clamp(185+n), 255];
-            if (isArrow(x, y))  return [clamp(230+n), clamp(110+n), clamp(20+n),  255]; // orange
-            if (isGrid)         return [clamp(52+n),  clamp(55+n),  clamp(62+n),  255];
-            return [clamp(78+n), clamp(82+n), clamp(90+n), 255];
-        })
-    );
-}
-
-/** Constructor front face — dark panel with a teal rectangular forming slot. */
-function constructorFront(_, seed) {
-    const rng = makePrng(seed + 5400);
-    return Array.from({length:16}, (_, y) =>
-        Array.from({length:16}, (_, x) => {
-            const n = rng.gauss(0, 7);
-            const isBorder = (x === 0 || x === 15 || y === 0 || y === 15);
-            if (isBorder) return [clamp(30+n), clamp(32+n), clamp(36+n), 255];
-            const isRivet = ((x === 2 || x === 13) && (y === 2 || y === 13));
-            if (isRivet) return [clamp(150+n), clamp(148+n), clamp(145+n), 255];
-            // Teal forming slot: rounded rectangle in the centre
-            const inSlot = (x >= 4 && x <= 11 && y >= 4 && y <= 11);
-            const onSlotEdge = inSlot && (x === 4 || x === 11 || y === 4 || y === 11);
-            if (onSlotEdge) return [clamp(20+n), clamp(160+n), clamp(180+n), 255]; // teal border
-            if (inSlot) {
-                // Inner slot — dark with slight teal glow
-                const cx = 7.5, cy = 7.5;
-                const dist = Math.sqrt((x-cx)*(x-cx) + (y-cy)*(y-cy));
-                const glow = Math.max(0, 1.0 - dist / 4.0);
-                return [clamp(15 + 25*glow + n), clamp(40 + 60*glow + n), clamp(50 + 80*glow + n), 255];
-            }
-            // Panel stripes
-            const stripe = Math.floor(y / 4) % 2 === 0 ? 4 : -4;
-            return [clamp(68+stripe+n), clamp(72+stripe+n), clamp(80+stripe+n), 255];
-        })
-    );
-}
-
-/** Constructor side / top face — matches smelter side but with teal seam. */
-function constructorSide(_, seed) {
-    const rng = makePrng(seed + 5500);
-    return Array.from({length:16}, (_, y) =>
-        Array.from({length:16}, (_, x) => {
-            const n = rng.gauss(0, 5);
-            const isBorder = (x === 0 || x === 15 || y === 0 || y === 15);
-            const isRivet = ((x === 2 || x === 13) && (y === 2 || y === 13));
-            const isSeam = (y === 7 || y === 8);
-            if (isBorder) return [clamp(30+n), clamp(32+n), clamp(36+n), 255];
-            if (isRivet)  return [clamp(170+n), clamp(168+n), clamp(165+n), 255];
-            if (isSeam)   return [clamp(30+n), clamp(100+n), clamp(120+n), 255]; // teal seam
-            const stripe = Math.floor(y / 4) % 2 === 0 ? 4 : -4;
-            return [clamp(70+stripe+n), clamp(74+stripe+n), clamp(82+stripe+n), 255];
-        })
-    );
-}
-
 /** Build Gun item — orange futuristic handgun silhouette pointing right. */
 function buildGun(_, seed) {
     const rng = makePrng(seed + 5300);
@@ -906,74 +810,6 @@ function conveyorSide(_, seed) {
 // ---------------------------------------------------------------------------
 
 /**
- * Assembler front face — dark panel with two teal input slots (A, B) feeding
- * an amber output slot below, showing the 2-in-1-out assembly pattern.
- */
-function assemblerFront(_, seed) {
-    const rng = makePrng(seed + 5600);
-    return Array.from({length:16}, (_, y) =>
-        Array.from({length:16}, (_, x) => {
-            const n = rng.gauss(0, 7);
-            const isBorder = (x === 0 || x === 15 || y === 0 || y === 15);
-            if (isBorder) return [clamp(30+n), clamp(32+n), clamp(36+n), 255];
-            const isRivet = ((x === 2 || x === 13) && (y === 2 || y === 13));
-            if (isRivet) return [clamp(150+n), clamp(148+n), clamp(145+n), 255];
-
-            // Left input slot (teal border + dark interior)
-            const leftSlot = (x >= 2 && x <= 6 && y >= 3 && y <= 7);
-            const leftEdge = leftSlot && (x === 2 || x === 6 || y === 3 || y === 7);
-            if (leftEdge) return [clamp(20+n), clamp(160+n), clamp(180+n), 255];
-            if (leftSlot) return [clamp(10+n), clamp(35+n), clamp(45+n), 255];
-
-            // Right input slot (teal border + dark interior)
-            const rightSlot = (x >= 9 && x <= 13 && y >= 3 && y <= 7);
-            const rightEdge = rightSlot && (x === 9 || x === 13 || y === 3 || y === 7);
-            if (rightEdge) return [clamp(20+n), clamp(160+n), clamp(180+n), 255];
-            if (rightSlot) return [clamp(10+n), clamp(35+n), clamp(45+n), 255];
-
-            // Converging connector lines (A and B slots → output)
-            const connLeft  = (x >= 4 && x <= 5 && y >= 7 && y <= 10);
-            const connRight = (x >= 10 && x <= 11 && y >= 7 && y <= 10);
-            const connMid   = (x >= 5 && x <= 10 && y >= 9 && y <= 10);
-            const connDown  = (x >= 7 && x <= 8 && y >= 10 && y <= 11);
-            if (connLeft || connRight || connMid || connDown)
-                return [clamp(130+n), clamp(120+n), clamp(30+n), 255]; // amber connector
-
-            // Output slot (amber border + dark interior)
-            const outSlot = (x >= 5 && x <= 10 && y >= 11 && y <= 14);
-            const outEdge = outSlot && (x === 5 || x === 10 || y === 11 || y === 14);
-            if (outEdge) return [clamp(210+n), clamp(140+n), clamp(15+n), 255];
-            if (outSlot) return [clamp(70+n), clamp(45+n), clamp(8+n), 255];
-
-            const stripe = Math.floor(y / 4) % 2 === 0 ? 4 : -4;
-            return [clamp(68+stripe+n), clamp(72+stripe+n), clamp(80+stripe+n), 255];
-        })
-    );
-}
-
-/** Assembler side / top face — dark steel panel with amber seam. */
-function assemblerSide(_, seed) {
-    const rng = makePrng(seed + 5700);
-    return Array.from({length:16}, (_, y) =>
-        Array.from({length:16}, (_, x) => {
-            const n = rng.gauss(0, 5);
-            const isBorder = (x === 0 || x === 15 || y === 0 || y === 15);
-            const isRivet  = ((x === 2 || x === 13) && (y === 2 || y === 13));
-            const isSeam   = (y === 7 || y === 8);
-            if (isBorder) return [clamp(30+n), clamp(32+n), clamp(36+n), 255];
-            if (isRivet)  return [clamp(170+n), clamp(168+n), clamp(165+n), 255];
-            if (isSeam)   return [clamp(160+n), clamp(130+n), clamp(20+n), 255]; // amber seam
-            const stripe = Math.floor(y / 4) % 2 === 0 ? 4 : -4;
-            return [clamp(70+stripe+n), clamp(74+stripe+n), clamp(82+stripe+n), 255];
-        })
-    );
-}
-
-// ---------------------------------------------------------------------------
-// Splitter & Merger textures
-// ---------------------------------------------------------------------------
-
-/**
  * Splitter top face — dark metal with a Y-split flow diagram.
  * FACING=NORTH: output exits NORTH (y=0), inputs from SOUTH (y=15),
  * secondary outputs to EAST (x=15) and WEST (x=0).
@@ -1219,11 +1055,6 @@ const SPECS = [
 
     // ---- Multiblock machine textures ----
     [machineFrame,       'block', 'machine_frame',        null],
-    [machineFrameInput,  'block', 'machine_frame_input',  null],
-    [machineFrameOutput, 'block', 'machine_frame_output', null],
-    [constructorFront,  'block', 'constructor_front',     null],
-    [constructorSide,   'block', 'constructor_side',      null],
-    [constructorSide,   'block', 'constructor_top',       null],
     [buildGun,          'item',  'build_gun',             null],
     [conveyorPlanner,   'item',  'conveyor_planner',      null],
 
@@ -1243,9 +1074,6 @@ const SPECS = [
     [conveyorCornerRightTop, 'block', 'conveyor_mk2_corner_right_top',   [ 30, 155, 175]],
 
     // ---- Assembler block faces ----
-    [assemblerFront, 'block', 'assembler_front', null],
-    [assemblerSide,  'block', 'assembler_side',  null],
-    [assemblerSide,  'block', 'assembler_top',   null],
 
     // ---- Splitter & Merger block faces ----
     [splitterTop,   'block', 'splitter_top',   null],

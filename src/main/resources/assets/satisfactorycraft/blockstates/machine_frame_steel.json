@@ -1,14 +1,7 @@
 {
   "variants": {
-    "formed=false,port_type=none":     { "model": "satisfactorycraft:block/machine_frame_steel" },
-    "formed=false,port_type=input":    { "model": "satisfactorycraft:block/machine_frame_steel_input" },
-    "formed=false,port_type=input2":   { "model": "satisfactorycraft:block/machine_frame_steel_input2" },
-    "formed=false,port_type=output":   { "model": "satisfactorycraft:block/machine_frame_steel_output" },
-    "formed=false,port_type=power_in": { "model": "satisfactorycraft:block/machine_frame_steel_power_in" },
-    "formed=true,port_type=none":      { "model": "satisfactorycraft:block/machine_frame_steel" },
-    "formed=true,port_type=input":     { "model": "satisfactorycraft:block/machine_frame_steel_input" },
-    "formed=true,port_type=input2":    { "model": "satisfactorycraft:block/machine_frame_steel_input2" },
-    "formed=true,port_type=output":    { "model": "satisfactorycraft:block/machine_frame_steel_output" },
-    "formed=true,port_type=power_in":  { "model": "satisfactorycraft:block/machine_frame_steel_power_in" }
+    "": {
+      "model": "satisfactorycraft:block/machine_frame_steel"
+    }
   }
 }

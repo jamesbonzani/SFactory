@@ -95,6 +95,13 @@ public record MultiblockTemplate(String name, List<Entry> entries) {
         };
     }
 
+    /** Where the controller goes so that the middle of the machine's bottom front row lands on {@code target}. */
+    public BlockPos controllerPosFor(BlockPos target, Direction facing) {
+        int minY = entries.stream().mapToInt(e -> e.offset().getY()).min().orElse(0);
+        int minZ = entries.stream().mapToInt(e -> e.offset().getZ()).min().orElse(0);
+        return target.offset(rotateOffset(new BlockPos(0, -minY, -minZ), facing));
+    }
+
     /**
      * Returns all entries mapped to world positions, given the controller's world position
      * and the machine's facing direction.

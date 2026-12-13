@@ -1,0 +1,6 @@
+{
+  "parent": "satisfactorycraft:block/constructor",
+  "textures": {
+    "paint": "satisfactorycraft:block/machine_paint_reinforced"
+  }
+}

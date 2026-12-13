@@ -1,12 +1,64 @@
 {
   "variants": {
-    "facing=north,formed=false": { "model": "satisfactorycraft:block/assembler" },
-    "facing=south,formed=false": { "model": "satisfactorycraft:block/assembler", "y": 180 },
-    "facing=east,formed=false":  { "model": "satisfactorycraft:block/assembler", "y": 90 },
-    "facing=west,formed=false":  { "model": "satisfactorycraft:block/assembler", "y": 270 },
-    "facing=north,formed=true":  { "model": "satisfactorycraft:block/assembler" },
-    "facing=south,formed=true":  { "model": "satisfactorycraft:block/assembler", "y": 180 },
-    "facing=east,formed=true":   { "model": "satisfactorycraft:block/assembler", "y": 90 },
-    "facing=west,formed=true":   { "model": "satisfactorycraft:block/assembler", "y": 270 }
+    "facing=north,tier=basic": {
+      "model": "satisfactorycraft:block/assembler"
+    },
+    "facing=east,tier=basic": {
+      "model": "satisfactorycraft:block/assembler",
+      "y": 90
+    },
+    "facing=south,tier=basic": {
+      "model": "satisfactorycraft:block/assembler",
+      "y": 180
+    },
+    "facing=west,tier=basic": {
+      "model": "satisfactorycraft:block/assembler",
+      "y": 270
+    },
+    "facing=north,tier=reinforced": {
+      "model": "satisfactorycraft:block/assembler_reinforced"
+    },
+    "facing=east,tier=reinforced": {
+      "model": "satisfactorycraft:block/assembler_reinforced",
+      "y": 90
+    },
+    "facing=south,tier=reinforced": {
+      "model": "satisfactorycraft:block/assembler_reinforced",
+      "y": 180
+    },
+    "facing=west,tier=reinforced": {
+      "model": "satisfactorycraft:block/assembler_reinforced",
+      "y": 270
+    },
+    "facing=north,tier=steel": {
+      "model": "satisfactorycraft:block/assembler_steel"
+    },
+    "facing=east,tier=steel": {
+      "model": "satisfactorycraft:block/assembler_steel",
+      "y": 90
+    },
+    "facing=south,tier=steel": {
+      "model": "satisfactorycraft:block/assembler_steel",
+      "y": 180
+    },
+    "facing=west,tier=steel": {
+      "model": "satisfactorycraft:block/assembler_steel",
+      "y": 270
+    },
+    "facing=north,tier=aluminum": {
+      "model": "satisfactorycraft:block/assembler_aluminum"
+    },
+    "facing=east,tier=aluminum": {
+      "model": "satisfactorycraft:block/assembler_aluminum",
+      "y": 90
+    },
+    "facing=south,tier=aluminum": {
+      "model": "satisfactorycraft:block/assembler_aluminum",
+      "y": 180
+    },
+    "facing=west,tier=aluminum": {
+      "model": "satisfactorycraft:block/assembler_aluminum",
+      "y": 270
+    }
   }
 }

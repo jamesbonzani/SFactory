@@ -114,12 +114,8 @@ public class BuildGunItem extends Item {
         MultiblockTemplate template = MultiblockTemplates.ALL.get(idx);
         MachineTier tier = MachineTier.fromIndex(getTierIndex(stack));
 
-        // Shift controllerPos up so the template's lowest block starts at the clicked face,
-        // not below it (needed when the controller is not at y=0 in the template).
-        BlockPos clickFacePos = ctx.getClickedPos().relative(ctx.getClickedFace());
-        int minY = template.entries().stream().mapToInt(e -> e.offset().getY()).min().orElse(0);
-        BlockPos controllerPos = minY < 0 ? clickFacePos.above(-minY) : clickFacePos;
         Direction facing = player.getDirection().getOpposite();
+        BlockPos controllerPos = template.controllerPosFor(ctx.getClickedPos().relative(ctx.getClickedFace()), facing);
 
         List<MultiblockTemplate.WorldEntry> entries = template.getWorldEntries(controllerPos, facing);
 

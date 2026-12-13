@@ -1,1 +1,0 @@
-{ "parent": "minecraft:block/cube_all", "textures": { "all": "satisfactorycraft:block/machine_frame_aluminum_input" } }

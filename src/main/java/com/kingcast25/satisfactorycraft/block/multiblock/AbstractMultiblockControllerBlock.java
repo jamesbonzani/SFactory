@@ -10,10 +10,8 @@ import com.kingcast25.satisfactorycraft.block.entity.MachineFrameBlockEntity;
 import com.kingcast25.satisfactorycraft.block.entity.multiblock.AbstractMultiblockControllerBE;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
@@ -35,13 +33,12 @@ import java.util.List;
  *
  * Handles:
  *  - FACING block state property
- *  - useWithoutItem: form on first click, open menu when formed
+ *  - useWithoutItem: open the menu
  *  - Static tryForm() logic shared by all machines
  *
  * Subclasses must implement:
  *  - newBlockEntity()
  *  - getTemplate() — the MultiblockTemplate for this machine
- *  - getFormedMessage() / getIncompleteMessage() — player feedback text
  */
 public abstract class AbstractMultiblockControllerBlock extends BaseEntityBlock {
 
@@ -63,11 +60,6 @@ public abstract class AbstractMultiblockControllerBlock extends BaseEntityBlock 
     }
 
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext ctx) {
-        return defaultBlockState().setValue(FACING, ctx.getHorizontalDirection().getOpposite());
-    }
-
-    @Override
     public RenderShape getRenderShape(BlockState state) {
         return RenderShape.MODEL;
     }
@@ -78,14 +70,7 @@ public abstract class AbstractMultiblockControllerBlock extends BaseEntityBlock 
 
     public abstract MultiblockTemplate getTemplate();
 
-    /** True if this block's model draws the whole machine, so the frames inside it are hidden. */
-    protected boolean hasFullModel() { return false; }
-
     public MachineTier getMinTier() { return MachineTier.BASIC; }
-
-    protected abstract Component getFormedMessage();
-
-    protected abstract Component getIncompleteMessage();
 
     @Override
     public @Nullable <T extends BlockEntity> BlockEntityTicker<T> getTicker(
@@ -104,16 +89,8 @@ public abstract class AbstractMultiblockControllerBlock extends BaseEntityBlock 
                                                Player player, BlockHitResult hit) {
         if (!level.isClientSide()) {
             BlockEntity be = level.getBlockEntity(pos);
-            if (be instanceof AbstractMultiblockControllerBE machine) {
-                Direction facing = state.getValue(FACING);
-                if (machine.formed) {
-                    machine.openMenu(player);
-                } else if (tryForm(level, pos, facing, machine)) {
-                    player.sendOverlayMessage(getFormedMessage());
-                    machine.openMenu(player);
-                } else {
-                    player.sendOverlayMessage(getIncompleteMessage());
-                }
+            if (be instanceof AbstractMultiblockControllerBE machine && machine.formed) {
+                machine.openMenu(player);
             }
         }
         return InteractionResult.SUCCESS;
@@ -168,8 +145,7 @@ public abstract class AbstractMultiblockControllerBlock extends BaseEntityBlock 
             level.setBlock(entry.pos(),
                     level.getBlockState(entry.pos())
                             .setValue(MachineFrameBlock.PORT_TYPE, portType)
-                            .setValue(MachineFrameBlock.FORMED, true)
-                            .setValue(MachineFrameBlock.HIDDEN, hasFullModel()), 3);
+                            .setValue(MachineFrameBlock.FORMED, true), 3);
 
             BlockEntity frameBE = level.getBlockEntity(entry.pos());
             if (frameBE instanceof MachineFrameBlockEntity frame) {

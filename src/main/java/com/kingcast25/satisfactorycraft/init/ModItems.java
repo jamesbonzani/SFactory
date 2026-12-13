@@ -216,11 +216,13 @@ public class ModItems {
             ITEMS.registerItem("smelter",
                     props -> new MachineItem(ModBlocks.SMELTER_MK1.get(), props.useBlockDescriptionPrefix()));
 
-    public static final DeferredItem<BlockItem> CONSTRUCTOR_MK1 =
-            ITEMS.registerSimpleBlockItem("constructor", ModBlocks.CONSTRUCTOR_MK1);
+    public static final DeferredItem<MachineItem> CONSTRUCTOR_MK1 =
+            ITEMS.registerItem("constructor",
+                    props -> new MachineItem(ModBlocks.CONSTRUCTOR_MK1.get(), props.useBlockDescriptionPrefix()));
 
-    public static final DeferredItem<BlockItem> ASSEMBLER_MK1 =
-            ITEMS.registerSimpleBlockItem("assembler", ModBlocks.ASSEMBLER_MK1);
+    public static final DeferredItem<MachineItem> ASSEMBLER_MK1 =
+            ITEMS.registerItem("assembler",
+                    props -> new MachineItem(ModBlocks.ASSEMBLER_MK1.get(), props.useBlockDescriptionPrefix()));
 
     public static final DeferredItem<BuildGunItem> BUILD_GUN =
             ITEMS.registerItem("build_gun", BuildGunItem::new);

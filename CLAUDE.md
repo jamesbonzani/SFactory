@@ -124,8 +124,8 @@ All game objects use `DeferredRegister` in `init/`. Registers are passed to the 
 The most complex system in the mod. Two-layer hierarchy:
 
 **Block layer:**
-- `AbstractMultiblockControllerBlock` (`block/multiblock/`) — handles FACING + FORMED block state, `useWithoutItem` (form on click, open menu when formed), and static `tryForm()` logic
-- `MachineFrameBlock` — the structural block; has `PORT_TYPE` enum property (NONE/INPUT/INPUT2/OUTPUT/POWER_IN) and `FORMED` bool baked into block state. `HIDDEN` is set when the controller's model draws the whole machine (`hasFullModel()`)
+- `AbstractMultiblockControllerBlock` (`block/multiblock/`) — handles FACING + FORMED block state, `useWithoutItem` (open menu), and `tryForm()`, which the Build Gun calls
+- `MachineFrameBlock` — the structural block; has `PORT_TYPE` enum property (NONE/INPUT/INPUT2/OUTPUT/POWER_IN) and `FORMED` bool baked into block state. Invisible once `FORMED`: the controller's model draws the whole machine
 
 **Block entity layer:**
 - `AbstractMultiblockControllerBE` (`block/entity/multiblock/`) — everything the machines share: crafting tick, inventory, power, selected recipe (saved by ID), tier, menu opening, NBT, and disassembly (drops inventory + frames + controller). Subclasses only give recipe type, input count, power draw and menu
@@ -137,12 +137,12 @@ The most complex system in the mod. Two-layer hierarchy:
 - `BuildGunItem` — right-click a surface to place a template in survival (checks materials in inventory)
 
 **To add a new multiblock machine:**
-1. Create `XxxBlock extends AbstractMultiblockControllerBlock` — implement `getTemplate()`, `newBlockEntity()`, `getFormedMessage/IncompleteMessage()`
+1. Create `XxxBlock extends AbstractMultiblockControllerBlock` — implement `getTemplate()` and `newBlockEntity()`
 2. Create `XxxBlockEntity extends AbstractMultiblockControllerBE` — pass recipe type, input count and power draw to `super`; implement `createMenu()`. Its recipe implements `MachineRecipe`
 3. Define the template in `MultiblockTemplates`
 4. Create `XxxMenu extends AbstractMachineMenu` and `XxxScreen extends AbstractMachineScreen`
 5. Register in `ModBlocks`, `ModItems`, `ModBlockEntities`, `ModMenuTypes`; add to creative tab in `SatisfactoryCraft`; register screen in `SatisfactoryCraftClient`
-6. Add blockstate, models, textures, loot table, `items/` definition, lang entries
+6. Add its model to `generate_machine_models.py` (writes the blockstate, models and textures), then loot table, item model, `items/` definition, lang entries
 
 ### Custom Recipe System
 Recipes use `MapCodec` + `StreamCodec` (no `CompoundTag`). Types: `smelter`, `constructor`, `assembler`. JSON format:
@@ -191,10 +191,10 @@ Since 1.21.x:
 node generate_textures.js
 ```
 
-Regenerates all 84 textures (16×16 RGBA PNG) to `src/main/resources/assets/satisfactorycraft/textures/`. Re-run if colors/patterns need updating.
+Regenerates all 76 textures (16×16 RGBA PNG) to `src/main/resources/assets/satisfactorycraft/textures/`. Re-run if colors/patterns need updating.
 
 ```bash
 python generate_machine_models.py   # needs Pillow
 ```
 
-Generates the whole-machine models (one model drawn by the controller block), their blockstates and `machine_*` textures. Only the Smelter so far; edit the script, not the JSON.
+Generates the whole-machine models (one model drawn by the controller block), their blockstates and `machine_*` textures. Edit the script, not the JSON. A model reaches at most one block from its controller, so a 3-deep machine has its controller in the centre.

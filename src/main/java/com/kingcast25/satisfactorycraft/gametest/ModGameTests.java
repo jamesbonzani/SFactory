@@ -8,6 +8,7 @@ import com.kingcast25.satisfactorycraft.block.MultiblockTemplate;
 import com.kingcast25.satisfactorycraft.block.PowerPoleBlock;
 import com.kingcast25.satisfactorycraft.block.ResourceNodeBlock;
 import com.kingcast25.satisfactorycraft.block.SplitterBlock;
+import com.kingcast25.satisfactorycraft.block.entity.AssemblerBlockEntity;
 import com.kingcast25.satisfactorycraft.block.entity.BiomassBurnerBlockEntity;
 import com.kingcast25.satisfactorycraft.block.entity.ConstructorBlockEntity;
 import com.kingcast25.satisfactorycraft.block.entity.MinerBlockEntity;
@@ -17,6 +18,7 @@ import com.kingcast25.satisfactorycraft.block.entity.multiblock.AbstractMultiblo
 import com.kingcast25.satisfactorycraft.block.multiblock.AbstractMultiblockControllerBlock;
 import com.kingcast25.satisfactorycraft.init.ModBlocks;
 import com.kingcast25.satisfactorycraft.init.ModItems;
+import com.kingcast25.satisfactorycraft.item.BuildGunItem;
 import com.kingcast25.satisfactorycraft.screen.ConstructorMenu;
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;
@@ -33,6 +35,7 @@ import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
@@ -69,7 +72,8 @@ public class ModGameTests {
         FUNCTIONS.register("iron_plate_line", () -> ModGameTests::ironPlateLine);
         FUNCTIONS.register("constructor_filters_and_saves", () -> ModGameTests::constructorFiltersAndSaves);
         FUNCTIONS.register("constructor_menu_and_recipe_change", () -> ModGameTests::constructorMenuAndRecipeChange);
-        FUNCTIONS.register("build_gun_smelter_refunds", () -> ModGameTests::buildGunSmelterRefunds);
+        FUNCTIONS.register("assembler_line", () -> ModGameTests::assemblerLine);
+        FUNCTIONS.register("build_gun_refunds", () -> ModGameTests::buildGunRefunds);
         FUNCTIONS.register("steel_smelter_is_faster", () -> ModGameTests::steelSmelterIsFaster);
         FUNCTIONS.register("broken_burner_drops_fuel", () -> ModGameTests::brokenBurnerDropsFuel);
         FUNCTIONS.register("blocks_drop_themselves", () -> ModGameTests::blocksDropThemselves);
@@ -130,7 +134,7 @@ public class ModGameTests {
                 new BlockPos(0, y, z), Direction.SOUTH, SmelterBlockEntity.class);
         belt(helper, new BlockPos(2, y, z), Direction.EAST);
         ConstructorBlockEntity constructor = build(helper, ModBlocks.CONSTRUCTOR_MK1.get(), MachineTier.BASIC,
-                new BlockPos(4, y, 0), ConstructorBlockEntity.class);
+                new BlockPos(4, y, z), Direction.SOUTH, ConstructorBlockEntity.class);
         constructor.selectRecipe(IRON_PLATE_RECIPE);
         belt(helper, new BlockPos(6, y, z), Direction.EAST);
         helper.setBlock(new BlockPos(7, y, z), ModBlocks.SPLITTER.get().defaultBlockState()
@@ -165,10 +169,10 @@ public class ModGameTests {
         constructor.selectRecipe(IRON_PLATE_RECIPE);
         helper.assertTrue(constructor.inventory.canPlaceItem(0, new ItemStack(Items.IRON_INGOT)), "refused its ingredient");
 
-        BlockPos port = helper.absolutePos(pos.offset(-1, 0, 1));
-        helper.assertFalse(Transfer.pushItem(helper.getLevel(), port, Direction.EAST, new ItemStack(Items.COBBLESTONE)),
+        BlockPos port = helper.absolutePos(pos.east());
+        helper.assertFalse(Transfer.pushItem(helper.getLevel(), port, Direction.WEST, new ItemStack(Items.COBBLESTONE)),
                 "input port took an item the recipe can't use");
-        helper.assertTrue(Transfer.pushItem(helper.getLevel(), port, Direction.EAST, new ItemStack(Items.IRON_INGOT)),
+        helper.assertTrue(Transfer.pushItem(helper.getLevel(), port, Direction.WEST, new ItemStack(Items.IRON_INGOT)),
                 "input port refused the ingredient");
 
         var registries = helper.getLevel().registryAccess();
@@ -206,35 +210,63 @@ public class ModGameTests {
         helper.succeed();
     }
 
-    /** Only the Build Gun places a Smelter, and breaking any part of it gives back exactly what it cost. */
-    private static void buildGunSmelterRefunds(GameTestHelper helper) {
-        BlockPos floor = new BlockPos(0, 0, 0), controller = floor.above();
+    /** Two belts feed the Assembler's two inputs, a third takes the result away. */
+    private static void assemblerLine(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(0, 1, 0);
+        AssemblerBlockEntity assembler = build(helper, ModBlocks.ASSEMBLER_MK1.get(), MachineTier.REINFORCED,
+                pos, AssemblerBlockEntity.class);
+        assembler.selectRecipe(Identifier.fromNamespaceAndPath(SatisfactoryCraft.MODID, "assemble_reinforced_iron_plate"));
+        BlockPos front = pos.offset(2, 0, -1), back = pos.offset(2, 0, 1);
+        belt(helper, front, Direction.WEST);
+        belt(helper, back, Direction.WEST);
+        belt(helper, pos.west(2), Direction.WEST);
+        helper.setBlock(pos.west(3), Blocks.CHEST);
+        helper.onEachTick(() -> assembler.energyCap.set(2000));
+        helper.assertTrue(Transfer.pushItem(helper.getLevel(), helper.absolutePos(front), Direction.WEST,
+                new ItemStack(ModItems.IRON_PLATE.get())), "belt refused the plate");
+        helper.assertTrue(Transfer.pushItem(helper.getLevel(), helper.absolutePos(back), Direction.WEST,
+                new ItemStack(ModItems.SCREW.get())), "belt refused the screw");
+        helper.succeedWhen(() -> helper.assertContainerContains(pos.west(3), ModItems.REINFORCED_IRON_PLATE.get()));
+    }
+
+    /** Only the Build Gun places machines, and breaking any part gives back exactly what it cost. */
+    private static void buildGunRefunds(GameTestHelper helper) {
+        BlockPos floor = new BlockPos(0, 0, 0);
         // the test area is one block wide with barriers around it
-        for (BlockPos pos : BlockPos.betweenClosed(-1, 1, 0, 1, 2, 1)) helper.setBlock(pos, Blocks.AIR);
+        for (BlockPos pos : BlockPos.betweenClosed(-1, 1, 0, 1, 2, 2)) helper.setBlock(pos, Blocks.AIR);
         helper.setBlock(floor, Blocks.STONE);
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         BlockHitResult hit = new BlockHitResult(
                 helper.absoluteVec(Vec3.atCenterOf(floor)), Direction.UP, helper.absolutePos(floor), false);
+        ItemStack gun = new ItemStack(ModItems.BUILD_GUN.get());
+        BuildGunItem.cycleTier(gun); // the Assembler needs at least Reinforced
+        Item frame = ModItems.MACHINE_FRAME_REINFORCED.get();
 
-        for (BlockPos broken : new BlockPos[]{controller, controller.above()}) {
-            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.SMELTER_MK1.get()));
-            player.getMainHandItem().useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, hit));
-            helper.assertBlockPresent(Blocks.AIR, controller);
+        for (Block block : new Block[]{ModBlocks.SMELTER_MK1.get(), ModBlocks.CONSTRUCTOR_MK1.get(), ModBlocks.ASSEMBLER_MK1.get()}) {
+            MultiblockTemplate template = ((AbstractMultiblockControllerBlock) block).getTemplate();
+            BlockPos controller = template.controllerPosFor(floor.above(), Direction.NORTH);
+            int frames = template.entries().size() - 1;
+            for (BlockPos broken : new BlockPos[]{controller, controller.above()}) {
+                player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(block));
+                player.getMainHandItem().useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, hit));
+                helper.assertBlockPresent(Blocks.AIR, floor.above());
 
-            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.BUILD_GUN.get()));
-            player.getInventory().setItem(10, new ItemStack(ModItems.SMELTER_MK1.get()));
-            player.getInventory().setItem(11, new ItemStack(ModItems.MACHINE_FRAME.get(), 11));
-            player.getMainHandItem().useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, hit));
-            helper.assertTrue(helper.getBlockEntity(controller, SmelterBlockEntity.class).isFormed(), "not built");
-            helper.assertTrue(player.getInventory().countItem(ModItems.MACHINE_FRAME.get()) == 0
-                    && player.getInventory().countItem(ModItems.SMELTER_MK1.get()) == 0, "materials not used up");
+                player.setItemInHand(InteractionHand.MAIN_HAND, gun);
+                player.getInventory().setItem(10, new ItemStack(block));
+                player.getInventory().setItem(11, new ItemStack(frame, frames));
+                gun.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, hit));
+                helper.assertTrue(helper.getBlockEntity(controller, AbstractMultiblockControllerBE.class).isFormed(), "not built");
+                helper.assertTrue(player.getInventory().countItem(frame) == 0
+                        && player.getInventory().countItem(block.asItem()) == 0, "materials not used up");
 
-            helper.getLevel().destroyBlock(helper.absolutePos(broken), true);
-            helper.assertBlockPresent(Blocks.AIR, controller);
-            helper.assertItemEntityCountIs(ModItems.MACHINE_FRAME.get(), controller, 5, 11);
-            helper.assertItemEntityCountIs(ModItems.SMELTER_MK1.get(), controller, 5, 1);
-            helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(controller)).inflate(6))
-                    .forEach(ItemEntity::discard);
+                helper.getLevel().destroyBlock(helper.absolutePos(broken), true);
+                helper.assertBlockPresent(Blocks.AIR, controller);
+                helper.assertItemEntityCountIs(frame, controller, 5, frames);
+                helper.assertItemEntityCountIs(block.asItem(), controller, 5, 1);
+                helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(controller)).inflate(6))
+                        .forEach(ItemEntity::discard);
+            }
+            BuildGunItem.cycleTemplate(gun);
         }
         helper.succeed();
     }

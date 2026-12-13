@@ -100,6 +100,26 @@ WINDOW = [
     'dddddddddddddddd',
 ]
 
+# Constructor: a status screen with a plate and a progress bar
+SCREEN = [
+    'dddddddddddd',
+    'dkkkkkkkkkkd',
+    'dkccckkgggkd',
+    'dkccckkkkkkd',
+    'dkkkkkggggkd',
+    'dddddddddddd',
+]
+# Assembler: two parts in, one out
+ASSEMBLY_SCREEN = [
+    'dddddddddddddddd',
+    'dkkkkkkkkkkkkkkd',
+    'dkcckkkkkkkooood',
+    'dkcckkcckgkooood',
+    'dkkkkkcckkkooood',
+    'dkkkkkkkkkkkkkkd',
+    'dddddddddddddddd',
+]
+
 
 def textures():
     for tier, colour in TIERS.items():
@@ -117,6 +137,10 @@ def textures():
     pixels('machine_port_out', flipped, base | {'c': orange, 'C': orange})
     pixels('smelter_window', WINDOW, {'d': (44, 46, 52), '#': (58, 40, 32), 'r': (168, 44, 14),
                                       'o': (232, 92, 20), 'y': (252, 176, 48), 'w': (255, 236, 150)})
+
+    screen = {'d': (44, 46, 52), 'k': (12, 34, 42), 'c': (70, 214, 236), 'g': (120, 240, 150), 'o': (248, 150, 50)}
+    pixels('constructor_window', SCREEN, screen)
+    pixels('assembler_window', ASSEMBLY_SCREEN, screen)
 
 
 # ---------------------------------------------------------------- models
@@ -147,10 +171,31 @@ def box(x0, y0, z0, x1, y1, z1, tex, rotation=None, glow=False, **faces):
     return e
 
 
+def port_in(z=0):
+    """Belt port on +x. z is the front of its block."""
+    return [box(20, 0, z + 1, 32, 14, z + 15, 'metal', east='port_in'), box(19, 14, z + 2, 31, 16, z + 14, 'paint'),
+            box(18, 4, z + 4, 20, 12, z + 12, 'pipe', east=None, west=None)]
+
+
+def port_out(z=0):
+    return [box(-16, 0, z + 1, -4, 14, z + 15, 'metal', west='port_out'), box(-15, 14, z + 2, -3, 16, z + 14, 'paint'),
+            box(-4, 4, z + 4, -2, 12, z + 12, 'pipe', east=None, west=None)]
+
+
+def power():
+    """The wire ends at the top centre of the back block."""
+    return [box(4, 23, 20, 12, 26, 28, 'power', down=None, up='metal'),
+            box(7, 26, 23, 9, 32, 25, 'pipe', down=None),
+            box(5, 27, 21, 11, 29, 27, 'ceramic'), box(6, 30, 22, 10, 31, 26, 'ceramic')]
+
+
+def floor(z0, z1):
+    """In two halves because a face can be at most 32 wide."""
+    return [box(-15, 0, z0, 8, 3, z1, 'metal', east=None), box(8, 0, z0, 31, 3, z1, 'metal', west=None)]
+
+
 def smelter():
-    return [
-        # floor plate, in two halves because a face can be at most 32 wide
-        box(-15, 0, 15, 8, 3, 31, 'metal', east=None), box(8, 0, 15, 31, 3, 31, 'metal', west=None),
+    return floor(15, 31) + port_in() + port_out() + power() + [
         box(-3, 0, 1, 19, 3, 15, 'metal', south=None),
 
         # furnace body with corner posts
@@ -177,18 +222,74 @@ def smelter():
         # cooling unit on the other side
         box(21, 3, 18, 30, 15, 29, 'metal', down=None, east='grille', south='grille'),
         box(22, 15, 19, 29, 17, 28, 'paint', down=None), box(18, 8, 21, 21, 12, 25, 'pipe', east=None, west=None),
-
-        # belt ports: ingredients in on +x, products out on -x
-        box(20, 0, 1, 32, 14, 15, 'metal', east='port_in'), box(19, 14, 2, 31, 16, 14, 'paint'),
-        box(18, 4, 4, 20, 12, 12, 'pipe', east=None, west=None),
-        box(-16, 0, 1, -4, 14, 15, 'metal', west='port_out'), box(-15, 14, 2, -3, 16, 14, 'paint'),
-        box(-4, 4, 4, -2, 12, 12, 'pipe', east=None, west=None),
-
-        # power connector: the wire ends at the top centre of the back block
-        box(4, 23, 20, 12, 26, 28, 'power', down=None, up='metal'),
-        box(7, 26, 23, 9, 32, 25, 'pipe', down=None),
-        box(5, 27, 21, 11, 29, 27, 'ceramic'), box(6, 30, 22, 10, 31, 26, 'ceramic'),
     ]
+
+
+def constructor():
+    """A stamping press: open bay at the front, ram coming down from an overhanging head."""
+    return floor(15, 31) + port_in() + port_out() + power() + [
+        box(-3, 0, 1, 19, 3, 15, 'metal', south=None),
+
+        # housing behind the press
+        box(-2, 3, 15, 18, 23, 28, 'paint', down=None, north='grille'),
+        box(-3, 3, 26, 0, 22, 29, 'metal'), box(16, 3, 26, 19, 22, 29, 'metal'),
+        box(-1, 23, 14, 17, 25, 27, 'metal', down=None),
+
+        # die table with a plate on it
+        box(-1, 3, 3, 17, 7, 15, 'metal', north='power', south=None),
+        box(3, 7, 4, 13, 9, 14, 'pipe'), box(4, 9, 5, 12, 10, 13, 'ceramic'),
+
+        # ram
+        box(3, 13, 4, 13, 16, 14, 'metal', north='power'),
+        box(5, 16, 6, 7, 20, 12, 'pipe'), box(9, 16, 6, 11, 20, 12, 'pipe'),
+
+        # head on two posts, with the screen and a hydraulic cylinder on top
+        box(-3, 3, 2, 0, 20, 5, 'metal'), box(16, 3, 2, 19, 20, 5, 'metal'),
+        box(-3, 20, 1, 19, 28, 15, 'paint'),
+        box(2, 21, 0, 14, 27, 1, 'metal', north='window', glow=True),
+        box(3, 28, 4, 13, 31, 12, 'pipe', down=None), box(2, 30, 3, 14, 32, 13, 'metal'),
+
+        # hydraulic tank on the input side, crate of finished parts on the output side
+        box(21, 3, 18, 30, 21, 29, 'paint', down=None), box(22, 21, 19, 29, 23, 28, 'metal', down=None),
+        box(18, 13, 21, 21, 17, 25, 'pipe', east=None, west=None),
+        box(-14, 3, 18, -5, 13, 29, 'metal', down=None, west='grille', south='grille'),
+        box(-13, 13, 19, -6, 15, 28, 'paint', down=None), box(-5, 6, 21, -2, 10, 25, 'pipe', east=None, west=None),
+    ]
+
+
+def assembler():
+    """Two robot arms over a work table, under a canopy. The controller block is in the middle."""
+    def arm(x, angle):
+        return [box(x - 3, 20, -6, x + 3, 24, 0, 'metal'),
+                box(x - 1, 15, -4, x + 1, 22, -2, 'paint',
+                    rotation={'origin': [x, 21, -3], 'axis': 'z', 'angle': angle}),
+                box(x - 2, 18, -5, x + 2, 20, -1, 'power')]
+    return (floor(-15, 8) + floor(8, 31) + port_in(-16) + port_in(16) + port_out() + power() + arm(2, 22.5) + arm(14, -22.5) + [
+        # housing at the back, cabinet under the table
+        box(-2, 3, 8, 18, 23, 28, 'paint', down=None, north='grille'),
+        box(-3, 3, 26, 0, 22, 29, 'metal'), box(16, 3, 26, 19, 22, 29, 'metal'),
+        box(-2, 3, -12, 18, 10, 8, 'paint', down=None, south=None),
+        box(-3, 10, -13, 19, 12, 8, 'metal', south=None),
+        box(1, 3, -13, 15, 10, -12, 'metal', north='power'),
+
+        # the part being put together
+        box(5, 12, -6, 11, 13, 0, 'pipe'), box(6, 13, -5, 10, 15, -1, 'ceramic'),
+
+        # canopy on two posts, with the screen on its front edge
+        box(-3, 12, -13, 0, 24, -10, 'metal'), box(16, 12, -13, 19, 24, -10, 'metal'),
+        box(-3, 24, -14, 19, 30, 10, 'paint'), box(0, 30, -11, 16, 31, 7, 'grille', down=None),
+        box(0, 23, -15, 16, 30, -14, 'metal', north='window', glow=True),
+        box(-1, 23, 10, 17, 25, 27, 'metal', down=None, north=None),
+
+        # parts bin between the two inputs
+        box(20, 3, 2, 30, 11, 14, 'metal', east='grille'), box(21, 11, 3, 29, 13, 13, 'paint', down=None),
+
+        # control desk at the front, tank at the back of the output side
+        box(-14, 3, -13, -5, 12, -4, 'metal', down=None),
+        box(-15, 12, -14, -4, 14, -3, 'paint', rotation={'origin': [-9, 13, -4], 'axis': 'x', 'angle': -22.5}),
+        box(-13, 3, 19, -5, 24, 28, 'pipe', down=None), box(-14, 24, 18, -4, 26, 29, 'metal'),
+        box(-5, 14, 21, -2, 18, 25, 'pipe', east=None, west=None),
+    ])
 
 
 def write(path, data):
@@ -222,3 +323,5 @@ def machine(name, elements):
 if __name__ == '__main__':
     textures()
     machine('smelter', smelter())
+    machine('constructor', constructor())
+    machine('assembler', assembler())

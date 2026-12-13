@@ -39,8 +39,6 @@ public class MachineFrameBlock extends BaseEntityBlock {
 
     public static final EnumProperty<PortType> PORT_TYPE = EnumProperty.create("port_type", PortType.class);
     public static final BooleanProperty FORMED = BooleanProperty.create("formed");
-    /** Part of a machine whose controller draws the whole model. */
-    public static final BooleanProperty HIDDEN = BooleanProperty.create("hidden");
 
     private final MachineTier tier;
 
@@ -49,26 +47,26 @@ public class MachineFrameBlock extends BaseEntityBlock {
         this.tier = tier;
         this.registerDefaultState(this.stateDefinition.any()
                 .setValue(PORT_TYPE, PortType.NONE)
-                .setValue(FORMED, false)
-                .setValue(HIDDEN, false));
+                .setValue(FORMED, false));
     }
 
     public MachineTier getTier() { return tier; }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(PORT_TYPE, FORMED, HIDDEN);
+        builder.add(PORT_TYPE, FORMED);
     }
 
+    /** The controller's model draws the whole machine, so the frames inside it are invisible. */
     @Override
     public RenderShape getRenderShape(BlockState state) {
-        return state.getValue(HIDDEN) ? RenderShape.INVISIBLE : RenderShape.MODEL;
+        return state.getValue(FORMED) ? RenderShape.INVISIBLE : RenderShape.MODEL;
     }
 
-    /** Hidden frames must not hide the faces or block the light of what's around them. */
+    /** Invisible frames must not hide the faces or block the light of what's around them. */
     @Override
     protected VoxelShape getOcclusionShape(BlockState state) {
-        return state.getValue(HIDDEN) ? Shapes.empty() : super.getOcclusionShape(state);
+        return state.getValue(FORMED) ? Shapes.empty() : super.getOcclusionShape(state);
     }
 
     @Override
