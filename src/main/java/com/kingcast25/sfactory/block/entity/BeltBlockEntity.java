@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.block.entity;
 
+import com.kingcast25.sfactory.block.ConveyorBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -27,9 +28,9 @@ import java.util.function.BooleanSupplier;
 /** What belts and lifts share: items moving along one block, and handing them to the next. */
 public abstract class BeltBlockEntity extends BlockEntity implements WorldlyContainer {
 
-    public static final int MAX_ITEMS = 2;
-    public static final float MIN_SPACING = 1.0f / MAX_ITEMS;
-    private static final int PUSH_RETRY_TICKS = 2;
+    protected static final int PUSH_RETRY_TICKS = 2;
+    /** Steps like 1/15 don't add up to exactly 1; without this an item would lose a tick. */
+    protected static final float ROUNDING = 1.0e-4f;
 
     public static class BeltItem {
         public final ItemStack stack;
@@ -55,6 +56,9 @@ public abstract class BeltBlockEntity extends BlockEntity implements WorldlyCont
     /** The face through which items are inserted, or null if they only come from another lift. */
     public abstract @Nullable Direction getInputFace();
 
+    /** How fast this moves, and how many items fit on it. */
+    public abstract ConveyorBlock.Tier tier();
+
     /** The belt or lift this one hands its items to, or null. */
     protected abstract @Nullable BeltBlockEntity next();
 
@@ -62,18 +66,21 @@ public abstract class BeltBlockEntity extends BlockEntity implements WorldlyCont
     // Moving items
     // -------------------------------------------------------------------------
 
-    protected final void advance(float speed) {
+    /** How far item {@code i} has to stay behind the one before it, which has already moved this tick. */
+    protected float gap(int i) { return tier().spacing(); }
+
+    protected final void advance() {
         for (int i = 0; i < items.size(); i++) {
             BeltItem item = items.get(i);
             item.prevProgress = item.progress;
-            float limit = (i == 0) ? 1.0f : items.get(i - 1).progress - MIN_SPACING;
-            item.progress = Math.min(item.progress + speed, Math.max(item.progress, limit));
+            float limit = (i == 0) ? 1.0f : items.get(i - 1).progress - gap(i);
+            item.progress = Math.min(item.progress + tier().speed, Math.max(item.progress, limit));
         }
     }
 
-    /** Hands on the first item once it has reached the end. Returns whether it left. */
-    protected final boolean handOff(BooleanSupplier push) {
-        if (items.isEmpty() || items.getFirst().progress < 1.0f) return false;
+    /** Hands on the first item once it has reached the end, waiting {@code retryTicks} after a failure. Returns whether it left. */
+    protected final boolean handOff(BooleanSupplier push, int retryTicks) {
+        if (items.isEmpty() || items.getFirst().progress < 1.0f - ROUNDING) return false;
         if (pushCooldown > 0) {
             pushCooldown--;
             return false;
@@ -83,7 +90,7 @@ public abstract class BeltBlockEntity extends BlockEntity implements WorldlyCont
             return true;
         }
         // Output is blocked; back off to avoid hammering every tick.
-        pushCooldown = PUSH_RETRY_TICKS;
+        pushCooldown = retryTicks;
         return false;
     }
 
@@ -93,8 +100,8 @@ public abstract class BeltBlockEntity extends BlockEntity implements WorldlyCont
     }
 
     public boolean canAcceptItem() {
-        return items.size() < MAX_ITEMS &&
-               (items.isEmpty() || items.getLast().progress >= MIN_SPACING);
+        return items.size() < tier().itemsPerBlock &&
+               (items.isEmpty() || items.getLast().progress >= tier().spacing() - ROUNDING);
     }
 
     // -------------------------------------------------------------------------
@@ -128,7 +135,7 @@ public abstract class BeltBlockEntity extends BlockEntity implements WorldlyCont
     @Override
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
-        NonNullList<ItemStack> stacks = NonNullList.withSize(MAX_ITEMS, ItemStack.EMPTY);
+        NonNullList<ItemStack> stacks = NonNullList.withSize(tier().itemsPerBlock, ItemStack.EMPTY);
         for (int i = 0; i < items.size(); i++) stacks.set(i, items.get(i).stack);
         ContainerHelper.saveAllItems(output, stacks);
         for (int i = 0; i < items.size(); i++) output.putFloat("p" + i, items.get(i).progress);
@@ -138,10 +145,10 @@ public abstract class BeltBlockEntity extends BlockEntity implements WorldlyCont
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        NonNullList<ItemStack> stacks = NonNullList.withSize(MAX_ITEMS, ItemStack.EMPTY);
+        NonNullList<ItemStack> stacks = NonNullList.withSize(tier().itemsPerBlock, ItemStack.EMPTY);
         ContainerHelper.loadAllItems(input, stacks);
         items.clear();
-        for (int i = 0; i < MAX_ITEMS; i++) {
+        for (int i = 0; i < tier().itemsPerBlock; i++) {
             if (!stacks.get(i).isEmpty()) {
                 float p = input.getFloatOr("p" + i, 0f);
                 items.add(new BeltItem(stacks.get(i), p));
@@ -172,8 +179,8 @@ public abstract class BeltBlockEntity extends BlockEntity implements WorldlyCont
     @Override
     public int[] getSlotsForFace(Direction side) {
         if (side != getInputFace()) return new int[0];
-        int[] slots = new int[MAX_ITEMS];
-        for (int i = 0; i < MAX_ITEMS; i++) slots[i] = i;
+        int[] slots = new int[tier().itemsPerBlock];
+        for (int i = 0; i < tier().itemsPerBlock; i++) slots[i] = i;
         return slots;
     }
 
@@ -187,7 +194,7 @@ public abstract class BeltBlockEntity extends BlockEntity implements WorldlyCont
         return false; // belts push out themselves
     }
 
-    @Override public int getContainerSize()  { return MAX_ITEMS; }
+    @Override public int getContainerSize()  { return tier().itemsPerBlock; }
     @Override public boolean isEmpty()        { return items.isEmpty(); }
     @Override public boolean stillValid(Player player) { return true; }
     @Override public void clearContent()      { items.clear(); }

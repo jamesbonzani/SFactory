@@ -70,8 +70,8 @@ public class ConveyorBlockEntity extends BeltBlockEntity {
         // Fast path: nothing to do for empty non-importing belts.
         if (be.items.isEmpty() && !importing) return;
 
-        be.advance(((ConveyorBlock) state.getBlock()).tier.speed);
-        boolean changed = be.handOff(() -> pushFront(level, pos, state, be));
+        be.advance();
+        boolean changed = be.handOff(() -> pushFront(level, pos, state, be), PUSH_RETRY_TICKS);
 
         // Import mode: pull items from the container behind this belt.
         if (importing) {
@@ -89,7 +89,7 @@ public class ConveyorBlockEntity extends BeltBlockEntity {
     }
 
     public static void clientTick(Level level, BlockPos pos, BlockState state, ConveyorBlockEntity be) {
-        if (!be.items.isEmpty()) be.advance(((ConveyorBlock) state.getBlock()).tier.speed);
+        if (!be.items.isEmpty()) be.advance();
     }
 
     /** Returns the block position that items are pushed OUT to, accounting for slopes. */
@@ -101,6 +101,9 @@ public class ConveyorBlockEntity extends BeltBlockEntity {
             default        -> pos.relative(facing);
         };
     }
+
+    @Override
+    public ConveyorBlock.Tier tier() { return ((ConveyorBlock) getBlockState().getBlock()).tier; }
 
     /** Matches {@link #pushFront}. */
     @Override

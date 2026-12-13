@@ -57,6 +57,7 @@ public class ConveyorBER implements BlockEntityRenderer<ConveyorBlockEntity, Con
             default        -> be.getBlockPos().relative(facing);
         };
         Level level = be.getLevel();
+        state.renderCap = 1 - be.tier().spacing() / 2;
         state.hasNextBelt = level != null && (level.getBlockEntity(outputPos) instanceof BeltBlockEntity
                 || level.getBlockState(outputPos.below()).getBlock() instanceof ConveyorBlock
                 && level.getBlockState(outputPos.below()).getValue(ConveyorBlock.SHAPE) == ConveyorShape.DESCENDING);
@@ -84,9 +85,6 @@ public class ConveyorBER implements BlockEntityRenderer<ConveyorBlockEntity, Con
         return items;
     }
 
-    /** When no belt follows, items are rendered no further than this to avoid floating in mid-air. */
-    private static final float RENDER_CAP = 1.0f - ConveyorBlockEntity.MIN_SPACING / 2f; // 0.875f
-
     @Override
     public void submit(ConveyerBlockEntityState state, PoseStack poseStack,
                        SubmitNodeCollector collector, CameraRenderState cameraState) {
@@ -99,7 +97,7 @@ public class ConveyorBER implements BlockEntityRenderer<ConveyorBlockEntity, Con
             // When the line ends, cap so items don't visually float past the block face.
             float progress = state.hasNextBelt
                     ? beltItem.progress()
-                    : Math.min(beltItem.progress(), RENDER_CAP);
+                    : Math.min(beltItem.progress(), state.renderCap);
 
             float dx, dz, dy;
             float baseY = 0.32f;
@@ -177,7 +175,7 @@ public class ConveyorBER implements BlockEntityRenderer<ConveyorBlockEntity, Con
             }
             poseStack.rotateDegrees(Axis.XP, 90.0f);
 
-            // Scale to 50% of GROUND context size — keeps items well within MIN_SPACING (0.25 blocks)
+            // Scale to 50% of GROUND context size — so that four fit on a block
             poseStack.scale(0.5f, 0.5f, 0.5f);
 
             beltItem.renderState().submit(poseStack, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);

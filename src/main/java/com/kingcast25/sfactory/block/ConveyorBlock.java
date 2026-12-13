@@ -45,11 +45,14 @@ public class ConveyorBlock extends BaseEntityBlock {
     private final Function<BlockState, VoxelShape> outlines;
 
     public enum Tier {
-        MK1(1.0f / 20),  // 120 items/min (2 items per block)
-        MK2(1.0f / 10),  // 240 items/min
-        MK3(1.0f / 6);   // 400 items/min
+        MK1(1.0f / 20, 2),  // 120 items/min
+        MK2(1.0f / 15, 3),  // 240 items/min
+        MK3(1.0f / 12, 4);  // 400 items/min
+        /** Blocks per tick. Faster belts also carry items closer together, or they would be a blur. */
         public final float speed;
-        Tier(float speed) { this.speed = speed; }
+        public final int itemsPerBlock;
+        Tier(float speed, int itemsPerBlock) { this.speed = speed; this.itemsPerBlock = itemsPerBlock; }
+        public float spacing() { return 1.0f / itemsPerBlock; }
     }
 
     public final Tier tier;

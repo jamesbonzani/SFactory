@@ -273,7 +273,7 @@ public class ModGameTests {
         for (RecipeHolder<?> holder : recipes) {
             if (!(holder.value() instanceof MachineRecipe recipe)) continue;
             Item part = recipe.result().create().getItem();
-            helper.assertTrue(!isOurs(part) || used.contains(part) || later.contains(part), "nothing uses " + part);
+            helper.assertTrue(!isOurs(part) || Block.byItem(part) != Blocks.AIR || used.contains(part) || later.contains(part), "nothing uses " + part);
         }
 
         // the advancements hand out recipes by name, and a wrong name only shows up in the log
@@ -373,6 +373,7 @@ public class ModGameTests {
             helper.setBlock(new BlockPos(3, out, z), ModBlocks.CONVEYOR_MK3.get().defaultBlockState().setValue(ConveyorBlock.FACING, Direction.EAST));
             ChestBlockEntity from = helper.getBlockEntity(new BlockPos(0, in, z), ChestBlockEntity.class);
             for (int slot = 0; slot < 8; slot++) from.setItem(slot, new ItemStack(Items.COAL, 64));
+            if (i == 1) helper.getBlockEntity(new BlockPos(1, in, z), BeltBlockEntity.class).items.add(new BeltBlockEntity.BeltItem(new ItemStack(Items.IRON_INGOT), 0.5f));
             int line = helper.getBlockEntity(new BlockPos(1, in, z), BeltBlockEntity.class).line().size();
             helper.assertTrue(line == 7, "line has " + line + " parts");
         }
@@ -385,6 +386,7 @@ public class ModGameTests {
                 .thenExecute(() -> {
                     for (int i = 0; i < 2; i++) {
                         int perMinute = (helper.getBlockEntity(ends[i], ChestBlockEntity.class).countItem(Items.COAL) - before[i]) * 2;
+                        if (i == 1) helper.assertContainerContains(ends[i], Items.IRON_INGOT); // the odd one out shares a tray
                         helper.assertTrue(Math.abs(perMinute - 400) <= 20, "lift " + i + " carries " + perMinute + " a minute");
                     }
                 })

@@ -149,7 +149,7 @@ Recipes use `MapCodec` + `StreamCodec` (no `CompoundTag`). Types: `smelter`, `co
 ```json
 { "type": "sfactory:smelter", "ingredient": "minecraft:raw_iron", "result": {"id": "...", "count": 1}, "duration": 40 }
 ```
-An ingredient that takes more than one is written `{"ingredient": "minecraft:iron_ingot", "count": 3}`. Amounts and speeds follow Satisfactory, scaled by stack size: a full stack there (500 screws, 200 plates, 100 ingots) equals 64 here. Crafting a part by hand (`craft_*.json`) must never be cheaper than by machine; a game test checks this.
+An ingredient that takes more than one is written `{"ingredient": "minecraft:iron_ingot", "count": 3}`. Amounts and speeds follow Satisfactory, scaled by stack size: a full stack there (500 screws, 200 plates, 100 ingots) equals 64 here (concrete is cheaper than that: 8 limestone, not 15). Crafting a part by hand (`craft_*.json`) must never be cheaper than by machine; a game test checks this.
 
 `miner` recipes say what a Miner gets from the block below it, so datapacks can add their own. `block` is a block, a list or a `#tag`; any block works, and `ResourceNodeBlock`s also apply their purity:
 ```json

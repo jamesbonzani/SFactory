@@ -5,10 +5,12 @@ import com.kingcast25.sfactory.block.LiftBlock;
 import com.kingcast25.sfactory.init.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
+/** Items ride in pairs: two on one tray have the same progress. The trays are twice as far apart as items on a belt. */
 public class LiftBlockEntity extends BeltBlockEntity {
 
     public LiftBlockEntity(BlockPos pos, BlockState state) {
@@ -17,8 +19,42 @@ public class LiftBlockEntity extends BeltBlockEntity {
 
     public static void tick(Level level, BlockPos pos, BlockState state, LiftBlockEntity lift) {
         if (lift.items.isEmpty()) return;
-        lift.advance(ConveyorBlock.Tier.MK3.speed);
-        if (!level.isClientSide() && lift.handOff(lift::push)) lift.sync();
+        lift.advance();
+        if (level.isClientSide()) return;
+        boolean moved = false;
+        while (lift.handOff(lift::push, 0)) moved = true; // both items of a tray at once; a belt takes the second as soon as it can
+        if (moved) lift.sync();
+    }
+
+    @Override
+    public ConveyorBlock.Tier tier() { return ConveyorBlock.Tier.MK3; }
+
+    /** Whether item {@code i} lies on the same tray as the one before it. */
+    public boolean sharesTray(int i) {
+        return i > 0 && i < items.size() && items.get(i).progress == items.get(i - 1).progress;
+    }
+
+    private float traySpacing() { return 2 * tier().spacing(); }
+
+    @Override
+    protected float gap(int i) {
+        if (items.get(i).progress == items.get(i - 1).prevProgress) return 0;
+        // one item of the first tray has left: close up while the other follows, or every tray would lose time here
+        return i == 1 && items.getFirst().progress >= 1 - ROUNDING ? tier().spacing() : traySpacing();
+    }
+
+    private boolean roomForTray() { return items.isEmpty() || items.getLast().progress >= traySpacing() - ROUNDING; }
+
+    @Override
+    public boolean canAcceptItem() {
+        return items.size() < tier().itemsPerBlock && (roomForTray() || !sharesTray(items.size() - 1));
+    }
+
+    @Override
+    public void setItem(int slot, ItemStack stack) {
+        if (stack.isEmpty() || !canAcceptItem()) return;
+        items.add(new BeltItem(stack, roomForTray() ? 0 : items.getLast().progress));
+        sync();
     }
 
     private boolean push() {

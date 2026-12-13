@@ -15,6 +15,8 @@ public class ConveyerBlockEntityState extends BlockEntityRenderState {
     public List<BeltItemState> items = new ArrayList<>();
     /** True when there is a ConveyorBlockEntity at the output position. Used to decide whether to clamp render progress. */
     public boolean hasNextBelt = false;
+    /** When no belt follows, items are rendered no further than this to avoid floating in mid-air. */
+    public float renderCap = 1;
 
     public record BeltItemState(ItemStackRenderState renderState, float progress) {}
 }

@@ -1,0 +1,16 @@
+{
+  "type": "sfactory:assembler",
+  "ingredient1": {
+    "ingredient": "sfactory:iron_plate",
+    "count": 4
+  },
+  "ingredient2": {
+    "ingredient": "sfactory:iron_rod",
+    "count": 2
+  },
+  "result": {
+    "id": "sfactory:machine_frame",
+    "count": 8
+  },
+  "duration": 240
+}

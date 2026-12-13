@@ -26,12 +26,14 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-/** Items in a lift: in over the belt at the back, up or down the shaft on a platform, and out over the belt at the front. */
+/** Items in a lift: in over the belt at the back, up or down the shaft on a platform for two, and out over the belt at the front. */
 public class LiftBER implements BlockEntityRenderer<LiftBlockEntity, LiftBER.State> {
 
     private static final float BELT_Y = 0.32f;
     /** How far the middle of an item is above what it lies on. */
     private static final float ITEM_HEIGHT = 0.07f;
+    /** The two items of a pair lie this far before and behind the middle. */
+    private static final float PAIR_OFFSET = 0.125f;
 
     public static class State extends BlockEntityRenderState {
         Direction facing = Direction.NORTH;
@@ -69,7 +71,9 @@ public class LiftBER implements BlockEntityRenderer<LiftBlockEntity, LiftBER.Sta
 
     @Override
     public void submit(State state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
-        for (ConveyerBlockEntityState.BeltItemState item : state.items) {
+        for (int i = 0; i < state.items.size(); i++) {
+            ConveyerBlockEntityState.BeltItemState item = state.items.get(i);
+            boolean second = i > 0 && state.items.get(i - 1).progress() == item.progress();
             float p = item.progress(), along = 0, y = state.up ? p : 1 - p;
             if (state.entry && (state.exit || p < 0.5f)) {
                 along = p - 0.5f;
@@ -81,7 +85,7 @@ public class LiftBER implements BlockEntityRenderer<LiftBlockEntity, LiftBER.Sta
                 y = Mth.lerp(Math.min(1, p * 2), state.up ? 0 : 1, BELT_Y);
             }
             boolean inShaft = along == 0 && !(state.entry && state.exit);
-            if (inShaft) {
+            if (inShaft && !second) {
                 pose.pushPose();
                 pose.translate(0.5, y - ITEM_HEIGHT, 0.5);
                 pose.rotateDegrees(Axis.YP, 180 - state.facing.toYRot());
@@ -89,6 +93,7 @@ public class LiftBER implements BlockEntityRenderer<LiftBlockEntity, LiftBER.Sta
                 pose.popPose();
             }
             pose.pushPose();
+            along += second ? -PAIR_OFFSET : PAIR_OFFSET;
             pose.translate(0.5 + state.facing.getStepX() * along, y, 0.5 + state.facing.getStepZ() * along);
             pose.rotateDegrees(Axis.YP, -state.facing.toYRot());
             pose.rotateDegrees(Axis.XP, 90);
