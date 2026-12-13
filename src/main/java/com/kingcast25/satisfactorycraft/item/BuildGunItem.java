@@ -1,8 +1,11 @@
 package com.kingcast25.satisfactorycraft.item;
 
+import com.kingcast25.satisfactorycraft.SatisfactoryCraft;
 import com.kingcast25.satisfactorycraft.block.MachineTier;
 import com.kingcast25.satisfactorycraft.block.MultiblockTemplate;
 import com.kingcast25.satisfactorycraft.block.MultiblockTemplates;
+import com.kingcast25.satisfactorycraft.block.PowerPoleBlock;
+import com.kingcast25.satisfactorycraft.block.ResourceNodeBlock;
 import com.kingcast25.satisfactorycraft.block.entity.MachineFrameBlockEntity;
 import com.kingcast25.satisfactorycraft.block.entity.multiblock.AbstractMultiblockControllerBE;
 import com.kingcast25.satisfactorycraft.block.multiblock.AbstractMultiblockControllerBlock;
@@ -18,7 +21,10 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -28,6 +34,10 @@ import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.function.Consumer;
@@ -35,7 +45,7 @@ import java.util.function.Consumer;
 /**
  * Build Gun — right-click on a surface to instantly assemble the selected multiblock machine.
  * Its menu (default: N) picks the machine and tier; B steps through the tiers.
- * Middle-clicking a machine copies it, including its recipe.
+ * Middle-clicking a machine copies it, including its recipe. Holding X takes a building down for a full refund.
  */
 public class BuildGunItem extends Item {
 
@@ -100,6 +110,41 @@ public class BuildGunItem extends Item {
             }
         });
         player.sendOverlayMessage(Component.literal("Copied ").append(describe(gun)));
+    }
+
+    /**
+     * The block that stands for the building at {@code pos}: a machine's controller, the bottom of a pole,
+     * otherwise the block itself. Null if there is nothing to dismantle, such as an ore or a resource node.
+     */
+    public static @Nullable BlockPos dismantleTarget(Level level, BlockPos pos) {
+        if (level.getBlockEntity(pos) instanceof MachineFrameBlockEntity frame
+                && level.getBlockEntity(frame.controllerPos) instanceof AbstractMultiblockControllerBE) return frame.controllerPos;
+        BlockState state = level.getBlockState(pos);
+        Block block = state.getBlock();
+        if (block instanceof PowerPoleBlock) return PowerPoleBlock.bottomPosOf(pos, state.getValue(PowerPoleBlock.PART));
+        boolean building = BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals(SatisfactoryCraft.MODID)
+                && block.getClass() != Block.class && !(block instanceof ResourceNodeBlock); // ores are plain blocks
+        return building ? pos : null;
+    }
+
+    /** Takes down the building at {@code pos}. Its parts and contents go to the player, except in creative. */
+    public static void dismantle(Player player, BlockPos pos) {
+        if (heldBy(player).isEmpty() || !player.mayBuild() || !(player.level() instanceof ServerLevel level)) return;
+        BlockPos target = dismantleTarget(level, pos);
+        if (target == null || !player.mayInteract(level, pos)) return;
+        Component name = level.getBlockState(target).getBlock().getName();
+
+        // Breaking a building already drops everything it should, so let it, and pick up what appeared.
+        AABB around = new AABB(target).inflate(5);
+        List<ItemEntity> before = level.getEntitiesOfClass(ItemEntity.class, around);
+        // the pole has no loot table, it drops itself when mined
+        if (level.getBlockState(target).getBlock() instanceof PowerPoleBlock pole) Block.popResource(level, target, new ItemStack(pole));
+        level.destroyBlock(target, true, player);
+        for (ItemEntity drop : level.getEntitiesOfClass(ItemEntity.class, around, e -> !before.contains(e))) {
+            if (!player.isCreative()) player.getInventory().placeItemBackInInventory(drop.getItem().copy(), Prediction.SERVER_ONLY);
+            drop.discard();
+        }
+        player.sendOverlayMessage(Component.literal("Dismantled ").append(name));
     }
 
     /** The Build Gun in either hand, or empty. */
@@ -257,6 +302,7 @@ public class BuildGunItem extends Item {
         tooltipAdder.accept(Component.empty().append(keyHint("key.satisfactorycraft.build_menu", "Build menu  "))
                 .append(keyHint("key.satisfactorycraft.cycle_machine_tier", "Cycle tier")).withStyle(ChatFormatting.DARK_GRAY));
         tooltipAdder.accept(keyHint("key.pickItem", COPY_HINT).withStyle(ChatFormatting.DARK_GRAY));
+        tooltipAdder.accept(keyHint("key.satisfactorycraft.dismantle", "Hold to dismantle").withStyle(ChatFormatting.DARK_GRAY));
     }
 
     public static final String COPY_HINT = "Copy the machine you look at";

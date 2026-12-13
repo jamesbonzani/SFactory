@@ -5,6 +5,7 @@ import com.kingcast25.satisfactorycraft.gametest.ModGameTests;
 import com.kingcast25.satisfactorycraft.init.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import com.kingcast25.satisfactorycraft.network.CopyMachinePayload;
+import com.kingcast25.satisfactorycraft.network.DismantlePayload;
 import com.kingcast25.satisfactorycraft.network.SelectRecipePayload;
 import com.kingcast25.satisfactorycraft.network.SelectMachinePayload;
 import com.kingcast25.satisfactorycraft.network.CyclePlannerTierPayload;
@@ -179,6 +180,10 @@ public class SatisfactoryCraft {
                 CopyMachinePayload.TYPE,
                 CopyMachinePayload.CODEC,
                 CopyMachinePayload::handle);
+        registrar.playToServer(
+                DismantlePayload.TYPE,
+                DismantlePayload.CODEC,
+                DismantlePayload::handle);
         registrar.playToServer(
                 SelectMachinePayload.TYPE,
                 SelectMachinePayload.CODEC,

@@ -1,5 +1,9 @@
 package com.kingcast25.satisfactorycraft;
 
+import com.kingcast25.satisfactorycraft.block.multiblock.AbstractMultiblockControllerBlock;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.level.Level;
+import net.minecraft.core.BlockPos;
 import com.kingcast25.satisfactorycraft.block.MachineTier;
 import com.kingcast25.satisfactorycraft.block.entity.MachineFrameBlockEntity;
 import com.kingcast25.satisfactorycraft.block.entity.multiblock.AbstractMultiblockControllerBE;
@@ -11,6 +15,7 @@ import com.kingcast25.satisfactorycraft.init.ModMenuTypes;
 import com.kingcast25.satisfactorycraft.item.BuildGunItem;
 import com.kingcast25.satisfactorycraft.item.ConveyorPlannerItem;
 import com.kingcast25.satisfactorycraft.network.CopyMachinePayload;
+import com.kingcast25.satisfactorycraft.network.DismantlePayload;
 import com.kingcast25.satisfactorycraft.network.SelectMachinePayload;
 import com.kingcast25.satisfactorycraft.network.CyclePlannerTierPayload;
 import com.kingcast25.satisfactorycraft.network.TogglePlannerModePayload;
@@ -44,6 +49,7 @@ import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.common.NeoForge;
+import org.jetbrains.annotations.Nullable;
 
 @Mod(value = SatisfactoryCraft.MODID, dist = Dist.CLIENT)
 @EventBusSubscriber(modid = SatisfactoryCraft.MODID, value = Dist.CLIENT)
@@ -62,6 +68,12 @@ public class SatisfactoryCraftClient {
             "key.satisfactorycraft.cycle_machine_tier",
             InputConstants.Type.KEYBOARD,
             InputConstants.KEY_B,
+            SATISFACTORYCRAFT_CATEGORY);
+
+    public static final KeyMapping DISMANTLE_KEY = new KeyMapping(
+            "key.satisfactorycraft.dismantle",
+            InputConstants.Type.KEYBOARD,
+            InputConstants.KEY_X,
             SATISFACTORYCRAFT_CATEGORY);
 
     public static final KeyMapping CYCLE_PLANNER_TIER_KEY = new KeyMapping(
@@ -108,6 +120,8 @@ public class SatisfactoryCraftClient {
             }
         }
 
+        tickDismantling(mc, !gun.isEmpty() && DISMANTLE_KEY.isDown());
+
         // Conveyor Planner keybinds
         boolean holdingPlanner = main.getItem() instanceof ConveyorPlannerItem
                               || off.getItem()  instanceof ConveyorPlannerItem;
@@ -118,6 +132,25 @@ public class SatisfactoryCraftClient {
             if (TOGGLE_PLANNER_MODE_KEY.consumeClick()) {
                 ClientPacketDistributor.sendToServer(new TogglePlannerModePayload());
             }
+        }
+    }
+
+    /** The building the dismantle key is being held on, and for how many ticks. */
+    public static @Nullable BlockPos dismantling;
+    public static int dismantleTicks;
+
+    /** Machines take longer, so that sweeping along a belt doesn't take the machine behind it too. */
+    public static int dismantleTime(Level level, BlockPos target) {
+        return level.getBlockState(target).getBlock() instanceof AbstractMultiblockControllerBlock ? 20 : 5;
+    }
+
+    private static void tickDismantling(Minecraft mc, boolean held) {
+        BlockPos target = held && mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK
+                ? BuildGunItem.dismantleTarget(mc.level, hit.getBlockPos()) : null;
+        dismantleTicks = target != null && target.equals(dismantling) ? dismantleTicks + 1 : 0;
+        dismantling = target;
+        if (target != null && dismantleTicks == dismantleTime(mc.level, target)) {
+            ClientPacketDistributor.sendToServer(new DismantlePayload(((BlockHitResult) mc.hitResult).getBlockPos()));
         }
     }
 
@@ -154,6 +187,7 @@ public class SatisfactoryCraftClient {
         event.registerCategory(SATISFACTORYCRAFT_CATEGORY);
         event.register(BUILD_MENU_KEY);
         event.register(CYCLE_MACHINE_TIER_KEY);
+        event.register(DISMANTLE_KEY);
         event.register(CYCLE_PLANNER_TIER_KEY);
         event.register(TOGGLE_PLANNER_MODE_KEY);
     }

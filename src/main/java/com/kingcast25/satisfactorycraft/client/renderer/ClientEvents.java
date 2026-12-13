@@ -1,8 +1,11 @@
 package com.kingcast25.satisfactorycraft.client.renderer;
 
+import com.kingcast25.satisfactorycraft.SatisfactoryCraftClient;
 import com.kingcast25.satisfactorycraft.block.BeltJunctionBlock;
 import com.kingcast25.satisfactorycraft.block.MultiblockTemplate;
 import com.kingcast25.satisfactorycraft.block.MultiblockTemplates;
+import com.kingcast25.satisfactorycraft.block.PowerPoleBlock;
+import com.kingcast25.satisfactorycraft.block.multiblock.AbstractMultiblockControllerBlock;
 import com.kingcast25.satisfactorycraft.item.BeltJunctionItem;
 import com.kingcast25.satisfactorycraft.item.BuildGunItem;
 import com.kingcast25.satisfactorycraft.item.ConveyorPlannerItem;
@@ -21,6 +24,8 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -48,6 +53,11 @@ public class ClientEvents {
         SubmitNodeCollector collector = event.getSubmitNodeCollector();
         Vec3 camPos = event.getLevelRenderState().cameraRenderState.pos;
         ItemStack held = player.getMainHandItem();
+
+        if (SatisfactoryCraftClient.DISMANTLE_KEY.isDown() && !BuildGunItem.heldBy(player).isEmpty()) {
+            if (SatisfactoryCraftClient.dismantling != null) submitDismantling(pose, collector, player.level(), camPos);
+            return;
+        }
 
         // Build Gun: white box around the machine (red if it doesn't fit), ports and their belts in colour
         if (held.getItem() instanceof BuildGunItem
@@ -119,6 +129,24 @@ public class ClientEvents {
                 }
             }
         }
+    }
+
+    /** Red box around the building, and a second one that rises inside it until the building comes down. */
+    private static void submitDismantling(PoseStack pose, SubmitNodeCollector collector, Level level, Vec3 camera) {
+        BlockPos pos = SatisfactoryCraftClient.dismantling;
+        BlockState state = level.getBlockState(pos);
+        if (state.isAir()) return;
+        AABB box = state.getShape(level, pos).bounds();
+        if (state.getBlock() instanceof PowerPoleBlock) box = box.setMaxY(3);
+        if (state.getBlock() instanceof AbstractMultiblockControllerBlock machine && state.getValue(AbstractMultiblockControllerBlock.FORMED)) {
+            for (MultiblockTemplate.WorldEntry entry : machine.getTemplate().getWorldEntries(BlockPos.ZERO, state.getValue(AbstractMultiblockControllerBlock.FACING))) {
+                box = box.minmax(new AABB(entry.pos()));
+            }
+        }
+        box = box.inflate(0.01);
+        double done = Math.min(1.0, SatisfactoryCraftClient.dismantleTicks / (double) SatisfactoryCraftClient.dismantleTime(level, pos));
+        submitOutline(pose, collector, pos, Shapes.create(box), camera, Theme.BAD, 3.0f);
+        submitOutline(pose, collector, pos, Shapes.create(box.setMaxY(box.minY + Math.max(0.01, box.getYsize() * done))), camera, Theme.BAD, 5.0f);
     }
 
     private static @Nullable ConveyorRoute plannedRoute;

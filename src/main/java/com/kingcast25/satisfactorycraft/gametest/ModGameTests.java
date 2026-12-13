@@ -1,5 +1,7 @@
 package com.kingcast25.satisfactorycraft.gametest;
 
+import net.minecraft.core.registries.BuiltInRegistries;
+import com.kingcast25.satisfactorycraft.block.entity.ConveyorBlockEntity;
 import com.kingcast25.satisfactorycraft.SatisfactoryCraft;
 import com.kingcast25.satisfactorycraft.block.BeltJunctionBlock;
 import com.kingcast25.satisfactorycraft.block.ConveyorBlock;
@@ -91,6 +93,7 @@ public class ModGameTests {
         FUNCTIONS.register("assembler_line", () -> ModGameTests::assemblerLine);
         FUNCTIONS.register("build_gun_copies_machine", () -> ModGameTests::buildGunCopiesMachine);
         FUNCTIONS.register("build_gun_refunds", () -> ModGameTests::buildGunRefunds);
+        FUNCTIONS.register("dismantling_refunds", () -> ModGameTests::dismantlingRefunds);
         FUNCTIONS.register("steel_smelter_is_faster", () -> ModGameTests::steelSmelterIsFaster);
         FUNCTIONS.register("broken_burner_drops_fuel", () -> ModGameTests::brokenBurnerDropsFuel);
         FUNCTIONS.register("blocks_drop_themselves", () -> ModGameTests::blocksDropThemselves);
@@ -492,6 +495,58 @@ public class ModGameTests {
             helper.assertTrue(smelter.inventory.getItem(1).is(Items.IRON_INGOT), "steel tier is not faster");
             helper.succeed();
         });
+    }
+
+    private static void dismantlingRefunds(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack gun = new ItemStack(ModItems.BUILD_GUN.get());
+        BlockPos floor = new BlockPos(0, 20, 0), litter = floor.above(3);
+        for (int x = 0; x < 8; x++) helper.setBlock(floor.east(x), Blocks.STONE);
+
+        // a filled machine, taken down by one of its frames
+        MultiblockTemplate template = MultiblockTemplates.SMELTER;
+        int frames = template.entries().size() - 1;
+        player.getInventory().setItem(10, new ItemStack(ModBlocks.SMELTER_MK1.get()));
+        player.getInventory().setItem(11, new ItemStack(ModItems.MACHINE_FRAME.get(), frames));
+        place(helper, player, gun, floor, Direction.UP);
+        BlockPos controller = template.controllerPosFor(floor.above(), player.getDirection().getOpposite());
+        helper.getBlockEntity(controller, AbstractMultiblockControllerBE.class).inventory.setItem(0, new ItemStack(Items.RAW_IRON, 7));
+        helper.spawnItem(Items.DIRT, Vec3.atCenterOf(litter));
+        BuildGunItem.dismantle(player, helper.absolutePos(controller.above()));
+        helper.assertBlockPresent(Blocks.AIR, controller);
+        assertHas(helper, player, ModBlocks.SMELTER_MK1.get().asItem(), 1);
+        assertHas(helper, player, ModItems.MACHINE_FRAME.get(), frames);
+        assertHas(helper, player, Items.RAW_IRON, 7);
+        assertHas(helper, player, Items.DIRT, 0); // was already lying there
+
+        // everything else that can be built, the pole by its top
+        for (Block block : BuiltInRegistries.BLOCK) {
+            if (!BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals(SatisfactoryCraft.MODID)) continue;
+            player.getInventory().clearContent();
+            player.setItemInHand(InteractionHand.MAIN_HAND, gun);
+            BlockPos pos = floor.above().east(5);
+            helper.setBlock(pos, block);
+            boolean pole = block instanceof PowerPoleBlock;
+            BuildGunItem.dismantle(player, helper.absolutePos(pole ? pos.above(2) : pos));
+            boolean natural = block.getClass() == Block.class || block instanceof ResourceNodeBlock;
+            helper.assertBlockPresent(natural ? block : Blocks.AIR, pos);
+            if (pole) helper.assertBlockPresent(Blocks.AIR, pos.above(2));
+            assertHas(helper, player, block.asItem(), natural ? 0 : 1);
+        }
+
+        // items riding on a belt come along
+        BlockPos belt = floor.above();
+        helper.setBlock(belt, ModBlocks.CONVEYOR_MK1.get());
+        helper.getBlockEntity(belt, ConveyorBlockEntity.class).items.add(new ConveyorBlockEntity.BeltItem(new ItemStack(Items.COAL), 0.5f));
+        BuildGunItem.dismantle(player, helper.absolutePos(belt));
+        assertHas(helper, player, Items.COAL, 1);
+        helper.assertItemEntityCountIs(Items.COAL, belt, 5, 0);
+        helper.succeed();
+    }
+
+    private static void assertHas(GameTestHelper helper, Player player, Item item, int count) {
+        int has = player.getInventory().countItem(item);
+        helper.assertTrue(has == count, "expected " + count + " " + item + ", got " + has);
     }
 
     private static void brokenBurnerDropsFuel(GameTestHelper helper) {
