@@ -51,12 +51,12 @@ public final class PipeRouter {
     /** The best route between the two clicked blocks, or null if there is none. */
     public static @Nullable ConveyorRoute route(Level level, BlockPos from, Direction fromFace, BlockPos to, Direction toFace, RouteMode mode) {
         List<BlockPos> starts = stops(level, from, fromFace), goals = stops(level, to, toFace);
-        if (mode != RouteMode.OTHER_CORNER) return route(level, starts, goals, Set.of(from, to), mode, Set.of());
-        ConveyorRoute usual = route(level, starts, goals, Set.of(from, to), RouteMode.DEFAULT, Set.of());
-        return usual == null ? null : route(level, starts, goals, Set.of(from, to), mode, Set.copyOf(usual.positions()));
+        if (mode != RouteMode.OTHER_CORNER) return route(level, starts, goals, List.of(from, to), mode, Set.of());
+        ConveyorRoute usual = route(level, starts, goals, List.of(from, to), RouteMode.DEFAULT, Set.of());
+        return usual == null ? null : route(level, starts, goals, List.of(from, to), mode, Set.copyOf(usual.positions()));
     }
 
-    private static @Nullable ConveyorRoute route(Level level, List<BlockPos> starts, List<BlockPos> goals, Set<BlockPos> ends, RouteMode mode, Set<BlockPos> avoid) {
+    private static @Nullable ConveyorRoute route(Level level, List<BlockPos> starts, List<BlockPos> goals, List<BlockPos> ends, RouteMode mode, Set<BlockPos> avoid) {
         Map<Node, Node> cameFrom = new HashMap<>();
         Map<Node, Integer> cost = new HashMap<>();
         PriorityQueue<Entry> open = new PriorityQueue<>();
@@ -95,7 +95,7 @@ public final class PipeRouter {
         return level.isLoaded(pos) && level.getBlockState(pos).canBeReplaced();
     }
 
-    private static boolean touchesTank(Level level, BlockPos pos, Set<BlockPos> ends) {
+    private static boolean touchesTank(Level level, BlockPos pos, List<BlockPos> ends) {
         for (Direction side : Direction.values()) {
             BlockPos beside = pos.relative(side);
             if (!ends.contains(beside) && !(level.getBlockState(beside).getBlock() instanceof AbstractPipeBlock)

@@ -96,9 +96,9 @@ src/main/java/.../sfactory/
   screen/                         # Menus and screens, see "Screens"; multiblock/ has AbstractMachineMenu
   recipe/                         # Custom recipe types (SmelterRecipe, ConstructorRecipe, AssemblerRecipe, FoundryRecipe, ManufacturerRecipe, MinerRecipe)
   network/                        # Payload classes for client→server packets
-  item/                           # Special item classes (BuildGunItem, ConveyorPlannerItem, WireItem)
-  routing/                        # ConveyorRoute/ConveyorRouter for conveyor item-routing logic
-  fluid/                          # FluidPipeNetwork
+  item/                           # Special item classes (BuildGunItem, ConveyorPlannerItem, PipePlannerItem, WireItem, MarkUpgrade)
+  routing/                        # ConveyorRouter and PipeRouter, which find routes for the planners
+  fluid/                          # PipeNetwork (one line of pipes) and PipeNetworks (all of a level)
   world/                          # Purity enum for resource nodes
   client/renderer/                # ConveyorBER, WireRenderer, ClientEvents
 
@@ -167,6 +167,17 @@ Iron, copper, limestone and coal nodes lie on the surface; aurite, quartz and ba
 - `FilterSplitterBlock`: a splitter with an item per side (ghost slots in `FilterSplitterMenu`); sides without one take the rest, and the overflow once the queue is full
 - `ConveyorPlannerItem`: tool for placing conveyors. `ConveyorStops` turns a clicked block into possible belt ends (ports, belts, chests, ground) and `ConveyorRouter` finds the route, with the costs of the chosen `RouteMode`; `plan()` runs both, for the preview and for placing. `ConveyorRoute.lifts` marks the positions that are lifts; the router only lifts to the height of a goal, and only as high as the player has lifts for. A move the router allows must match what `ConveyorBlock.determineShape` produces; `CyclePlannerTierPayload` / `TogglePlannerModePayload` for mode switching
 
+### Fluid System
+- `PipeNetwork`: all joined pipes, pumps and valves share one network with one fluid. It moves fluid from tanks that give to tanks that take, limited by the slowest block on the way and by lift (10 blocks from a source, more with powered pumps). `describe()` is the text shown when a pipe is clicked. 1 m³ in Satisfactory = 1 bucket
+- `PipeNetworks`: finds the network of a pipe and rebuilds it after a change. It keeps its own list of pipes, because block entities load before their chunk counts as loaded
+- `PipeBlock`: two pipes are joined only if both sides are open, so lines side by side can stay apart; `joined()` opens every side that fits. `InlinePipeBlock` is the base of `PumpBlock` and `ValveBlock`, which have a direction
+- `FluidBufferBlock`: tank that keeps its contents as an item (`ModDataComponents.FLUID`)
+- `PipePlannerItem` extends `ConveyorPlannerItem` and uses `PipeRouter`
+- `Config.PUMPS_NEEDED` turns lift off
+
+### Mk. Upgrades
+`MarkUpgrade`: clicking a belt, miner, pipe or pump with a higher Mk. swaps it in place, keeps direction and contents, and returns the old block. A new Mk. must be added to `families()`, and has to share its block entity and properties with the others.
+
 ### Power System
 NeoForge `IEnergyStorage` capability. Machines expose `energyCap` directly. `PowerPoleBlockEntity` stores the wires, so one end of a wire is always a pole; it balances with other poles, takes from generators, gives to machines, and drops wires whose other end is gone. `WireItem.connectionPoint()` decides what can be wired (any block with the energy capability; machines use their power port). `WireRenderer` draws the wires, and while a wire is held the preview and the outlines of valid ends. `MachineFrameBlockEntity` capability delegates to its controller's energy handler.
 
@@ -220,4 +231,4 @@ Draws every other item, and the layers that ore and node models put over stone. 
 python generate_machine_models.py   # needs Pillow
 ```
 
-Generates the whole-machine models (one model drawn by the controller block), their blockstates and `machine_*` textures, plus the splitter, merger, conveyor, lift, miner, limestone block and power pole models and textures. Edit the script, not the JSON. A model reaches at most one block from its controller, so a 3-deep machine has its controller in the centre.
+Generates the whole-machine models (one model drawn by the controller block), their blockstates and `machine_*` textures, plus the splitter, merger, conveyor, lift, miner, pipe, pump, valve, fluid buffer, Water Extractor, Coal Generator, limestone block and power pole models and textures. Edit the script, not the JSON. A model reaches at most one block from its controller, so a 3-deep machine has its controller in the centre.

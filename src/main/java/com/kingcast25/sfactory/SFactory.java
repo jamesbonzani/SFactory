@@ -1,6 +1,7 @@
 package com.kingcast25.sfactory;
 
 import com.kingcast25.sfactory.fluid.PipeNetworks;
+import com.kingcast25.sfactory.item.MarkUpgrade;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.NeoForge;
@@ -195,6 +196,7 @@ public class SFactory {
         ModGameTests.register(modEventBus);
         modEventBus.addListener(SFactory::onRegisterPayloads);
         modEventBus.addListener(SFactory::onRegisterCapabilities);
+        NeoForge.EVENT_BUS.addListener(MarkUpgrade::onClickBlock);
         NeoForge.EVENT_BUS.addListener(PipeNetworks::onLevelTick);
         NeoForge.EVENT_BUS.addListener(PipeNetworks::onLevelUnload);
     }

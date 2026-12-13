@@ -50,6 +50,7 @@ import com.kingcast25.sfactory.init.ModItems;
 import com.kingcast25.sfactory.init.ModRecipeTypes;
 import com.kingcast25.sfactory.item.BuildGunItem;
 import com.kingcast25.sfactory.item.ConveyorPlannerItem;
+import com.kingcast25.sfactory.item.MarkUpgrade;
 import com.kingcast25.sfactory.item.NodeScannerItem;
 import com.kingcast25.sfactory.item.PlacementRotation;
 import com.kingcast25.sfactory.recipe.ConstructorRecipe;
@@ -147,6 +148,7 @@ public class ModGameTests {
         FUNCTIONS.register("water_reaches_generator", () -> ModGameTests::waterReachesGenerator);
         FUNCTIONS.register("old_pipes_wake_up", () -> ModGameTests::oldPipesWakeUp);
         FUNCTIONS.register("planned_pipes_stay_apart", () -> ModGameTests::plannedPipesStayApart);
+        FUNCTIONS.register("higher_marks_replace_lower", () -> ModGameTests::higherMarksReplaceLower);
         FUNCTIONS.register("miner_mines_node", () -> ModGameTests::minerMinesNode);
         FUNCTIONS.register("miner_recipes_take_any_block", () -> ModGameTests::minerRecipesTakeAnyBlock);
         FUNCTIONS.register("lifts_carry_both_ways", () -> ModGameTests::liftsCarryBothWays);
@@ -727,6 +729,7 @@ public class ModGameTests {
             targets.add(buffer(helper, to, Fluids.WATER, 0));
             ItemStack planner = new ItemStack(ModItems.PIPE_PLANNER.get());
             place(helper, player, planner, from, Direction.EAST);
+            ConveyorPlannerItem.plan(player, planner, helper.absolutePos(from), Direction.EAST); // the preview, while still looking at the start
             place(helper, player, planner, to, Direction.WEST);
         }
         int left = player.getInventory().countItem(ModItems.PIPE.get());
@@ -742,6 +745,36 @@ public class ModGameTests {
             helper.assertBlockProperty(new BlockPos(1, 2, 1), PipeBlock.SIDES.get(Direction.NORTH), true);
             helper.succeed();
         });
+    }
+
+    /** Direction and contents stay, the old block comes back, and lower marks don't replace higher ones. */
+    private static void higherMarksReplaceLower(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Block[][] upgrades = {{ModBlocks.MINER_MK1.get(), ModBlocks.MINER_MK3.get()}, {ModBlocks.CONVEYOR_MK1.get(), ModBlocks.CONVEYOR_MK2.get()},
+                {ModBlocks.PUMP.get(), ModBlocks.PUMP_MK2.get()}, {ModBlocks.PIPE.get(), ModBlocks.PIPE_MK2.get()}};
+        for (int i = 0; i < upgrades.length; i++) {
+            BlockPos pos = new BlockPos(0, 2, i * 2);
+            Block from = upgrades[i][0], to = upgrades[i][1];
+            BlockState state = from.defaultBlockState();
+            if (state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) state = state.setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST);
+            if (state.hasProperty(BlockStateProperties.FACING)) state = state.setValue(BlockStateProperties.FACING, Direction.UP);
+            helper.setBlock(pos, state);
+            if (i == 0) helper.getBlockEntity(pos, MinerBlockEntity.class).inventory.setItem(0, new ItemStack(Items.RAW_IRON, 7));
+            if (i == 1) helper.getBlockEntity(pos, BeltBlockEntity.class).setItem(0, new ItemStack(Items.COAL));
+            if (i == 2) helper.getBlockEntity(pos, PumpBlockEntity.class).energyCap.set(500);
+            ItemStack stack = new ItemStack(to, 2);
+            player.getInventory().clearContent();
+            player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+            helper.assertTrue(MarkUpgrade.tryUpgrade(player, stack, helper.getLevel(), helper.absolutePos(pos)), from + " was not upgraded");
+            helper.assertTrue(helper.getBlockState(pos) == to.withPropertiesOf(state), to + " is turned differently");
+            helper.assertTrue(stack.getCount() == 1 && player.getInventory().countItem(from.asItem()) == 1, "wrong items for " + to);
+            helper.assertTrue(!MarkUpgrade.tryUpgrade(player, new ItemStack(from), helper.getLevel(), helper.absolutePos(pos)), to + " was downgraded");
+        }
+        helper.assertTrue(helper.getBlockEntity(new BlockPos(0, 2, 0), MinerBlockEntity.class).inventory.countItem(Items.RAW_IRON) == 7, "miner lost its ore");
+        helper.assertTrue(helper.getBlockEntity(new BlockPos(0, 2, 2), BeltBlockEntity.class).getItem(0).is(Items.COAL), "belt lost its item");
+        helper.assertTrue(helper.getBlockEntity(new BlockPos(0, 2, 4), PumpBlockEntity.class).energyCap.getAmountAsInt() == 500, "pump lost its power");
+        helper.assertItemEntityNotPresent(Items.RAW_IRON, new BlockPos(0, 2, 0), 5);
+        helper.succeed();
     }
 
     /** Worlds from before pipes had block entities don't have them saved, so a pipe must find the others. */

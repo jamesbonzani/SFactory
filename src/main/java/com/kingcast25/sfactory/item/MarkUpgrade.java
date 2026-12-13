@@ -1,0 +1,72 @@
+package com.kingcast25.sfactory.item;
+
+import com.kingcast25.sfactory.init.ModBlocks;
+import net.minecraft.advancements.triggers.CriteriaTriggers;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Prediction;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+
+import java.util.List;
+
+/** Clicking a belt, miner, pipe or pump with a higher Mk. of the same puts that in its place. Sneak to place it beside instead. */
+public final class MarkUpgrade {
+
+    /** Lowest first. All blocks in a row share their block entity and properties. */
+    private static List<List<? extends Block>> families() {
+        return List.of(List.of(ModBlocks.CONVEYOR_MK1.get(), ModBlocks.CONVEYOR_MK2.get(), ModBlocks.CONVEYOR_MK3.get()),
+                List.of(ModBlocks.MINER_MK1.get(), ModBlocks.MINER_MK2.get(), ModBlocks.MINER_MK3.get()),
+                List.of(ModBlocks.PIPE.get(), ModBlocks.PIPE_MK2.get()),
+                List.of(ModBlocks.PUMP.get(), ModBlocks.PUMP_MK2.get()));
+    }
+
+    /** An event, because otherwise a click on a miner opens its menu. */
+    public static void onClickBlock(PlayerInteractEvent.RightClickBlock event) {
+        if (!tryUpgrade(event.getEntity(), event.getItemStack(), event.getLevel(), event.getPos())) return;
+        event.setCancellationResult(InteractionResult.SUCCESS);
+        event.setCanceled(true);
+    }
+
+    public static boolean tryUpgrade(Player player, ItemStack stack, Level level, BlockPos pos) {
+        if (player.isShiftKeyDown() || !player.mayBuild() || !(stack.getItem() instanceof BlockItem item)) return false;
+        BlockState old = level.getBlockState(pos);
+        if (families().stream().noneMatch(family -> family.contains(old.getBlock())
+                && family.indexOf(item.getBlock()) > family.indexOf(old.getBlock()))) return false;
+        if (!(level instanceof ServerLevel server)) return true;
+        if (!player.mayInteract(server, pos)) return false;
+
+        BlockEntity before = level.getBlockEntity(pos);
+        CompoundTag contents = before == null ? new CompoundTag() : before.saveWithoutMetadata(level.registryAccess());
+        BlockState upgraded = item.getBlock().withPropertiesOf(old);
+        level.setBlock(pos, upgraded, Block.UPDATE_ALL | Block.UPDATE_SKIP_BLOCK_ENTITY_SIDEEFFECTS); // the contents stay, so don't drop them
+        if (level.getBlockEntity(pos) instanceof BlockEntity after) {
+            after.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), contents));
+            after.setChanged();
+            level.sendBlockUpdated(pos, upgraded, upgraded, Block.UPDATE_CLIENTS);
+        }
+        SoundType sound = upgraded.getSoundType();
+        level.playSound(null, pos, sound.getPlaceSound(), SoundSource.BLOCKS, sound.getVolume(), sound.getPitch());
+        if (player instanceof ServerPlayer serverPlayer) CriteriaTriggers.PLACED_BLOCK.trigger(serverPlayer, pos, stack);
+        if (!player.hasInfiniteMaterials()) {
+            stack.shrink(1);
+            player.getInventory().placeItemBackInInventory(new ItemStack(old.getBlock()), Prediction.SERVER_ONLY);
+        }
+        return true;
+    }
+
+    private MarkUpgrade() {}
+}
