@@ -242,7 +242,8 @@ public class ConveyorPlannerItem extends Item {
         if (hasStart(stack)) {
             tooltipAdder.accept(Component.literal("Start set, sneak-click to clear it").withStyle(ChatFormatting.AQUA));
         }
-        tooltipAdder.accept(Component.literal("[R] Cycle tier  [M] Change route mode").withStyle(ChatFormatting.DARK_GRAY));
+        tooltipAdder.accept(Component.empty().append(BuildGunItem.keyHint("key.satisfactorycraft.cycle_planner_tier", "Cycle tier  "))
+                .append(BuildGunItem.keyHint("key.satisfactorycraft.toggle_planner_mode", "Change route mode")).withStyle(ChatFormatting.DARK_GRAY));
     }
 
     // =========================================================================

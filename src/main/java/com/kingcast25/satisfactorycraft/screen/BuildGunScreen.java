@@ -89,7 +89,7 @@ public class BuildGunScreen extends Screen {
             g.item(product, left + PAD, top + HEIGHT - 34);
             g.text(font, "Copied recipe: " + product.getHoverName().getString(), left + PAD + 20, top + HEIGHT - 30, Theme.TEXT);
         }
-        g.text(font, "Middle-click a machine to copy it", left + PAD, top + HEIGHT - 14, Theme.DIM);
+        g.text(font, BuildGunItem.keyHint("key.pickItem", BuildGunItem.COPY_HINT), left + PAD, top + HEIGHT - 14, Theme.DIM);
     }
 
     private void paintMachine(GuiGraphicsExtractor g, ThemeButton row, MultiblockTemplate machine) {

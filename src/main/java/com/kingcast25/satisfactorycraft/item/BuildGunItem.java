@@ -254,8 +254,16 @@ public class BuildGunItem extends Item {
         super.appendHoverText(stack, context, tooltipDisplay, tooltipAdder, flag);
 
         tooltipAdder.accept(Component.literal("Selected: ").append(describe(stack)).withStyle(ChatFormatting.GRAY));
-        tooltipAdder.accept(Component.literal("[N] Build menu  [B] Cycle tier").withStyle(ChatFormatting.DARK_GRAY));
-        tooltipAdder.accept(Component.literal("Middle-click a machine to copy it").withStyle(ChatFormatting.DARK_GRAY));
+        tooltipAdder.accept(Component.empty().append(keyHint("key.satisfactorycraft.build_menu", "Build menu  "))
+                .append(keyHint("key.satisfactorycraft.cycle_machine_tier", "Cycle tier")).withStyle(ChatFormatting.DARK_GRAY));
+        tooltipAdder.accept(keyHint("key.pickItem", COPY_HINT).withStyle(ChatFormatting.DARK_GRAY));
+    }
+
+    public static final String COPY_HINT = "Copy the machine you look at";
+
+    /** e.g. "[N] Build menu", with whatever key the player has set. */
+    public static MutableComponent keyHint(String key, String action) {
+        return Component.literal("[").append(Component.keybind(key)).append("] " + action);
     }
 
 }
