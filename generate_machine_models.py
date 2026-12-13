@@ -154,13 +154,25 @@ def textures():
 
 
 def belt_pixel(x, y, trim):
-    """A straight belt running north (towards y = 0): coloured rails, dark rubber, two chevrons per block."""
-    if x < 2 or x >= 14:
-        return shade(trim, 1.1 if int(x) in (0, 14) else 0.85)
-    y %= 8
-    if 0 <= int(y) - 1 - int(abs(x - 8)) < 2 and abs(x - 8) < 4:
+    """A straight belt running north (towards y = 0), 8 wide: coloured rails, dark rubber, two chevrons per block."""
+    if x < 5 or x >= 11:
         return shade(trim, 1)
-    return (30, 32, 36, 255) if int(y) == 7 else (46, 49, 54, 255)
+    y = int(y) % 8
+    if 0 <= y - 1 - int(abs(x - 8)) < 2:
+        return shade(trim, 1)
+    return (30, 32, 36, 255) if y == 7 else (46, 49, 54, 255)
+
+
+def corner_pixel(x, y, trim):
+    """The same belt coming in from the west and leaving north, turning around the point (4, 4)."""
+    if y < 4:
+        return belt_pixel(x, y, trim)
+    if x < 4:
+        return belt_pixel(y, 16 - x, trim)
+    if x >= 11 or y >= 11:
+        return shade(trim, 1)
+    r, turn = math.hypot(x - 4, y - 4), math.atan2(x - 4, y - 4) / (math.pi / 2)
+    return (72, 76, 84, 255) if r >= 7 else belt_pixel(4 + r, 12 - 8 * turn, trim)
 
 
 def belt_textures(tier, trim):
@@ -168,15 +180,7 @@ def belt_textures(tier, trim):
     for y in range(16):
         for x in range(16):
             top.putpixel((x, y), belt_pixel(x + 0.5, y + 0.5, trim))
-            # the corner bends the same belt around the north-west corner, from the west edge to the north edge
-            r, turn = math.hypot(x + 0.5, y + 0.5), math.atan2(x + 0.5, y + 0.5) / (math.pi / 2)
-            if x >= 14 or y >= 14:
-                colour = belt_pixel(15.5 if 15 in (x, y) else 14.5, 0, trim)
-            elif r >= 14:
-                colour = (72, 76, 84, 255)
-            else:
-                colour = belt_pixel(r, (1 - turn) * 16, trim)
-            left.putpixel((x, y), colour)
+            left.putpixel((x, y), corner_pixel(x + 0.5, y + 0.5, trim))
     right = Image.new('RGBA', (SIZE, SIZE))
     right.paste(left.crop((0, 0, 16, 16)).transpose(Image.Transpose.FLIP_LEFT_RIGHT), (0, 0))
     save(f'conveyor_{tier}_top', top)
@@ -405,17 +409,21 @@ def ramp(angle):
     tilt = {'origin': [8, 12, 8], 'axis': 'x', 'angle': angle}
     z0, z1 = round(8 - half, 3), round(8 + half, 3)
     leg = 3 if angle > 0 else 11  # under the high end
-    return [belt_box(2, 9, z0, 14, 12, z1, z=(0, 16), rotation=tilt),
-            belt_box(0, 9, z0, 2, 13, z1, z=(0, 16), rotation=tilt), belt_box(14, 9, z0, 16, 13, z1, z=(0, 16), rotation=tilt),
-            box(2, 0, leg, 4, 13, leg + 2, 'pipe', up=None), box(12, 0, leg, 14, 13, leg + 2, 'pipe', up=None)]
+    return [belt_box(5, 9, z0, 11, 12, z1, z=(0, 16), rotation=tilt),
+            belt_box(4, 9, z0, 5, 13, z1, z=(0, 16), rotation=tilt), belt_box(11, 9, z0, 12, 13, z1, z=(0, 16), rotation=tilt),
+            box(5, 0, leg, 7, 13, leg + 2, 'pipe', up=None), box(9, 0, leg, 11, 13, leg + 2, 'pipe', up=None)]
 
 
 def conveyor(tier):
-    outer = belt_box(0, 0, 14, 16, 5, 16)
     shapes = {
-        '': [belt_box(2, 0, 0, 14, 4, 16), belt_box(0, 0, 0, 2, 5, 16), belt_box(14, 0, 0, 16, 5, 16)],
-        '_corner_left': [belt_box(0, 0, 0, 14, 4, 14), outer, belt_box(14, 0, 0, 16, 5, 14), belt_box(0, 0, 0, 2, 5, 2)],
-        '_corner_right': [belt_box(2, 0, 0, 16, 4, 14), outer, belt_box(0, 0, 0, 2, 5, 14), belt_box(14, 0, 0, 16, 5, 2)],
+        '': [belt_box(5, 0, 0, 11, 4, 16), belt_box(4, 0, 0, 5, 5, 16), belt_box(11, 0, 0, 12, 5, 16)],
+        # floor, outer rail, inner rail
+        '_corner_left': [belt_box(0, 0, 5, 11, 4, 11), belt_box(5, 0, 0, 11, 4, 5),
+                         belt_box(0, 0, 11, 12, 5, 12), belt_box(11, 0, 0, 12, 5, 11),
+                         belt_box(0, 0, 4, 5, 5, 5), belt_box(4, 0, 0, 5, 5, 4)],
+        '_corner_right': [belt_box(5, 0, 5, 16, 4, 11), belt_box(5, 0, 0, 11, 4, 5),
+                          belt_box(4, 0, 11, 16, 5, 12), belt_box(4, 0, 0, 5, 5, 11),
+                          belt_box(11, 0, 4, 16, 5, 5), belt_box(11, 0, 0, 12, 5, 4)],
         '_ascending': ramp(45),
         '_descending': ramp(-45),
     }

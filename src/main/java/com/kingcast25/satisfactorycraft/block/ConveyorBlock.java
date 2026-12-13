@@ -28,8 +28,11 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.function.Function;
 
 public class ConveyorBlock extends BaseEntityBlock {
 
@@ -37,8 +40,7 @@ public class ConveyorBlock extends BaseEntityBlock {
     public static final EnumProperty<ConveyorShape>  SHAPE     = EnumProperty.create("shape", ConveyorShape.class);
     public static final BooleanProperty              IMPORTING = BooleanProperty.create("importing");
 
-    private static final VoxelShape SHAPE_FLAT  = box(0, 0, 0, 16,  5, 16);
-    private static final VoxelShape SHAPE_SLOPE = box(0, 0, 0, 16, 16, 16);
+    private final Function<BlockState, VoxelShape> outlines;
 
     public enum Tier {
         MK1(1.0f / 20),  // 240 items/min (4 items per block)
@@ -56,6 +58,7 @@ public class ConveyorBlock extends BaseEntityBlock {
                 .setValue(FACING, Direction.NORTH)
                 .setValue(SHAPE, ConveyorShape.STRAIGHT)
                 .setValue(IMPORTING, false));
+        this.outlines = getShapeForEachState(ConveyorBlock::outline);
     }
 
     @Override
@@ -181,10 +184,27 @@ public class ConveyorBlock extends BaseEntityBlock {
 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+        return outlines.apply(state);
+    }
+
+    /** Half a block wide, from the side items enter to the side they leave. */
+    private static VoxelShape outline(BlockState state) {
+        Direction facing = state.getValue(FACING);
         ConveyorShape shape = state.getValue(SHAPE);
-        return (shape == ConveyorShape.ASCENDING || shape == ConveyorShape.DESCENDING
-                || shape == ConveyorShape.SLOPE_RECEIVE)
-                ? SHAPE_SLOPE : SHAPE_FLAT;
+        Direction entry = switch (shape) {
+            case CORNER_LEFT -> facing.getCounterClockWise();
+            case CORNER_RIGHT -> facing.getClockWise();
+            default -> facing.getOpposite();
+        };
+        boolean slope = shape == ConveyorShape.ASCENDING || shape == ConveyorShape.DESCENDING;
+        VoxelShape outline = Shapes.empty();
+        for (Direction end : new Direction[]{entry, facing}) {
+            int x = end.getStepX() * 4, z = end.getStepZ() * 4;
+            // from the middle out to the block's edge
+            outline = Shapes.or(outline, box(4 + Math.min(x, 0), 0, 4 + Math.min(z, 0),
+                    12 + Math.max(x, 0), slope ? 16 : 5, 12 + Math.max(z, 0)));
+        }
+        return outline;
     }
 
     @Override

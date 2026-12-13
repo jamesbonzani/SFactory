@@ -29,7 +29,8 @@ import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 public class ClientEvents {
 
     private static final VoxelShape PORT_BOX = Shapes.box(0.04, 0.04, 0.04, 0.96, 0.96, 0.96);
-    private static final VoxelShape BELT_BOX = Shapes.box(0.04, 0.01, 0.04, 0.96, 0.25, 0.96);
+    private static final VoxelShape BELT_X = Shapes.box(0.04, 0.01, 0.25, 0.96, 0.3, 0.75);
+    private static final VoxelShape BELT_Z = Shapes.box(0.25, 0.01, 0.04, 0.75, 0.3, 0.96);
 
     public static void onSubmitGeometry(SubmitCustomGeometryEvent event) {
         Player player = Minecraft.getInstance().player;
@@ -97,7 +98,7 @@ public class ClientEvents {
     private static void submitBeltHint(PoseStack pose, SubmitNodeCollector collector, BlockPos pos, BlockPos out,
                                        boolean output, Vec3 camera) {
         int color = output ? Theme.OUTPUT : Theme.INPUT;
-        submitOutline(pose, collector, pos.offset(out), BELT_BOX, camera, color, 3.0f);
+        submitOutline(pose, collector, pos.offset(out), out.getX() != 0 ? BELT_X : BELT_Z, camera, color, 3.0f);
         submitArrow(pose, collector, pos.offset(out), output ? out : out.multiply(-1), camera, color);
     }
 
@@ -112,8 +113,8 @@ public class ClientEvents {
     /** Arrow lying on top of the belt box, pointing along {@code dir}. */
     private static void submitArrow(PoseStack pose, SubmitNodeCollector collector, BlockPos pos, BlockPos dir,
                                     Vec3 camera, int color) {
-        Vec3 d = Vec3.atLowerCornerOf(dir).scale(0.35), side = new Vec3(-d.z, 0, d.x);
-        Vec3 centre = Vec3.atLowerCornerWithOffset(pos, 0.5, 0.26, 0.5).subtract(camera);
+        Vec3 d = Vec3.atLowerCornerOf(dir).scale(0.3), side = new Vec3(-d.z, 0, d.x).scale(0.65);
+        Vec3 centre = Vec3.atLowerCornerWithOffset(pos, 0.5, 0.31, 0.5).subtract(camera);
         Vec3 tip = centre.add(d);
         Vec3[] lines = {centre.subtract(d), tip, centre.add(side), tip, centre.subtract(side), tip};
         collector.submitCustomGeometry(pose, RenderTypes.lines(), (entry, vc) -> {
