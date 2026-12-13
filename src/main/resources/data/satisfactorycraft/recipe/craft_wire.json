@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ccc"
+  ],
+  "key": {
+    "c": "minecraft:copper_ingot"
+  },
+  "result": {
+    "id": "satisfactorycraft:wire",
+    "count": 3
+  }
+}

@@ -24,11 +24,15 @@ import com.kingcast25.satisfactorycraft.init.ModBlocks;
 import com.kingcast25.satisfactorycraft.init.ModItems;
 import com.kingcast25.satisfactorycraft.item.BuildGunItem;
 import com.kingcast25.satisfactorycraft.item.ConveyorPlannerItem;
+import com.kingcast25.satisfactorycraft.recipe.ConstructorRecipe;
+import com.kingcast25.satisfactorycraft.recipe.MachineRecipe;
 import com.kingcast25.satisfactorycraft.recipe.RecipeInfo;
+import com.kingcast25.satisfactorycraft.recipe.SmelterRecipe;
 import com.kingcast25.satisfactorycraft.routing.ConveyorRoute;
 import com.kingcast25.satisfactorycraft.routing.RouteMode;
 import com.kingcast25.satisfactorycraft.screen.ConstructorMenu;
 import io.netty.buffer.Unpooled;
+import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -39,6 +43,7 @@ import net.minecraft.gametest.framework.TestData;
 import net.minecraft.gametest.framework.TestEnvironmentDefinition;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -47,6 +52,12 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -65,7 +76,10 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.IntStream;
 
@@ -81,6 +95,8 @@ public class ModGameTests {
     static {
         FUNCTIONS.register("smelter_smelts_iron", () -> ModGameTests::smelterSmeltsIron);
         FUNCTIONS.register("burner_makes_power", () -> ModGameTests::burnerMakesPower);
+        FUNCTIONS.register("survival_reaches_everything", () -> ModGameTests::survivalReachesEverything);
+        FUNCTIONS.register("wires_cost_and_refund", () -> ModGameTests::wiresCostAndRefund);
         FUNCTIONS.register("wires_carry_power", () -> ModGameTests::wiresCarryPower);
         FUNCTIONS.register("junctions_fit_belts", () -> ModGameTests::junctionsFitBelts);
         FUNCTIONS.register("planned_belts_deliver", () -> ModGameTests::plannedBeltsDeliver);
@@ -149,7 +165,7 @@ public class ModGameTests {
         PowerPoleBlockEntity pole = helper.getBlockEntity(poleB, PowerPoleBlockEntity.class);
 
         Player player = helper.makeMockPlayer(GameType.CREATIVE);
-        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.POWER_WIRE.get()));
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.POWER_WIRE.get(), 16));
         wire(helper, player, source, minerPos); // too far, so this starts again from the miner
         wire(helper, player, poleB.above(2));
         wire(helper, player, source, poleA, poleA.above(), poleB);
@@ -170,6 +186,113 @@ public class ModGameTests {
                     wire(helper, player, smelterPos);
                     helper.assertTrue(pole.connections.size() == 1, "sneak-click did not remove the smelter's wire");
                 })
+                .thenSucceed();
+    }
+
+    /** From vanilla items alone, every building must be craftable, and no crafting recipe may hide behind another. */
+    private static void survivalReachesEverything(GameTestHelper helper) {
+        var recipes = helper.getLevel().recipeAccess().recipeMap().values();
+        Set<Item> have = new HashSet<>();
+        for (Item item : BuiltInRegistries.ITEM) if (!isOurs(item)) have.add(item);
+        for (int before = 0; before != have.size(); ) {
+            before = have.size();
+            for (RecipeHolder<?> holder : recipes) {
+                List<Ingredient> needs;
+                Item result;
+                if (holder.value() instanceof MachineRecipe recipe) {
+                    boolean machine = switch (recipe) {
+                        case SmelterRecipe r -> have.contains(ModItems.SMELTER_MK1.get()) && have.contains(ModItems.MACHINE_FRAME.get());
+                        case ConstructorRecipe r -> have.contains(ModItems.CONSTRUCTOR_MK1.get()) && have.contains(ModItems.MACHINE_FRAME.get());
+                        default -> have.contains(ModItems.ASSEMBLER_MK1.get()) && have.contains(ModItems.MACHINE_FRAME_REINFORCED.get());
+                    };
+                    if (!machine) continue;
+                    needs = recipe.ingredients();
+                    result = recipe.result().create().getItem();
+                } else if (holder.value() instanceof ShapedRecipe recipe && holder.id().identifier().getNamespace().equals(SatisfactoryCraft.MODID)) {
+                    needs = recipe.getIngredients().stream().flatMap(Optional::stream).toList();
+                    CraftingInput grid = CraftingInput.of(recipe.getWidth(), recipe.getHeight(), recipe.getIngredients().stream()
+                            .map(i -> i.map(o -> new ItemStack(o.items().findFirst().orElseThrow())).orElse(ItemStack.EMPTY)).toList());
+                    result = recipe.assemble(grid).getItem();
+                    long matches = recipes.stream().filter(r -> r.value() instanceof CraftingRecipe c && c.matches(grid, helper.getLevel())).count();
+                    helper.assertTrue(matches == 1, holder.id().identifier() + " shares its pattern with another recipe");
+                } else {
+                    continue;
+                }
+                if (needs.stream().allMatch(i -> i.items().anyMatch(o -> have.contains(o.value())))) have.add(result);
+            }
+        }
+        List<Item> waiting = List.of(ModItems.MACHINE_FRAME_STEEL.get(), ModItems.MACHINE_FRAME_ALUMINUM.get()); // need steel and aluminum
+        for (Item item : BuiltInRegistries.ITEM) {
+            Block block = Block.byItem(item);
+            boolean building = isOurs(item) && block != Blocks.AIR && block.getClass() != Block.class && !(block instanceof ResourceNodeBlock);
+            if (building && !waiting.contains(item)) helper.assertTrue(have.contains(item), "no way to get " + item);
+        }
+        for (Item tool : List.of(ModItems.BUILD_GUN.get(), ModItems.CONVEYOR_PLANNER.get(), ModItems.POWER_WIRE.get())) {
+            helper.assertTrue(have.contains(tool), "no way to get " + tool);
+        }
+
+        // the advancements hand out recipes by name, and a wrong name only shows up in the log
+        Set<ResourceKey<Recipe<?>>> unlocked = new HashSet<>();
+        for (AdvancementHolder advancement : helper.getLevel().getServer().getAdvancements().getAllAdvancements()) {
+            if (advancement.id().getNamespace().equals(SatisfactoryCraft.MODID)) unlocked.addAll(advancement.value().rewards().recipes());
+        }
+        for (RecipeHolder<?> holder : recipes) {
+            if (holder.value() instanceof ShapedRecipe && holder.id().identifier().getNamespace().equals(SatisfactoryCraft.MODID)) {
+                boolean later = waiting.stream().anyMatch(i -> holder.id().identifier().getPath().equals("craft_" + BuiltInRegistries.ITEM.getKey(i).getPath()));
+                helper.assertTrue(unlocked.remove(holder.id()) || later, "no advancement unlocks " + holder.id().identifier());
+            }
+        }
+        helper.assertTrue(unlocked.isEmpty(), "advancements unlock unknown recipes " + unlocked);
+        helper.succeed();
+    }
+
+    private static boolean isOurs(Item item) {
+        return BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(SatisfactoryCraft.MODID);
+    }
+
+    /** However a wire goes away, exactly one item comes back for it. */
+    private static void wiresCostAndRefund(GameTestHelper helper) {
+        Item wire = ModItems.POWER_WIRE.get();
+        BlockPos poleA = new BlockPos(0, 1, 0), poleB = new BlockPos(4, 1, 0), burner = new BlockPos(4, 1, 4);
+        for (BlockPos pos : BlockPos.betweenClosed(0, 1, 0, 5, 3, 5)) helper.setBlock(pos, Blocks.AIR);
+        for (BlockPos pos : List.of(poleA, poleB, burner)) helper.setBlock(pos.below(), Blocks.STONE);
+        helper.setBlock(poleA, ModBlocks.POWER_POLE.get());
+        helper.setBlock(poleB, ModBlocks.POWER_POLE.get());
+        helper.setBlock(burner, ModBlocks.BIOMASS_BURNER.get());
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(wire, 5));
+
+        wire(helper, player, poleA, poleB, poleB, burner);
+        assertHas(helper, player, wire, 3);
+        wire(helper, player, poleA, poleB); // the same pair again removes it
+        assertHas(helper, player, wire, 4);
+        wire(helper, player, poleA, poleB);
+        player.setShiftKeyDown(true);
+        wire(helper, player, poleB);
+        player.setShiftKeyDown(false);
+        assertHas(helper, player, wire, 5);
+
+        // dismantling puts them in the inventory, also when the end taken down is not a pole
+        wire(helper, player, poleA, poleB, poleB, burner);
+        player.getInventory().setItem(10, player.getMainHandItem());
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.BUILD_GUN.get()));
+        BuildGunItem.dismantle(player, helper.absolutePos(burner));
+        assertHas(helper, player, wire, 4);
+        BuildGunItem.dismantle(player, helper.absolutePos(poleA));
+        assertHas(helper, player, wire, 5);
+
+        // breaking drops them on the ground
+        helper.setBlock(poleA, ModBlocks.POWER_POLE.get());
+        helper.setBlock(burner, ModBlocks.BIOMASS_BURNER.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(wire, 2));
+        wire(helper, player, poleA, poleB, poleB, burner);
+        helper.setBlock(burner, Blocks.AIR);
+        helper.startSequence()
+                .thenIdle(5)
+                .thenExecute(() -> helper.assertItemEntityCountIs(wire, burner, 2, 1))
+                .thenExecute(() -> helper.setBlock(poleA, Blocks.AIR))
+                .thenIdle(5)
+                .thenExecute(() -> helper.assertItemEntityCountIs(wire, new BlockPos(2, 1, 2), 5, 2))
                 .thenSucceed();
     }
 

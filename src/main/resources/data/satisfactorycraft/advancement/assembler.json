@@ -1,0 +1,22 @@
+{
+  "parent": "satisfactorycraft:reinforced_iron_plate",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "satisfactorycraft:assembler"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "satisfactorycraft:assembler"
+    },
+    "title": "Putting It Together",
+    "description": "Craft an Assembler. It needs 17 Reinforced Machine Frames"
+  }
+}

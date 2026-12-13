@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PRP",
+    "PRP"
+  ],
+  "key": {
+    "P": "satisfactorycraft:iron_plate",
+    "R": "satisfactorycraft:iron_rod"
+  },
+  "result": {
+    "id": "satisfactorycraft:machine_frame",
+    "count": 4
+  }
+}

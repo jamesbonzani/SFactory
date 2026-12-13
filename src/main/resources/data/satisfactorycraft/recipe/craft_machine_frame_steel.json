@@ -1,16 +1,17 @@
 {
   "type": "minecraft:crafting_shaped",
+  "category": "misc",
   "pattern": [
-    "S S",
-    "SFS",
-    "S S"
+    "LGL",
+    "G G",
+    "LGL"
   ],
   "key": {
-    "S": "satisfactorycraft:steel_beam",
-    "F": "satisfactorycraft:machine_frame_reinforced"
+    "G": "satisfactorycraft:machine_frame_reinforced",
+    "L": "satisfactorycraft:steel_beam"
   },
   "result": {
     "id": "satisfactorycraft:machine_frame_steel",
-    "count": 1
+    "count": 4
   }
 }

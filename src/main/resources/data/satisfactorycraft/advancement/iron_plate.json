@@ -1,0 +1,32 @@
+{
+  "parent": "satisfactorycraft:root",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "satisfactorycraft:iron_plate"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "satisfactorycraft:iron_plate"
+    },
+    "title": "Plate by Plate",
+    "description": "Craft an Iron Plate. Parts cost about half as much once machines make them"
+  },
+  "rewards": {
+    "recipes": [
+      "satisfactorycraft:craft_build_gun",
+      "satisfactorycraft:craft_conveyor_mk1",
+      "satisfactorycraft:craft_conveyor_planner",
+      "satisfactorycraft:craft_splitter",
+      "satisfactorycraft:craft_merger",
+      "satisfactorycraft:craft_machine_frame"
+    ]
+  }
+}

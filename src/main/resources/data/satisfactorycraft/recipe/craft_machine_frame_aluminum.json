@@ -1,16 +1,17 @@
 {
   "type": "minecraft:crafting_shaped",
+  "category": "misc",
   "pattern": [
-    "A A",
-    "AFA",
-    "A A"
+    "AHA",
+    "H H",
+    "AHA"
   ],
   "key": {
     "A": "satisfactorycraft:aluminum_casing",
-    "F": "satisfactorycraft:machine_frame_steel"
+    "H": "satisfactorycraft:machine_frame_steel"
   },
   "result": {
     "id": "satisfactorycraft:machine_frame_aluminum",
-    "count": 1
+    "count": 4
   }
 }

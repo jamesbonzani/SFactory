@@ -5,9 +5,11 @@ import com.kingcast25.satisfactorycraft.block.PowerPoleBlock;
 import com.kingcast25.satisfactorycraft.block.entity.MachineFrameBlockEntity;
 import com.kingcast25.satisfactorycraft.block.entity.PowerPoleBlockEntity;
 import com.kingcast25.satisfactorycraft.block.multiblock.AbstractMultiblockControllerBlock;
+import com.kingcast25.satisfactorycraft.init.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -23,6 +25,7 @@ import java.util.List;
 
 /**
  * Click two things to wire them together, or a wired pair to remove the wire. Sneak-click removes every wire.
+ * A wire uses up one item, which comes back when the wire is removed or an end of it is broken.
  * Anything with power can be wired, but one end must be a Power Pole, because the poles store the wires.
  */
 public class WireItem extends Item {
@@ -89,12 +92,19 @@ public class WireItem extends Item {
         if (player == null || point == null) return InteractionResult.PASS;
         if (level.isClientSide()) return InteractionResult.SUCCESS;
 
-        player.sendOverlayMessage(player.isShiftKeyDown() ? removeAll(level, stack, point) : click(level, stack, point));
+        player.sendOverlayMessage(player.isShiftKeyDown() ? removeAll(level, player, stack, point) : click(level, player, stack, point));
         return InteractionResult.SUCCESS;
     }
 
-    private static Component removeAll(Level level, ItemStack stack, BlockPos point) {
+    private static Component removeAll(Level level, Player player, ItemStack stack, BlockPos point) {
         setStart(stack, null);
+        int removed = disconnect(level, point);
+        giveBack(player, removed);
+        return Component.literal(removed == 1 ? "Removed 1 wire" : "Removed " + removed + " wires");
+    }
+
+    /** Removes every wire from a connection point and returns how many there were. */
+    static int disconnect(Level level, BlockPos point) {
         PowerPoleBlockEntity clicked = pole(level, point);
         int range = (int) Math.sqrt(PowerPoleBlockEntity.MAX_RANGE_SQ);
         // only poles know their wires, so for anything else look for the poles wired to it
@@ -103,10 +113,16 @@ public class WireItem extends Item {
                         .filter(p -> pole(level, p) instanceof PowerPoleBlockEntity pole && pole.connections.contains(point))
                         .map(BlockPos::immutable).toList();
         for (BlockPos other : others) unlink(level, point, other);
-        return Component.literal(others.size() == 1 ? "Removed 1 wire" : "Removed " + others.size() + " wires");
+        return others.size();
     }
 
-    private static Component click(Level level, ItemStack stack, BlockPos point) {
+    private static void giveBack(Player player, int wires) {
+        if (wires > 0 && !player.hasInfiniteMaterials()) {
+            player.getInventory().placeItemBackInInventory(new ItemStack(ModItems.POWER_WIRE.get(), wires), Prediction.SERVER_ONLY);
+        }
+    }
+
+    private static Component click(Level level, Player player, ItemStack stack, BlockPos point) {
         BlockPos start = getStart(stack);
         if (start == null || !inRange(start, point) || connectionPoint(level, start) == null) {
             setStart(stack, point);
@@ -124,6 +140,7 @@ public class WireItem extends Item {
         Component names = Component.empty().append(name(level, start)).append(" and ").append(name(level, point));
         if ((a != null ? a : b).connections.contains(a != null ? point : start)) {
             unlink(level, start, point);
+            giveBack(player, 1);
             return Component.literal("Removed the wire between ").append(names);
         }
         if (a != null && a.isFull() || b != null && b.isFull()) {
@@ -131,6 +148,7 @@ public class WireItem extends Item {
         }
         if (a != null) a.addConnection(point);
         if (b != null) b.addConnection(start);
+        stack.consume(1, player);
         return Component.literal("Connected ").append(names);
     }
 

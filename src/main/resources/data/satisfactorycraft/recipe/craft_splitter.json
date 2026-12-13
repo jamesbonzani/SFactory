@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PBP",
+    "BCB"
+  ],
+  "key": {
+    "B": "satisfactorycraft:conveyor_mk1",
+    "C": "satisfactorycraft:cable",
+    "P": "satisfactorycraft:iron_plate"
+  },
+  "result": {
+    "id": "satisfactorycraft:splitter",
+    "count": 1
+  }
+}

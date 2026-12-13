@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ggg",
+    "CCC",
+    "MPM"
+  ],
+  "key": {
+    "C": "satisfactorycraft:cable",
+    "M": "satisfactorycraft:modular_frame",
+    "P": "satisfactorycraft:iron_plate",
+    "g": "minecraft:glass"
+  },
+  "result": {
+    "id": "satisfactorycraft:solar_panel",
+    "count": 1
+  }
+}

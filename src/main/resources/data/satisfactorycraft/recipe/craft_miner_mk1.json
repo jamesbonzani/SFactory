@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PCP",
+    "RpR",
+    "P P"
+  ],
+  "key": {
+    "C": "satisfactorycraft:cable",
+    "P": "satisfactorycraft:iron_plate",
+    "R": "satisfactorycraft:iron_rod",
+    "p": "minecraft:iron_pickaxe"
+  },
+  "result": {
+    "id": "satisfactorycraft:miner_mk1",
+    "count": 1
+  }
+}

@@ -1,16 +1,17 @@
 {
   "type": "minecraft:crafting_shaped",
+  "category": "misc",
   "pattern": [
-    "R R",
-    "RFR",
-    "R R"
+    "NFN",
+    "F F",
+    "NFN"
   ],
   "key": {
-    "R": "satisfactorycraft:reinforced_iron_plate",
-    "F": "satisfactorycraft:machine_frame"
+    "F": "satisfactorycraft:machine_frame",
+    "N": "satisfactorycraft:reinforced_iron_plate"
   },
   "result": {
     "id": "satisfactorycraft:machine_frame_reinforced",
-    "count": 1
+    "count": 4
   }
 }

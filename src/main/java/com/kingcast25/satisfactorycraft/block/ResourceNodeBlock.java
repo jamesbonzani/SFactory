@@ -1,11 +1,16 @@
 package com.kingcast25.satisfactorycraft.block;
 
 import com.kingcast25.satisfactorycraft.world.Purity;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.phys.BlockHitResult;
 
 /**
  * An infinite resource node, analogous to resource nodes in Satisfactory.
@@ -33,6 +38,17 @@ public class ResourceNodeBlock extends Block {
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(PURITY);
+    }
+
+    /** Empty-handed click: the patches look alike, so say how rich this one is. */
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (!player.getMainHandItem().isEmpty()) return InteractionResult.PASS;
+        if (!level.isClientSide()) {
+            String purity = state.getValue(PURITY).getSerializedName();
+            player.sendOverlayMessage(getName().append(": " + purity + ", miners run at " + (int) (getExtractionMultiplier(state) * 100) + "%"));
+        }
+        return InteractionResult.SUCCESS;
     }
 
     /** Returns the extraction rate multiplier for the Miner machine to use. */

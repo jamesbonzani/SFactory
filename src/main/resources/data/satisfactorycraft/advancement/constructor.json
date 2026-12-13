@@ -1,0 +1,27 @@
+{
+  "parent": "satisfactorycraft:smelter",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "satisfactorycraft:constructor"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "satisfactorycraft:constructor"
+    },
+    "title": "Made by Machine",
+    "description": "Craft a Constructor, build it behind a Smelter and choose what it makes"
+  },
+  "rewards": {
+    "recipes": [
+      "satisfactorycraft:craft_reinforced_iron_plate"
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PCP",
+    "RtR"
+  ],
+  "key": {
+    "C": "satisfactorycraft:cable",
+    "P": "satisfactorycraft:iron_plate",
+    "R": "satisfactorycraft:iron_rod",
+    "t": "minecraft:crafting_table"
+  },
+  "result": {
+    "id": "satisfactorycraft:constructor",
+    "count": 1
+  }
+}

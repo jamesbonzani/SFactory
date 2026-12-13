@@ -1,11 +1,13 @@
 package com.kingcast25.satisfactorycraft.block.entity;
 
 import com.kingcast25.satisfactorycraft.init.ModBlockEntities;
+import com.kingcast25.satisfactorycraft.init.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -59,6 +61,17 @@ public class PowerPoleBlockEntity extends BlockEntity {
         level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
     }
 
+    /** A broken pole drops all its wires, also the ones it shared with other poles. */
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        super.preRemoveSideEffects(pos, state);
+        if (connections.isEmpty()) return;
+        Block.popResource(level, pos, new ItemStack(ModItems.POWER_WIRE.get(), connections.size()));
+        for (BlockPos other : connections) {
+            if (level.isLoaded(other) && level.getBlockEntity(other) instanceof PowerPoleBlockEntity pole) pole.removeConnection(pos);
+        }
+    }
+
     // -------------------------------------------------------------------------
     // Tick
     // -------------------------------------------------------------------------
@@ -71,6 +84,7 @@ public class PowerPoleBlockEntity extends BlockEntity {
             PowerPoleBlockEntity pole = level.getBlockEntity(connPos) instanceof PowerPoleBlockEntity p ? p : null;
             if (other == null || pole != null && !pole.connections.contains(pos)) {
                 be.removeConnection(connPos); // whatever was wired here is gone
+                if (pole == null) Block.popResource(level, connPos, new ItemStack(ModItems.POWER_WIRE.get()));
             } else if (pole != null) {
                 int surplus = be.energyCap.getAmountAsInt() - other.getAmountAsInt();
                 if (surplus > 1) Transfer.moveEnergy(be.energyCap, other, Math.min(surplus / 2, MAX_TRANSFER));

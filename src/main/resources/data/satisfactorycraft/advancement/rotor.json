@@ -1,0 +1,29 @@
+{
+  "parent": "satisfactorycraft:assembler",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "satisfactorycraft:rotor"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "satisfactorycraft:rotor"
+    },
+    "title": "In a Spin",
+    "description": "Assemble a Rotor from Iron Rods and Screws. This opens up pipes and pumps"
+  },
+  "rewards": {
+    "recipes": [
+      "satisfactorycraft:craft_pipe",
+      "satisfactorycraft:craft_pump",
+      "satisfactorycraft:craft_fluid_extractor"
+    ]
+  }
+}

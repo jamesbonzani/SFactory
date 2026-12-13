@@ -1,0 +1,22 @@
+{
+  "parent": "satisfactorycraft:power",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "satisfactorycraft:smelter"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "satisfactorycraft:smelter"
+    },
+    "title": "Hot Stuff",
+    "description": "Craft a Smelter. It also takes 11 Machine Frames, and the Build Gun places it all at once"
+  }
+}

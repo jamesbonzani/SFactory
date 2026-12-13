@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "WW"
+  ],
+  "key": {
+    "W": "satisfactorycraft:wire"
+  },
+  "result": {
+    "id": "satisfactorycraft:cable",
+    "count": 1
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PQP",
+    " O "
+  ],
+  "key": {
+    "O": "satisfactorycraft:rotor",
+    "P": "satisfactorycraft:iron_plate",
+    "Q": "satisfactorycraft:pipe"
+  },
+  "result": {
+    "id": "satisfactorycraft:pump",
+    "count": 1
+  }
+}

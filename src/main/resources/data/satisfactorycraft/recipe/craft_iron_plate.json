@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "iii"
+  ],
+  "key": {
+    "i": "minecraft:iron_ingot"
+  },
+  "result": {
+    "id": "satisfactorycraft:iron_plate",
+    "count": 3
+  }
+}

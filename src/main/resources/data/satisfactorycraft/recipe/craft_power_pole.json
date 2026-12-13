@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CRC",
+    " R ",
+    " P "
+  ],
+  "key": {
+    "C": "satisfactorycraft:cable",
+    "P": "satisfactorycraft:iron_plate",
+    "R": "satisfactorycraft:iron_rod"
+  },
+  "result": {
+    "id": "satisfactorycraft:power_pole",
+    "count": 2
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:iron_ingot"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "satisfactorycraft:build_gun"
+    },
+    "title": "Satisfactorycraft",
+    "description": "Smelt iron, then craft Iron Plates from 3 ingots in a row",
+    "background": "minecraft:gui/advancements/backgrounds/stone",
+    "announce_to_chat": false
+  },
+  "rewards": {
+    "recipes": [
+      "satisfactorycraft:craft_iron_plate",
+      "satisfactorycraft:craft_iron_rod",
+      "satisfactorycraft:craft_screw",
+      "satisfactorycraft:craft_wire",
+      "satisfactorycraft:craft_cable"
+    ]
+  }
+}

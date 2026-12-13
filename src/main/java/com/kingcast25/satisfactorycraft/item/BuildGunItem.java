@@ -158,6 +158,9 @@ public class BuildGunItem extends Item {
         // Breaking a building already drops everything it should, so let it, and pick up what appeared.
         AABB around = new AABB(target).inflate(5);
         List<ItemEntity> before = level.getEntitiesOfClass(ItemEntity.class, around);
+        BlockPos point = WireItem.connectionPoint(level, target);
+        int wires = point == null ? 0 : WireItem.disconnect(level, point);
+        if (wires > 0) Block.popResource(level, target, new ItemStack(ModItems.POWER_WIRE.get(), wires));
         // the pole has no loot table, it drops itself when mined
         if (level.getBlockState(target).getBlock() instanceof PowerPoleBlock pole) Block.popResource(level, target, new ItemStack(pole));
         level.destroyBlock(target, true, player);

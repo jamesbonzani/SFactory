@@ -1,18 +1,67 @@
 {
-  "type": "minecraft:ore",
-  "discard_chance_on_air_exposure": 0.0,
-  "size": 4,
-  "targets": [
+  "type": "minecraft:weighted_random_selector",
+  "features": [
     {
-      "state": {
-        "id": "satisfactorycraft:copper_resource_node",
-        "properties": {
-          "purity": "normal"
-        }
-      },
-      "target": {
-        "predicate_type": "minecraft:tag_match",
-        "tag": "minecraft:stone_ore_replaceables"
+      "weight": 3,
+      "data": {
+        "feature": {
+          "type": "minecraft:disk",
+          "radius": 2,
+          "half_height": 2,
+          "state_provider": {
+            "id": "satisfactorycraft:copper_resource_node",
+            "properties": {
+              "purity": "impure"
+            }
+          },
+          "target": {
+            "type": "minecraft:matching_block_tag",
+            "tag": "satisfactorycraft:surface_node_replaceable"
+          }
+        },
+        "placement": []
+      }
+    },
+    {
+      "weight": 4,
+      "data": {
+        "feature": {
+          "type": "minecraft:disk",
+          "radius": 2,
+          "half_height": 2,
+          "state_provider": {
+            "id": "satisfactorycraft:copper_resource_node",
+            "properties": {
+              "purity": "normal"
+            }
+          },
+          "target": {
+            "type": "minecraft:matching_block_tag",
+            "tag": "satisfactorycraft:surface_node_replaceable"
+          }
+        },
+        "placement": []
+      }
+    },
+    {
+      "weight": 2,
+      "data": {
+        "feature": {
+          "type": "minecraft:disk",
+          "radius": 2,
+          "half_height": 2,
+          "state_provider": {
+            "id": "satisfactorycraft:copper_resource_node",
+            "properties": {
+              "purity": "pure"
+            }
+          },
+          "target": {
+            "type": "minecraft:matching_block_tag",
+            "tag": "satisfactorycraft:surface_node_replaceable"
+          }
+        },
+        "placement": []
       }
     }
   ]
