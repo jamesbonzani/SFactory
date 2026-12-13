@@ -1,0 +1,9 @@
+{
+  "type": "satisfactorycraft:miner",
+  "block": "satisfactorycraft:caterium_resource_node",
+  "result": {
+    "id": "satisfactorycraft:raw_caterium",
+    "count": 1
+  },
+  "duration": 100
+}

@@ -94,7 +94,7 @@ src/main/java/.../satisfactorycraft/
   block/                          # Block classes + multiblock/ subpackage for abstract bases
   block/entity/                   # BlockEntity classes + multiblock/ subpackage for abstract base
   screen/                         # Menus and screens, see "Screens"; multiblock/ has AbstractMachineMenu
-  recipe/                         # Custom recipe types (SmelterRecipe, ConstructorRecipe, AssemblerRecipe)
+  recipe/                         # Custom recipe types (SmelterRecipe, ConstructorRecipe, AssemblerRecipe, MinerRecipe)
   network/                        # Payload classes for client→server packets
   item/                           # Special item classes (BuildGunItem, ConveyorPlannerItem, WireItem)
   routing/                        # ConveyorRoute/ConveyorRouter for conveyor item-routing logic
@@ -145,10 +145,15 @@ The most complex system in the mod. Two-layer hierarchy:
 6. Add its model to `generate_machine_models.py` (writes the blockstate, models and textures), then loot table, item model, `items/` definition, lang entries
 
 ### Custom Recipe System
-Recipes use `MapCodec` + `StreamCodec` (no `CompoundTag`). Types: `smelter`, `constructor`, `assembler`. JSON format:
+Recipes use `MapCodec` + `StreamCodec` (no `CompoundTag`). Types: `smelter`, `constructor`, `assembler`, `miner`. JSON format:
 ```json
 { "type": "satisfactorycraft:smelter", "ingredient": "minecraft:raw_iron", "result": {"id": "...", "count": 1}, "duration": 200 }
 ```
+`miner` recipes say what a Miner gets from the block below it, so datapacks can add their own. `block` is a block, a list or a `#tag`; any block works, and `ResourceNodeBlock`s also apply their purity:
+```json
+{ "type": "satisfactorycraft:miner", "block": "satisfactorycraft:iron_resource_node", "result": {"id": "minecraft:raw_iron", "count": 1}, "duration": 100 }
+```
+Node rarity is set per resource: `rarity_filter` `chance` (1 in N chunks) in `worldgen/placed_feature/*_resource_node.json`, also replaceable by datapacks.
 
 ### Conveyor System
 - `ConveyorBlock`: FACING + SHAPE (STRAIGHT/CORNER_LEFT/CORNER_RIGHT/ASCENDING/DESCENDING) — shape auto-detected on placement and neighbor update
@@ -204,4 +209,4 @@ Regenerates most textures (16×16 RGBA PNG) to `src/main/resources/assets/satisf
 python generate_machine_models.py   # needs Pillow
 ```
 
-Generates the whole-machine models (one model drawn by the controller block), their blockstates and `machine_*` textures, plus the splitter, merger and conveyor models and textures. Edit the script, not the JSON. A model reaches at most one block from its controller, so a 3-deep machine has its controller in the centre.
+Generates the whole-machine models (one model drawn by the controller block), their blockstates and `machine_*` textures, plus the splitter, merger, conveyor, miner and power pole models and textures. Edit the script, not the JSON. A model reaches at most one block from its controller, so a 3-deep machine has its controller in the centre.

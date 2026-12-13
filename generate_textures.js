@@ -558,68 +558,6 @@ function conveyorPlanner(_, seed) {
 // Machine block face generators
 // ---------------------------------------------------------------------------
 
-/** Miner side face — dark steel panel with horizontal rivet lines. */
-function minerSide(_, seed) {
-    const rng = makePrng(seed + 7000);
-    return Array.from({length:16}, (_, y) =>
-        Array.from({length:16}, (_, x) => {
-            const isRivetRow = (y === 4 || y === 11);
-            const isRivet = isRivetRow && (x === 3 || x === 12);
-            const isBorder = (x === 0 || x === 15 || y === 0 || y === 15);
-            if (isBorder) return [clamp(38 + rng.gauss(0,3)), clamp(40 + rng.gauss(0,3)), clamp(45 + rng.gauss(0,3)), 255];
-            if (isRivet) return [200, 198, 195, 255];
-            const n = rng.gauss(0, 5);
-            const stripe = Math.floor(y / 4) % 2 === 0 ? 3 : -3;
-            return [clamp(72+stripe+n), clamp(76+stripe+n), clamp(85+stripe+n), 255];
-        })
-    );
-}
-
-/** Miner top face — steel grate with circular drill hole. */
-function minerTop(_, seed) {
-    const rng = makePrng(seed + 7001);
-    const cx = 7.5, cy = 7.5, r = 4.2;
-    return Array.from({length:16}, (_, y) =>
-        Array.from({length:16}, (_, x) => {
-            const dx = x - cx, dy = y - cy;
-            const dist = Math.sqrt(dx*dx + dy*dy);
-            const isBorder = (x === 0 || x === 15 || y === 0 || y === 15);
-            if (isBorder) return [38, 40, 45, 255];
-            if (dist < r - 1.0) return [22, 20, 18, 255]; // drill hole
-            if (dist < r)       return [55, 52, 48, 255]; // hole edge
-            // Grate pattern
-            const grate = (x % 3 === 0 || y % 3 === 0);
-            const n = rng.gauss(0, 5);
-            if (grate) return [clamp(55+n), clamp(58+n), clamp(65+n), 255];
-            return [clamp(78+n), clamp(82+n), clamp(92+n), 255];
-        })
-    );
-}
-
-/** Miner front face — steel panel with orange output arrow/vent. */
-function minerFront(_, seed) {
-    const rng = makePrng(seed + 7002);
-    return Array.from({length:16}, (_, y) =>
-        Array.from({length:16}, (_, x) => {
-            const isBorder = (x === 0 || x === 15 || y === 0 || y === 15);
-            if (isBorder) return [38, 40, 45, 255];
-            // Orange output vent band across middle
-            if (y >= 6 && y <= 9) {
-                if (x >= 3 && x <= 12) {
-                    const bright = (y === 7 || y === 8) ? 1.2 : 0.8;
-                    return [clamp(210*bright), clamp(120*bright), clamp(20*bright), 255];
-                }
-            }
-            // Arrow chevron pointing down in vent
-            if (y === 7 && (x === 7 || x === 8)) return [255, 255, 200, 255];
-            if (y === 8 && (x === 6 || x === 9)) return [255, 255, 200, 255];
-            const n = rng.gauss(0, 5);
-            const stripe = Math.floor(y / 4) % 2 === 0 ? 3 : -3;
-            return [clamp(72+stripe+n), clamp(76+stripe+n), clamp(85+stripe+n), 255];
-        })
-    );
-}
-
 /** 176×166 Miner GUI background texture. */
 function minerGui() {
     const W = 176, H = 166;
@@ -788,11 +726,6 @@ const SPECS = [
     [machineFrame,       'block', 'machine_frame',        null],
     [buildGun,          'item',  'build_gun',             null],
     [conveyorPlanner,   'item',  'conveyor_planner',      null],
-
-    // ---- Miner Mk.1 block faces ----
-    [minerSide,     'block', 'miner_mk1_side',            null],
-    [minerTop,      'block', 'miner_mk1_top',             null],
-    [minerFront,    'block', 'miner_mk1_front',           null],
 
 
     // ---- Assembler block faces ----

@@ -3,12 +3,13 @@ package com.kingcast25.satisfactorycraft.block.entity;
 import com.kingcast25.satisfactorycraft.block.MinerBlock;
 import com.kingcast25.satisfactorycraft.block.ResourceNodeBlock;
 import com.kingcast25.satisfactorycraft.init.ModBlockEntities;
-import com.kingcast25.satisfactorycraft.init.ModBlocks;
-import com.kingcast25.satisfactorycraft.init.ModItems;
+import com.kingcast25.satisfactorycraft.init.ModRecipeTypes;
+import com.kingcast25.satisfactorycraft.recipe.MinerRecipe;
 import com.kingcast25.satisfactorycraft.screen.MinerMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.MenuProvider;
@@ -18,37 +19,19 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
 
-import java.util.HashMap;
-import java.util.Map;
-
 public class MinerBlockEntity extends BlockEntity implements MenuProvider, WorldlyContainer {
 
     public static final int OUTPUT_SLOTS = 8;
-    private static final int BASE_TICKS  = 100; // ticks per item at NORMAL purity
-
-    private static final Map<Block, Item> NODE_OUTPUTS = new HashMap<>();
-    static {
-        NODE_OUTPUTS.put(ModBlocks.IRON_RESOURCE_NODE.get(),       Items.RAW_IRON);
-        NODE_OUTPUTS.put(ModBlocks.COPPER_RESOURCE_NODE.get(),     Items.RAW_COPPER);
-        NODE_OUTPUTS.put(ModBlocks.LIMESTONE_RESOURCE_NODE.get(),  ModItems.LIMESTONE.get());
-        NODE_OUTPUTS.put(ModBlocks.COAL_RESOURCE_NODE.get(),       Items.COAL);
-        NODE_OUTPUTS.put(ModBlocks.CATERIUM_RESOURCE_NODE.get(),   ModItems.RAW_CATERIUM.get());
-        NODE_OUTPUTS.put(ModBlocks.BAUXITE_RESOURCE_NODE.get(),    ModItems.RAW_BAUXITE.get());
-        NODE_OUTPUTS.put(ModBlocks.RAW_QUARTZ_RESOURCE_NODE.get(), ModItems.RAW_QUARTZ.get());
-        NODE_OUTPUTS.put(ModBlocks.SULFUR_RESOURCE_NODE.get(),     ModItems.SULFUR_CRYSTAL.get());
-        NODE_OUTPUTS.put(ModBlocks.SAM_RESOURCE_NODE.get(),        ModItems.SAM_FRAGMENT.get());
-    }
 
     // SimpleContainer notifies the BE when its contents change.
     public final SimpleContainer inventory = new SimpleContainer(OUTPUT_SLOTS) {
@@ -60,7 +43,9 @@ public class MinerBlockEntity extends BlockEntity implements MenuProvider, World
     };
 
     private int progress    = 0;
-    private int maxProgress = BASE_TICKS;
+    private int maxProgress = 100;
+
+    private final RecipeManager.CachedCheck<MinerRecipe.Input, MinerRecipe> recipes = RecipeManager.createCheck(ModRecipeTypes.MINER.get());
 
     private static final int MAX_ENERGY    = 2000;
     private static final int MAX_RECEIVE   = 1000;
@@ -86,15 +71,8 @@ public class MinerBlockEntity extends BlockEntity implements MenuProvider, World
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, MinerBlockEntity be) {
         BlockState nodeState = level.getBlockState(pos.below());
-        Block nodeBlock = nodeState.getBlock();
-
-        if (!(nodeBlock instanceof ResourceNodeBlock)) {
-            be.progress = 0;
-            return;
-        }
-
-        Item outputItem = NODE_OUTPUTS.get(nodeBlock);
-        if (outputItem == null) { be.progress = 0; return; }
+        MinerRecipe recipe = be.recipes.getRecipeFor(new MinerRecipe.Input(nodeState), (ServerLevel) level).map(RecipeHolder::value).orElse(null);
+        if (recipe == null) { be.progress = 0; return; }
 
         // Pull FE from adjacent sources
         Transfer.pullEnergy(level, pos, be.energyCap, MAX_RECEIVE);
@@ -105,10 +83,10 @@ public class MinerBlockEntity extends BlockEntity implements MenuProvider, World
         }
         be.energyCap.set(be.energyCap.getAmountAsInt() - POWER_PER_TICK);
 
-        float multiplier = nodeState.getValue(ResourceNodeBlock.PURITY).getExtractionMultiplier();
-        be.maxProgress = Math.round(BASE_TICKS / multiplier);
+        float multiplier = nodeState.getBlock() instanceof ResourceNodeBlock node ? node.getExtractionMultiplier(nodeState) : 1;
+        be.maxProgress = Math.max(1, Math.round(recipe.duration() / multiplier));
 
-        ItemStack toOutput = new ItemStack(outputItem);
+        ItemStack toOutput = recipe.result().create();
         if (canInsert(be.inventory, toOutput)) {
             be.progress++;
             if (be.progress >= be.maxProgress) {
@@ -126,12 +104,13 @@ public class MinerBlockEntity extends BlockEntity implements MenuProvider, World
     // -------------------------------------------------------------------------
 
     private static boolean canInsert(SimpleContainer container, ItemStack stack) {
+        int room = 0;
         for (int i = 0; i < container.getContainerSize(); i++) {
             ItemStack s = container.getItem(i);
-            if (s.isEmpty()) return true;
-            if (ItemStack.isSameItemSameComponents(s, stack) && s.getCount() < s.getMaxStackSize()) return true;
+            if (s.isEmpty()) room += stack.getMaxStackSize();
+            else if (ItemStack.isSameItemSameComponents(s, stack)) room += s.getMaxStackSize() - s.getCount();
         }
-        return false;
+        return room >= stack.getCount();
     }
 
     private static void pushOutput(Level level, BlockPos pos, BlockState state, MinerBlockEntity be) {

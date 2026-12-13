@@ -22,16 +22,20 @@ import com.kingcast25.satisfactorycraft.block.entity.multiblock.AbstractMultiblo
 import com.kingcast25.satisfactorycraft.block.multiblock.AbstractMultiblockControllerBlock;
 import com.kingcast25.satisfactorycraft.init.ModBlocks;
 import com.kingcast25.satisfactorycraft.init.ModItems;
+import com.kingcast25.satisfactorycraft.init.ModRecipeTypes;
 import com.kingcast25.satisfactorycraft.item.BuildGunItem;
 import com.kingcast25.satisfactorycraft.item.ConveyorPlannerItem;
 import com.kingcast25.satisfactorycraft.item.PlacementRotation;
 import com.kingcast25.satisfactorycraft.recipe.ConstructorRecipe;
 import com.kingcast25.satisfactorycraft.recipe.MachineRecipe;
+import com.kingcast25.satisfactorycraft.recipe.MinerRecipe;
 import com.kingcast25.satisfactorycraft.recipe.RecipeInfo;
 import com.kingcast25.satisfactorycraft.recipe.SmelterRecipe;
 import com.kingcast25.satisfactorycraft.routing.ConveyorRoute;
 import com.kingcast25.satisfactorycraft.routing.RouteMode;
 import com.kingcast25.satisfactorycraft.screen.ConstructorMenu;
+import com.google.gson.JsonParser;
+import com.mojang.serialization.JsonOps;
 import io.netty.buffer.Unpooled;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.BlockPos;
@@ -109,6 +113,7 @@ public class ModGameTests {
         FUNCTIONS.register("planner_finds_ports", () -> ModGameTests::plannerFindsPorts);
         FUNCTIONS.register("planner_modes", () -> ModGameTests::plannerModes);
         FUNCTIONS.register("miner_mines_node", () -> ModGameTests::minerMinesNode);
+        FUNCTIONS.register("miner_recipes_take_any_block", () -> ModGameTests::minerRecipesTakeAnyBlock);
         FUNCTIONS.register("iron_plate_line", () -> ModGameTests::ironPlateLine);
         FUNCTIONS.register("constructor_filters_and_saves", () -> ModGameTests::constructorFiltersAndSaves);
         FUNCTIONS.register("constructor_menu_and_recipe_change", () -> ModGameTests::constructorMenuAndRecipeChange);
@@ -831,6 +836,22 @@ public class ModGameTests {
         // Planks burn for 300 ticks, so this also checks the fuel value is the vanilla one.
         helper.succeedWhen(() -> helper.assertTrue(
                 burner.energyCap.getAmountAsInt() == 300 * BiomassBurnerBlockEntity.FE_PER_TICK, "burn not finished"));
+    }
+
+    /** A datapack can name any block or tag, give several items at a time, and set the speed. Every node of ours has a recipe. */
+    private static void minerRecipesTakeAnyBlock(GameTestHelper helper) {
+        var ops = helper.getLevel().registryAccess().createSerializationContext(JsonOps.INSTANCE);
+        MinerRecipe recipe = (MinerRecipe) Recipe.CODEC.parse(ops, JsonParser.parseString("""
+                {"type": "satisfactorycraft:miner", "block": "#minecraft:logs", "result": {"id": "minecraft:stick", "count": 3}, "duration": 40}
+                """)).getOrThrow().value();
+        helper.assertTrue(recipe.matches(new MinerRecipe.Input(Blocks.OAK_LOG.defaultBlockState()), helper.getLevel())
+                && !recipe.matches(new MinerRecipe.Input(Blocks.STONE.defaultBlockState()), helper.getLevel()), "tag does not match");
+        helper.assertTrue(recipe.result().create().getCount() == 3 && recipe.duration() == 40, "result or duration was lost");
+        for (Block block : BuiltInRegistries.BLOCK) {
+            helper.assertTrue(!(block instanceof ResourceNodeBlock) || helper.getLevel().recipeAccess().getRecipeFor(ModRecipeTypes.MINER.get(),
+                    new MinerRecipe.Input(block.defaultBlockState()), helper.getLevel()).isPresent(), "nothing to mine from " + block);
+        }
+        helper.succeed();
     }
 
     private static void minerMinesNode(GameTestHelper helper) {

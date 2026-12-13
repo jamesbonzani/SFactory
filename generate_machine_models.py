@@ -1,4 +1,4 @@
-"""Generates the machine, splitter, merger, conveyor and power pole models, with their textures and blockstates.
+"""Generates the machine, splitter, merger, conveyor, miner and power pole models, with their textures and blockstates.
 
 Run from the repo root: python generate_machine_models.py   (needs Pillow)
 
@@ -446,6 +446,27 @@ def conveyor(tier):
     write(f'blockstates/conveyor_{tier}.json', {'multipart': parts})
 
 
+def miner():
+    """A drill in an open frame over the node, with the belt port at the front. The wire ends at the top centre."""
+    tex = {k: f'{NS}block/machine_{k}' for k in ('metal', 'pipe', 'grille', 'ceramic', 'power', 'port_out')}
+    tex |= {'paint': f'{NS}block/machine_paint_basic', 'particle': '#metal'}
+    flights = [box(8 - r, y, 10.5 - r, 8 + r, y + 1, 10.5 + r, 'ceramic', rotation={'origin': [8, y, 10.5], 'axis': 'y', 'angle': a})
+               for y, r, a in ((1, 1.5, 0), (3, 2.5, 22.5), (5, 3, 45), (7, 3, -22.5))]
+    write('models/block/miner_mk1.json', {'parent': 'minecraft:block/block', 'ambientocclusion': False, 'textures': tex, 'elements': [
+        # output
+        box(1, 0, 0, 15, 14, 5, 'metal', north='port_out', south='grille'), box(0, 13, 0, 16, 15, 6, 'paint'),
+        # frame
+        box(0, 0, 5, 2, 2, 16, 'metal'), box(14, 0, 5, 16, 2, 16, 'metal'), box(2, 0, 14, 14, 2, 16, 'metal'),
+        box(0.5, 2, 13.5, 2.5, 10, 15.5, 'metal'), box(13.5, 2, 13.5, 15.5, 10, 15.5, 'metal'),
+        # drill
+        box(7, 0, 9.5, 9, 9, 11.5, 'pipe', up=None), *flights,
+        # motor
+        box(5, 8, 7.5, 11, 9, 13.5, 'metal'), box(0, 9, 5, 16, 10, 16, 'power', north=None), box(1, 10, 5, 15, 14, 15, 'paint', north=None),
+        box(3, 11, 15, 13, 13, 16, 'grille'),
+        # power port
+        box(5, 14, 6, 11, 14.5, 11, 'metal'), box(6, 14.5, 6, 10, 15.25, 10, 'ceramic'), box(7, 15.25, 7, 9, 16, 9, 'metal')]})
+
+
 def power_pole():
     """Three blocks high. Wires end at the top centre, like on the machines' power ports."""
     parts = {
@@ -484,4 +505,5 @@ if __name__ == '__main__':
     junction('merger', MERGER_OUT)
     for belt in BELTS:
         conveyor(belt)
+    miner()
     power_pole()

@@ -3,6 +3,7 @@ package com.kingcast25.satisfactorycraft.init;
 import com.kingcast25.satisfactorycraft.SatisfactoryCraft;
 import com.kingcast25.satisfactorycraft.recipe.AssemblerRecipe;
 import com.kingcast25.satisfactorycraft.recipe.ConstructorRecipe;
+import com.kingcast25.satisfactorycraft.recipe.MinerRecipe;
 import com.kingcast25.satisfactorycraft.recipe.SmelterRecipe;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -16,6 +17,9 @@ public class ModRecipeTypes {
 
     public static final DeferredHolder<RecipeType<?>, RecipeType<SmelterRecipe>> SMELTER =
             RECIPE_TYPES.register("smelter", RecipeType::simple);
+
+    public static final DeferredHolder<RecipeType<?>, RecipeType<MinerRecipe>> MINER =
+            RECIPE_TYPES.register("miner", RecipeType::simple);
 
     public static final DeferredHolder<RecipeType<?>, RecipeType<ConstructorRecipe>> CONSTRUCTOR =
             RECIPE_TYPES.register("constructor", RecipeType::simple);
