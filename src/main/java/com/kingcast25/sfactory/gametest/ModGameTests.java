@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.gametest;
 
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.LiquidBlock;
 import com.kingcast25.sfactory.block.entity.FuelGeneratorBlockEntity;
 import com.kingcast25.sfactory.block.entity.RefineryBlockEntity;
@@ -176,6 +177,7 @@ public class ModGameTests {
         FUNCTIONS.register("constructor_menu_and_recipe_change", () -> ModGameTests::constructorMenuAndRecipeChange);
         FUNCTIONS.register("oil_becomes_power", () -> ModGameTests::oilBecomesPower);
         FUNCTIONS.register("byproduct_blocks_refinery", () -> ModGameTests::byproductBlocksRefinery);
+        FUNCTIONS.register("advancements_unlock_tiers", () -> ModGameTests::advancementsUnlockTiers);
         FUNCTIONS.register("assembler_line", () -> ModGameTests::assemblerLine);
         FUNCTIONS.register("build_gun_copies_machine", () -> ModGameTests::buildGunCopiesMachine);
         FUNCTIONS.register("build_gun_refunds", () -> ModGameTests::buildGunRefunds);
@@ -665,6 +667,31 @@ public class ModGameTests {
         helper.assertTrue(refinery.tank(false).getAmountAsInt(0) == 1_000 && refinery.tank(true).getAmountAsInt(0) == 19_500, "emptied a tank it can use");
         refinery.selectRecipe(Identifier.fromNamespaceAndPath(SFactory.MODID, "refine_residual_rubber"));
         helper.assertTrue(refinery.tank(false).getAmountAsInt(0) == 0 && refinery.tank(true).getAmountAsInt(0) == 0, "kept fluids it can't use");
+        helper.succeed();
+    }
+
+    /** Steel can be built only after the advancement, even with the parts for it. */
+    private static void advancementsUnlockTiers(GameTestHelper helper) {
+        ServerPlayer connected = helper.makeMockServerPlayerInLevel(); // always creative, but has the connection that messages need
+        ServerPlayer player = (ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
+        player.connection = connected.connection;
+        BlockPos floor = new BlockPos(0, 1, 0);
+        helper.setBlock(floor, Blocks.STONE);
+        ItemStack gun = new ItemStack(ModItems.BUILD_GUN.get());
+        BuildGunItem.select(gun, MultiblockTemplates.ALL.indexOf(MultiblockTemplates.SMELTER), MachineTier.STEEL.ordinal());
+        player.getInventory().setItem(10, new ItemStack(ModItems.SMELTER_MK1.get()));
+        player.getInventory().setItem(11, new ItemStack(ModItems.MACHINE_FRAME_STEEL.get(), 64));
+        place(helper, player, gun, floor, Direction.UP);
+        BlockPos controller = MultiblockTemplates.SMELTER.controllerPosFor(floor.above(), player.getDirection().getOpposite());
+        helper.assertBlockPresent(Blocks.AIR, controller);
+        for (MachineTier tier : List.of(MachineTier.REINFORCED, MachineTier.STEEL)) {
+            AdvancementHolder needed = helper.getLevel().getServer().getAdvancements().get(tier.advancement());
+            helper.assertTrue(needed != null, "no advancement for " + tier);
+            player.getAdvancements().award(needed, "done");
+        }
+        place(helper, player, gun, floor, Direction.UP);
+        helper.assertBlockPresent(ModBlocks.SMELTER_MK1.get(), controller);
+        helper.getLevel().getServer().getPlayerList().remove(connected);
         helper.succeed();
     }
 

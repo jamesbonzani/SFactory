@@ -1,5 +1,7 @@
 package com.kingcast25.sfactory.item;
 
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.world.level.block.LiquidBlock;
 import com.kingcast25.sfactory.recipe.RecipeInfo;
 import com.kingcast25.sfactory.SFactory;
@@ -196,6 +198,12 @@ public class BuildGunItem extends Item {
         return (AbstractMultiblockControllerBlock) ((BlockItem) controllerItem(template)).getBlock();
     }
 
+    public static boolean isUnlocked(Player player, MachineTier tier) {
+        if (tier == MachineTier.BASIC || player.isCreative() || !(player instanceof ServerPlayer server)) return true;
+        AdvancementHolder needed = server.level().getServer().getAdvancements().get(tier.advancement());
+        return needed != null && server.getAdvancements().getOrStartProgress(needed).isDone();
+    }
+
     // -------------------------------------------------------------------------
     // Use — right-click on a surface to place the selected machine
     // -------------------------------------------------------------------------
@@ -222,6 +230,11 @@ public class BuildGunItem extends Item {
         if (tier.ordinal() < machineBlock.getMinTier().ordinal()) {
             player.sendOverlayMessage(Component.literal(
                     displayName(template) + " needs " + machineBlock.getMinTier().displayName() + " tier or better"));
+            return InteractionResult.FAIL;
+        }
+
+        if (!isUnlocked(player, tier)) {
+            player.sendOverlayMessage(Component.literal(tier.hint));
             return InteractionResult.FAIL;
         }
 

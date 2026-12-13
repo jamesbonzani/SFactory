@@ -28,7 +28,7 @@ public class ThemeButton extends Button {
     /** A button that just shows its name. */
     public ThemeButton(int x, int y, int w, int h, Component name, BooleanSupplier selected, Runnable onPress) {
         this(x, y, w, h, name, selected, (g, b, mx, my) -> g.centeredText(Minecraft.getInstance().font, name,
-                b.getX() + b.getWidth() / 2, b.getY() + (b.getHeight() - 8) / 2, Theme.TEXT), onPress);
+                b.getX() + b.getWidth() / 2, b.getY() + (b.getHeight() - 8) / 2, b.active ? Theme.TEXT : Theme.DIM), onPress);
     }
 
     @Override

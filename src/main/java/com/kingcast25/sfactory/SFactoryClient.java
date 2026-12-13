@@ -1,5 +1,9 @@
 package com.kingcast25.sfactory;
 
+import com.kingcast25.sfactory.block.MultiblockTemplates;
+import net.minecraft.client.multiplayer.ClientAdvancements;
+import net.minecraft.advancements.AdvancementProgress;
+import net.minecraft.advancements.AdvancementHolder;
 import net.neoforged.neoforge.client.fluid.FluidTintSources;
 import net.neoforged.neoforge.client.event.RegisterFluidModelsEvent;
 import net.minecraft.client.resources.model.sprite.Material;
@@ -128,6 +132,27 @@ public class SFactoryClient {
         SFactory.LOGGER.info("MINECRAFT NAME >> {}", Minecraft.getInstance().getUser().getName());
     }
 
+    /** Like {@link BuildGunItem#isUnlocked}, which the client can't ask because advancements are kept apart there. */
+    public static boolean isUnlocked(MachineTier tier) {
+        Minecraft mc = Minecraft.getInstance();
+        if (tier == MachineTier.BASIC || mc.player.isCreative()) return true;
+        ClientAdvancements advancements = mc.getConnection().getAdvancements();
+        AdvancementHolder needed = advancements.get(tier.advancement());
+        AdvancementProgress progress = needed == null ? null : advancements.progress().get(needed);
+        return progress != null && progress.isDone();
+    }
+
+    /** The next unlocked tier that can build the selected machine. */
+    private static int nextTier(ItemStack gun) {
+        int now = BuildGunItem.getTierIndex(gun), count = MachineTier.values().length;
+        int lowest = BuildGunItem.machineBlock(MultiblockTemplates.ALL.get(BuildGunItem.getTemplateIndex(gun))).getMinTier().ordinal();
+        for (int step = 1; step < count; step++) {
+            int tier = (now + step) % count;
+            if (tier >= lowest && isUnlocked(MachineTier.fromIndex(tier))) return tier;
+        }
+        return now;
+    }
+
     // Fires every client tick; dispatches keybind packets based on what the player is holding.
     static void onClientTick(ClientTickEvent.Pre event) {
         Minecraft mc = Minecraft.getInstance();
@@ -143,7 +168,7 @@ public class SFactoryClient {
             }
             if (CYCLE_TIER_KEY.consumeClick()) {
                 ClientPacketDistributor.sendToServer(new SelectMachinePayload(BuildGunItem.getTemplateIndex(gun),
-                        (BuildGunItem.getTierIndex(gun) + 1) % MachineTier.values().length, BuildGunItem.takesWholeLines(gun)));
+                        nextTier(gun), BuildGunItem.takesWholeLines(gun)));
             }
         }
 

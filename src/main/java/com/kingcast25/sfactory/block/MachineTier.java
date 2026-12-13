@@ -1,17 +1,31 @@
 package com.kingcast25.sfactory.block;
 
+import net.minecraft.resources.Identifier;
+import com.kingcast25.sfactory.SFactory;
 import net.minecraft.util.StringRepresentable;
 
 public enum MachineTier implements StringRepresentable {
-    BASIC(1f, 1f),
-    REINFORCED(1.5f, 1.75f),
-    STEEL(3f, 3f),
-    ALUMINUM(5f, 4f);
+    BASIC(1f, 1f, "", ""),
+    REINFORCED(1.5f, 1.75f, "reinforced_iron_plate", "Make a Reinforced Iron Plate to unlock this tier"),
+    STEEL(3f, 3f, "steel_beam", "Make a Steel Beam to unlock this tier"),
+    // ponytail: there is no such advancement until aluminum can be made, so this tier stays locked outside creative
+    ALUMINUM(5f, 4f, "aluminum_casing", "Needs aluminum, which can't be made yet");
 
     private final float speed;
     private final float power;
+    private final String advancement;
+    /** How to unlock it. */
+    public final String hint;
 
-    MachineTier(float speed, float power) { this.speed = speed; this.power = power; }
+    MachineTier(float speed, float power, String advancement, String hint) {
+        this.speed = speed;
+        this.power = power;
+        this.advancement = advancement;
+        this.hint = hint;
+    }
+
+    /** The advancement that lets a player build with this tier, the same one that unlocks the recipe of its frames. */
+    public Identifier advancement() { return Identifier.fromNamespaceAndPath(SFactory.MODID, advancement); }
 
     public float speed() { return speed; }
     public float power() { return power; }
