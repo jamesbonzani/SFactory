@@ -2,6 +2,7 @@ package com.kingcast25.satisfactorycraft.block;
 
 import com.kingcast25.satisfactorycraft.block.entity.ConveyorBlockEntity;
 import com.kingcast25.satisfactorycraft.init.ModBlockEntities;
+import com.kingcast25.satisfactorycraft.item.BeltJunctionItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -36,7 +37,7 @@ public class ConveyorBlock extends BaseEntityBlock {
     public static final EnumProperty<ConveyorShape>  SHAPE     = EnumProperty.create("shape", ConveyorShape.class);
     public static final BooleanProperty              IMPORTING = BooleanProperty.create("importing");
 
-    private static final VoxelShape SHAPE_FLAT  = box(0, 0, 0, 16,  4, 16);
+    private static final VoxelShape SHAPE_FLAT  = box(0, 0, 0, 16,  5, 16);
     private static final VoxelShape SHAPE_SLOPE = box(0, 0, 0, 16, 16, 16);
 
     public enum Tier {
@@ -65,6 +66,7 @@ public class ConveyorBlock extends BaseEntityBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
                                                Player player, BlockHitResult hitResult) {
+        if (!player.getMainHandItem().isEmpty()) return InteractionResult.PASS; // let the held block be placed
         if (!level.isClientSide()) {
             boolean now = !state.getValue(IMPORTING);
             level.setBlockAndUpdate(pos, state.setValue(IMPORTING, now));
@@ -77,8 +79,22 @@ public class ConveyorBlock extends BaseEntityBlock {
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext ctx) {
         Direction facing = ctx.getHorizontalDirection().getOpposite();
+        // placed against a splitter or merger: follow the direction of the side that was clicked
+        Direction side = ctx.getClickedFace();
+        BlockState behind = ctx.getLevel().getBlockState(ctx.getClickedPos().relative(side.getOpposite()));
+        if (side.getAxis().isHorizontal() && behind.getBlock() instanceof BeltJunctionBlock junction) {
+            facing = junction.isOutput(behind.getValue(BeltJunctionBlock.FACING), side) ? side : side.getOpposite();
+        }
         ConveyorShape shape = determineShape(ctx.getLevel(), ctx.getClickedPos(), facing);
         return this.defaultBlockState().setValue(FACING, facing).setValue(SHAPE, shape);
+    }
+
+    /** A splitter or merger can be placed right into a flat belt. Sneak to place it beside the belt instead. */
+    @Override
+    protected boolean canBeReplaced(BlockState state, BlockPlaceContext ctx) {
+        ConveyorShape shape = state.getValue(SHAPE);
+        return !ctx.isSecondaryUseActive() && ctx.getItemInHand().getItem() instanceof BeltJunctionItem
+                && shape != ConveyorShape.ASCENDING && shape != ConveyorShape.DESCENDING;
     }
 
     @Override

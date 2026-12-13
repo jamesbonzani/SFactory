@@ -154,6 +154,7 @@ Recipes use `MapCodec` + `StreamCodec` (no `CompoundTag`). Types: `smelter`, `co
 - `ConveyorBlock`: FACING + SHAPE (STRAIGHT/CORNER_LEFT/CORNER_RIGHT/ASCENDING/DESCENDING) — shape auto-detected on placement and neighbor update
 - `ConveyorBlockEntity`: hands items on with `Transfer.pushItem`; BER renders items in transit
 - `ConveyorBER`: extracts render state then submits; 5 shape-specific item paths
+- `BeltJunctionBlock`: base of `SplitterBlock` and `MergerBlock`; turns to fit the belts around it when placed, and `isOutput()` says which way each side runs. `BeltJunctionItem` can replace a belt. Models come from `generate_machine_models.py`
 - `ConveyorPlannerItem`: tool for placing conveyors; `CyclePlannerTierPayload` / `TogglePlannerModePayload` for mode switching
 
 ### Power System
@@ -197,10 +198,10 @@ Since 1.21.x:
 node generate_textures.js
 ```
 
-Regenerates all 76 textures (16×16 RGBA PNG) to `src/main/resources/assets/satisfactorycraft/textures/`. Re-run if colors/patterns need updating.
+Regenerates most textures (16×16 RGBA PNG) to `src/main/resources/assets/satisfactorycraft/textures/`. Re-run if colors/patterns need updating.
 
 ```bash
 python generate_machine_models.py   # needs Pillow
 ```
 
-Generates the whole-machine models (one model drawn by the controller block), their blockstates and `machine_*` textures. Edit the script, not the JSON. A model reaches at most one block from its controller, so a 3-deep machine has its controller in the centre.
+Generates the whole-machine models (one model drawn by the controller block), their blockstates and `machine_*` textures, plus the splitter, merger and conveyor models and textures. Edit the script, not the JSON. A model reaches at most one block from its controller, so a 3-deep machine has its controller in the centre.

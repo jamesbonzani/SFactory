@@ -1,6 +1,7 @@
 package com.kingcast25.satisfactorycraft.gametest;
 
 import com.kingcast25.satisfactorycraft.SatisfactoryCraft;
+import com.kingcast25.satisfactorycraft.block.BeltJunctionBlock;
 import com.kingcast25.satisfactorycraft.block.ConveyorBlock;
 import com.kingcast25.satisfactorycraft.block.MachineTier;
 import com.kingcast25.satisfactorycraft.block.MinerBlock;
@@ -8,7 +9,6 @@ import com.kingcast25.satisfactorycraft.block.MultiblockTemplate;
 import com.kingcast25.satisfactorycraft.block.MultiblockTemplates;
 import com.kingcast25.satisfactorycraft.block.PowerPoleBlock;
 import com.kingcast25.satisfactorycraft.block.ResourceNodeBlock;
-import com.kingcast25.satisfactorycraft.block.SplitterBlock;
 import com.kingcast25.satisfactorycraft.block.entity.AssemblerBlockEntity;
 import com.kingcast25.satisfactorycraft.block.entity.BiomassBurnerBlockEntity;
 import com.kingcast25.satisfactorycraft.block.entity.ConstructorBlockEntity;
@@ -72,6 +72,7 @@ public class ModGameTests {
         FUNCTIONS.register("smelter_smelts_iron", () -> ModGameTests::smelterSmeltsIron);
         FUNCTIONS.register("burner_makes_power", () -> ModGameTests::burnerMakesPower);
         FUNCTIONS.register("wires_carry_power", () -> ModGameTests::wiresCarryPower);
+        FUNCTIONS.register("junctions_fit_belts", () -> ModGameTests::junctionsFitBelts);
         FUNCTIONS.register("miner_mines_node", () -> ModGameTests::minerMinesNode);
         FUNCTIONS.register("iron_plate_line", () -> ModGameTests::ironPlateLine);
         FUNCTIONS.register("constructor_filters_and_saves", () -> ModGameTests::constructorFiltersAndSaves);
@@ -157,6 +158,44 @@ public class ModGameTests {
                 .thenSucceed();
     }
 
+    private static void junctionsFitBelts(GameTestHelper helper) {
+        for (BlockPos pos : BlockPos.betweenClosed(0, 1, 0, 8, 2, 4)) helper.setBlock(pos, Blocks.AIR);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL); // looks south
+
+        // into a running belt: keeps its direction and gives the belt back
+        BlockPos middle = new BlockPos(1, 1, 2);
+        for (int x = 0; x <= 2; x++) belt(helper, new BlockPos(x, 1, 2), Direction.EAST);
+        place(helper, player, new ItemStack(ModItems.SPLITTER.get()), middle, Direction.UP);
+        helper.assertTrue(helper.getBlockState(middle).is(ModBlocks.SPLITTER.get()), "splitter did not replace the belt");
+        helper.assertTrue(helper.getBlockState(middle).getValue(BeltJunctionBlock.FACING) == Direction.EAST, "splitter faces the wrong way");
+        helper.assertTrue(player.getInventory().countItem(ModItems.CONVEYOR_MK1.get()) == 1, "belt was not given back");
+
+        // a belt placed against an output leads away from it
+        place(helper, player, new ItemStack(ModItems.CONVEYOR_MK1.get()), middle, Direction.SOUTH);
+        helper.assertTrue(helper.getBlockState(middle.south()).getValue(ConveyorBlock.FACING) == Direction.SOUTH, "belt should lead out");
+
+        // a merger takes the only output that no belt runs in from
+        BlockPos merger = new BlockPos(6, 1, 2), floor = merger.below();
+        helper.setBlock(floor, Blocks.STONE);
+        belt(helper, merger.west(), Direction.EAST);
+        belt(helper, merger.east(), Direction.WEST);
+        belt(helper, merger.north(), Direction.SOUTH);
+        place(helper, player, new ItemStack(ModItems.MERGER.get()), floor, Direction.UP);
+        helper.assertTrue(helper.getBlockState(merger).getValue(BeltJunctionBlock.FACING) == Direction.SOUTH, "merger faces the wrong way");
+        helper.setBlock(merger.south(), Blocks.AIR);
+        helper.setBlock(merger.north(), Blocks.AIR);
+        place(helper, player, new ItemStack(ModItems.CONVEYOR_MK1.get()), merger, Direction.NORTH);
+        helper.assertTrue(helper.getBlockState(merger.north()).getValue(ConveyorBlock.FACING) == Direction.SOUTH, "belt should lead in");
+        helper.succeed();
+    }
+
+    /** Uses {@code stack} on one side of a block. */
+    private static void place(GameTestHelper helper, Player player, ItemStack stack, BlockPos clicked, Direction side) {
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        stack.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(
+                helper.absoluteVec(Vec3.atCenterOf(clicked)), side, helper.absolutePos(clicked), false)));
+    }
+
     /** Clicks each block with the held wire. */
     private static void wire(GameTestHelper helper, Player player, BlockPos... clicks) {
         for (BlockPos pos : clicks) {
@@ -189,7 +228,7 @@ public class ModGameTests {
         constructor.selectRecipe(IRON_PLATE_RECIPE);
         belt(helper, new BlockPos(6, y, z), Direction.EAST);
         helper.setBlock(new BlockPos(7, y, z), ModBlocks.SPLITTER.get().defaultBlockState()
-                .setValue(SplitterBlock.FACING, Direction.EAST));
+                .setValue(BeltJunctionBlock.FACING, Direction.EAST));
         belt(helper, new BlockPos(7, y, z - 1), Direction.NORTH);
         belt(helper, new BlockPos(7, y, z + 1), Direction.SOUTH);
         BlockPos chestA = new BlockPos(7, y, z - 2), chestB = new BlockPos(7, y, z + 2);

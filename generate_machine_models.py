@@ -1,4 +1,4 @@
-"""Generates the compact machine models, their blockstates and textures.
+"""Generates the machine, splitter, merger and conveyor models, and their textures and machine blockstates.
 
 Run from the repo root: python generate_machine_models.py   (needs Pillow)
 
@@ -8,6 +8,7 @@ The front faces north (z = 0); +x is the left side when you stand in front of th
 Textures are drawn at one pixel per unit, the same density as vanilla blocks.
 """
 import json
+import math
 import random
 from pathlib import Path
 
@@ -21,6 +22,7 @@ TIERS = {
     'steel':      (58, 92, 152),
     'aluminum':   (122, 168, 172),
 }
+BELTS = {'mk1': (222, 122, 40), 'mk2': (30, 155, 175)}
 SIZE = 32  # texture size; model UVs run 0..16 over it
 
 
@@ -120,6 +122,10 @@ ASSEMBLY_SCREEN = [
     'dddddddddddddddd',
 ]
 
+# sides where items leave, when facing north
+SPLITTER_OUT = ('north', 'east', 'west')
+MERGER_OUT = ('north',)
+
 
 def textures():
     for tier, colour in TIERS.items():
@@ -141,6 +147,59 @@ def textures():
     screen = {'d': (44, 46, 52), 'k': (12, 34, 42), 'c': (70, 214, 236), 'g': (120, 240, 150), 'o': (248, 150, 50)}
     pixels('constructor_window', SCREEN, screen)
     pixels('assembler_window', ASSEMBLY_SCREEN, screen)
+    for tier, trim in BELTS.items():
+        belt_textures(tier, trim)
+    junction_top('splitter_top', SPLITTER_OUT)
+    junction_top('merger_top', MERGER_OUT)
+
+
+def belt_pixel(x, y, trim):
+    """A straight belt running north (towards y = 0): coloured rails, dark rubber, two chevrons per block."""
+    if x < 2 or x >= 14:
+        return shade(trim, 1.1 if int(x) in (0, 14) else 0.85)
+    y %= 8
+    if 0 <= int(y) - 1 - int(abs(x - 8)) < 2 and abs(x - 8) < 4:
+        return shade(trim, 1)
+    return (30, 32, 36, 255) if int(y) == 7 else (46, 49, 54, 255)
+
+
+def belt_textures(tier, trim):
+    top, left = (Image.new('RGBA', (SIZE, SIZE)) for _ in range(2))
+    for y in range(16):
+        for x in range(16):
+            top.putpixel((x, y), belt_pixel(x + 0.5, y + 0.5, trim))
+            # the corner bends the same belt around the north-west corner, from the west edge to the north edge
+            r, turn = math.hypot(x + 0.5, y + 0.5), math.atan2(x + 0.5, y + 0.5) / (math.pi / 2)
+            if x >= 14 or y >= 14:
+                colour = belt_pixel(15.5 if 15 in (x, y) else 14.5, 0, trim)
+            elif r >= 14:
+                colour = (72, 76, 84, 255)
+            else:
+                colour = belt_pixel(r, (1 - turn) * 16, trim)
+            left.putpixel((x, y), colour)
+    right = Image.new('RGBA', (SIZE, SIZE))
+    right.paste(left.crop((0, 0, 16, 16)).transpose(Image.Transpose.FLIP_LEFT_RIGHT), (0, 0))
+    save(f'conveyor_{tier}_top', top)
+    save(f'conveyor_{tier}_corner_left_top', left)
+    save(f'conveyor_{tier}_corner_right_top', right)
+
+
+def junction_top(name, outputs):
+    """Top of a splitter or merger: an arrow per side, orange out and blue in. North is up."""
+    im = Image.new('RGBA', (SIZE, SIZE), (52, 55, 61, 255))
+    halves = (1, 2, 3)  # half width of each arrow row, tip first
+    for turn, side in enumerate(('north', 'west', 'south', 'east')):
+        out = side in outputs
+        for i, half in enumerate(halves):
+            for x in range(8 - half, 8 + half):
+                px, py = x, 2 + i if out else 4 - i
+                for _ in range(turn):
+                    px, py = py, 15 - px  # quarter turn to the left
+                im.putpixel((px, py), ((240, 130, 36) if out else (52, 196, 224)) + (255,))
+    for x in range(6, 10):
+        for y in range(6, 10):
+            im.putpixel((x, y), (150, 154, 162, 255))
+    save(name, im)
 
 
 # ---------------------------------------------------------------- models
@@ -320,8 +379,59 @@ def machine(name, elements):
     write(f'blockstates/{name}.json', {'variants': variants})
 
 
+def junction(name, outputs):
+    """Splitter or merger: one block with a belt port on every side."""
+    ports = {side: 'port_out' if side in outputs else 'port_in' for side in ('north', 'south', 'east', 'west')}
+    tex = {k: f'{NS}block/machine_{k}' for k in ('metal', 'port_in', 'port_out')}
+    tex |= {'top': f'{NS}block/{name}_top', 'paint': f'{NS}block/machine_paint_basic', 'particle': '#metal'}
+    write(f'models/block/{name}.json', {'parent': 'minecraft:block/block', 'textures': tex, 'elements': [
+        box(1, 0, 1, 15, 14, 15, 'metal', up=None, **ports),
+        box(0, 14, 0, 16, 16, 16, 'paint', up='top'),
+    ]})
+
+
+def belt_box(*bounds, z=None, **kw):
+    """A box whose top shows the part of the belt texture it lies under. z overrides the texture's z range."""
+    e = box(*bounds, 'metal', up='top', **kw)
+    x0, _, z0, x1, _, z1 = bounds
+    z0, z1 = z or (z0, z1)
+    e['faces']['up']['uv'] = [v * 16 / SIZE for v in (x0, z0, x1, z1)]
+    return e
+
+
+def ramp(angle):
+    """A straight belt tilted 45 degrees about the block's middle. Its top runs from y = 4 to y = 20."""
+    half = 8 * math.sqrt(2)
+    tilt = {'origin': [8, 12, 8], 'axis': 'x', 'angle': angle}
+    z0, z1 = round(8 - half, 3), round(8 + half, 3)
+    leg = 3 if angle > 0 else 11  # under the high end
+    return [belt_box(2, 9, z0, 14, 12, z1, z=(0, 16), rotation=tilt),
+            belt_box(0, 9, z0, 2, 13, z1, z=(0, 16), rotation=tilt), belt_box(14, 9, z0, 16, 13, z1, z=(0, 16), rotation=tilt),
+            box(2, 0, leg, 4, 13, leg + 2, 'pipe', up=None), box(12, 0, leg, 14, 13, leg + 2, 'pipe', up=None)]
+
+
+def conveyor(tier):
+    outer = belt_box(0, 0, 14, 16, 5, 16)
+    shapes = {
+        '': [belt_box(2, 0, 0, 14, 4, 16), belt_box(0, 0, 0, 2, 5, 16), belt_box(14, 0, 0, 16, 5, 16)],
+        '_corner_left': [belt_box(0, 0, 0, 14, 4, 14), outer, belt_box(14, 0, 0, 16, 5, 14), belt_box(0, 0, 0, 2, 5, 2)],
+        '_corner_right': [belt_box(2, 0, 0, 16, 4, 14), outer, belt_box(0, 0, 0, 2, 5, 14), belt_box(14, 0, 0, 16, 5, 2)],
+        '_ascending': ramp(45),
+        '_descending': ramp(-45),
+    }
+    for shape, elements in shapes.items():
+        corner = shape if 'corner' in shape else ''
+        write(f'models/block/conveyor_{tier}{shape}.json', {'parent': 'minecraft:block/block', 'textures': {
+            'top': f'{NS}block/conveyor_{tier}{corner}_top', 'metal': f'{NS}block/machine_metal',
+            'pipe': f'{NS}block/machine_pipe', 'particle': '#metal'}, 'elements': elements})
+
+
 if __name__ == '__main__':
     textures()
     machine('smelter', smelter())
     machine('constructor', constructor())
     machine('assembler', assembler())
+    junction('splitter', SPLITTER_OUT)
+    junction('merger', MERGER_OUT)
+    for belt in BELTS:
+        conveyor(belt)

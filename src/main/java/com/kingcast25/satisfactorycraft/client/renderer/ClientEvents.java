@@ -1,7 +1,9 @@
 package com.kingcast25.satisfactorycraft.client.renderer;
 
+import com.kingcast25.satisfactorycraft.block.BeltJunctionBlock;
 import com.kingcast25.satisfactorycraft.block.MultiblockTemplate;
 import com.kingcast25.satisfactorycraft.block.MultiblockTemplates;
+import com.kingcast25.satisfactorycraft.item.BeltJunctionItem;
 import com.kingcast25.satisfactorycraft.item.BuildGunItem;
 import com.kingcast25.satisfactorycraft.item.ConveyorPlannerItem;
 import com.kingcast25.satisfactorycraft.screen.Theme;
@@ -11,8 +13,10 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -21,7 +25,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 
-/** World-space outlines for the Build Gun and Conveyor Planner. */
+/** World-space outlines for the Build Gun, Splitter, Merger and Conveyor Planner. */
 public class ClientEvents {
 
     private static final VoxelShape PORT_BOX = Shapes.box(0.04, 0.04, 0.04, 0.96, 0.96, 0.96);
@@ -59,8 +63,7 @@ public class ClientEvents {
                         BlockPos out = MultiblockTemplate.rotateOffset(
                                 new BlockPos(Integer.signum(entry.offset().getX()), 0, 0), facing);
                         submitOutline(pose, collector, pos, PORT_BOX, camPos, color, 3.0f);
-                        submitOutline(pose, collector, pos.offset(out), BELT_BOX, camPos, color, 3.0f);
-                        submitArrow(pose, collector, pos.offset(out), in ? out.multiply(-1) : out, camPos, color);
+                        submitBeltHint(pose, collector, pos, out, !in, camPos);
                     }
                     default -> { }
                 }
@@ -70,10 +73,32 @@ public class ClientEvents {
                     camPos, fits ? 0xFFFFFFFF : 0xFFFF0000, 2.0f);
         }
 
+        // Splitter and Merger: where they would go, and which way each side's belt would run
+        if (held.getItem() instanceof BeltJunctionItem item && item.getBlock() instanceof BeltJunctionBlock junction
+                && Minecraft.getInstance().hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK) {
+            BlockPlaceContext ctx = new BlockPlaceContext(player, InteractionHand.MAIN_HAND, held, hit);
+            BlockPos pos = ctx.getClickedPos();
+            submitOutline(pose, collector, pos, Shapes.block(), camPos, ctx.canPlace() ? 0xFFFFFFFF : 0xFFFF0000, 2.0f);
+            if (ctx.canPlace()) {
+                Direction facing = junction.getStateForPlacement(ctx).getValue(BeltJunctionBlock.FACING);
+                for (Direction side : Direction.Plane.HORIZONTAL) {
+                    submitBeltHint(pose, collector, pos, BlockPos.ZERO.relative(side), junction.isOutput(facing, side), camPos);
+                }
+            }
+        }
+
         // Conveyor Planner: green outline at stored start position
         if (held.getItem() instanceof ConveyorPlannerItem && ConveyorPlannerItem.hasStart(held)) {
             submitOutline(pose, collector, ConveyorPlannerItem.getStartPos(held), Shapes.block(), camPos, 0xFF00FF00, 3.0f);
         }
+    }
+
+    /** Outline and arrow of a belt next to {@code pos}, on the side {@code out} points to. */
+    private static void submitBeltHint(PoseStack pose, SubmitNodeCollector collector, BlockPos pos, BlockPos out,
+                                       boolean output, Vec3 camera) {
+        int color = output ? Theme.OUTPUT : Theme.INPUT;
+        submitOutline(pose, collector, pos.offset(out), BELT_BOX, camera, color, 3.0f);
+        submitArrow(pose, collector, pos.offset(out), output ? out : out.multiply(-1), camera, color);
     }
 
     static void submitOutline(PoseStack pose, SubmitNodeCollector collector, BlockPos pos,

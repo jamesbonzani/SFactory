@@ -2,6 +2,7 @@ package com.kingcast25.satisfactorycraft.init;
 
 import com.kingcast25.satisfactorycraft.SatisfactoryCraft;
 import com.kingcast25.satisfactorycraft.block.MachineTier;
+import com.kingcast25.satisfactorycraft.item.BeltJunctionItem;
 import com.kingcast25.satisfactorycraft.item.BuildGunItem;
 import com.kingcast25.satisfactorycraft.item.MachineItem;
 import com.kingcast25.satisfactorycraft.item.ConveyorPlannerItem;
@@ -235,10 +236,10 @@ public class ModItems {
             ITEMS.registerSimpleBlockItem("miner_mk1", ModBlocks.MINER_MK1);
 
     public static final DeferredItem<BlockItem> SPLITTER =
-            ITEMS.registerSimpleBlockItem("splitter", ModBlocks.SPLITTER);
+            ITEMS.registerItem("splitter", p -> new BeltJunctionItem(ModBlocks.SPLITTER.get(), p.useBlockDescriptionPrefix()));
 
     public static final DeferredItem<BlockItem> MERGER =
-            ITEMS.registerSimpleBlockItem("merger", ModBlocks.MERGER);
+            ITEMS.registerItem("merger", p -> new BeltJunctionItem(ModBlocks.MERGER.get(), p.useBlockDescriptionPrefix()));
 
     public static final DeferredItem<BlockItem> CONVEYOR_MK1 =
             ITEMS.registerSimpleBlockItem("conveyor_mk1", ModBlocks.CONVEYOR_MK1);
