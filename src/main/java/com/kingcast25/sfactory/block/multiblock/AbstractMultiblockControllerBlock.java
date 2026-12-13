@@ -140,6 +140,8 @@ public abstract class AbstractMultiblockControllerBlock extends BaseEntityBlock 
                 case INPUT2   -> MachineFrameBlock.PortType.INPUT2;
                 case OUTPUT   -> MachineFrameBlock.PortType.OUTPUT;
                 case POWER_IN -> MachineFrameBlock.PortType.POWER_IN;
+                case FLUID_IN  -> MachineFrameBlock.PortType.FLUID_IN;
+                case FLUID_OUT -> MachineFrameBlock.PortType.FLUID_OUT;
                 default       -> MachineFrameBlock.PortType.NONE;
             };
             level.setBlock(entry.pos(),
@@ -163,6 +165,12 @@ public abstract class AbstractMultiblockControllerBlock extends BaseEntityBlock 
         level.setBlock(controllerPos,
                 level.getBlockState(controllerPos).setValue(FORMED, true).setValue(TIER, frameTier), 3);
 
+        // pipes beside the fluid ports could not join them before
+        for (MultiblockTemplate.WorldEntry entry : entries) {
+            if (entry.role() != MultiblockTemplate.BlockRole.FLUID_IN && entry.role() != MultiblockTemplate.BlockRole.FLUID_OUT) continue;
+            level.invalidateCapabilities(entry.pos());
+            level.getBlockState(entry.pos()).updateNeighbourShapes(level, entry.pos(), 3);
+        }
         return true;
     }
 }

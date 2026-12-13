@@ -1,0 +1,16 @@
+{
+  "type": "sfactory:refinery",
+  "fluid_ingredient": {
+    "ingredient": "#c:crude_oil",
+    "amount": 3000
+  },
+  "result": {
+    "id": "sfactory:rubber",
+    "count": 1
+  },
+  "fluid_result": {
+    "id": "sfactory:heavy_oil_residue",
+    "amount": 2000
+  },
+  "duration": 360
+}

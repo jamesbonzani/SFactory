@@ -1,5 +1,8 @@
 package com.kingcast25.sfactory.init;
 
+import com.kingcast25.sfactory.block.FuelGeneratorBlock;
+import com.kingcast25.sfactory.block.OilExtractorBlock;
+import com.kingcast25.sfactory.block.RefineryBlock;
 import com.kingcast25.sfactory.block.FluidBufferBlock;
 import com.kingcast25.sfactory.block.ValveBlock;
 import com.kingcast25.sfactory.SFactory;
@@ -222,6 +225,17 @@ public class ModBlocks {
                             .noLootTable()
             );
 
+    // Oil: needs an Oil Extractor instead of a Miner
+    public static final DeferredBlock<ResourceNodeBlock> OIL_RESOURCE_NODE =
+            BLOCKS.registerBlock("oil_resource_node", ResourceNodeBlock::new, () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.COLOR_BLACK)
+                            .requiresCorrectToolForDrops()
+                            .strength(50f, 1200f)
+                            .sound(SoundType.STONE)
+                            .noLootTable()
+            );
+
     // Sulfur resource node
     public static final DeferredBlock<ResourceNodeBlock> SULFUR_RESOURCE_NODE =
             BLOCKS.registerBlock("sulfur_resource_node", ResourceNodeBlock::new, () ->
@@ -339,6 +353,16 @@ public class ModBlocks {
 
     public static final DeferredBlock<ManufacturerBlock> MANUFACTURER =
             BLOCKS.registerBlock("manufacturer", ManufacturerBlock::new, () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .requiresCorrectToolForDrops()
+                            .strength(5f, 10f)
+                            .sound(SoundType.METAL)
+                            .noOcclusion()
+            );
+
+    public static final DeferredBlock<RefineryBlock> REFINERY =
+            BLOCKS.registerBlock("refinery", RefineryBlock::new, () ->
                     BlockBehaviour.Properties.of()
                             .mapColor(MapColor.METAL)
                             .requiresCorrectToolForDrops()
@@ -498,6 +522,27 @@ public class ModBlocks {
                             .strength(3f)
                             .sound(SoundType.METAL)
                             .noOcclusion()
+            );
+
+    public static final DeferredBlock<OilExtractorBlock> OIL_EXTRACTOR =
+            BLOCKS.registerBlock("oil_extractor", OilExtractorBlock::new, () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .requiresCorrectToolForDrops()
+                            .strength(3f)
+                            .sound(SoundType.METAL)
+                            .noOcclusion()
+            );
+
+    public static final DeferredBlock<FuelGeneratorBlock> FUEL_GENERATOR =
+            BLOCKS.registerBlock("fuel_generator", FuelGeneratorBlock::new, () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .requiresCorrectToolForDrops()
+                            .strength(3f)
+                            .sound(SoundType.METAL)
+                            .noOcclusion()
+                            .lightLevel(s -> s.getValue(FuelGeneratorBlock.LIT) ? 10 : 0)
             );
 
     public static final DeferredBlock<CoalGeneratorBlock> COAL_GENERATOR =

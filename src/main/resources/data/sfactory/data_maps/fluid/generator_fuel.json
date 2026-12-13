@@ -1,0 +1,9 @@
+{
+  "values": {
+    "#c:fuel": 20,
+    "#c:diesel": 20,
+    "#c:biodiesel": 20,
+    "#c:gasoline": 20,
+    "#c:turbofuel": 7.5
+  }
+}

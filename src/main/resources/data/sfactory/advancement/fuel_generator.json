@@ -1,0 +1,21 @@
+{
+  "parent": "sfactory:rubber",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "sfactory:fuel_generator"
+        }
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "sfactory:fuel_generator"
+    },
+    "title": "Fuel for Thought",
+    "description": "Place a Fuel Generator and pipe Fuel into it"
+  }
+}

@@ -51,8 +51,19 @@ public final class MultiblockTemplates {
             new String[]{"FFF", "FFF", "FPF"}
     );
 
+    /**
+     * Refinery — items go through the front row as in the Smelter, fluids through the back row: in on the left (U),
+     * out on the right (V). The controller is in the middle of the second layer, so the model can be three blocks high.
+     */
+    public static final MultiblockTemplate REFINERY = MultiblockTemplate.fromLayers(
+            "refinery",
+            new String[]{"OFI", "FFF", "VFU"},
+            new String[]{"FFF", "FCF", "FFF"},
+            new String[]{"   ", "   ", "FPF"}
+    );
+
     /** All registered templates — used by Build Gun for cycling. */
-    public static final List<MultiblockTemplate> ALL = List.of(SMELTER, CONSTRUCTOR, ASSEMBLER, FOUNDRY, MANUFACTURER);
+    public static final List<MultiblockTemplate> ALL = List.of(SMELTER, CONSTRUCTOR, ASSEMBLER, FOUNDRY, MANUFACTURER, REFINERY);
 
     private MultiblockTemplates() {}
 }

@@ -1,0 +1,35 @@
+{
+  "parent": "sfactory:encased_industrial_beam",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": {
+          "type": "minecraft:all_of",
+          "terms": [
+            {
+              "type": "minecraft:match_block",
+              "blocks": "sfactory:oil_extractor"
+            },
+            {
+              "type": "minecraft:location_check",
+              "offsetY": -1,
+              "predicate": {
+                "block": {
+                  "blocks": "sfactory:oil_resource_node"
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "sfactory:oil_extractor"
+    },
+    "title": "Black Gold",
+    "description": "Place an Oil Extractor on an Oil Node. Look for black pools in deserts, swamps and badlands, or on the sea floor"
+  }
+}

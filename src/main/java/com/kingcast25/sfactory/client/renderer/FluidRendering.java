@@ -56,7 +56,7 @@ public final class FluidRendering {
     }
 
     /** One colour for a whole fluid. Lava and others have theirs in the texture instead of a tint, so take the one from maps. */
-    private static int fluidColor(FluidStack stack) {
+    public static int fluidColor(FluidStack stack) {
         if (stack.is(Fluids.LAVA)) return LAVA; // pure red on maps
         int tint = tint(stack);
         return tint != -1 ? tint : 0xFF000000 | stack.getFluid().defaultFluidState().createLegacyBlock().getBlock().defaultMapColor().col;

@@ -75,6 +75,8 @@ public class ModItems {
             ITEMS.registerSimpleBlockItem("bauxite_resource_node", ModBlocks.BAUXITE_RESOURCE_NODE);
     public static final DeferredItem<BlockItem> RAW_QUARTZ_RESOURCE_NODE =
             ITEMS.registerSimpleBlockItem("raw_quartz_resource_node", ModBlocks.RAW_QUARTZ_RESOURCE_NODE);
+    public static final DeferredItem<BlockItem> OIL_RESOURCE_NODE =
+            ITEMS.registerSimpleBlockItem("oil_resource_node", ModBlocks.OIL_RESOURCE_NODE);
     public static final DeferredItem<BlockItem> SULFUR_RESOURCE_NODE =
             ITEMS.registerSimpleBlockItem("sulfur_resource_node", ModBlocks.SULFUR_RESOURCE_NODE);
     public static final DeferredItem<BlockItem> UMBRITE_RESOURCE_NODE =
@@ -177,6 +179,12 @@ public class ModItems {
     /** Made from oil, so nothing makes it yet; every recipe with it has a dearer one without. */
     public static final DeferredItem<Item> PLASTIC =
             ITEMS.registerSimpleItem("plastic");
+    public static final DeferredItem<Item> RUBBER =
+            ITEMS.registerSimpleItem("rubber");
+    public static final DeferredItem<Item> POLYMER_RESIN =
+            ITEMS.registerSimpleItem("polymer_resin");
+    public static final DeferredItem<Item> COMPACTED_COAL =
+            ITEMS.registerSimpleItem("compacted_coal");
     public static final DeferredItem<Item> CRYSTAL_OSCILLATOR =
             ITEMS.registerSimpleItem("crystal_oscillator");
 
@@ -253,6 +261,10 @@ public class ModItems {
     public static final DeferredItem<MachineItem> MANUFACTURER =
             ITEMS.registerItem("manufacturer",
                     props -> new MachineItem(ModBlocks.MANUFACTURER.get(), props.useBlockDescriptionPrefix()));
+
+    public static final DeferredItem<MachineItem> REFINERY =
+            ITEMS.registerItem("refinery",
+                    props -> new MachineItem(ModBlocks.REFINERY.get(), props.useBlockDescriptionPrefix()));
 
     public static final DeferredItem<BuildGunItem> BUILD_GUN =
             ITEMS.registerItem("build_gun", BuildGunItem::new);
@@ -334,6 +346,12 @@ public class ModItems {
 
     public static final DeferredItem<BlockItem> FLUID_EXTRACTOR =
             ITEMS.registerItem("fluid_extractor", p -> new WaterExtractorItem(ModBlocks.FLUID_EXTRACTOR.get(), p.useBlockDescriptionPrefix()));
+
+    public static final DeferredItem<BlockItem> OIL_EXTRACTOR =
+            ITEMS.registerSimpleBlockItem("oil_extractor", ModBlocks.OIL_EXTRACTOR);
+
+    public static final DeferredItem<BlockItem> FUEL_GENERATOR =
+            ITEMS.registerSimpleBlockItem("fuel_generator", ModBlocks.FUEL_GENERATOR);
 
     public static final DeferredItem<BlockItem> COAL_GENERATOR =
             ITEMS.registerSimpleBlockItem("coal_generator", ModBlocks.COAL_GENERATOR);

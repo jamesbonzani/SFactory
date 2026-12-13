@@ -82,6 +82,12 @@ public class ClientEvents {
                 bounds = bounds.minmax(new AABB(pos));
                 switch (entry.role()) {
                     case POWER_IN -> submitOutline(pose, collector, pos, PORT_BOX, camPos, Theme.POWER, 3.0f);
+                    case FLUID_IN, FLUID_OUT -> {
+                        int color = entry.role() == MultiblockTemplate.BlockRole.FLUID_IN ? Theme.INPUT : Theme.OUTPUT;
+                        submitOutline(pose, collector, pos, PORT_BOX, camPos, color, 3.0f);
+                        submitOutline(pose, collector, pos.offset(MultiblockTemplate.rotateOffset(
+                                new BlockPos(Integer.signum(entry.offset().getX()), 0, 0), facing)), PIPE_BOX, camPos, color, 2.0f);
+                    }
                     case INPUT, INPUT2, OUTPUT -> {
                         boolean in = entry.role() != MultiblockTemplate.BlockRole.OUTPUT;
                         int color = in ? Theme.INPUT : Theme.OUTPUT;

@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.screen;
 
+import net.minecraft.world.level.block.Block;
 import com.kingcast25.sfactory.screen.multiblock.AbstractMachineMenu;
 import com.kingcast25.sfactory.init.ModMenuTypes;
 import net.minecraft.core.BlockPos;
@@ -19,6 +20,8 @@ public class FluidExtractorMenu extends AbstractContainerMenu {
 
     public final ContainerData data;
     public final BlockPos blockPos;
+    /** The Oil Extractor and the Fuel Generator use this menu too. */
+    public final Block block;
 
     // Client constructor (network)
     public FluidExtractorMenu(int id, Inventory playerInv, FriendlyByteBuf buf) {
@@ -29,6 +32,7 @@ public class FluidExtractorMenu extends AbstractContainerMenu {
     public FluidExtractorMenu(int id, Inventory playerInv, BlockPos pos, ContainerData containerData) {
         super(ModMenuTypes.FLUID_EXTRACTOR_MENU.get(), id);
         this.blockPos = pos;
+        this.block    = playerInv.player.level().getBlockState(pos).getBlock();
         this.data     = containerData;
 
         // Player inventory
@@ -41,11 +45,12 @@ public class FluidExtractorMenu extends AbstractContainerMenu {
         addDataSlots(containerData);
     }
 
-    public int getWaterStored()    { return data.get(0); }
-    public int getWaterCapacity()  { return data.get(1); }
+    public int getFluidStored()    { return data.get(0); }
+    public int getFluidCapacity()  { return data.get(1); }
     public int getEnergyStored()   { return data.get(2); }
     public int getEnergyCapacity() { return data.get(3); }
-    public int getSourceCount()    { return data.get(4); }
+    /** Water sources found, percent of the normal speed, or tenths of a bucket burned per minute. */
+    public int getInfo()           { return data.get(4); }
 
     @Override
     public ItemStack quickMoveStack(Player player, int index) {

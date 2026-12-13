@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.block.entity.multiblock;
 
+import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
 import com.kingcast25.sfactory.block.MachineFrameBlock;
 import com.kingcast25.sfactory.block.MachineTier;
 import com.kingcast25.sfactory.block.entity.Transfer;
@@ -50,7 +51,7 @@ public abstract class AbstractMultiblockControllerBE extends BlockEntity impleme
     private static final int MAX_RECEIVE = 1000;
 
     /** Synced menu values. Energy and capacity stay last; the screens read them from the end. */
-    public static final int DATA_COUNT = 5;
+    public static final int DATA_COUNT = 7;
 
     public boolean formed = false;
     public List<BlockPos> structurePositions = new ArrayList<>();
@@ -79,8 +80,10 @@ public abstract class AbstractMultiblockControllerBE extends BlockEntity impleme
                 case 0 -> progress;
                 case 1 -> maxProgress;
                 case 2 -> selectedIndex();
-                case 3 -> energyCap.getAmountAsInt();
-                case 4 -> energyCap.getCapacityAsInt();
+                case 3 -> tank(false) == null ? 0 : tank(false).getAmountAsInt(0);
+                case 4 -> tank(true) == null ? 0 : tank(true).getAmountAsInt(0);
+                case 5 -> energyCap.getAmountAsInt();
+                case 6 -> energyCap.getCapacityAsInt();
                 default -> 0;
             };
         }
@@ -111,6 +114,9 @@ public abstract class AbstractMultiblockControllerBE extends BlockEntity impleme
     public int outputSlot() { return inputs; }
 
     public boolean isFormed() { return formed; }
+
+    /** The tank behind the machine's fluid ports, if it has any. */
+    public @Nullable FluidStacksResourceHandler tank(boolean output) { return null; }
 
     // -------------------------------------------------------------------------
     // Recipes
@@ -177,7 +183,7 @@ public abstract class AbstractMultiblockControllerBE extends BlockEntity impleme
     protected boolean acceptsInput(int slot, ItemStack stack) {
         if (level == null || level.isClientSide()) return true;
         MachineRecipe recipe = currentRecipe();
-        return recipe != null && recipe.ingredients().get(slot).ingredient().test(stack);
+        return recipe != null && slot < recipe.ingredients().size() && recipe.ingredients().get(slot).ingredient().test(stack);
     }
 
     // -------------------------------------------------------------------------
@@ -195,18 +201,13 @@ public abstract class AbstractMultiblockControllerBE extends BlockEntity impleme
         }
         be.maxProgress = be.craftTicks(recipe);
 
-        ItemStack result = recipe.result().create();
-        ItemStack output = be.inventory.getItem(be.outputSlot());
-        boolean fits = output.isEmpty() || (ItemStack.isSameItemSameComponents(output, result)
-                && output.getCount() + result.getCount() <= output.getMaxStackSize());
         int power = Math.max(1, (int) (be.powerPerTick * be.tier.power()));
-        if (!fits || be.energyCap.getAmountAsInt() < power) return;
+        if (!be.fits(recipe) || be.energyCap.getAmountAsInt() < power) return;
 
         be.energyCap.set(be.energyCap.getAmountAsInt() - power);
         if (++be.progress >= be.maxProgress) {
             be.progress = 0;
-            for (int slot = 0; slot < be.inputs; slot++) be.inventory.removeItem(slot, recipe.ingredients().get(slot).count());
-            be.inventory.setItem(be.outputSlot(), result.copyWithCount(output.getCount() + result.getCount()));
+            be.craft(recipe);
         }
         be.setChanged();
     }
@@ -215,8 +216,26 @@ public abstract class AbstractMultiblockControllerBE extends BlockEntity impleme
         return Math.max(1, (int) (recipe.duration() / tier.speed()));
     }
 
-    private boolean hasIngredients(MachineRecipe recipe) {
-        for (int slot = 0; slot < inputs; slot++) {
+    /** Whether there is room for what one craft makes. */
+    protected boolean fits(MachineRecipe recipe) { return itemFits(recipe); }
+
+    protected final boolean itemFits(MachineRecipe recipe) {
+        if (recipe.result() == null) return true;
+        ItemStack result = recipe.result().create(), output = inventory.getItem(outputSlot());
+        return output.isEmpty() || (ItemStack.isSameItemSameComponents(output, result)
+                && output.getCount() + result.getCount() <= output.getMaxStackSize());
+    }
+
+    /** Uses the ingredients and adds the result, as far as there is room for it. */
+    protected void craft(MachineRecipe recipe) {
+        for (int slot = 0; slot < recipe.ingredients().size(); slot++) inventory.removeItem(slot, recipe.ingredients().get(slot).count());
+        if (recipe.result() == null || !itemFits(recipe)) return;
+        ItemStack result = recipe.result().create();
+        inventory.setItem(outputSlot(), result.copyWithCount(inventory.getItem(outputSlot()).getCount() + result.getCount()));
+    }
+
+    protected boolean hasIngredients(MachineRecipe recipe) {
+        for (int slot = 0; slot < recipe.ingredients().size(); slot++) {
             if (!recipe.ingredients().get(slot).test(inventory.getItem(slot))) return false;
         }
         return true;
@@ -241,7 +260,7 @@ public abstract class AbstractMultiblockControllerBE extends BlockEntity impleme
         List<RecipeInfo> infos = new ArrayList<>();
         for (var holder : recipes()) {
             MachineRecipe recipe = holder.value();
-            infos.add(new RecipeInfo(recipe.ingredients(), recipe.result(), craftTicks(recipe)));
+            infos.add(RecipeInfo.of(recipe, craftTicks(recipe)));
         }
         buf.writeBlockPos(worldPosition);
         RecipeInfo.STREAM_CODEC.apply(ByteBufCodecs.list()).encode(buf, infos);

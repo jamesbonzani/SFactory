@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=north,tier=basic": {
+      "model": "sfactory:block/refinery"
+    },
+    "facing=east,tier=basic": {
+      "model": "sfactory:block/refinery",
+      "y": 90
+    },
+    "facing=south,tier=basic": {
+      "model": "sfactory:block/refinery",
+      "y": 180
+    },
+    "facing=west,tier=basic": {
+      "model": "sfactory:block/refinery",
+      "y": 270
+    },
+    "facing=north,tier=reinforced": {
+      "model": "sfactory:block/refinery_reinforced"
+    },
+    "facing=east,tier=reinforced": {
+      "model": "sfactory:block/refinery_reinforced",
+      "y": 90
+    },
+    "facing=south,tier=reinforced": {
+      "model": "sfactory:block/refinery_reinforced",
+      "y": 180
+    },
+    "facing=west,tier=reinforced": {
+      "model": "sfactory:block/refinery_reinforced",
+      "y": 270
+    },
+    "facing=north,tier=steel": {
+      "model": "sfactory:block/refinery_steel"
+    },
+    "facing=east,tier=steel": {
+      "model": "sfactory:block/refinery_steel",
+      "y": 90
+    },
+    "facing=south,tier=steel": {
+      "model": "sfactory:block/refinery_steel",
+      "y": 180
+    },
+    "facing=west,tier=steel": {
+      "model": "sfactory:block/refinery_steel",
+      "y": 270
+    },
+    "facing=north,tier=aluminum": {
+      "model": "sfactory:block/refinery_aluminum"
+    },
+    "facing=east,tier=aluminum": {
+      "model": "sfactory:block/refinery_aluminum",
+      "y": 90
+    },
+    "facing=south,tier=aluminum": {
+      "model": "sfactory:block/refinery_aluminum",
+      "y": 180
+    },
+    "facing=west,tier=aluminum": {
+      "model": "sfactory:block/refinery_aluminum",
+      "y": 270
+    }
+  }
+}

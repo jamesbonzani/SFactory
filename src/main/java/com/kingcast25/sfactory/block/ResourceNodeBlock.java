@@ -46,7 +46,7 @@ public class ResourceNodeBlock extends Block {
         if (!player.getMainHandItem().isEmpty()) return InteractionResult.PASS;
         if (!level.isClientSide()) {
             String purity = state.getValue(PURITY).getSerializedName();
-            player.sendOverlayMessage(getName().append(": " + purity + ", miners run at " + (int) (getExtractionMultiplier(state) * 100) + "%"));
+            player.sendOverlayMessage(getName().append(": " + purity + ", gives " + (int) (getExtractionMultiplier(state) * 100) + "%"));
         }
         return InteractionResult.SUCCESS;
     }

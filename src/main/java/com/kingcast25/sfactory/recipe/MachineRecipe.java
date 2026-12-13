@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.recipe;
 
+import org.jetbrains.annotations.Nullable;
 import com.mojang.serialization.Codec;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -15,7 +16,8 @@ public interface MachineRecipe extends Recipe<SingleRecipeInput> {
     Codec<SizedIngredient> SIZED = Codec.withAlternative(SizedIngredient.NESTED_CODEC, Ingredient.CODEC, i -> new SizedIngredient(i, 1));
 
     List<SizedIngredient> ingredients();
-    ItemStackTemplate result();
+    /** Null if it only makes a fluid. */
+    @Nullable ItemStackTemplate result();
     /** Ticks to craft at basic tier. */
     int duration();
 }

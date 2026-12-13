@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.init;
 
+import com.kingcast25.sfactory.screen.RefineryMenu;
 import com.kingcast25.sfactory.screen.ValveMenu;
 import com.kingcast25.sfactory.SFactory;
 import com.kingcast25.sfactory.screen.AssemblerMenu;
@@ -41,6 +42,10 @@ public class ModMenuTypes {
     public static final DeferredHolder<MenuType<?>, MenuType<ManufacturerMenu>> MANUFACTURER_MENU =
             MENU_TYPES.register("manufacturer", () ->
                     IMenuTypeExtension.create(ManufacturerMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<RefineryMenu>> REFINERY_MENU =
+            MENU_TYPES.register("refinery", () ->
+                    IMenuTypeExtension.create(RefineryMenu::new));
 
     public static final DeferredHolder<MenuType<?>, MenuType<MinerMenu>> MINER_MENU =
             MENU_TYPES.register("miner", () ->

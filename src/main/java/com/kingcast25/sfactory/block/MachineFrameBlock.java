@@ -28,7 +28,8 @@ public class MachineFrameBlock extends BaseEntityBlock {
 
     /** Port role baked into the block state so the renderer and automation can both read it. */
     public enum PortType implements StringRepresentable {
-        NONE("none"), INPUT("input"), INPUT2("input2"), OUTPUT("output"), POWER_IN("power_in");
+        NONE("none"), INPUT("input"), INPUT2("input2"), OUTPUT("output"), POWER_IN("power_in"),
+        FLUID_IN("fluid_in"), FLUID_OUT("fluid_out");
 
         private final String name;
         PortType(String name) { this.name = name; }

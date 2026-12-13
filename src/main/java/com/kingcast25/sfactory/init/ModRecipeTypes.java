@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.init;
 
+import com.kingcast25.sfactory.recipe.RefineryRecipe;
 import com.kingcast25.sfactory.SFactory;
 import com.kingcast25.sfactory.recipe.AssemblerRecipe;
 import com.kingcast25.sfactory.recipe.FoundryRecipe;
@@ -34,4 +35,7 @@ public class ModRecipeTypes {
 
     public static final DeferredHolder<RecipeType<?>, RecipeType<ManufacturerRecipe>> MANUFACTURER =
             RECIPE_TYPES.register("manufacturer", RecipeType::simple);
+
+    public static final DeferredHolder<RecipeType<?>, RecipeType<RefineryRecipe>> REFINERY =
+            RECIPE_TYPES.register("refinery", RecipeType::simple);
 }

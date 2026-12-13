@@ -133,6 +133,19 @@ POUR = [
     'dddddddddddddddd',
 ]
 
+# Refinery: the levels in the column
+COLUMN_SCREEN = [
+    'dddddddddddddddd',
+    'dkkkkkkkkkkkkkkd',
+    'dkcckooooooookkd',
+    'dkcckkkkkkkkkkkd',
+    'dkcckyyyyykkkkkd',
+    'dkcckkkkkkkkkkkd',
+    'dkcckgggggggggkd',
+    'dkkkkkkkkkkkkkkd',
+    'dddddddddddddddd',
+]
+
 # Manufacturer: three parts in, a circuit board out
 ORDER_SCREEN = [
     'dddddddddddddddddddd',
@@ -173,6 +186,7 @@ def textures():
     pixels('constructor_window', SCREEN, screen)
     pixels('assembler_window', ASSEMBLY_SCREEN, screen)
     pixels('manufacturer_window', ORDER_SCREEN, screen)
+    pixels('refinery_window', COLUMN_SCREEN, screen | {'y': (176, 92, 196)})
     fluid_textures()
     for tier, trim in BELTS.items():
         belt_textures(tier, trim)
@@ -269,6 +283,23 @@ def fluid_textures():
     # points up: which way a pump or valve lets fluid go
     pixels('flow_arrow', ['mmmmmm', 'mmccmm', 'mccccm', 'cc##cc', 'mmccmm', 'mccccm', 'cc##cc', 'mmmmmm'],
            {'m': (52, 55, 61), '#': (52, 55, 61), 'c': (52, 196, 224)})
+    # the same for oils in the world, slowly moving; every wave fits the texture and the loop, so there are no seams
+    for name, size, drift in (('oil_still', 16, 0), ('oil_flow', 32, 1)):
+        frames = 16
+        im = Image.new('RGBA', (size, size * frames))
+        for t in range(frames):
+            for y in range(size):
+                for x in range(size):
+                    a, b, c = 2 * math.pi * x / 16, 2 * math.pi * y / 16, 2 * math.pi * t / frames
+                    wave = math.sin(a + math.sin(b + c) - c * drift) + math.sin(2 * b - drift * 2 * c + math.cos(a - c))
+                    im.putpixel((x, t * size + y), shade((205, 205, 205), 1 + 0.07 * wave + (0.1 if wave > 1.5 else 0)))
+        save(name, im)
+        write(f'textures/block/{name}.png.mcmeta', {'animation': {'frametime': 5 if drift == 0 else 3}})
+    # the Fuel Generator's exhaust slits
+    slits = ['dddddddddd', 'd########d', 'dyyyyyyyyd', 'd########d', 'dooooooood', 'd########d', 'dddddddddd']
+    metal = {'d': (44, 46, 52), '#': (26, 27, 31)}
+    pixels('fuel_generator_slits', slits, metal | {'o': (48, 40, 36), 'y': (54, 44, 38)})
+    pixels('fuel_generator_slits_lit', slits, metal | {'o': (240, 130, 36), 'y': (255, 214, 110)})
     glass = Image.new('RGBA', (SIZE, SIZE))
     for i in range(3):
         for x, y in ((3 + i, 5 - i), (9 + i, 10 - i), (2 + i, 11 - i)):
@@ -494,6 +525,42 @@ def manufacturer():
         box(-4, 8, -10, -2, 12, -6, 'pipe', east=None, west=None),
         box(-14, 3, 18, -5, 11, 29, 'metal', down=None, west='grille', south='grille'), box(-13, 11, 19, -6, 17, 27, 'ceramic', down=None),
     ])
+
+
+def refinery():
+    """A distillation column with a smaller one and a tank beside it. The controller block is in the middle, so the floor is at y = -16."""
+    def lower(elements):
+        for e in elements:
+            for corner in ('from', 'to'):
+                e[corner][1] -= 16
+        return elements
+
+    def column(x0, z0, x1, z1, top, rings):
+        return [box(x0, -13, z0, x1, top, z1, 'pipe', down=None),
+                *[box(x0 - 1, y, z0 - 1, x1 + 1, y + 2, z1 + 1, 'paint') for y in rings]]
+    return lower(floor(-15, 8) + floor(8, 31) + port_in(-16) + port_out(-16)) + power() + [
+        # fluid ports at the back: a housing with a sign, and a pipe end
+        box(18, -13, 18, 28, -2, 30, 'metal', south='port_in', down=None), box(28, -13, 19, 30, -3, 29, 'paint'), box(30, -12, 20, 32, -4, 28, 'pipe'),
+        box(-12, -13, 18, -2, -2, 30, 'metal', south='port_out', down=None), box(-14, -13, 19, -12, -3, 29, 'paint'), box(-16, -12, 20, -14, -4, 28, 'pipe'),
+
+        # furnace at the back, with what the wire stands on
+        box(-2, -13, 14, 18, 8, 29, 'paint', down=None), box(-3, 8, 13, 19, 10, 30, 'metal'), box(-3, -13, 27, 0, 8, 30, 'metal'), box(16, -13, 27, 19, 8, 30, 'metal'),
+        box(2, 10, 18, 14, 23, 29, 'metal', down=None, south='grille'),
+
+        # the column, with a flare on top
+        *column(2, -8, 14, 4, 18, (-5, 4, 13)), box(4, 18, -6, 12, 21, 2, 'metal', down=None),
+        box(6, 21, -4, 10, 30, 0, 'pipe', down=None), box(5, 24, -5, 11, 26, 1, 'power'), box(5, 30, -5, 11, 32, 1, 'metal'),
+
+        # control desk in front
+        box(-1, -13, -13, 17, -3, -9, 'metal', down=None), box(0, -12, -14, 16, -3, -13, 'metal', north='window', glow=True, south=None), box(-1, -3, -14, 17, -1, -9, 'power'),
+
+        # a smaller column and a tank, joined by pipes
+        *column(-13, 3, -5, 11, 8, (-8, 3)), box(-11, 8, 5, -7, 11, 9, 'metal', down=None),
+        box(-10.5, 11, 5.5, -7.5, 14, 8.5, 'pipe', down=None, up=None), box(-10.5, 14, 5.5, 2, 17, 8.5, 'pipe'), box(3, 14, 4, 6, 17, 14, 'pipe'),
+        box(2, 14, 5.5, 3, 17, 8.5, 'pipe'),
+        box(20, -13, 1, 31, 4, 13, 'paint', down=None), box(21, 4, 2, 30, 6, 12, 'metal', down=None), box(19.5, -5, 0.5, 31.5, -3, 13.5, 'power'),
+        box(24, 6, 5.5, 27, 12, 8.5, 'pipe', down=None, up=None), box(14, 9, 5.5, 27, 12, 8.5, 'pipe'), box(11, 9, 4, 14, 12, 14, 'pipe'),
+    ]
 
 
 def machine(name, elements):
@@ -763,6 +830,40 @@ def water_extractor():
     write('blockstates/fluid_extractor.json', {'variants': {'': {'model': f'{NS}block/fluid_extractor'}}})
 
 
+def oil_extractor():
+    """A derrick on four legs, with a drill that reaches into the node. The wire ends at the top centre."""
+    tex = {k: f'{NS}block/machine_{k}' for k in ('metal', 'pipe', 'grille', 'ceramic', 'power')}
+    tex |= {'paint': f'{NS}block/machine_paint_reinforced', 'particle': '#metal'}
+    write('models/block/oil_extractor.json', {'parent': 'minecraft:block/block', 'ambientocclusion': False, 'textures': tex, 'elements': [
+        box(0, 0, 0, 16, 2, 16, 'metal'), box(5, 2, 5, 11, 4, 11, 'power', down=None),
+        *[box(x, 2, z, x + 2.5, 13, z + 2.5, 'metal', down=None) for x in (0, 13.5) for z in (0, 13.5)],
+        box(3.5, 4, 3.5, 12.5, 12, 12.5, 'paint'),
+        *[box(*b, 'pipe') for b in ((4, 4, 0, 12, 12, 3.5), (4, 4, 12.5, 12, 12, 16), (0, 4, 4, 3.5, 12, 12), (12.5, 4, 4, 16, 12, 12))],
+        box(0, 12.5, 0, 16, 14, 16, 'paint', up='grille'), box(0, 12, 0, 16, 12.5, 16, 'power'),
+        box(5, 14, 5, 11, 15, 11, 'ceramic', down=None), box(7, 15, 7, 9, 16, 9, 'metal', down=None),
+        *[box(x, 14, z, x + 3, 16, z + 3, 'pipe', down=None) for x, z in ((1, 1), (12, 12))]]})
+    write('blockstates/oil_extractor.json', {'variants': {'': {'model': f'{NS}block/oil_extractor'}}})
+
+
+def fuel_generator():
+    """An engine with glowing exhaust slits and a pipe end on every side. The wire ends at the top centre."""
+    tex = {k: f'{NS}block/machine_{k}' for k in ('metal', 'pipe', 'grille', 'ceramic', 'power')}
+    tex |= {'paint': f'{NS}block/machine_paint_aluminum', 'particle': '#metal'}
+    for lit in ('', '_lit'):
+        glow = bool(lit)
+        write(f'models/block/fuel_generator{lit}.json', {
+            'parent': 'minecraft:block/block', 'ambientocclusion': False, 'textures': tex | {'slits': f'{NS}block/fuel_generator_slits{lit}'}, 'elements': [
+                box(0, 0, 0, 16, 3, 16, 'metal'), box(1.5, 3, 1.5, 14.5, 12, 14.5, 'paint', down=None),
+                *[box(*b, 'pipe') for b in ((4, 4, 0, 12, 12, 1.5), (4, 4, 14.5, 12, 12, 16), (0, 4, 4, 1.5, 12, 12), (14.5, 4, 4, 16, 12, 12))],
+                box(0.5, 11.5, 0.5, 15.5, 12.5, 15.5, 'power'),
+                # two banks of cylinders; the exhaust glows between them
+                box(1.5, 12.5, 1.5, 6, 15, 14.5, 'grille', down=None), box(10, 12.5, 1.5, 14.5, 15, 14.5, 'grille', down=None),
+                box(6, 12.5, 2, 10, 13.5, 14, 'slits', glow=glow, down=None),
+                *[box(x, 3, z, x + 2, 9, z + 2, 'slits', glow=glow, down=None) for x in (0.5, 13.5) for z in (0.5, 13.5)],
+                box(6, 13.5, 6, 10, 15, 10, 'ceramic', down=None), box(7, 15, 7, 9, 16, 9, 'metal', down=None)]})
+    write('blockstates/fuel_generator.json', {'variants': {f'lit={str(bool(lit)).lower()}': {'model': f'{NS}block/fuel_generator{lit}'} for lit in ('', '_lit')}})
+
+
 def coal_generator():
     """A boiler with a firebox door on every side. The wire ends at the top centre."""
     tex = {k: f'{NS}block/machine_{k}' for k in ('metal', 'pipe', 'grille', 'ceramic', 'power')}
@@ -789,6 +890,7 @@ if __name__ == '__main__':
     machine('assembler', assembler())
     machine('foundry', foundry())
     machine('manufacturer', manufacturer())
+    machine('refinery', refinery())
     junction('splitter', SPLITTER_OUT)
     junction('merger', MERGER_OUT)
     junction('filter_splitter', SPLITTER_OUT, 'steel')
@@ -807,6 +909,8 @@ if __name__ == '__main__':
     fluid_buffer('large_fluid_buffer', 'steel', (4.5, 7.5, 10.5))
     water_extractor()
     coal_generator()
+    oil_extractor()
+    fuel_generator()
     write('blockstates/limestone_block.json', {'variants': {'': {'model': f'{NS}block/limestone_block'}}})
     write('models/block/limestone_block.json', {'parent': 'minecraft:block/cube_all', 'textures': {'all': f'{NS}block/limestone_block'}})
     power_pole()

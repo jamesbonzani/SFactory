@@ -1,0 +1,8 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#sfactory:has_oil",
+  "features": [
+    "sfactory:oil_resource_node"
+  ],
+  "step": "underground_ores"
+}

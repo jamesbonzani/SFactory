@@ -1,0 +1,12 @@
+{
+  "type": "sfactory:refinery",
+  "fluid_ingredient": {
+    "ingredient": "#c:heavy_oil_residue",
+    "amount": 6000
+  },
+  "fluid_result": {
+    "id": "sfactory:fuel",
+    "amount": 4000
+  },
+  "duration": 360
+}

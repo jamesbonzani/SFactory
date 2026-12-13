@@ -51,6 +51,10 @@
     "sfactory:conveyor_lift",
     "sfactory:foundry",
     "sfactory:manufacturer",
+    "sfactory:refinery",
+    "sfactory:oil_extractor",
+    "sfactory:fuel_generator",
+    "sfactory:oil_resource_node",
     "sfactory:limestone_block"
   ]
 }

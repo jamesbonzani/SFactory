@@ -1,0 +1,8 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_overworld",
+  "features": [
+    "sfactory:rare_oil_resource_node"
+  ],
+  "step": "underground_ores"
+}

@@ -1,0 +1,16 @@
+{
+  "type": "sfactory:refinery",
+  "ingredient": {
+    "ingredient": "sfactory:compacted_coal",
+    "count": 3
+  },
+  "fluid_ingredient": {
+    "ingredient": "#c:fuel",
+    "amount": 6000
+  },
+  "fluid_result": {
+    "id": "sfactory:turbofuel",
+    "amount": 5000
+  },
+  "duration": 960
+}

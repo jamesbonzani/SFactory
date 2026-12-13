@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "sfactory:block/fuel_generator"
+    },
+    "lit=true": {
+      "model": "sfactory:block/fuel_generator_lit"
+    }
+  }
+}

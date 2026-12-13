@@ -1,5 +1,8 @@
 package com.kingcast25.sfactory.init;
 
+import com.kingcast25.sfactory.block.entity.FuelGeneratorBlockEntity;
+import com.kingcast25.sfactory.block.entity.OilExtractorBlockEntity;
+import com.kingcast25.sfactory.block.entity.RefineryBlockEntity;
 import com.kingcast25.sfactory.block.entity.FluidBufferBlockEntity;
 import com.kingcast25.sfactory.block.entity.PipeBlockEntity;
 import com.kingcast25.sfactory.block.entity.PumpBlockEntity;
@@ -103,6 +106,18 @@ public class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FluidExtractorBlockEntity>> FLUID_EXTRACTOR =
             BLOCK_ENTITY_TYPES.register("fluid_extractor", () ->
                     new BlockEntityType<>(FluidExtractorBlockEntity::new, Set.of(ModBlocks.FLUID_EXTRACTOR.get())));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<RefineryBlockEntity>> REFINERY =
+            BLOCK_ENTITY_TYPES.register("refinery", () ->
+                    new BlockEntityType<>(RefineryBlockEntity::new, Set.of(ModBlocks.REFINERY.get())));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<OilExtractorBlockEntity>> OIL_EXTRACTOR =
+            BLOCK_ENTITY_TYPES.register("oil_extractor", () ->
+                    new BlockEntityType<>(OilExtractorBlockEntity::new, Set.of(ModBlocks.OIL_EXTRACTOR.get())));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FuelGeneratorBlockEntity>> FUEL_GENERATOR =
+            BLOCK_ENTITY_TYPES.register("fuel_generator", () ->
+                    new BlockEntityType<>(FuelGeneratorBlockEntity::new, Set.of(ModBlocks.FUEL_GENERATOR.get())));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CoalGeneratorBlockEntity>> COAL_GENERATOR =
             BLOCK_ENTITY_TYPES.register("coal_generator", () ->

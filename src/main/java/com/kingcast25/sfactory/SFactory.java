@@ -1,5 +1,8 @@
 package com.kingcast25.sfactory;
 
+import net.neoforged.neoforge.registries.datamaps.RegisterDataMapTypesEvent;
+import com.kingcast25.sfactory.init.ModDataMaps;
+import com.kingcast25.sfactory.init.ModFluids;
 import com.kingcast25.sfactory.fluid.PipeNetworks;
 import com.kingcast25.sfactory.item.MarkUpgrade;
 import net.neoforged.fml.ModContainer;
@@ -70,6 +73,7 @@ public class SFactory {
                         output.accept(ModItems.AURITE_RESOURCE_NODE.get());
                         output.accept(ModItems.BAUXITE_RESOURCE_NODE.get());
                         output.accept(ModItems.RAW_QUARTZ_RESOURCE_NODE.get());
+                        output.accept(ModItems.OIL_RESOURCE_NODE.get());
                         output.accept(ModItems.SULFUR_RESOURCE_NODE.get());
                         output.accept(ModItems.UMBRITE_RESOURCE_NODE.get());
                         // --- Raw Resources ---
@@ -109,6 +113,9 @@ public class SFactory {
                         output.accept(ModItems.QUARTZ_CRYSTAL.get());
                         output.accept(ModItems.SILICA.get());
                         output.accept(ModItems.PLASTIC.get());
+                        output.accept(ModItems.RUBBER.get());
+                        output.accept(ModItems.POLYMER_RESIN.get());
+                        output.accept(ModItems.COMPACTED_COAL.get());
                         output.accept(ModItems.CRYSTAL_OSCILLATOR.get());
                         // --- Electronics ---
                         output.accept(ModItems.CIRCUIT_BOARD.get());
@@ -130,6 +137,7 @@ public class SFactory {
                         output.accept(ModItems.ASSEMBLER_MK1.get());
                         output.accept(ModItems.FOUNDRY.get());
                         output.accept(ModItems.MANUFACTURER.get());
+                        output.accept(ModItems.REFINERY.get());
                         output.accept(ModItems.BUILD_GUN.get());
                         output.accept(ModItems.NODE_SCANNER.get());
                         output.accept(ModItems.ITEM_MAGNET.get());
@@ -162,6 +170,9 @@ public class SFactory {
                         output.accept(ModItems.LARGE_FLUID_BUFFER.get());
                         output.accept(ModItems.FLUID_EXTRACTOR.get());
                         output.accept(ModItems.COAL_GENERATOR.get());
+                        output.accept(ModItems.OIL_EXTRACTOR.get());
+                        output.accept(ModItems.FUEL_GENERATOR.get());
+                        ModFluids.ALL.forEach(fluid -> output.accept(fluid.bucket().get()));
                     })
                     .build());
 
@@ -185,6 +196,9 @@ public class SFactory {
         keepOldNames();
         ModBlocks.BLOCKS.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
+        ModFluids.FLUID_TYPES.register(modEventBus);
+        ModFluids.FLUIDS.register(modEventBus);
+        modEventBus.addListener((RegisterDataMapTypesEvent event) -> event.register(ModDataMaps.GENERATOR_FUEL));
         ModDataComponents.DATA_COMPONENT_TYPES.register(modEventBus);
         ModBlockEntities.BLOCK_ENTITY_TYPES.register(modEventBus);
         ModMenuTypes.MENU_TYPES.register(modEventBus);
@@ -207,6 +221,12 @@ public class SFactory {
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.ASSEMBLER.get(),      (be, side) -> be.energyCap);
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.FOUNDRY.get(),        (be, side) -> be.energyCap);
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.MANUFACTURER.get(),        (be, side) -> be.energyCap);
+        event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.REFINERY.get(), (be, side) -> be.energyCap);
+        event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.OIL_EXTRACTOR.get(), (be, side) -> be.energyCap);
+        event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.FUEL_GENERATOR.get(), (be, side) -> be.energyCap);
+        event.registerBlockEntity(Capabilities.Fluid.BLOCK, ModBlockEntities.OIL_EXTRACTOR.get(), (be, side) -> be.fluidCap);
+        event.registerBlockEntity(Capabilities.Fluid.BLOCK, ModBlockEntities.FUEL_GENERATOR.get(), (be, side) -> be.fluidCap);
+        event.registerBlockEntity(Capabilities.Fluid.BLOCK, ModBlockEntities.MACHINE_FRAME.get(), (be, side) -> be.tank());
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.MINER.get(),          (be, side) -> be.energyCap);
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.POWER_POLE.get(),     (be, side) -> be.energyCap);
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.BIOMASS_BURNER.get(),    (be, side) -> be.energyCap);

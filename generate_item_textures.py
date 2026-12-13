@@ -26,6 +26,8 @@ RAMPS = {
     'raw iron': ('!@$%&', '#6b4a38 #a07860 #c79c82 #e2c0a6 #f5e0cf'),
     'rubber':   ('kKLlj', '#15171b #343a44 #525a67 #7b8592 #a9b3bf'),
     'plastic':  ('TiOtu', '#12435c #1c6f95 #2fa3cc #74d3ee #d3f6ff'),
+    'oil':      ('opyYF', '#0e0a10 #20161f #382a3a #66507a #b49fce'),
+    'resin':    ('|-_^?', '#4a2f52 #7d5189 #b184bd #dcb9e3 #f9e9fc'),
     'board':    ('gGh', '#0b3820 #17683a #2b9a55'),
 }
 COLORS = {'a': '#24272d'}  # the outline
@@ -641,6 +643,44 @@ PLASTIC = art(
     '................',
 )
 
+
+def rubber():
+    """A thick ring."""
+    def f(x, y):
+        r, light = hypot(x - 7.5, y - 7.5), 15 - x - y
+        if 2.6 < r < 7: return 'j' if abs(r - 4.6) < 0.8 and light > 3 else 'l' if light > 4 else 'L' if light > -4 else 'K'
+    return outline(grid(f))
+
+
+def polymer_resin():
+    """A heap of pellets."""
+    pixels = {}
+    for cx, cy in ((7.5, 4), (4.5, 7.5), (10.5, 7.5), (2.5, 11.5), (7.5, 11.5), (12.5, 11.5)):
+        pellet = outline(grid(lambda x, y: None if hypot(x - cx, y - cy) > 2.1 else '_-^?'[min(3, max(0, round(1.5 - (x - cx) + (y - cy) * -1)))]))
+        pixels |= pellet
+    return pixels
+
+
+# a pressed block of coal with sulfur in it
+COMPACTED_COAL = art(
+    '................',
+    '................',
+    '...aaaaaaaaaa...',
+    '..ajljllljljLa..',
+    '..alllLllllLLa..',
+    '.alljlll{llLLLa.',
+    '.aLaaaaaaaaaaLa.',
+    'aLLLLLLLLLLLLLKa',
+    'aLL{}LLLLL[LLLKa',
+    'aLL[{LLL{}LLLKKa',
+    'aLLLLLLL[{LLLKKa',
+    'aLLL{LLLLLLL}KKa',
+    'aLLLLLL}LLLK[Kka',
+    'aKKKKKKKKKKKKkka',
+    '.aaaaaaaaaaaaaa.',
+    '................',
+)
+
 # ---- tools ----
 
 NODE_SCANNER = art(
@@ -699,6 +739,16 @@ def crystal():
     return grid(f)
 
 
+def oil_seep():
+    """Thick rings around the spot where the oil comes up, with a sheen."""
+    def f(x, y):
+        r = hypot(x - 7.5, y - 7.5) + 0.7 * sin(3 * atan2(y - 7.5, x - 7.5))
+        ring = r % 3.2
+        if ring < 0.9: return 'F' if x + y < 12 and r > 1 else 'Y'
+        return 'y' if ring < 1.8 else 'p' if ring < 2.7 else 'o'
+    return grid(f)
+
+
 TEXTURES = {
     'screw': screw(), 'iron_plate': IRON_PLATE, 'reinforced_iron_plate': REINFORCED_IRON_PLATE,
     'iron_rod': bar('feedc'), 'rotor': rotor(), 'modular_frame': MODULAR_FRAME,
@@ -715,7 +765,7 @@ TEXTURES = {
     'aluminum_casing': ALUMINUM_CASING, 'alclad_aluminum_sheet': ALCLAD_SHEET,
     'sulfur_crystal': made_of('sulfur', CRYSTALS),
     'umbrite_fragment': made_of('umbrite', LUMP), 'umbrite_fluctuator': umbrite_fluctuator(),
-    'plastic': PLASTIC, 'pipe_planner': outline(PIPE_PLANNER), 'node_scanner': NODE_SCANNER, 'item_magnet': ITEM_MAGNET,
+    'plastic': PLASTIC, 'rubber': rubber(), 'polymer_resin': polymer_resin(), 'compacted_coal': COMPACTED_COAL, 'pipe_planner': outline(PIPE_PLANNER), 'node_scanner': NODE_SCANNER, 'item_magnet': ITEM_MAGNET,
 }
 
 ORES = ('aurite', 'bauxite', 'quartz', 'sulfur', 'umbrite')
@@ -728,6 +778,7 @@ def block_textures():
         name = BLOCK_NAMES.get(material, material)
         if material in ORES: yield f'{BLOCKS}{name}_vein.png', made_of(material, VEIN)
         yield f'{BLOCKS}{name}_node.png', made_of(material, crystal())
+    yield f'{BLOCKS}oil_node.png', oil_seep()
 
 
 if __name__ == '__main__':

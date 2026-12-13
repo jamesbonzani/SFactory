@@ -21,7 +21,9 @@
   },
   "rewards": {
     "recipes": [
-      "sfactory:craft_miner_mk2"
+      "sfactory:craft_miner_mk2",
+      "sfactory:craft_oil_extractor",
+      "sfactory:craft_refinery"
     ]
   }
 }

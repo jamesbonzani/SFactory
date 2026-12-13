@@ -1,5 +1,7 @@
 package com.kingcast25.sfactory.item;
 
+import net.minecraft.world.level.block.LiquidBlock;
+import com.kingcast25.sfactory.recipe.RecipeInfo;
 import com.kingcast25.sfactory.SFactory;
 import com.kingcast25.sfactory.block.MachineTier;
 import com.kingcast25.sfactory.block.MultiblockTemplate;
@@ -115,7 +117,7 @@ public class BuildGunItem extends Item {
             tag.remove(TAG_RECIPE_RESULT);
             if (recipe != null && recipeId != null) {
                 tag.putString(TAG_RECIPE, recipeId.toString());
-                tag.putString(TAG_RECIPE_RESULT, BuiltInRegistries.ITEM.getKey(recipe.result().create().getItem()).toString());
+                tag.putString(TAG_RECIPE_RESULT, BuiltInRegistries.ITEM.getKey(RecipeInfo.of(recipe, 1).icon().getItem()).toString());
             }
         });
         player.sendOverlayMessage(Component.literal("Copied ").append(describe(gun)));
@@ -139,7 +141,7 @@ public class BuildGunItem extends Item {
         Block block = state.getBlock();
         if (block instanceof PowerPoleBlock) return PowerPoleBlock.bottomPosOf(pos, state.getValue(PowerPoleBlock.PART));
         boolean building = BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals(SFactory.MODID)
-                && block.getClass() != Block.class && !(block instanceof ResourceNodeBlock); // ores are plain blocks
+                && block.getClass() != Block.class && !(block instanceof ResourceNodeBlock) && !(block instanceof LiquidBlock); // ores are plain blocks
         return building ? pos : null;
     }
 
@@ -295,6 +297,7 @@ public class BuildGunItem extends Item {
         if (template == MultiblockTemplates.ASSEMBLER)     return ModItems.ASSEMBLER_MK1.get();
         if (template == MultiblockTemplates.FOUNDRY)       return ModItems.FOUNDRY.get();
         if (template == MultiblockTemplates.MANUFACTURER)       return ModItems.MANUFACTURER.get();
+        if (template == MultiblockTemplates.REFINERY)       return ModItems.REFINERY.get();
         return null;
     }
 

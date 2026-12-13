@@ -10,5 +10,9 @@ public class Config {
             .comment("Whether fluid only rises 10 blocks above its source, so that pipes need pumps to go higher")
             .define("pumpsNeeded", true);
 
+    public static final ModConfigSpec.BooleanValue BYPRODUCTS_BLOCK = BUILDER
+            .comment("Whether a Refinery stops when there is no room for its byproduct. If not, what doesn't fit is lost")
+            .define("byproductsBlock", true);
+
     static final ModConfigSpec SPEC = BUILDER.build();
 }

@@ -1,5 +1,7 @@
 package com.kingcast25.sfactory.block.entity;
 
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.ResourceHandler;
 import com.kingcast25.sfactory.block.entity.multiblock.AbstractMultiblockControllerBE;
 import com.kingcast25.sfactory.block.MachineFrameBlock;
 import com.kingcast25.sfactory.init.ModBlockEntities;
@@ -97,6 +99,16 @@ public class MachineFrameBlockEntity extends BlockEntity implements WorldlyConta
 
     private boolean isInputPort() {
         return port() == MachineFrameBlock.PortType.INPUT || port() == MachineFrameBlock.PortType.INPUT2;
+    }
+
+    /** The machine's tank if this is one of its fluid ports. */
+    public @Nullable ResourceHandler<FluidResource> tank() {
+        AbstractMultiblockControllerBE c = getController();
+        return c == null ? null : switch (port()) {
+            case FLUID_IN -> c.tank(false);
+            case FLUID_OUT -> c.tank(true);
+            default -> null;
+        };
     }
 
     private boolean isOutputPort() {

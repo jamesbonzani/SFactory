@@ -1,5 +1,12 @@
 package com.kingcast25.sfactory.gametest;
 
+import net.minecraft.world.level.block.LiquidBlock;
+import com.kingcast25.sfactory.block.entity.FuelGeneratorBlockEntity;
+import com.kingcast25.sfactory.block.entity.RefineryBlockEntity;
+import com.kingcast25.sfactory.block.FuelGeneratorBlock;
+import com.kingcast25.sfactory.recipe.RefineryRecipe;
+import com.kingcast25.sfactory.init.ModFluids;
+import com.kingcast25.sfactory.Config;
 import com.kingcast25.sfactory.block.InlinePipeBlock;
 import com.kingcast25.sfactory.block.PipeBlock;
 import com.kingcast25.sfactory.block.entity.CoalGeneratorBlockEntity;
@@ -167,6 +174,8 @@ public class ModGameTests {
         FUNCTIONS.register("iron_plate_line", () -> ModGameTests::ironPlateLine);
         FUNCTIONS.register("constructor_filters_and_saves", () -> ModGameTests::constructorFiltersAndSaves);
         FUNCTIONS.register("constructor_menu_and_recipe_change", () -> ModGameTests::constructorMenuAndRecipeChange);
+        FUNCTIONS.register("oil_becomes_power", () -> ModGameTests::oilBecomesPower);
+        FUNCTIONS.register("byproduct_blocks_refinery", () -> ModGameTests::byproductBlocksRefinery);
         FUNCTIONS.register("assembler_line", () -> ModGameTests::assemblerLine);
         FUNCTIONS.register("build_gun_copies_machine", () -> ModGameTests::buildGunCopiesMachine);
         FUNCTIONS.register("build_gun_refunds", () -> ModGameTests::buildGunRefunds);
@@ -257,13 +266,24 @@ public class ModGameTests {
         var recipes = helper.getLevel().recipeAccess().recipeMap().values();
         Set<Item> have = new HashSet<>();
         for (Item item : BuiltInRegistries.ITEM) if (!isOurs(item)) have.add(item);
-        for (int before = 0; before != have.size(); ) {
-            before = have.size();
+        Set<Fluid> fluids = new HashSet<>(Set.of(Fluids.WATER));
+        for (int before = 0; before != have.size() + fluids.size(); ) {
+            before = have.size() + fluids.size();
+            if (have.contains(ModItems.OIL_EXTRACTOR.get())) fluids.add(ModFluids.CRUDE_OIL.get());
             for (RecipeHolder<?> holder : recipes) {
                 List<Ingredient> needs;
                 Item result;
                 if (holder.value() instanceof MinerRecipe recipe) {
                     needs = List.of(Ingredient.of(ModItems.MINER_MK1.get()));
+                    result = recipe.result().create().getItem();
+                } else if (holder.value() instanceof RefineryRecipe recipe) {
+                    boolean piped = recipe.fluidIngredient().map(i -> i.ingredient().fluids().stream().anyMatch(f -> fluids.contains(f.value()))).orElse(true);
+                    if (!piped || !have.contains(ModItems.REFINERY.get()) || !have.contains(ModItems.MACHINE_FRAME_STEEL.get())) continue;
+                    needs = recipe.ingredients().stream().map(SizedIngredient::ingredient).toList();
+                    if (recipe.fluidResult().isPresent() && needs.stream().allMatch(i -> i.items().anyMatch(o -> have.contains(o.value())))) {
+                        fluids.add(recipe.fluidResult().get().fluid().value());
+                    }
+                    if (recipe.result() == null) continue;
                     result = recipe.result().create().getItem();
                 } else if (holder.value() instanceof MachineRecipe recipe) {
                     boolean machine = switch (recipe) {
@@ -295,6 +315,7 @@ public class ModGameTests {
             boolean building = isOurs(item) && block != Blocks.AIR && block.getClass() != Block.class && !(block instanceof ResourceNodeBlock);
             if (building && !waiting.contains(item)) helper.assertTrue(have.contains(item), "no way to get " + item);
         }
+        for (ModFluids.Oil oil : ModFluids.ALL) helper.assertTrue(fluids.contains(oil.get()), "no way to get " + oil.still().getId());
         for (Item tool : List.of(ModItems.BUILD_GUN.get(), ModItems.CONVEYOR_PLANNER.get(), ModItems.PIPE_PLANNER.get(), ModItems.POWER_WIRE.get(), ModItems.NODE_SCANNER.get(), ModItems.ITEM_MAGNET.get())) {
             helper.assertTrue(have.contains(tool), "no way to get " + tool);
         }
@@ -307,7 +328,7 @@ public class ModGameTests {
             needs.forEach(i -> i.items().forEach(o -> used.add(o.value())));
         }
         for (RecipeHolder<?> holder : recipes) {
-            if (!(holder.value() instanceof MachineRecipe recipe)) continue;
+            if (!(holder.value() instanceof MachineRecipe recipe) || recipe.result() == null) continue;
             Item part = recipe.result().create().getItem();
             helper.assertTrue(!isOurs(part) || Block.byItem(part) != Blocks.AIR || used.contains(part), "nothing uses " + part);
         }
@@ -332,7 +353,7 @@ public class ModGameTests {
         var recipes = helper.getLevel().recipeAccess().recipeMap().values();
         int compared = 0;
         for (RecipeHolder<?> machine : recipes) {
-            if (!(machine.value() instanceof MachineRecipe made)) continue;
+            if (!(machine.value() instanceof MachineRecipe made) || made.result() == null) continue;
             Item part = made.result().create().getItem();
             for (RecipeHolder<?> hand : recipes) {
                 if (!hand.id().identifier().equals(Identifier.fromNamespaceAndPath(SFactory.MODID,
@@ -591,6 +612,60 @@ public class ModGameTests {
             helper.assertTrue(count(helper, upper.north(), Items.COAL) >= 1 && count(helper, upper.north(), Items.IRON_INGOT) == 0, "no overflow");
             helper.succeed();
         });
+    }
+
+    /** Oil Extractor, Refinery and Fuel Generator in a row. The pipes are there before the Refinery, and must join it once it is built. */
+    private static void oilBecomesPower(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(0, 3, 2), in = new BlockPos(2, 2, 3), out = new BlockPos(-2, 2, 3);
+        helper.setBlock(in.east().below(), ModBlocks.OIL_RESOURCE_NODE.get());
+        helper.setBlock(in.east(), ModBlocks.OIL_EXTRACTOR.get());
+        helper.setBlock(out.west(), ModBlocks.FUEL_GENERATOR.get());
+        pipe(helper, in, ModBlocks.PIPE.get(), Direction.EAST);
+        pipe(helper, out, ModBlocks.PIPE.get(), Direction.EAST);
+        RefineryBlockEntity refinery = build(helper, ModBlocks.REFINERY.get(), MachineTier.STEEL, pos, RefineryBlockEntity.class);
+        refinery.selectRecipe(Identifier.fromNamespaceAndPath(SFactory.MODID, "refine_fuel"));
+        FluidExtractorBlockEntity extractor = helper.getBlockEntity(in.east(), FluidExtractorBlockEntity.class);
+        FuelGeneratorBlockEntity generator = helper.getBlockEntity(out.west(), FuelGeneratorBlockEntity.class);
+        helper.onEachTick(() -> {
+            extractor.energyCap.set(2000);
+            refinery.energyCap.set(2000);
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(generator.energyCap.getAmountAsInt() >= 40 * FuelGeneratorBlockEntity.FE_PER_TICK, "no fuel power");
+            helper.assertTrue(refinery.inventory.getItem(1).is(ModItems.POLYMER_RESIN.get()), "no resin");
+            helper.assertBlockProperty(out.west(), FuelGeneratorBlock.LIT, true);
+        });
+    }
+
+    /** A full residue tank stops Plastic, unless the config says to throw the residue away. Another recipe empties the tanks. */
+    private static void byproductBlocksRefinery(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 2, 1);
+        RefineryBlockEntity refinery = build(helper, ModBlocks.REFINERY.get(), MachineTier.STEEL, pos, RefineryBlockEntity.class);
+        refinery.selectRecipe(Identifier.fromNamespaceAndPath(SFactory.MODID, "refine_plastic"));
+        refinery.tank(false).set(0, FluidResource.of(ModFluids.CRUDE_OIL.get()), 10_000);
+        refinery.tank(true).set(0, FluidResource.of(ModFluids.HEAVY_OIL_RESIDUE.get()), 18_500);
+        Runnable craftTwice = () -> {
+            for (int i = 0; i < 250; i++) {
+                refinery.energyCap.set(2000);
+                AbstractMultiblockControllerBE.serverTick(helper.getLevel(), refinery.getBlockPos(), refinery.getBlockState(), refinery);
+            }
+        };
+        craftTwice.run();
+        helper.assertTrue(refinery.inventory.getItem(1).getCount() == 1 && refinery.tank(true).getAmountAsInt(0) == 19_500
+                && refinery.tank(false).getAmountAsInt(0) == 7_000, "did not stop after one");
+        Config.BYPRODUCTS_BLOCK.set(false);
+        try {
+            craftTwice.run();
+        } finally {
+            Config.BYPRODUCTS_BLOCK.set(true);
+        }
+        helper.assertTrue(refinery.inventory.getItem(1).getCount() == 3 && refinery.tank(true).getAmountAsInt(0) == 19_500, "stopped with byproducts off");
+
+        refinery.selectRecipe(Identifier.fromNamespaceAndPath(SFactory.MODID, "refine_rubber")); // uses the same fluids
+        helper.assertTrue(refinery.tank(false).getAmountAsInt(0) == 1_000 && refinery.tank(true).getAmountAsInt(0) == 19_500, "emptied a tank it can use");
+        refinery.selectRecipe(Identifier.fromNamespaceAndPath(SFactory.MODID, "refine_residual_rubber"));
+        helper.assertTrue(refinery.tank(false).getAmountAsInt(0) == 0 && refinery.tank(true).getAmountAsInt(0) == 0, "kept fluids it can't use");
+        helper.succeed();
     }
 
     /** Places a pipe joined to everything around it, or a pump or valve that sends fluid towards {@code facing}. */
@@ -1210,7 +1285,7 @@ public class ModGameTests {
         ConstructorMenu menu = new ConstructorMenu(0, player.getInventory(), buf);
         helper.assertTrue(buf.readableBytes() == 0 && menu.blockPos.equals(constructor.getBlockPos()), "menu data mismatch");
         RecipeInfo shown = menu.recipes.get(constructor.containerData.get(2));
-        helper.assertTrue(shown.result().create().is(ModItems.IRON_PLATE.get()) && shown.ingredientIcon(0).is(Items.IRON_INGOT),
+        helper.assertTrue(shown.resultStack().is(ModItems.IRON_PLATE.get()) && shown.ingredientIcon(0).is(Items.IRON_INGOT),
                 "the menu shows a different recipe from the one selected");
         helper.assertTrue(RecipeInfo.perMinute(2, 80).equals("30") && RecipeInfo.perMinute(1, 160).equals("7.5"), "wrong rate");
 
@@ -1218,7 +1293,7 @@ public class ModGameTests {
         constructor.pickRecipe(99, player);
         helper.assertTrue(constructor.getSelectedRecipe().equals(IRON_PLATE_RECIPE), "accepted a recipe that doesn't exist");
         for (int i = 0; i < menu.recipes.size(); i++) {
-            if (menu.recipes.get(i).result().create().is(ModItems.CABLE.get())) constructor.pickRecipe(i, player);
+            if (menu.recipes.get(i).resultStack().is(ModItems.CABLE.get())) constructor.pickRecipe(i, player);
         }
         helper.assertTrue(constructor.inventory.getItem(0).isEmpty()
                 && player.getInventory().countItem(Items.IRON_INGOT) == 3, "ingredients were not returned");
@@ -1360,10 +1435,10 @@ public class ModGameTests {
             helper.setBlock(pos, block);
             boolean pole = block instanceof PowerPoleBlock;
             BuildGunItem.dismantle(player, helper.absolutePos(pole ? pos.above(2) : pos));
-            boolean natural = block.getClass() == Block.class || block instanceof ResourceNodeBlock;
+            boolean natural = block.getClass() == Block.class || block instanceof ResourceNodeBlock || block instanceof LiquidBlock;
             helper.assertBlockPresent(natural ? block : Blocks.AIR, pos);
             if (pole) helper.assertBlockPresent(Blocks.AIR, pos.above(2));
-            assertHas(helper, player, block.asItem(), natural ? 0 : 1);
+            if (block.asItem() != Items.AIR) assertHas(helper, player, block.asItem(), natural ? 0 : 1);
         }
 
         // items riding on a belt come along
@@ -1431,7 +1506,7 @@ public class ModGameTests {
         ItemStack pickaxe = new ItemStack(Items.NETHERITE_PICKAXE);
         for (var holder : ModBlocks.BLOCKS.getEntries()) {
             Block block = holder.get();
-            if (block instanceof ResourceNodeBlock || block instanceof PowerPoleBlock) continue;
+            if (block instanceof ResourceNodeBlock || block instanceof PowerPoleBlock || block instanceof LiquidBlock) continue;
             helper.assertTrue(pickaxe.isCorrectToolForDrops(block.defaultBlockState()), holder.getId() + " can't be mined");
             helper.assertTrue(!Block.getDrops(block.defaultBlockState(), helper.getLevel(), helper.absolutePos(BlockPos.ZERO),
                     null, null, pickaxe).isEmpty(), holder.getId() + " drops nothing");
@@ -1459,7 +1534,7 @@ public class ModGameTests {
                 && !recipe.matches(new MinerRecipe.Input(Blocks.STONE.defaultBlockState()), helper.getLevel()), "tag does not match");
         helper.assertTrue(recipe.result().create().getCount() == 3 && recipe.duration() == 40, "result or duration was lost");
         for (Block block : BuiltInRegistries.BLOCK) {
-            helper.assertTrue(!(block instanceof ResourceNodeBlock) || helper.getLevel().recipeAccess().getRecipeFor(ModRecipeTypes.MINER.get(),
+            helper.assertTrue(!(block instanceof ResourceNodeBlock) || block == ModBlocks.OIL_RESOURCE_NODE.get() || helper.getLevel().recipeAccess().getRecipeFor(ModRecipeTypes.MINER.get(),
                     new MinerRecipe.Input(block.defaultBlockState()), helper.getLevel()).isPresent(), "nothing to mine from " + block);
         }
         helper.succeed();

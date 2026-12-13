@@ -1,0 +1,22 @@
+{
+  "parent": "sfactory:fuel_generator",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sfactory:turbofuel_bucket"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "sfactory:turbofuel_bucket"
+    },
+    "title": "Turbocharged",
+    "description": "Fill a bucket with Turbofuel. Compacted Coal for it is made from Coal and Sulfur, which lies in caves"
+  }
+}

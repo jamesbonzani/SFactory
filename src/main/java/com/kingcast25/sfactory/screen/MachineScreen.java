@@ -1,5 +1,8 @@
 package com.kingcast25.sfactory.screen;
 
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.minecraft.world.item.BucketItem;
+import net.minecraft.network.chat.MutableComponent;
 import com.kingcast25.sfactory.network.SelectRecipePayload;
 import com.kingcast25.sfactory.recipe.RecipeInfo;
 import com.kingcast25.sfactory.screen.multiblock.AbstractMachineMenu;
@@ -33,10 +36,10 @@ public class MachineScreen<M extends AbstractMachineMenu> extends ThemedContaine
         for (int i = 0; i < menu.recipes.size(); i++) {
             int index = i;
             RecipeInfo recipe = menu.recipes.get(i);
-            ItemStack result = recipe.result().create();
+            ItemStack result = recipe.icon();
             addRenderableWidget(new ThemeButton(
                     leftPos + WIDTH + GAP + PAD + i % COLUMNS * CELL, topPos + GRID_Y + i / COLUMNS * CELL, CELL - 1, CELL - 1,
-                    result.getHoverName(), () -> menu.getSelectedRecipeIndex() == index,
+                    name(recipe), () -> menu.getSelectedRecipeIndex() == index,
                     (g, button, mx, my) -> {
                         g.item(result, button.getX() + 1, button.getY() + 1);
                         g.itemDecorations(font, result, button.getX() + 1, button.getY() + 1);
@@ -47,17 +50,29 @@ public class MachineScreen<M extends AbstractMachineMenu> extends ThemedContaine
     }
 
     private static List<Component> describe(RecipeInfo recipe) {
-        ItemStack result = recipe.result().create();
+        ItemStack result = recipe.resultStack();
+        FluidStack fluidIn = recipe.fluidIn(), fluidOut = recipe.fluidOut();
         List<Component> lines = new ArrayList<>();
-        lines.add(result.getHoverName());
+        lines.add(name(recipe));
         for (int i = 0; i < recipe.ingredients().size(); i++) {
             ItemStack needed = recipe.ingredientIcon(i);
             lines.add(Component.literal("In: " + needed.getCount() + " ").append(needed.getHoverName())
                     .append(", " + recipe.perMinute(needed.getCount()) + "/min").withStyle(ChatFormatting.AQUA));
         }
-        lines.add(Component.literal("Out: " + result.getCount() + " ").append(result.getHoverName())
+        if (!fluidIn.isEmpty()) lines.add(describe("In: ", fluidIn, recipe).withStyle(ChatFormatting.AQUA));
+        if (!result.isEmpty()) lines.add(Component.literal("Out: " + result.getCount() + " ").append(result.getHoverName())
                 .append(", " + recipe.perMinute(result.getCount()) + "/min").withStyle(ChatFormatting.GOLD));
+        if (!fluidOut.isEmpty()) lines.add(describe("Out: ", fluidOut, recipe).withStyle(ChatFormatting.GOLD));
         return lines;
+    }
+
+    private static MutableComponent describe(String label, FluidStack fluid, RecipeInfo recipe) {
+        return Component.literal(label).append(fluid.getHoverName())
+                .append(", " + RecipeInfo.perMinute(fluid.getAmount(), recipe.ticks() * 1000) + " buckets/min");
+    }
+
+    private static Component name(RecipeInfo recipe) {
+        return recipe.icon().getItem() instanceof BucketItem ? recipe.fluidOut().getHoverName() : recipe.icon().getHoverName();
     }
 
     @Override
@@ -65,9 +80,11 @@ public class MachineScreen<M extends AbstractMachineMenu> extends ThemedContaine
         return slot.index == menu.outputSlot() ? Theme.OUTPUT : Theme.INPUT;
     }
 
+    protected int arrowX() { return 76; }
+
     @Override
     protected void drawMachine(GuiGraphicsExtractor g, int mouseX, int mouseY) {
-        Theme.arrow(g, leftPos + 76, topPos + 36, menu.getProgress(), menu.getMaxProgress());
+        Theme.arrow(g, leftPos + arrowX(), topPos + 36, menu.getProgress(), menu.getMaxProgress());
         drawPower(g, mouseX, mouseY, menu.getEnergyStored(), menu.getEnergyCapacity());
 
         RecipeInfo recipe = menu.currentRecipe();
@@ -76,7 +93,8 @@ public class MachineScreen<M extends AbstractMachineMenu> extends ThemedContaine
                 boolean output = i == menu.outputSlot();
                 Slot slot = menu.getSlot(i);
                 int x = leftPos + slot.x, y = topPos + slot.y;
-                ItemStack perCraft = output ? recipe.result().create() : recipe.ingredientIcon(i);
+                ItemStack perCraft = output ? recipe.resultStack() : recipe.ingredientIcon(i);
+                if (perCraft.isEmpty()) continue;
                 if (!slot.hasItem()) {
                     // a faded picture of what belongs here, and how much one craft takes or makes
                     g.item(perCraft, x, y);

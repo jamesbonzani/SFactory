@@ -1,5 +1,7 @@
 package com.kingcast25.sfactory.block.entity;
 
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import com.kingcast25.sfactory.init.ModBlockEntities;
 import com.kingcast25.sfactory.screen.FluidExtractorMenu;
 import net.minecraft.core.BlockPos;
@@ -32,10 +34,9 @@ import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 /** Pumps up 120 buckets of water per minute while it has power and enough water around it. */
 public class FluidExtractorBlockEntity extends BlockEntity implements MenuProvider {
 
-    public static final int FE_PER_TICK    = 20;
-    public static final int WATER_PER_TICK = 100;
+    public static final int FLUID_PER_TICK = 100;
     public static final int SOURCES_NEEDED = 2;
-    public static final int MAX_WATER      = 1_000;
+    public static final int MAX_FLUID      = 1_000;
     public static final int MAX_FE         = 2_000;
     public static final int MAX_FE_RECEIVE = 2_000;
 
@@ -43,10 +44,10 @@ public class FluidExtractorBlockEntity extends BlockEntity implements MenuProvid
         @Override protected void onEnergyChanged(int previousAmount) { setChanged(); }
     };
 
-    public final FluidStacksResourceHandler fluidCap = new FluidStacksResourceHandler(1, MAX_WATER) {
+    public final FluidStacksResourceHandler fluidCap = new FluidStacksResourceHandler(1, MAX_FLUID) {
         @Override
         public boolean isValid(int index, FluidResource resource) {
-            return resource.getFluid() == Fluids.WATER;
+            return resource.getFluid() == fluid();
         }
         @Override
         public int insert(int index, FluidResource resource, int amount, TransactionContext transaction) { return 0; }
@@ -54,16 +55,17 @@ public class FluidExtractorBlockEntity extends BlockEntity implements MenuProvid
         protected void onContentsChanged(int index, FluidStack previousContents) { setChanged(); }
     };
 
-    private int sourceCount = 0;
+    /** What {@link #lookAround} found last. */
+    protected int found = 0;
 
     public final ContainerData containerData = new ContainerData() {
         @Override public int get(int i) {
             return switch (i) {
                 case 0 -> fluidCap.getAmountAsInt(0);
-                case 1 -> MAX_WATER;
+                case 1 -> MAX_FLUID;
                 case 2 -> energyCap.getAmountAsInt();
                 case 3 -> energyCap.getCapacityAsInt();
-                case 4 -> sourceCount;
+                case 4 -> found;
                 default -> 0;
             };
         }
@@ -71,21 +73,41 @@ public class FluidExtractorBlockEntity extends BlockEntity implements MenuProvid
             switch (i) {
                 case 0 -> {
                     if (v <= 0) fluidCap.set(0, FluidResource.EMPTY, 0);
-                    else fluidCap.set(0, FluidResource.of(Fluids.WATER), Math.min(v, MAX_WATER));
+                    else fluidCap.set(0, FluidResource.of(fluid()), Math.min(v, MAX_FLUID));
                 }
                 case 2 -> energyCap.set(v);
-                case 4 -> sourceCount = v;
+                case 4 -> found = v;
             }
         }
         @Override public int getCount() { return 5; }
     };
 
     public FluidExtractorBlockEntity(BlockPos pos, BlockState state) {
-        super(ModBlockEntities.FLUID_EXTRACTOR.get(), pos, state);
+        this(ModBlockEntities.FLUID_EXTRACTOR.get(), pos, state);
     }
 
+    protected FluidExtractorBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state);
+    }
+
+    protected Fluid fluid() { return Fluids.WATER; }
+
+    protected int powerPerTick() { return 20; }
+
+    /** How many sources of water there are beside it and in the 3x3 below. Checked once a second, and shown on the screen. */
+    protected int lookAround() {
+        found = 0;
+        for (Direction side : Direction.Plane.HORIZONTAL) countSource(worldPosition.relative(side));
+        countSource(worldPosition.above());
+        BlockPos.betweenClosed(worldPosition.offset(-1, -1, -1), worldPosition.offset(1, -1, 1)).forEach(this::countSource);
+        return found;
+    }
+
+    /** Millibuckets, as long as there is power. */
+    protected int perTick() { return found >= SOURCES_NEEDED ? FLUID_PER_TICK : 0; }
+
     private void countSource(BlockPos at) {
-        if (level.isLoaded(at) && level.getFluidState(at).isSourceOfType(Fluids.WATER)) sourceCount++;
+        if (level.isLoaded(at) && level.getFluidState(at).isSourceOfType(Fluids.WATER)) found++;
         level.getBlockEntity(at); // wakes up pipes from before they had block entities
     }
 
@@ -95,27 +117,20 @@ public class FluidExtractorBlockEntity extends BlockEntity implements MenuProvid
         // Pull FE from adjacent energy sources (poles, generators)
         Transfer.pullEnergy(level, pos, be.energyCap, MAX_FE_RECEIVE);
 
-        // Count the water beside it and in the 3x3 below
-        if (level.getGameTime() % 20 == 0) {
-            be.sourceCount = 0;
-            for (Direction side : Direction.Plane.HORIZONTAL) be.countSource(pos.relative(side));
-            be.countSource(pos.above());
-            BlockPos.betweenClosed(pos.offset(-1, -1, -1), pos.offset(1, -1, 1)).forEach(be::countSource);
-        }
+        if (level.getGameTime() % 20 == 0) be.found = be.lookAround();
 
-        // Extract water if enough energy and ≥2 source blocks
-        if (be.energyCap.getAmountAsInt() >= FE_PER_TICK
-                && be.sourceCount >= SOURCES_NEEDED
-                && be.fluidCap.getAmountAsInt(0) < MAX_WATER) {
-            be.energyCap.set(be.energyCap.getAmountAsInt() - FE_PER_TICK);
-            int currentWater = be.fluidCap.getAmountAsInt(0);
-            int newWater = Math.min(currentWater + WATER_PER_TICK, MAX_WATER);
-            if (newWater == 0) be.fluidCap.set(0, FluidResource.EMPTY, 0);
-            else be.fluidCap.set(0, FluidResource.of(Fluids.WATER), newWater);
+        if (be.energyCap.getAmountAsInt() >= be.powerPerTick()
+                && be.perTick() > 0
+                && be.fluidCap.getAmountAsInt(0) < MAX_FLUID) {
+            be.energyCap.set(be.energyCap.getAmountAsInt() - be.powerPerTick());
+            int current = be.fluidCap.getAmountAsInt(0);
+            int filled = Math.min(current + be.perTick(), MAX_FLUID);
+            if (filled == 0) be.fluidCap.set(0, FluidResource.EMPTY, 0);
+            else be.fluidCap.set(0, FluidResource.of(be.fluid()), filled);
             changed = true;
         }
 
-        // Pipes come and take the water themselves; anything else beside it gets it directly
+        // Pipes come and take the fluid themselves; anything else beside it gets it directly
         for (Direction side : Direction.values()) {
             if (be.fluidCap.getAmountAsInt(0) == 0) break;
             BlockPos beside = pos.relative(side);
@@ -123,7 +138,7 @@ public class FluidExtractorBlockEntity extends BlockEntity implements MenuProvid
             ResourceHandler<FluidResource> tank = level.getCapability(Capabilities.Fluid.BLOCK, beside, side.getOpposite());
             if (tank == null) continue;
             try (Transaction tx = Transaction.openRoot()) {
-                ResourceHandlerUtil.move(be.fluidCap, tank, fluid -> true, WATER_PER_TICK, tx);
+                ResourceHandlerUtil.move(be.fluidCap, tank, fluid -> true, MAX_FLUID, tx);
                 tx.commit();
             }
         }
@@ -161,7 +176,7 @@ public class FluidExtractorBlockEntity extends BlockEntity implements MenuProvid
         super.loadAdditional(input);
         energyCap.deserialize(input);
         int water = input.getIntOr("water_amount", 0);
-        if (water > 0) fluidCap.set(0, FluidResource.of(Fluids.WATER), Math.min(water, MAX_WATER));
+        if (water > 0) fluidCap.set(0, FluidResource.of(fluid()), Math.min(water, MAX_FLUID));
         else fluidCap.set(0, FluidResource.EMPTY, 0);
     }
 

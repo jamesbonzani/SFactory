@@ -49,7 +49,11 @@ public abstract class ThemedContainerScreen<M extends AbstractContainerMenu> ext
     }
 
     protected void drawWater(GuiGraphicsExtractor g, int mouseX, int mouseY, int stored, int capacity) {
-        labelledGauge(g, 16, "Water", "mB", stored, capacity, Theme.WATER, mouseX, mouseY);
+        drawFluid(g, "Water", Theme.WATER, mouseX, mouseY, stored, capacity);
+    }
+
+    protected void drawFluid(GuiGraphicsExtractor g, String label, int color, int mouseX, int mouseY, int stored, int capacity) {
+        labelledGauge(g, 16, label, "mB", stored, capacity, color, mouseX, mouseY);
     }
 
     private void labelledGauge(GuiGraphicsExtractor g, int x, String label, String unit, int value, int max, int color,

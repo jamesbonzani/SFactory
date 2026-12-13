@@ -23,7 +23,7 @@ public record MultiblockTemplate(String name, List<Entry> entries) {
         return null;
     }
 
-    public enum BlockRole { CONTROLLER, FRAME, INPUT, INPUT2, OUTPUT, POWER_IN }
+    public enum BlockRole { CONTROLLER, FRAME, INPUT, INPUT2, OUTPUT, POWER_IN, FLUID_IN, FLUID_OUT }
 
     public record Entry(BlockPos offset, BlockRole role) {}
 
@@ -61,6 +61,8 @@ public record MultiblockTemplate(String name, List<Entry> entries) {
                         case 'J' -> BlockRole.INPUT2;
                         case 'O' -> BlockRole.OUTPUT;
                         case 'P' -> BlockRole.POWER_IN;
+                        case 'U' -> BlockRole.FLUID_IN;
+                        case 'V' -> BlockRole.FLUID_OUT;
                         default  -> null;
                     };
                     if (role != null) {

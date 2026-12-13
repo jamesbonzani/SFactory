@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "aUa",
+    "rur",
+    "rDr"
+  ],
+  "key": {
+    "D": "sfactory:motor",
+    "U": "sfactory:computer",
+    "a": "sfactory:aurite_wire",
+    "r": "sfactory:rubber",
+    "u": "sfactory:heavy_modular_frame"
+  },
+  "result": {
+    "id": "sfactory:fuel_generator",
+    "count": 1
+  }
+}

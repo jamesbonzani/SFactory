@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "TDT",
+    "jzj",
+    "EDE"
+  ],
+  "key": {
+    "D": "sfactory:motor",
+    "E": "sfactory:encased_industrial_beam",
+    "T": "sfactory:steel_pipe",
+    "j": "sfactory:copper_sheet",
+    "z": "sfactory:fluid_buffer"
+  },
+  "result": {
+    "id": "sfactory:refinery",
+    "count": 1
+  }
+}

@@ -30,7 +30,7 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * Finds the nearest resource node that has no Miner yet, and points to it while held.
+ * Finds the nearest resource node that has no Miner or Oil Extractor yet, and points to it while held.
  * Use it to scan, sneak and use it to choose the resource.
  */
 public class NodeScannerItem extends Item {
@@ -43,7 +43,8 @@ public class NodeScannerItem extends Item {
     /** What it can look for, in the order a factory needs them. */
     private static final List<DeferredBlock<ResourceNodeBlock>> NODES = List.of(
             ModBlocks.IRON_RESOURCE_NODE, ModBlocks.COPPER_RESOURCE_NODE, ModBlocks.LIMESTONE_RESOURCE_NODE, ModBlocks.COAL_RESOURCE_NODE,
-            ModBlocks.AURITE_RESOURCE_NODE, ModBlocks.RAW_QUARTZ_RESOURCE_NODE, ModBlocks.BAUXITE_RESOURCE_NODE);
+            ModBlocks.AURITE_RESOURCE_NODE, ModBlocks.RAW_QUARTZ_RESOURCE_NODE, ModBlocks.BAUXITE_RESOURCE_NODE,
+            ModBlocks.OIL_RESOURCE_NODE, ModBlocks.SULFUR_RESOURCE_NODE);
 
     public NodeScannerItem(Properties props) {
         super(props);
@@ -96,7 +97,7 @@ public class NodeScannerItem extends Item {
     }
 
     private static boolean isFree(ServerLevel level, BlockPos pos, ResourceNodeBlock node) {
-        return level.getBlockState(pos).is(node) && !(level.getBlockState(pos.above()).getBlock() instanceof MinerBlock);
+        return level.getBlockState(pos).is(node) && !(level.getBlockState(pos.above()).getBlock() instanceof MinerBlock || level.getBlockState(pos.above()).is(ModBlocks.OIL_EXTRACTOR.get()));
     }
 
     /** Looks only through loaded chunks, and skips every section that doesn't contain the node at all. */

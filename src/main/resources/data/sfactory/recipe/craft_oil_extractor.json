@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CDC",
+    "EvE"
+  ],
+  "key": {
+    "C": "sfactory:cable",
+    "D": "sfactory:motor",
+    "E": "sfactory:encased_industrial_beam",
+    "v": "sfactory:pump"
+  },
+  "result": {
+    "id": "sfactory:oil_extractor",
+    "count": 1
+  }
+}

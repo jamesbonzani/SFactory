@@ -94,7 +94,7 @@ src/main/java/.../sfactory/
   block/                          # Block classes + multiblock/ subpackage for abstract bases
   block/entity/                   # BlockEntity classes + multiblock/ subpackage for abstract base
   screen/                         # Menus and screens, see "Screens"; multiblock/ has AbstractMachineMenu
-  recipe/                         # Custom recipe types (SmelterRecipe, ConstructorRecipe, AssemblerRecipe, FoundryRecipe, ManufacturerRecipe, MinerRecipe)
+  recipe/                         # Custom recipe types (SmelterRecipe, ConstructorRecipe, AssemblerRecipe, FoundryRecipe, ManufacturerRecipe, RefineryRecipe, MinerRecipe)
   network/                        # Payload classes for client→server packets
   item/                           # Special item classes (BuildGunItem, ConveyorPlannerItem, PipePlannerItem, WireItem, MarkUpgrade)
   routing/                        # ConveyorRouter and PipeRouter, which find routes for the planners
@@ -125,7 +125,7 @@ The most complex system in the mod. Two-layer hierarchy:
 
 **Block layer:**
 - `AbstractMultiblockControllerBlock` (`block/multiblock/`) — handles FACING + FORMED block state, `useWithoutItem` (open menu), and `tryForm()`, which the Build Gun calls
-- `MachineFrameBlock` — the structural block; has `PORT_TYPE` enum property (NONE/INPUT/INPUT2/OUTPUT/POWER_IN) and `FORMED` bool baked into block state. Invisible once `FORMED`: the controller's model draws the whole machine
+- `MachineFrameBlock` — the structural block; has `PORT_TYPE` enum property (NONE/INPUT/INPUT2/OUTPUT/POWER_IN/FLUID_IN/FLUID_OUT) and `FORMED` bool baked into block state. Invisible once `FORMED`: the controller's model draws the whole machine
 
 **Block entity layer:**
 - `AbstractMultiblockControllerBE` (`block/entity/multiblock/`) — everything the machines share: crafting tick, inventory, power, selected recipe (saved by ID), tier, menu opening, NBT, and disassembly (drops inventory + frames + controller). Subclasses only give recipe type, input count, power draw and menu
@@ -145,17 +145,22 @@ The most complex system in the mod. Two-layer hierarchy:
 6. Add its model to `generate_machine_models.py` (writes the blockstate, models and textures), then loot table, item model, `items/` definition, lang entries
 
 ### Custom Recipe System
-Recipes use `MapCodec` + `StreamCodec` (no `CompoundTag`). Types: `smelter`, `constructor`, `assembler`, `foundry`, `manufacturer`, `miner`. JSON format:
+Recipes use `MapCodec` + `StreamCodec` (no `CompoundTag`). Types: `smelter`, `constructor`, `assembler`, `foundry`, `manufacturer`, `refinery`, `miner`. JSON format:
 ```json
 { "type": "sfactory:smelter", "ingredient": "minecraft:raw_iron", "result": {"id": "...", "count": 1}, "duration": 40 }
 ```
-An ingredient that takes more than one is written `{"ingredient": "minecraft:iron_ingot", "count": 3}`. Amounts and speeds follow Satisfactory, scaled by stack size: a full stack there (500 screws, 200 plates, 100 ingots) equals 64 here (concrete is cheaper than that: 8 limestone, not 15). Crafting a part by hand (`craft_*.json`) must never be cheaper than by machine; a game test checks this. Plastic can't be made until there is oil, so a recipe with plastic needs a dearer alternate without it.
+An ingredient that takes more than one is written `{"ingredient": "minecraft:iron_ingot", "count": 3}`. Amounts and speeds follow Satisfactory, scaled by stack size: a full stack there (500 screws, 200 plates, 100 ingots) equals 64 here (concrete is cheaper than that: 8 limestone, not 15). Crafting a part by hand (`craft_*.json`) must never be cheaper than by machine; a game test checks this. A recipe with plastic that is needed before the Refinery has a dearer alternate without it.
+
+`refinery` recipes take an item (`ingredient`), a fluid (`fluid_ingredient`) or both, and give `result`, `fluid_result` or both. With both, the fluid is the byproduct unless `fluid_is_main`, so `MachineRecipe.result()` can be null. Fluid amounts are in millibuckets, and oils are named by their `c:` tag so other mods' fluids work:
+```json
+{ "type": "sfactory:refinery", "fluid_ingredient": {"ingredient": "#c:crude_oil", "amount": 3000}, "result": {"id": "sfactory:plastic"}, "fluid_result": {"id": "sfactory:heavy_oil_residue", "amount": 1000}, "duration": 360 }
+```
 
 `miner` recipes say what a Miner gets from the block below it, so datapacks can add their own. `block` is a block, a list or a `#tag`; any block works, and `ResourceNodeBlock`s also apply their purity:
 ```json
 { "type": "sfactory:miner", "block": "sfactory:iron_resource_node", "result": {"id": "minecraft:raw_iron", "count": 1}, "duration": 20 }
 ```
-Iron, copper, limestone and coal nodes lie on the surface; aurite, quartz and bauxite nodes on flat cave floors (and very rarely on the surface, `surface_*_resource_node.json`). Sulfur and umbrite don't generate yet. `NodeScannerItem` finds nodes. Rarity is set per resource: `rarity_filter` `chance` (1 in N chunks) in `worldgen/placed_feature/*_resource_node.json`, also replaceable by datapacks.
+Iron, copper, limestone and coal nodes lie on the surface; aurite, quartz, bauxite and sulfur nodes on flat cave floors (and very rarely on the surface, `surface_*_resource_node.json`). Oil nodes lie in pools of crude oil in the biomes of `#sfactory:has_oil` and badlands, and in mud on the sea floor (water would replace the oil); they have no miner recipe and need an Oil Extractor. Umbrite doesn't generate yet. `NodeScannerItem` finds nodes. Rarity is set per resource: `rarity_filter` `chance` (1 in N chunks) in `worldgen/placed_feature/*_resource_node.json`, also replaceable by datapacks.
 
 ### Conveyor System
 - `ConveyorBlock`: FACING + SHAPE (STRAIGHT/CORNER_LEFT/CORNER_RIGHT/ASCENDING/DESCENDING) — shape auto-detected on placement and neighbor update
@@ -174,6 +179,10 @@ Iron, copper, limestone and coal nodes lie on the surface; aurite, quartz and ba
 - `FluidBufferBlock`: tank that keeps its contents as an item (`ModDataComponents.FLUID`)
 - `PipePlannerItem` extends `ConveyorPlannerItem` and uses `PipeRouter`
 - `Config.PUMPS_NEEDED` turns lift off
+- `ModFluids`: the oils, each with still and flowing fluid, block and bucket; they share one pale texture and differ in tint. Add a new one with `register()`, plus blockstate, bucket `items/` file, `c:` fluid tag and lang
+- `OilExtractorBlockEntity` extends the Water Extractor's `FluidExtractorBlockEntity`; with the Fuel Generator they share `FluidExtractorMenu` and its screen
+- `RefineryBlockEntity`: `tank(output)` gives the tanks, which `MachineFrameBlockEntity` offers at the FLUID_IN and FLUID_OUT ports. `Config.BYPRODUCTS_BLOCK` says if a full byproduct stops it
+- Fuel Generator: what burns and how fast is the fluid data map `data_maps/fluid/generator_fuel.json` (buckets per minute, tags allowed)
 
 ### Mk. Upgrades
 `MarkUpgrade`: clicking a belt, miner, pipe or pump with a higher Mk. swaps it in place, keeps direction and contents, and returns the old block. A new Mk. must be added to `families()`, and has to share its block entity and properties with the others.
@@ -231,4 +240,4 @@ Draws every other item, and the layers that ore and node models put over stone. 
 python generate_machine_models.py   # needs Pillow
 ```
 
-Generates the whole-machine models (one model drawn by the controller block), their blockstates and `machine_*` textures, plus the splitter, merger, conveyor, lift, miner, pipe, pump, valve, fluid buffer, Water Extractor, Coal Generator, limestone block and power pole models and textures. Edit the script, not the JSON. A model reaches at most one block from its controller, so a 3-deep machine has its controller in the centre.
+Generates the whole-machine models (one model drawn by the controller block), their blockstates and `machine_*` textures, plus the splitter, merger, conveyor, lift, miner, pipe, pump, valve, fluid buffer, Water Extractor, Oil Extractor, Coal Generator, Fuel Generator, oil fluid, limestone block and power pole models and textures. Edit the script, not the JSON. A model reaches at most one block from its controller, so a 3-deep machine has its controller in the centre.

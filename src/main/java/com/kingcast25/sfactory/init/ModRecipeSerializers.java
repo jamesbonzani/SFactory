@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.init;
 
+import com.kingcast25.sfactory.recipe.RefineryRecipe;
 import com.kingcast25.sfactory.SFactory;
 import com.kingcast25.sfactory.recipe.AssemblerRecipe;
 import com.kingcast25.sfactory.recipe.FoundryRecipe;
@@ -40,4 +41,8 @@ public class ModRecipeSerializers {
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<ManufacturerRecipe>> MANUFACTURER =
             RECIPE_SERIALIZERS.register("manufacturer",
                     () -> new RecipeSerializer<>(ManufacturerRecipe.CODEC, ManufacturerRecipe.STREAM_CODEC));
+
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<RefineryRecipe>> REFINERY =
+            RECIPE_SERIALIZERS.register("refinery",
+                    () -> new RecipeSerializer<>(RefineryRecipe.CODEC, RefineryRecipe.STREAM_CODEC));
 }

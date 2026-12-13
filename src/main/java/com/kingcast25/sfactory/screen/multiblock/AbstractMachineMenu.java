@@ -102,6 +102,8 @@ public abstract class AbstractMachineMenu extends AbstractContainerMenu {
     public int getProgress()            { return data.get(0); }
     public int getMaxProgress()         { return data.get(1); }
     public int getSelectedRecipeIndex() { return data.get(2); }
+    /** In millibuckets, see {@link AbstractMultiblockControllerBE#tank}. */
+    public int getFluid(boolean output) { return data.get(output ? 4 : 3); }
     /** Energy stored — always the second-to-last ContainerData slot. */
     public int getEnergyStored()        { return data.get(data.getCount() - 2); }
     /** Energy capacity — always the last ContainerData slot. */

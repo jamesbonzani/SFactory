@@ -1,0 +1,17 @@
+{
+  "type": "sfactory:refinery",
+  "fluid_ingredient": {
+    "ingredient": "#c:crude_oil",
+    "amount": 6000
+  },
+  "result": {
+    "id": "sfactory:polymer_resin",
+    "count": 1
+  },
+  "fluid_result": {
+    "id": "sfactory:fuel",
+    "amount": 4000
+  },
+  "fluid_is_main": true,
+  "duration": 360
+}

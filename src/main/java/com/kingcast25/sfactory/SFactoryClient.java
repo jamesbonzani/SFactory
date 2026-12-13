@@ -1,5 +1,11 @@
 package com.kingcast25.sfactory;
 
+import net.neoforged.neoforge.client.fluid.FluidTintSources;
+import net.neoforged.neoforge.client.event.RegisterFluidModelsEvent;
+import net.minecraft.client.resources.model.sprite.Material;
+import net.minecraft.client.renderer.block.FluidModel;
+import com.kingcast25.sfactory.screen.RefineryScreen;
+import com.kingcast25.sfactory.init.ModFluids;
 import com.kingcast25.sfactory.client.renderer.FluidRendering;
 import com.kingcast25.sfactory.init.ModBlocks;
 import com.kingcast25.sfactory.screen.ValveScreen;
@@ -223,6 +229,7 @@ public class SFactoryClient {
         event.register(ModMenuTypes.FILTER_SPLITTER_MENU.get(), FilterSplitterScreen::new);
         event.register(ModMenuTypes.FOUNDRY_MENU.get(), MachineScreen<FoundryMenu>::new);
         event.register(ModMenuTypes.MANUFACTURER_MENU.get(), MachineScreen<ManufacturerMenu>::new);
+        event.register(ModMenuTypes.REFINERY_MENU.get(), RefineryScreen::new);
         event.register(ModMenuTypes.BIOMASS_BURNER_MENU.get(), BiomassBurnerScreen::new);
         event.register(ModMenuTypes.COAL_GENERATOR_MENU.get(), CoalGeneratorScreen::new);
         event.register(ModMenuTypes.VALVE_MENU.get(), ValveScreen::new);
@@ -234,6 +241,15 @@ public class SFactoryClient {
         event.registerBlockEntityRenderer(ModBlockEntities.CONVEYOR.get(), ConveyorBER::new);
         event.registerBlockEntityRenderer(ModBlockEntities.CONVEYOR_LIFT.get(), LiftBER::new);
         event.registerBlockEntityRenderer(ModBlockEntities.FLUID_BUFFER.get(), FluidRendering.Buffer::new);
+    }
+
+    @SubscribeEvent
+    static void registerFluidModels(RegisterFluidModelsEvent event) {
+        Material still = new Material(Identifier.fromNamespaceAndPath(SFactory.MODID, "block/oil_still"));
+        Material flow = new Material(Identifier.fromNamespaceAndPath(SFactory.MODID, "block/oil_flow"));
+        for (ModFluids.Oil fluid : ModFluids.ALL) {
+            event.register(new FluidModel.Unbaked(still, flow, null, FluidTintSources.constant(fluid.color())), fluid.still(), fluid.flowing());
+        }
     }
 
     @SubscribeEvent

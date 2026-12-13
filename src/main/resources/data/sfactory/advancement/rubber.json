@@ -1,0 +1,27 @@
+{
+  "parent": "sfactory:refinery",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sfactory:rubber"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "sfactory:rubber"
+    },
+    "title": "Bouncing Back",
+    "description": "Make Rubber in a Refinery. This opens up the Fuel Generator"
+  },
+  "rewards": {
+    "recipes": [
+      "sfactory:craft_fuel_generator"
+    ]
+  }
+}
