@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " S ",
+    "PQP"
+  ],
+  "key": {
+    "P": "sfactory:iron_plate",
+    "Q": "sfactory:pipe",
+    "S": "sfactory:screw"
+  },
+  "result": {
+    "id": "sfactory:valve",
+    "count": 1
+  }
+}

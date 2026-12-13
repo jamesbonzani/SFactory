@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "sfactory:item/pipe_mk2",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 1777187
+      }
+    ]
+  }
+}

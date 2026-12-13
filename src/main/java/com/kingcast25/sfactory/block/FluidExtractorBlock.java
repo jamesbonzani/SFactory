@@ -17,7 +17,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Fluid Extractor — extracts water from ≥2 adjacent water source blocks.
+ * Water Extractor: takes water from the water around it, see {@link FluidExtractorBlockEntity}.
  * Requires FE power (20 FE/t) to operate. Opens a GUI showing water/FE/source info.
  */
 public class FluidExtractorBlock extends BaseEntityBlock {

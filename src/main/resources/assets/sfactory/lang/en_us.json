@@ -90,12 +90,18 @@
   "item.sfactory.power_wire": "Power Wire",
   "menu.sfactory.biomass_burner": "Biomass Burner",
   "block.sfactory.coal_generator": "Coal Generator",
-  "block.sfactory.fluid_extractor": "Fluid Extractor",
-  "block.sfactory.pipe": "Pipe",
-  "block.sfactory.pump": "Pump",
+  "block.sfactory.fluid_extractor": "Water Extractor",
+  "block.sfactory.pipe": "Pipe Mk.1",
+  "block.sfactory.pump": "Pump Mk.1",
+  "sfactory.configuration.pumpsNeeded": "Pipes Need Pumps",
+  "block.sfactory.pipe_mk2": "Pipe Mk.2",
+  "block.sfactory.pump_mk2": "Pump Mk.2",
+  "block.sfactory.valve": "Valve",
+  "block.sfactory.fluid_buffer": "Fluid Buffer",
+  "block.sfactory.large_fluid_buffer": "Large Fluid Buffer",
   "block.sfactory.machine_frame_reinforced": "Reinforced Machine Frame",
   "block.sfactory.machine_frame_steel": "Steel Machine Frame",
   "block.sfactory.machine_frame_aluminum": "Aluminum Machine Frame",
   "menu.sfactory.coal_generator": "Coal Generator",
-  "menu.sfactory.fluid_extractor": "Fluid Extractor"
+  "menu.sfactory.fluid_extractor": "Water Extractor"
 }

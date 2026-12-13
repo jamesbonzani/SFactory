@@ -1,11 +1,27 @@
 {
-  "multipart": [
-    { "apply": { "model": "sfactory:block/pump_center" } },
-    { "when": { "north": "true" }, "apply": { "model": "sfactory:block/pump_arm" } },
-    { "when": { "south": "true" }, "apply": { "model": "sfactory:block/pump_arm", "y": 180 } },
-    { "when": { "east":  "true" }, "apply": { "model": "sfactory:block/pump_arm", "y": 90  } },
-    { "when": { "west":  "true" }, "apply": { "model": "sfactory:block/pump_arm", "y": 270 } },
-    { "when": { "up":    "true" }, "apply": { "model": "sfactory:block/pump_arm", "x": 270 } },
-    { "when": { "down":  "true" }, "apply": { "model": "sfactory:block/pump_arm", "x": 90  } }
-  ]
+  "variants": {
+    "facing=north": {
+      "model": "sfactory:block/pump"
+    },
+    "facing=east": {
+      "model": "sfactory:block/pump",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "sfactory:block/pump",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "sfactory:block/pump",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "sfactory:block/pump",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "sfactory:block/pump",
+      "x": 90
+    }
+  }
 }

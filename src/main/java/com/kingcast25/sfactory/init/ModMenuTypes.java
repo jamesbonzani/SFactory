@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.init;
 
+import com.kingcast25.sfactory.screen.ValveMenu;
 import com.kingcast25.sfactory.SFactory;
 import com.kingcast25.sfactory.screen.AssemblerMenu;
 import com.kingcast25.sfactory.screen.FilterSplitterMenu;
@@ -29,6 +30,9 @@ public class ModMenuTypes {
 
     public static final DeferredHolder<MenuType<?>, MenuType<FilterSplitterMenu>> FILTER_SPLITTER_MENU =
             MENU_TYPES.register("filter_splitter", () -> new MenuType<>(FilterSplitterMenu::new, FeatureFlags.DEFAULT_FLAGS));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<ValveMenu>> VALVE_MENU =
+            MENU_TYPES.register("valve", () -> new MenuType<>(ValveMenu::new, FeatureFlags.DEFAULT_FLAGS));
 
     public static final DeferredHolder<MenuType<?>, MenuType<FoundryMenu>> FOUNDRY_MENU =
             MENU_TYPES.register("foundry", () ->

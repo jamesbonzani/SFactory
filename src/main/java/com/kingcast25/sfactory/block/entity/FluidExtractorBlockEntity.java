@@ -1,6 +1,5 @@
 package com.kingcast25.sfactory.block.entity;
 
-import com.kingcast25.sfactory.fluid.FluidPipeNetwork;
 import com.kingcast25.sfactory.init.ModBlockEntities;
 import com.kingcast25.sfactory.screen.FluidExtractorMenu;
 import net.minecraft.core.BlockPos;
@@ -28,16 +27,14 @@ import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
-/**
- * Fluid Extractor Block Entity.
- * Consumes 20 FE/t and extracts 100 mB/t of water when ≥2 adjacent water source blocks exist.
- * Distributes water through the pipe network to any adjacent fluid handler.
- */
+/** Pumps up 120 buckets of water per minute while it has power and enough water around it. */
 public class FluidExtractorBlockEntity extends BlockEntity implements MenuProvider {
 
     public static final int FE_PER_TICK    = 20;
     public static final int WATER_PER_TICK = 100;
+    public static final int SOURCES_NEEDED = 2;
     public static final int MAX_WATER      = 1_000;
     public static final int MAX_FE         = 2_000;
     public static final int MAX_FE_RECEIVE = 2_000;
@@ -52,12 +49,12 @@ public class FluidExtractorBlockEntity extends BlockEntity implements MenuProvid
             return resource.getFluid() == Fluids.WATER;
         }
         @Override
+        public int insert(int index, FluidResource resource, int amount, TransactionContext transaction) { return 0; }
+        @Override
         protected void onContentsChanged(int index, FluidStack previousContents) { setChanged(); }
     };
 
     private int sourceCount = 0;
-    private int scanTimer   = 0;
-    private FluidPipeNetwork.ScanResult cachedNetwork = null;
 
     public final ContainerData containerData = new ContainerData() {
         @Override public int get(int i) {
@@ -87,30 +84,28 @@ public class FluidExtractorBlockEntity extends BlockEntity implements MenuProvid
         super(ModBlockEntities.FLUID_EXTRACTOR.get(), pos, state);
     }
 
+    private void countSource(BlockPos at) {
+        if (level.isLoaded(at) && level.getFluidState(at).isSourceOfType(Fluids.WATER)) sourceCount++;
+        level.getBlockEntity(at); // wakes up pipes from before they had block entities
+    }
+
     public static void serverTick(Level level, BlockPos pos, BlockState state, FluidExtractorBlockEntity be) {
         boolean changed = false;
 
         // Pull FE from adjacent energy sources (poles, generators)
         Transfer.pullEnergy(level, pos, be.energyCap, MAX_FE_RECEIVE);
 
-        // Re-scan network every 20 ticks
-        be.scanTimer++;
-        if (be.scanTimer >= 20) {
-            be.scanTimer = 0;
-            be.cachedNetwork = FluidPipeNetwork.scan(level, pos);
-        }
-
-        // Count adjacent water source blocks (require ≥2)
-        be.sourceCount = 0;
-        for (Direction dir : Direction.values()) {
-            if (level.getFluidState(pos.relative(dir)).isSourceOfType(Fluids.WATER)) {
-                be.sourceCount++;
-            }
+        // Count the water beside it and in the 3x3 below
+        if (level.getGameTime() % 20 == 0) {
+            be.sourceCount = 0;
+            for (Direction side : Direction.Plane.HORIZONTAL) be.countSource(pos.relative(side));
+            be.countSource(pos.above());
+            BlockPos.betweenClosed(pos.offset(-1, -1, -1), pos.offset(1, -1, 1)).forEach(be::countSource);
         }
 
         // Extract water if enough energy and ≥2 source blocks
         if (be.energyCap.getAmountAsInt() >= FE_PER_TICK
-                && be.sourceCount >= 2
+                && be.sourceCount >= SOURCES_NEEDED
                 && be.fluidCap.getAmountAsInt(0) < MAX_WATER) {
             be.energyCap.set(be.energyCap.getAmountAsInt() - FE_PER_TICK);
             int currentWater = be.fluidCap.getAmountAsInt(0);
@@ -120,27 +115,16 @@ public class FluidExtractorBlockEntity extends BlockEntity implements MenuProvid
             changed = true;
         }
 
-        // Push water to consumer fluid handlers in the network
-        if (be.cachedNetwork != null && be.fluidCap.getAmountAsInt(0) > 0) {
-            for (BlockPos consumerPos : be.cachedNetwork.consumers()) {
-                if (be.fluidCap.getAmountAsInt(0) <= 0) break;
-                if (!level.isLoaded(consumerPos)) continue;
-                // Try each side to find a fluid handler (null direction works for most impls)
-                ResourceHandler<FluidResource> dest = null;
-                for (Direction side : Direction.values()) {
-                    ResourceHandler<FluidResource> h = level.getCapability(
-                            Capabilities.Fluid.BLOCK, consumerPos, side);
-                    if (h != null) { dest = h; break; }
-                }
-                if (dest == null) continue;
-                try (Transaction tx = Transaction.openRoot()) {
-                    int moved = ResourceHandlerUtil.move(be.fluidCap, dest,
-                            fr -> fr.getFluid() == Fluids.WATER, WATER_PER_TICK, tx);
-                    if (moved > 0) {
-                        tx.commit();
-                        changed = true;
-                    }
-                }
+        // Pipes come and take the water themselves; anything else beside it gets it directly
+        for (Direction side : Direction.values()) {
+            if (be.fluidCap.getAmountAsInt(0) == 0) break;
+            BlockPos beside = pos.relative(side);
+            if (!level.isLoaded(beside)) continue;
+            ResourceHandler<FluidResource> tank = level.getCapability(Capabilities.Fluid.BLOCK, beside, side.getOpposite());
+            if (tank == null) continue;
+            try (Transaction tx = Transaction.openRoot()) {
+                ResourceHandlerUtil.move(be.fluidCap, tank, fluid -> true, WATER_PER_TICK, tx);
+                tx.commit();
             }
         }
 

@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "sfactory:block/valve"
+    },
+    "facing=east": {
+      "model": "sfactory:block/valve",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "sfactory:block/valve",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "sfactory:block/valve",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "sfactory:block/valve",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "sfactory:block/valve",
+      "x": 90
+    }
+  }
+}

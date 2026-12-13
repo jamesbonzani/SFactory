@@ -1,5 +1,7 @@
 {
   "variants": {
-    "": { "model": "sfactory:block/fluid_extractor" }
+    "": {
+      "model": "sfactory:block/fluid_extractor"
+    }
   }
 }

@@ -17,6 +17,11 @@
       "id": "sfactory:motor"
     },
     "title": "Motor City",
-    "description": "Assemble a Motor from a Rotor and a Stator"
+    "description": "Assemble a Motor from a Rotor and a Stator. This opens up the Pump Mk.2"
+  },
+  "rewards": {
+    "recipes": [
+      "sfactory:craft_pump_mk2"
+    ]
   }
 }

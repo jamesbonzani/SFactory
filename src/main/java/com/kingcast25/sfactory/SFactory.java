@@ -1,5 +1,9 @@
 package com.kingcast25.sfactory;
 
+import com.kingcast25.sfactory.fluid.PipeNetworks;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.common.NeoForge;
 import com.kingcast25.sfactory.block.entity.multiblock.AbstractMultiblockControllerBE;
 import com.kingcast25.sfactory.gametest.ModGameTests;
 import com.kingcast25.sfactory.init.*;
@@ -148,7 +152,12 @@ public class SFactory {
                         output.accept(ModItems.POWER_WIRE.get());
                         // --- Fluid ---
                         output.accept(ModItems.PIPE.get());
+                        output.accept(ModItems.PIPE_MK2.get());
                         output.accept(ModItems.PUMP.get());
+                        output.accept(ModItems.PUMP_MK2.get());
+                        output.accept(ModItems.VALVE.get());
+                        output.accept(ModItems.FLUID_BUFFER.get());
+                        output.accept(ModItems.LARGE_FLUID_BUFFER.get());
                         output.accept(ModItems.FLUID_EXTRACTOR.get());
                         output.accept(ModItems.COAL_GENERATOR.get());
                     })
@@ -169,7 +178,8 @@ public class SFactory {
 
     private static Identifier id(String name) { return Identifier.fromNamespaceAndPath(MODID, name); }
 
-    public SFactory(IEventBus modEventBus) {
+    public SFactory(IEventBus modEventBus, ModContainer container) {
+        container.registerConfig(ModConfig.Type.SYNCED, Config.SPEC);
         keepOldNames();
         ModBlocks.BLOCKS.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
@@ -184,6 +194,8 @@ public class SFactory {
         ModGameTests.register(modEventBus);
         modEventBus.addListener(SFactory::onRegisterPayloads);
         modEventBus.addListener(SFactory::onRegisterCapabilities);
+        NeoForge.EVENT_BUS.addListener(PipeNetworks::onLevelTick);
+        NeoForge.EVENT_BUS.addListener(PipeNetworks::onLevelUnload);
     }
 
     private static void onRegisterCapabilities(RegisterCapabilitiesEvent event) {
@@ -199,6 +211,8 @@ public class SFactory {
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.FLUID_EXTRACTOR.get(),   (be, side) -> be.energyCap);
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.COAL_GENERATOR.get(),    (be, side) -> be.energyCap);
         event.registerBlockEntity(Capabilities.Fluid.BLOCK,  ModBlockEntities.FLUID_EXTRACTOR.get(),  (be, side) -> be.fluidCap);
+        event.registerBlockEntity(Capabilities.Fluid.BLOCK,  ModBlockEntities.FLUID_BUFFER.get(),     (be, side) -> be.tank);
+        event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.PUMP.get(),             (be, side) -> be.energyCap);
         event.registerBlockEntity(Capabilities.Fluid.BLOCK,  ModBlockEntities.COAL_GENERATOR.get(),   (be, side) -> be.fluidCap);
         // Machine frames delegate to their controller's energy handler, so a pole placed
         // against any frame block (including the top of the machine) can deliver power.

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PgP",
+    "gQg",
+    "PgP"
+  ],
+  "key": {
+    "P": "sfactory:iron_plate",
+    "Q": "sfactory:pipe",
+    "g": "minecraft:glass"
+  },
+  "result": {
+    "id": "sfactory:fluid_buffer",
+    "count": 1
+  }
+}

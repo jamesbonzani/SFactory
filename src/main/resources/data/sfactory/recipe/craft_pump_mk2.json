@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "TDT",
+    " v "
+  ],
+  "key": {
+    "D": "sfactory:motor",
+    "T": "sfactory:steel_pipe",
+    "v": "sfactory:pump"
+  },
+  "result": {
+    "id": "sfactory:pump_mk2",
+    "count": 1
+  }
+}

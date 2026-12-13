@@ -1,4 +1,4 @@
-"""Generates the machine, splitter, merger, conveyor, miner and power pole models, with their textures and blockstates.
+"""Generates the machine, splitter, merger, conveyor, miner, pipe, generator and power pole models, with their textures and blockstates.
 
 Run from the repo root: python generate_machine_models.py   (needs Pillow)
 
@@ -173,6 +173,7 @@ def textures():
     pixels('constructor_window', SCREEN, screen)
     pixels('assembler_window', ASSEMBLY_SCREEN, screen)
     pixels('manufacturer_window', ORDER_SCREEN, screen)
+    fluid_textures()
     for tier, trim in BELTS.items():
         belt_textures(tier, trim)
     lift_belt('lift_up', False)
@@ -257,12 +258,35 @@ def junction_top(name, outputs, centre=(150, 154, 162)):
     save(name, im)
 
 
+def fluid_textures():
+    """Pale, because the game gives it the colour of the fluid."""
+    rnd = random.Random('fluid')
+    im = Image.new('RGBA', (SIZE, SIZE))
+    for y in range(SIZE):
+        for x in range(SIZE):
+            im.putpixel((x, y), shade((225, 225, 225), 1 + rnd.uniform(-0.06, 0.06) + (0.12 if (x + 2 * y) % 11 == 0 else 0)))
+    save('pipe_fluid', im)
+    # points up: which way a pump or valve lets fluid go
+    pixels('flow_arrow', ['mmmmmm', 'mmccmm', 'mccccm', 'cc##cc', 'mmccmm', 'mccccm', 'cc##cc', 'mmmmmm'],
+           {'m': (52, 55, 61), '#': (52, 55, 61), 'c': (52, 196, 224)})
+    glass = Image.new('RGBA', (SIZE, SIZE))
+    for i in range(3):
+        for x, y in ((3 + i, 5 - i), (9 + i, 10 - i), (2 + i, 11 - i)):
+            glass.putpixel((x, y), (226, 240, 244, 255))
+    save('fluid_buffer_glass', glass)
+    # firebox doors, cold and burning
+    door = ['dddddddddd', 'd########d', 'd#oyyyyo#d', 'd#dddddd#d', 'd#oyyyyo#d', 'd#dddddd#d', 'd#rooor##d', 'dddddddddd']
+    metal = {'d': (44, 46, 52), '#': (26, 27, 31)}
+    pixels('coal_generator_fire', door, metal | {'r': (40, 34, 32), 'o': (48, 40, 36), 'y': (54, 44, 38)})
+    pixels('coal_generator_fire_lit', door, metal | {'r': (200, 60, 16), 'o': (240, 112, 24), 'y': (255, 204, 84)})
+
+
 # ---------------------------------------------------------------- models
 
 FACES = ('north', 'south', 'east', 'west', 'up', 'down')
 
 
-def box(x0, y0, z0, x1, y1, z1, tex, rotation=None, glow=False, **faces):
+def box(x0, y0, z0, x1, y1, z1, tex, rotation=None, glow=False, tint=False, **faces):
     """One cuboid. `tex` covers every face; name a face to override it, or pass None to leave it out."""
     for lo, hi in ((x0, x1), (y0, y1), (z0, z1)):
         assert -16 <= lo < hi <= 32, (x0, y0, z0, x1, y1, z1)
@@ -275,7 +299,7 @@ def box(x0, y0, z0, x1, y1, z1, tex, rotation=None, glow=False, **faces):
             continue
         w, h = size[f]
         assert w <= SIZE and h <= SIZE, (f, w, h)
-        out[f] = {'uv': [0, 0, w * 16 / SIZE, h * 16 / SIZE], 'texture': '#' + t}
+        out[f] = {'uv': [0, 0, w * 16 / SIZE, h * 16 / SIZE], 'texture': '#' + t} | ({'tintindex': 0} if tint else {})
     e = {'from': [x0, y0, z0], 'to': [x1, y1, z1], 'faces': out}
     if rotation:
         e['rotation'] = rotation
@@ -650,6 +674,114 @@ def power_pole():
         'firstperson_righthand': {'rotation': [0, 45, 0], 'scale': [0.3, 0.3, 0.3]}}, 'elements': whole})
 
 
+# from a model that looks north, y turns to the east
+TURNS = {'north': {}, 'east': {'y': 90}, 'south': {'y': 180}, 'west': {'y': 270}, 'up': {'x': 270}, 'down': {'x': 90}}
+
+
+def pipe_arm():
+    """From the block's north side to the middle part: fluid behind four rails, so two joined pipes have a window between them."""
+    return [box(4.75, 4.75, 0, 11.25, 11.25, 4, 'fluid', tint=True, north=None, south=None),
+            *[box(x, y, 0, x + 1.75, y + 1.75, 3, 'pipe', north=None, south=None) for x in (4, 10.25) for y in (4, 10.25)],
+            box(3.5, 3.5, 3, 12.5, 12.5, 4, 'paint')]
+
+
+def pipe(name, paint):
+    tex = {k: f'{NS}block/machine_{k}' for k in ('metal', 'pipe')}
+    tex |= {'fluid': f'{NS}block/pipe_fluid', 'paint': f'{NS}block/machine_paint_{paint}', 'particle': '#pipe'}
+    centre = [box(4, 4, 4, 12, 12, 12, 'pipe')]
+    south = [box(4.75, 4.75, 12, 11.25, 11.25, 16, 'fluid', tint=True, north=None, south=None),
+             *[box(x, y, 13, x + 1.75, y + 1.75, 16, 'pipe', north=None) for x in (4, 10.25) for y in (4, 10.25)],
+             box(3.5, 3.5, 12, 12.5, 12.5, 13, 'paint')]
+    for part, elements in (('centre', centre), ('arm', pipe_arm()), ('inventory', centre + pipe_arm() + south)):
+        write(f'models/block/{name}_{part}.json', {'parent': 'minecraft:block/block', 'textures': tex, 'elements': elements})
+    write(f'blockstates/{name}.json', {'multipart': [{'apply': {'model': f'{NS}block/{name}_centre'}}] + [
+        {'when': {side: 'true'}, 'apply': {'model': f'{NS}block/{name}_arm'} | turn} for side, turn in TURNS.items()]})
+    write(f'models/item/{name}.json', {'parent': f'{NS}block/{name}_inventory'})
+    write(f'items/{name}.json', {'model': {'type': 'minecraft:model', 'model': f'{NS}item/{name}',
+                                           'tints': [{'type': 'minecraft:constant', 'value': 0x1B1E23}]}})
+
+
+def inline_pipe(name, paint, elements):
+    """A pump or valve, with the fluid going north."""
+    tex = {k: f'{NS}block/machine_{k}' for k in ('metal', 'pipe', 'grille', 'power', 'ceramic')}
+    tex |= {'arrow': f'{NS}block/flow_arrow', 'paint': f'{NS}block/machine_paint_{paint}', 'particle': '#metal'}
+    ends = [box(4, 4, z, 12, 12, z + 3, 'pipe') for z in (0, 13)] + [box(3.5, 3.5, z, 12.5, 12.5, z + 1, 'paint') for z in (2, 13)]
+    for e in elements:
+        for side, turn in (('east', 90), ('west', 270), ('down', 180)):
+            if e['faces'].get(side, {}).get('texture') == '#arrow':
+                e['faces'][side]['rotation'] = turn
+    write(f'models/block/{name}.json', {'parent': 'minecraft:block/block', 'textures': tex, 'elements': ends + elements})
+    write(f'blockstates/{name}.json', {'variants': {f'facing={f}': {'model': f'{NS}block/{name}'} | turn for f, turn in TURNS.items()}})
+
+
+def arrows(x, y):
+    """Signs on the four sides of a body that reaches x to the sides and y up and down from the middle."""
+    return [box(8 + x, 5, 4, 8 + x + 0.5, 11, 12, 'metal', east='arrow'), box(8 - x - 0.5, 5, 4, 8 - x, 11, 12, 'metal', west='arrow'),
+            box(5, 8 + y, 4, 11, 8 + y + 0.5, 12, 'metal', up='arrow'), box(5, 8 - y - 0.5, 4, 11, 8 - y, 12, 'metal', down='arrow')]
+
+
+def pump(name, paint, stages):
+    fins = [box(2.5, 2.5, z, 13.5, 13.5, z + 1, 'power') for z in ((3, 12) if stages == 1 else (3, 7.5, 12))]
+    inline_pipe(name, paint, [box(3, 3, 3, 13, 13, 13, 'paint')] + fins + arrows(5.5, 5.5))
+
+
+def valve():
+    """The wheel is on top, or on the side the top turns to."""
+    inline_pipe('valve', 'reinforced', [box(4, 4, 3, 12, 12, 13, 'metal')] + arrows(4, 4)[:2] + [
+        box(5, 12, 5, 11, 13, 11, 'pipe'), box(7, 13, 7, 9, 14.5, 9, 'pipe'),
+        box(3.5, 14, 7, 12.5, 15, 9, 'paint'), box(7, 14, 3.5, 9, 15, 12.5, 'paint'),
+        box(3.5, 14, 3.5, 12.5, 15, 4.75, 'paint'), box(3.5, 14, 11.25, 12.5, 15, 12.5, 'paint'),
+        box(3.5, 14, 3.5, 4.75, 15, 12.5, 'paint'), box(11.25, 14, 3.5, 12.5, 15, 12.5, 'paint')])
+
+
+def fluid_buffer(name, paint, bands):
+    """A glass tank in a frame. FluidRendering draws the fluid, from y = 2 to 14."""
+    tex = {k: f'{NS}block/machine_{k}' for k in ('metal', 'pipe')}
+    tex |= {'glass': f'{NS}block/fluid_buffer_glass', 'paint': f'{NS}block/machine_paint_{paint}', 'particle': '#metal'}
+    write(f'models/block/{name}.json', {'parent': 'minecraft:block/block', 'ambientocclusion': False, 'textures': tex, 'elements': [
+        box(0, 0, 0, 16, 2, 16, 'paint'), box(0, 14, 0, 16, 16, 16, 'paint'), box(4, 15.9, 4, 12, 16, 12, 'metal', down=None),
+        *[box(x, 2, z, x + 2, 14, z + 2, 'metal', up=None, down=None) for x in (0, 14) for z in (0, 14)],
+        box(1, 2, 1, 15, 14, 15, 'glass', up=None, down=None),
+        *[b for y in bands for b in (box(0.5, y, 0.5, 15.5, y + 1, 1.5, 'pipe'), box(0.5, y, 14.5, 15.5, y + 1, 15.5, 'pipe'),
+                                     box(0.5, y, 1.5, 1.5, y + 1, 14.5, 'pipe'), box(14.5, y, 1.5, 15.5, y + 1, 14.5, 'pipe'))]]})
+    write(f'blockstates/{name}.json', {'variants': {'': {'model': f'{NS}block/{name}'}}})
+
+
+def water_extractor():
+    """A pump on floats, with a suction pipe that reaches into the water below. The wire ends at the top centre."""
+    tex = {k: f'{NS}block/machine_{k}' for k in ('metal', 'pipe', 'grille', 'ceramic', 'power')}
+    tex |= {'paint': f'{NS}block/machine_paint_steel', 'particle': '#metal'}
+    write('models/block/fluid_extractor.json', {'parent': 'minecraft:block/block', 'ambientocclusion': False, 'textures': tex, 'elements': [
+        # floats, deck and suction pipe
+        box(0, -1, 0, 4, 3, 16, 'power'), box(12, -1, 0, 16, 3, 16, 'power'), box(4, 1, 1, 12, 3, 15, 'grille'),
+        box(5.5, -10, 5.5, 10.5, 1, 10.5, 'pipe', up=None), box(4.5, -12, 4.5, 11.5, -9, 11.5, 'grille'),
+        # pump body, with an end for a pipe on each side
+        box(3, 3, 3, 13, 12, 13, 'paint'), box(2.5, 10, 2.5, 13.5, 11, 13.5, 'metal'),
+        *[box(*b, 'pipe') for b in ((4, 4, 0, 12, 12, 3), (4, 4, 13, 12, 12, 16), (0, 4, 4, 3, 12, 12), (13, 4, 4, 16, 12, 12))],
+        # motor and power port
+        box(4.5, 12, 4.5, 11.5, 14, 11.5, 'grille', up='metal'), box(6, 14, 6, 10, 15, 10, 'ceramic'), box(7, 15, 7, 9, 16, 9, 'metal')]})
+    write('blockstates/fluid_extractor.json', {'variants': {'': {'model': f'{NS}block/fluid_extractor'}}})
+
+
+def coal_generator():
+    """A boiler with a firebox door on every side. The wire ends at the top centre."""
+    tex = {k: f'{NS}block/machine_{k}' for k in ('metal', 'pipe', 'grille', 'ceramic', 'power')}
+    tex |= {'paint': f'{NS}block/machine_paint_basic', 'particle': '#metal'}
+    for lit in ('', '_lit'):
+        glow = bool(lit)
+        write(f'models/block/coal_generator{lit}.json', {
+            'parent': 'minecraft:block/block', 'ambientocclusion': False, 'textures': tex | {'fire': f'{NS}block/coal_generator_fire{lit}'}, 'elements': [
+                box(0, 0, 0, 16, 2, 16, 'metal'), box(1, 2, 1, 15, 11, 15, 'paint', down=None),
+                *[box(x, 2, z, x + 2, 12, z + 2, 'metal') for x in (0, 14) for z in (0, 14)],
+                box(3, 2, 0.5, 13, 10, 1, 'fire', glow=glow, south=None), box(3, 2, 15, 13, 10, 15.5, 'fire', glow=glow, north=None),
+                box(0.5, 2, 3, 1, 10, 13, 'fire', glow=glow, east=None), box(15, 2, 3, 15.5, 10, 13, 'fire', glow=glow, west=None),
+                box(0.5, 11, 0.5, 15.5, 12, 15.5, 'power'), box(2, 12, 2, 14, 13.5, 14, 'grille', down=None),
+                # exhausts in two corners
+                *[b for x, z in ((2, 2), (11, 11)) for b in (box(x, 12, z, x + 3, 16, z + 3, 'pipe', down=None), box(x - 0.5, 14, z - 0.5, x + 3.5, 15, z + 3.5, 'metal'))],
+                box(6, 13.5, 6, 10, 15, 10, 'ceramic', down=None), box(7, 15, 7, 9, 16, 9, 'metal', down=None)]})
+    write('blockstates/coal_generator.json', {'variants': {'lit=false': {'model': f'{NS}block/coal_generator'}, 'lit=true': {'model': f'{NS}block/coal_generator_lit'}}})
+
+
 if __name__ == '__main__':
     textures()
     machine('smelter', smelter())
@@ -666,6 +798,15 @@ if __name__ == '__main__':
     miner('mk1', 'basic')
     miner('mk2', 'steel')
     miner('mk3', 'reinforced')
+    pipe('pipe', 'basic')
+    pipe('pipe_mk2', 'steel')
+    pump('pump', 'basic', 1)
+    pump('pump_mk2', 'steel', 2)
+    valve()
+    fluid_buffer('fluid_buffer', 'basic', (7.5,))
+    fluid_buffer('large_fluid_buffer', 'steel', (4.5, 7.5, 10.5))
+    water_extractor()
+    coal_generator()
     write('blockstates/limestone_block.json', {'variants': {'': {'model': f'{NS}block/limestone_block'}}})
     write('models/block/limestone_block.json', {'parent': 'minecraft:block/cube_all', 'textures': {'all': f'{NS}block/limestone_block'}})
     power_pole()

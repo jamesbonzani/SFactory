@@ -1,5 +1,9 @@
 package com.kingcast25.sfactory.init;
 
+import com.kingcast25.sfactory.block.entity.FluidBufferBlockEntity;
+import com.kingcast25.sfactory.block.entity.PipeBlockEntity;
+import com.kingcast25.sfactory.block.entity.PumpBlockEntity;
+import com.kingcast25.sfactory.block.entity.ValveBlockEntity;
 import com.kingcast25.sfactory.SFactory;
 import com.kingcast25.sfactory.block.entity.AssemblerBlockEntity;
 import com.kingcast25.sfactory.block.entity.FilterSplitterBlockEntity;
@@ -103,4 +107,20 @@ public class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CoalGeneratorBlockEntity>> COAL_GENERATOR =
             BLOCK_ENTITY_TYPES.register("coal_generator", () ->
                     new BlockEntityType<>(CoalGeneratorBlockEntity::new, Set.of(ModBlocks.COAL_GENERATOR.get())));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PipeBlockEntity>> PIPE =
+            BLOCK_ENTITY_TYPES.register("pipe", () ->
+                    new BlockEntityType<>(PipeBlockEntity::new, Set.of(ModBlocks.PIPE.get(), ModBlocks.PIPE_MK2.get())));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PumpBlockEntity>> PUMP =
+            BLOCK_ENTITY_TYPES.register("pump", () ->
+                    new BlockEntityType<>(PumpBlockEntity::new, Set.of(ModBlocks.PUMP.get(), ModBlocks.PUMP_MK2.get())));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ValveBlockEntity>> VALVE =
+            BLOCK_ENTITY_TYPES.register("valve", () ->
+                    new BlockEntityType<>(ValveBlockEntity::new, Set.of(ModBlocks.VALVE.get())));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FluidBufferBlockEntity>> FLUID_BUFFER =
+            BLOCK_ENTITY_TYPES.register("fluid_buffer", () ->
+                    new BlockEntityType<>(FluidBufferBlockEntity::new, Set.of(ModBlocks.FLUID_BUFFER.get(), ModBlocks.LARGE_FLUID_BUFFER.get())));
 }

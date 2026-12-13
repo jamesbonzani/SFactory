@@ -1,5 +1,18 @@
 package com.kingcast25.sfactory.gametest;
 
+import com.kingcast25.sfactory.block.InlinePipeBlock;
+import com.kingcast25.sfactory.block.entity.CoalGeneratorBlockEntity;
+import com.kingcast25.sfactory.block.entity.FluidBufferBlockEntity;
+import com.kingcast25.sfactory.block.entity.FluidExtractorBlockEntity;
+import com.kingcast25.sfactory.block.entity.PipeBlockEntity;
+import com.kingcast25.sfactory.block.entity.PumpBlockEntity;
+import com.kingcast25.sfactory.block.entity.ValveBlockEntity;
+import com.kingcast25.sfactory.fluid.PipeNetworks;
+import com.kingcast25.sfactory.init.ModDataComponents;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
+import net.neoforged.neoforge.fluids.SimpleFluidContent;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.CompoundTag;
@@ -125,6 +138,13 @@ public class ModGameTests {
         FUNCTIONS.register("planned_belts_deliver", () -> ModGameTests::plannedBeltsDeliver);
         FUNCTIONS.register("planner_finds_ports", () -> ModGameTests::plannerFindsPorts);
         FUNCTIONS.register("planner_modes", () -> ModGameTests::plannerModes);
+        FUNCTIONS.register("pipes_carry_their_rate", () -> ModGameTests::pipesCarryTheirRate);
+        FUNCTIONS.register("pumps_lift_fluid", () -> ModGameTests::pumpsLiftFluid);
+        FUNCTIONS.register("valves_limit_and_point", () -> ModGameTests::valvesLimitAndPoint);
+        FUNCTIONS.register("two_fluids_stop_the_line", () -> ModGameTests::twoFluidsStopTheLine);
+        FUNCTIONS.register("buffers_level_out_and_keep_contents", () -> ModGameTests::buffersLevelOutAndKeepContents);
+        FUNCTIONS.register("water_reaches_generator", () -> ModGameTests::waterReachesGenerator);
+        FUNCTIONS.register("old_pipes_wake_up", () -> ModGameTests::oldPipesWakeUp);
         FUNCTIONS.register("miner_mines_node", () -> ModGameTests::minerMinesNode);
         FUNCTIONS.register("miner_recipes_take_any_block", () -> ModGameTests::minerRecipesTakeAnyBlock);
         FUNCTIONS.register("lifts_carry_both_ways", () -> ModGameTests::liftsCarryBothWays);
@@ -569,6 +589,144 @@ public class ModGameTests {
         });
     }
 
+    /** Places a pipe joined to everything around it, or a pump or valve that sends fluid towards {@code facing}. */
+    private static void pipe(GameTestHelper helper, BlockPos pos, Block block, Direction facing) {
+        BlockState state = block.defaultBlockState();
+        if (state.hasProperty(InlinePipeBlock.FACING)) state = state.setValue(InlinePipeBlock.FACING, facing);
+        helper.setBlock(pos, Block.updateFromNeighbourShapes(state, helper.getLevel(), helper.absolutePos(pos)));
+    }
+
+    private static FluidBufferBlockEntity buffer(GameTestHelper helper, BlockPos pos, Fluid fluid, int buckets) {
+        helper.setBlock(pos, ModBlocks.FLUID_BUFFER.get());
+        FluidBufferBlockEntity buffer = helper.getBlockEntity(pos, FluidBufferBlockEntity.class);
+        if (buckets > 0) buffer.tank.set(0, FluidResource.of(fluid), buckets * 1000);
+        return buffer;
+    }
+
+    private static int stored(FluidBufferBlockEntity buffer) { return buffer.tank.getAmountAsInt(0); }
+
+    private static void pipesCarryTheirRate(GameTestHelper helper) {
+        List<FluidBufferBlockEntity> targets = new ArrayList<>();
+        for (Block block : List.of(ModBlocks.PIPE.get(), ModBlocks.PIPE_MK2.get())) {
+            int z = targets.size() * 2;
+            buffer(helper, new BlockPos(0, 1, z), Fluids.WATER, 400);
+            targets.add(buffer(helper, new BlockPos(4, 1, z), Fluids.WATER, 0));
+            pipe(helper, new BlockPos(1, 1, z), block, Direction.EAST);
+            pipe(helper, new BlockPos(2, 1, z), ModBlocks.VALVE.get(), Direction.EAST); // one way, so the buffers don't level out
+            pipe(helper, new BlockPos(3, 1, z), block, Direction.EAST);
+        }
+        int[] before = new int[2];
+        helper.runAfterDelay(10, () -> { for (int i = 0; i < 2; i++) before[i] = stored(targets.get(i)); });
+        helper.runAfterDelay(210, () -> {
+            for (int i = 0; i < 2; i++) { // 200 ticks are a sixth of a minute
+                int moved = stored(targets.get(i)) - before[i];
+                helper.assertTrue(moved == 50_000 << i, "pipe " + i + " carried " + moved + " mB");
+            }
+            helper.succeed();
+        });
+    }
+
+    private static void pumpsLiftFluid(GameTestHelper helper) {
+        // height, pump, powered, direction, arrives
+        Object[][] lines = {{10, false, false, Direction.UP, true}, {11, false, false, Direction.UP, false},
+                {15, true, true, Direction.UP, true}, {15, true, false, Direction.UP, false}, {5, true, true, Direction.DOWN, false}};
+        List<FluidBufferBlockEntity> targets = new ArrayList<>();
+        for (Object[] line : lines) {
+            BlockPos bottom = new BlockPos(targets.size() * 2, 1, 0);
+            int height = (int) line[0];
+            buffer(helper, bottom, Fluids.WATER, 400);
+            targets.add(buffer(helper, bottom.above(height), Fluids.WATER, 0));
+            for (int y = 1; y < height; y++) {
+                pipe(helper, bottom.above(y), y == 3 && (boolean) line[1] ? ModBlocks.PUMP.get() : ModBlocks.PIPE.get(), (Direction) line[3]);
+            }
+            if ((boolean) line[2]) helper.getBlockEntity(bottom.above(3), PumpBlockEntity.class).energyCap.set(1000);
+        }
+        helper.runAfterDelay(40, () -> {
+            for (int i = 0; i < lines.length; i++) {
+                helper.assertTrue(stored(targets.get(i)) > 0 == (boolean) lines[i][4], "line " + i + " has " + stored(targets.get(i)) + " mB");
+            }
+            PumpBlockEntity pump = helper.getBlockEntity(new BlockPos(4, 4, 0), PumpBlockEntity.class);
+            helper.assertTrue(pump.energyCap.getAmountAsInt() < 1000, "pump is free");
+            String problem = PipeNetworks.describe(helper.getBlockEntity(new BlockPos(2, 11, 0), PipeBlockEntity.class)).getString();
+            helper.assertTrue(problem.contains("can rise 0 more"), problem);
+            helper.succeed();
+        });
+    }
+
+    private static void valvesLimitAndPoint(GameTestHelper helper) {
+        List<FluidBufferBlockEntity> targets = new ArrayList<>();
+        for (Direction facing : List.of(Direction.EAST, Direction.WEST)) {
+            int z = targets.size() * 2;
+            buffer(helper, new BlockPos(0, 1, z), Fluids.LAVA, 400);
+            pipe(helper, new BlockPos(1, 1, z), ModBlocks.VALVE.get(), facing);
+            targets.add(buffer(helper, new BlockPos(2, 1, z), Fluids.WATER, 0));
+            helper.getBlockEntity(new BlockPos(1, 1, z), ValveBlockEntity.class).setLimit(60);
+        }
+        helper.runAfterDelay(100, () -> {
+            int moved = stored(targets.getFirst());
+            helper.assertTrue(Math.abs(moved - 5000) <= 250, "valve let through " + moved + " mB");
+            helper.assertTrue(stored(targets.getLast()) == 0, "valve works backwards");
+            helper.succeed();
+        });
+    }
+
+    private static void twoFluidsStopTheLine(GameTestHelper helper) {
+        FluidBufferBlockEntity empty = buffer(helper, new BlockPos(1, 1, 1), Fluids.WATER, 0);
+        buffer(helper, new BlockPos(0, 1, 0), Fluids.WATER, 10);
+        buffer(helper, new BlockPos(2, 1, 0), Fluids.LAVA, 10);
+        pipe(helper, new BlockPos(1, 1, 0), ModBlocks.PIPE.get(), Direction.EAST);
+        helper.runAfterDelay(20, () -> {
+            String text = PipeNetworks.describe(helper.getBlockEntity(new BlockPos(1, 1, 0), PipeBlockEntity.class)).getString();
+            helper.assertTrue(text.contains("Two fluids") && stored(empty) == 0, text + ", moved " + stored(empty));
+            helper.succeed();
+        });
+    }
+
+    private static void buffersLevelOutAndKeepContents(GameTestHelper helper) {
+        FluidBufferBlockEntity full = buffer(helper, new BlockPos(0, 1, 0), Fluids.WATER, 40);
+        FluidBufferBlockEntity empty = buffer(helper, new BlockPos(2, 1, 0), Fluids.WATER, 0);
+        pipe(helper, new BlockPos(1, 1, 0), ModBlocks.PIPE.get(), Direction.EAST);
+        helper.runAfterDelay(200, () -> {
+            helper.assertTrue(stored(full) + stored(empty) == 40_000 && Math.abs(stored(full) - stored(empty)) < 10, stored(full) + " and " + stored(empty));
+            int kept = stored(empty);
+            ItemStack item = Block.getDrops(empty.getBlockState(), helper.getLevel(), empty.getBlockPos(), empty).getFirst();
+            helper.assertTrue(item.getOrDefault(ModDataComponents.FLUID.get(), SimpleFluidContent.EMPTY).getAmount() == kept, "item lost the water");
+            BlockPos again = new BlockPos(4, 1, 0);
+            FluidBufferBlockEntity placed = buffer(helper, again, Fluids.WATER, 0);
+            placed.applyComponentsFromItemStack(item);
+            helper.assertTrue(stored(placed) == kept, "placed buffer lost the water");
+            helper.succeed();
+        });
+    }
+
+    /** Three extractors feed eight generators, as in Satisfactory; here one of each. */
+    private static void waterReachesGenerator(GameTestHelper helper) {
+        BlockPos extractor = new BlockPos(1, 2, 1);
+        for (BlockPos pos : BlockPos.betweenClosed(0, 1, 0, 2, 1, 2)) helper.setBlock(pos, Blocks.WATER);
+        helper.setBlock(extractor, ModBlocks.FLUID_EXTRACTOR.get());
+        FluidExtractorBlockEntity pump = helper.getBlockEntity(extractor, FluidExtractorBlockEntity.class);
+        helper.setBlock(new BlockPos(5, 2, 1), ModBlocks.COAL_GENERATOR.get());
+        CoalGeneratorBlockEntity generator = helper.getBlockEntity(new BlockPos(5, 2, 1), CoalGeneratorBlockEntity.class);
+        generator.inventory.setItem(0, new ItemStack(Items.COAL));
+        for (int x = 2; x < 5; x++) pipe(helper, new BlockPos(x, 2, 1), ModBlocks.PIPE.get(), Direction.EAST);
+        helper.onEachTick(() -> pump.energyCap.set(2000));
+        helper.succeedWhen(() -> helper.assertTrue(generator.energyCap.getAmountAsInt() >= 100 * CoalGeneratorBlockEntity.FE_PER_TICK, "no coal power"));
+    }
+
+    /** Worlds from before pipes had block entities don't have them saved, so a pipe must find the others. */
+    private static void oldPipesWakeUp(GameTestHelper helper) {
+        buffer(helper, new BlockPos(0, 1, 0), Fluids.WATER, 40);
+        FluidBufferBlockEntity target = buffer(helper, new BlockPos(4, 1, 0), Fluids.WATER, 0);
+        for (int x = 1; x < 4; x++) pipe(helper, new BlockPos(x, 1, 0), ModBlocks.PIPE.get(), Direction.EAST);
+        for (int x = 1; x < 4; x++) helper.getLevel().removeBlockEntity(helper.absolutePos(new BlockPos(x, 1, 0)));
+        helper.runAfterDelay(10, () -> helper.assertTrue(stored(target) == 0, "pipes work without block entities"));
+        helper.runAfterDelay(12, () -> helper.getLevel().getBlockEntity(helper.absolutePos(new BlockPos(1, 1, 0))));
+        helper.runAfterDelay(40, () -> {
+            helper.assertTrue(stored(target) > 0, "pipes stay asleep");
+            helper.succeed();
+        });
+    }
+
     private static int count(GameTestHelper helper, BlockPos chest, Item item) {
         return helper.getBlockEntity(chest, ChestBlockEntity.class).countItem(item);
     }
@@ -586,10 +744,7 @@ public class ModGameTests {
         helper.assertTrue(item.getDeltaMovement().equals(Vec3.ZERO), "pulls while off");
         magnet.getItem().use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
         helper.onEachTick(() -> { if (item.distanceTo(player) > 1) magnet.getItem().inventoryTick(magnet, helper.getLevel(), player, null); });
-        helper.runAfterDelay(20, () -> {
-            helper.assertTrue(item.distanceTo(player) < start - 3, "still " + item.distanceTo(player) + " away");
-            helper.succeed();
-        });
+        helper.succeedWhen(() -> helper.assertTrue(item.distanceTo(player) < start - 3, "still " + item.distanceTo(player) + " away"));
     }
 
     /** On the same node each miner digs twice as much as the one before. */

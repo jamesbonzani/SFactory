@@ -1,84 +1,96 @@
 package com.kingcast25.sfactory.block;
 
+import com.kingcast25.sfactory.block.entity.PipeBlockEntity;
+import com.kingcast25.sfactory.item.InlinePipeItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * Pipe block — routing connector with no BlockEntity.
- * Connects to adjacent PipeBlocks, PumpBlocks, FluidExtractorBlocks, and CoalGeneratorBlocks.
- */
-public class PipeBlock extends Block {
+import java.util.EnumMap;
+import java.util.Map;
 
-    public static final BooleanProperty NORTH = BooleanProperty.create("north");
-    public static final BooleanProperty SOUTH = BooleanProperty.create("south");
-    public static final BooleanProperty EAST  = BooleanProperty.create("east");
-    public static final BooleanProperty WEST  = BooleanProperty.create("west");
-    public static final BooleanProperty UP    = BooleanProperty.create("up");
-    public static final BooleanProperty DOWN  = BooleanProperty.create("down");
+/** Connects to other pipes and to everything that holds a fluid, from any mod. */
+public class PipeBlock extends AbstractPipeBlock {
 
-    public PipeBlock(BlockBehaviour.Properties props) {
-        super(props);
-        registerDefaultState(defaultBlockState()
-                .setValue(NORTH, false).setValue(SOUTH, false)
-                .setValue(EAST,  false).setValue(WEST,  false)
-                .setValue(UP,    false).setValue(DOWN,  false));
+    public static final Map<Direction, BooleanProperty> SIDES = new EnumMap<>(Map.of(
+            Direction.NORTH, BlockStateProperties.NORTH, Direction.SOUTH, BlockStateProperties.SOUTH,
+            Direction.EAST, BlockStateProperties.EAST, Direction.WEST, BlockStateProperties.WEST,
+            Direction.UP, BlockStateProperties.UP, Direction.DOWN, BlockStateProperties.DOWN));
+
+    private static final VoxelShape CORE = Block.box(4, 4, 4, 12, 12, 12);
+    private static final Map<Direction, VoxelShape> ARMS = new EnumMap<>(Map.of(
+            Direction.NORTH, Block.box(4, 4, 0, 12, 12, 4), Direction.SOUTH, Block.box(4, 4, 12, 12, 12, 16),
+            Direction.WEST, Block.box(0, 4, 4, 4, 12, 12), Direction.EAST, Block.box(12, 4, 4, 16, 12, 12),
+            Direction.DOWN, Block.box(4, 0, 4, 12, 4, 12), Direction.UP, Block.box(4, 12, 4, 12, 16, 12)));
+
+    public PipeBlock(BlockBehaviour.Properties props, int flow) {
+        super(props, flow);
+        BlockState state = defaultBlockState();
+        for (BooleanProperty side : SIDES.values()) state = state.setValue(side, false);
+        registerDefaultState(state);
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(NORTH, SOUTH, EAST, WEST, UP, DOWN);
+        SIDES.values().forEach(builder::add);
     }
 
     @Override
-    public RenderShape getRenderShape(BlockState state) { return RenderShape.MODEL; }
+    public boolean connects(BlockState state, Direction side) { return state.getValue(SIDES.get(side)); }
 
     @Override
     public @Nullable BlockState getStateForPlacement(BlockPlaceContext ctx) {
-        LevelReader level = ctx.getLevel();
-        BlockPos pos = ctx.getClickedPos();
-        return defaultBlockState()
-                .setValue(NORTH, canConnect(level.getBlockState(pos.relative(Direction.NORTH))))
-                .setValue(SOUTH, canConnect(level.getBlockState(pos.relative(Direction.SOUTH))))
-                .setValue(EAST,  canConnect(level.getBlockState(pos.relative(Direction.EAST))))
-                .setValue(WEST,  canConnect(level.getBlockState(pos.relative(Direction.WEST))))
-                .setValue(UP,    canConnect(level.getBlockState(pos.relative(Direction.UP))))
-                .setValue(DOWN,  canConnect(level.getBlockState(pos.relative(Direction.DOWN))));
+        BlockState state = defaultBlockState();
+        for (Direction side : Direction.values()) {
+            state = state.setValue(SIDES.get(side), fits(ctx.getLevel(), ctx.getClickedPos().relative(side), side));
+        }
+        return state;
     }
 
     @Override
-    public BlockState updateShape(BlockState state, LevelReader levelReader, ScheduledTickAccess tickAccess,
-                                  BlockPos pos, Direction direction, BlockPos neighborPos,
-                                  BlockState neighborState, RandomSource random) {
-        return state.setValue(directionProperty(direction), canConnect(neighborState));
+    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos, Direction side,
+                                     BlockPos besidePos, BlockState beside, RandomSource random) {
+        return state.setValue(SIDES.get(side), fits(level, besidePos, side));
     }
 
-    private static BooleanProperty directionProperty(Direction dir) {
-        return switch (dir) {
-            case NORTH -> NORTH;
-            case SOUTH -> SOUTH;
-            case EAST  -> EAST;
-            case WEST  -> WEST;
-            case UP    -> UP;
-            case DOWN  -> DOWN;
-        };
+    /** Whether the block at {@code beside}, on our side {@code side}, can be joined to a pipe. */
+    private static boolean fits(LevelReader reader, BlockPos beside, Direction side) {
+        BlockState state = reader.getBlockState(beside);
+        if (state.getBlock() instanceof PipeBlock) return true;
+        if (state.getBlock() instanceof AbstractPipeBlock pipe) return pipe.connects(state, side.getOpposite());
+        return reader instanceof Level level && level.getCapability(Capabilities.Fluid.BLOCK, beside, side.getOpposite()) != null;
     }
 
-    private boolean canConnect(BlockState neighbourState) {
-        Block neighbour = neighbourState.getBlock();
-        return neighbour instanceof PipeBlock
-                || neighbour instanceof PumpBlock
-                || neighbour instanceof FluidExtractorBlock
-                || neighbour instanceof CoalGeneratorBlock;
+    /** A pump or valve can be put into an existing pipe. */
+    @Override
+    protected boolean canBeReplaced(BlockState state, BlockPlaceContext ctx) {
+        return !ctx.isSecondaryUseActive() && ctx.getItemInHand().getItem() instanceof InlinePipeItem;
     }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+        VoxelShape shape = CORE;
+        for (Direction side : Direction.values()) if (connects(state, side)) shape = Shapes.or(shape, ARMS.get(side));
+        return shape;
+    }
+
+    @Override
+    public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new PipeBlockEntity(pos, state); }
 }

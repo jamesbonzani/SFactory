@@ -1,84 +1,39 @@
 package com.kingcast25.sfactory.block;
 
+import com.kingcast25.sfactory.block.entity.PipeBlockEntity;
+import com.kingcast25.sfactory.block.entity.PumpBlockEntity;
+import com.kingcast25.sfactory.init.ModBlockEntities;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.util.RandomSource;
-import net.minecraft.world.item.context.BlockPlaceContext;
-import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.ScheduledTickAccess;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * Pump block — inline pipe segment that provides 8 blocks of uphill head (credit-based BFS).
- * Connects to adjacent PipeBlocks, PumpBlocks, FluidExtractorBlocks, and CoalGeneratorBlocks.
- */
-public class PumpBlock extends Block {
+/** Lets fluid rise {@link #lift} blocks above itself while it has power. Pumps don't add up: each one counts from its own height. */
+public class PumpBlock extends InlinePipeBlock {
 
-    public static final BooleanProperty NORTH = BooleanProperty.create("north");
-    public static final BooleanProperty SOUTH = BooleanProperty.create("south");
-    public static final BooleanProperty EAST  = BooleanProperty.create("east");
-    public static final BooleanProperty WEST  = BooleanProperty.create("west");
-    public static final BooleanProperty UP    = BooleanProperty.create("up");
-    public static final BooleanProperty DOWN  = BooleanProperty.create("down");
+    public final int lift, powerPerTick;
 
-    public PumpBlock(BlockBehaviour.Properties props) {
-        super(props);
-        registerDefaultState(defaultBlockState()
-                .setValue(NORTH, false).setValue(SOUTH, false)
-                .setValue(EAST,  false).setValue(WEST,  false)
-                .setValue(UP,    false).setValue(DOWN,  false));
+    public PumpBlock(BlockBehaviour.Properties props, int flow, int lift, int powerPerTick) {
+        super(props, flow);
+        this.lift = lift;
+        this.powerPerTick = powerPerTick;
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(NORTH, SOUTH, EAST, WEST, UP, DOWN);
+    protected Component describe(PipeBlockEntity pipe) {
+        return pipe.lift() > 0 ? super.describe(pipe) : Component.literal("No power, so this Pump doesn't lift anything");
     }
 
     @Override
-    public RenderShape getRenderShape(BlockState state) { return RenderShape.MODEL; }
+    public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new PumpBlockEntity(pos, state); }
 
     @Override
-    public @Nullable BlockState getStateForPlacement(BlockPlaceContext ctx) {
-        LevelReader level = ctx.getLevel();
-        BlockPos pos = ctx.getClickedPos();
-        return defaultBlockState()
-                .setValue(NORTH, canConnect(level.getBlockState(pos.relative(Direction.NORTH))))
-                .setValue(SOUTH, canConnect(level.getBlockState(pos.relative(Direction.SOUTH))))
-                .setValue(EAST,  canConnect(level.getBlockState(pos.relative(Direction.EAST))))
-                .setValue(WEST,  canConnect(level.getBlockState(pos.relative(Direction.WEST))))
-                .setValue(UP,    canConnect(level.getBlockState(pos.relative(Direction.UP))))
-                .setValue(DOWN,  canConnect(level.getBlockState(pos.relative(Direction.DOWN))));
-    }
-
-    @Override
-    public BlockState updateShape(BlockState state, LevelReader levelReader, ScheduledTickAccess tickAccess,
-                                  BlockPos pos, Direction direction, BlockPos neighborPos,
-                                  BlockState neighborState, RandomSource random) {
-        return state.setValue(directionProperty(direction), canConnect(neighborState));
-    }
-
-    private static BooleanProperty directionProperty(Direction dir) {
-        return switch (dir) {
-            case NORTH -> NORTH;
-            case SOUTH -> SOUTH;
-            case EAST  -> EAST;
-            case WEST  -> WEST;
-            case UP    -> UP;
-            case DOWN  -> DOWN;
-        };
-    }
-
-    private boolean canConnect(BlockState neighbourState) {
-        Block neighbour = neighbourState.getBlock();
-        return neighbour instanceof PipeBlock
-                || neighbour instanceof PumpBlock
-                || neighbour instanceof FluidExtractorBlock
-                || neighbour instanceof CoalGeneratorBlock;
+    public @Nullable <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        return level.isClientSide() ? null : createTickerHelper(type, ModBlockEntities.PUMP.get(), PumpBlockEntity::serverTick);
     }
 }

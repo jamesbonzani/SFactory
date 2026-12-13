@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.init;
 
+import net.neoforged.neoforge.fluids.SimpleFluidContent;
 import com.kingcast25.sfactory.SFactory;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.component.DataComponentType;
@@ -17,5 +18,12 @@ public class ModDataComponents {
             DATA_COMPONENT_TYPES.register("build_gun_template", () -> DataComponentType.<Integer>builder()
                     .persistent(Codec.INT)
                     .networkSynchronized(ByteBufCodecs.INT)
+                    .build());
+
+    /** What a Fluid Buffer holds while it is an item. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<SimpleFluidContent>> FLUID =
+            DATA_COMPONENT_TYPES.register("fluid", () -> DataComponentType.<SimpleFluidContent>builder()
+                    .persistent(SimpleFluidContent.CODEC)
+                    .networkSynchronized(SimpleFluidContent.STREAM_CODEC)
                     .build());
 }

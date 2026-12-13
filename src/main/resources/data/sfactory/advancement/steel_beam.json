@@ -22,7 +22,9 @@
   "rewards": {
     "recipes": [
       "sfactory:craft_machine_frame_steel",
-      "sfactory:craft_conveyor_mk3"
+      "sfactory:craft_conveyor_mk3",
+      "sfactory:craft_pipe_mk2",
+      "sfactory:craft_large_fluid_buffer"
     ]
   }
 }

@@ -1,5 +1,9 @@
 package com.kingcast25.sfactory;
 
+import com.kingcast25.sfactory.client.renderer.FluidRendering;
+import com.kingcast25.sfactory.init.ModBlocks;
+import com.kingcast25.sfactory.screen.ValveScreen;
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import com.kingcast25.sfactory.block.multiblock.AbstractMultiblockControllerBlock;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.level.Level;
@@ -221,6 +225,7 @@ public class SFactoryClient {
         event.register(ModMenuTypes.MANUFACTURER_MENU.get(), MachineScreen<ManufacturerMenu>::new);
         event.register(ModMenuTypes.BIOMASS_BURNER_MENU.get(), BiomassBurnerScreen::new);
         event.register(ModMenuTypes.COAL_GENERATOR_MENU.get(), CoalGeneratorScreen::new);
+        event.register(ModMenuTypes.VALVE_MENU.get(), ValveScreen::new);
         event.register(ModMenuTypes.FLUID_EXTRACTOR_MENU.get(), FluidExtractorScreen::new);
     }
 
@@ -228,6 +233,12 @@ public class SFactoryClient {
     static void registerBER(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(ModBlockEntities.CONVEYOR.get(), ConveyorBER::new);
         event.registerBlockEntityRenderer(ModBlockEntities.CONVEYOR_LIFT.get(), LiftBER::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.FLUID_BUFFER.get(), FluidRendering.Buffer::new);
+    }
+
+    @SubscribeEvent
+    static void registerBlockColors(RegisterColorHandlersEvent.BlockTintSources event) {
+        event.register(List.of(FluidRendering.PIPE_TINT), ModBlocks.PIPE.get(), ModBlocks.PIPE_MK2.get());
     }
 
     @SubscribeEvent

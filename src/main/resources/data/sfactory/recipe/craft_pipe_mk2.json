@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "QTQ",
+    "QTQ"
+  ],
+  "key": {
+    "Q": "sfactory:pipe",
+    "T": "sfactory:steel_pipe"
+  },
+  "result": {
+    "id": "sfactory:pipe_mk2",
+    "count": 4
+  }
+}

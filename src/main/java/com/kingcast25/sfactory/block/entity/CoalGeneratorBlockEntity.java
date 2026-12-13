@@ -30,13 +30,13 @@ import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 /**
  * Coal Generator Block Entity.
- * Burns coal fuel (vanilla burn values) and consumes 45 mB/t water to produce 75 FE/t.
- * Water is delivered by FluidExtractorBlockEntity through the pipe network.
+ * Burns coal fuel (vanilla burn values) and consumes 45 buckets of water per minute to produce 75 FE/t.
  */
 public class CoalGeneratorBlockEntity extends BlockEntity implements MenuProvider {
 
     public static final int FE_PER_TICK    = 75;
-    public static final int WATER_PER_TICK = 45;
+    /** 45 buckets per minute are 37.5 mB per tick. */
+    public static final int WATER_PER_2_TICKS = 75;
     private static final int MAX_ENERGY    = 10_000;
     private static final int MAX_EXTRACT   = 1_000;
     private static final int MAX_WATER     = 1_000;
@@ -113,8 +113,8 @@ public class CoalGeneratorBlockEntity extends BlockEntity implements MenuProvide
             be.burnTime--;
             // Only produce FE if we have enough water
             int waterStored = be.fluidCap.getAmountAsInt(0);
-            if (waterStored >= WATER_PER_TICK) {
-                int newWater = waterStored - WATER_PER_TICK;
+            if (waterStored >= WATER_PER_2_TICKS) {
+                int newWater = waterStored - (WATER_PER_2_TICKS + (int) (level.getGameTime() % 2)) / 2;
                 if (newWater == 0) be.fluidCap.set(0, FluidResource.EMPTY, 0);
                 else be.fluidCap.set(0, FluidResource.of(Fluids.WATER), newWater);
                 be.energyCap.set(Math.min(be.energyCap.getAmountAsInt() + FE_PER_TICK, MAX_ENERGY));
@@ -124,7 +124,7 @@ public class CoalGeneratorBlockEntity extends BlockEntity implements MenuProvide
             // Try to ignite next fuel item
             ItemStack fuel = be.inventory.getItem(0);
             int duration = FuelBurnTime.of((ServerLevel) level, be, be.inventory, fuel);
-            if (duration > 0 && be.fluidCap.getAmountAsInt(0) >= WATER_PER_TICK
+            if (duration > 0 && be.fluidCap.getAmountAsInt(0) >= WATER_PER_2_TICKS
                     && be.energyCap.getAmountAsInt() < MAX_ENERGY) {
                 fuel.shrink(1);
                 be.burnTime    = duration;

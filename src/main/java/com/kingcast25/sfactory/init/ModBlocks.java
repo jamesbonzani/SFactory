@@ -1,5 +1,7 @@
 package com.kingcast25.sfactory.init;
 
+import com.kingcast25.sfactory.block.FluidBufferBlock;
+import com.kingcast25.sfactory.block.ValveBlock;
 import com.kingcast25.sfactory.SFactory;
 import com.kingcast25.sfactory.block.AssemblerBlock;
 import com.kingcast25.sfactory.block.FilterSplitterBlock;
@@ -426,7 +428,16 @@ public class ModBlocks {
     // -------------------------------------------------------------------------
 
     public static final DeferredBlock<PipeBlock> PIPE =
-            BLOCKS.registerBlock("pipe", PipeBlock::new, () ->
+            BLOCKS.registerBlock("pipe", props -> new PipeBlock(props, 300), () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .strength(1f)
+                            .sound(SoundType.METAL)
+                            .noOcclusion()
+            );
+
+    public static final DeferredBlock<PipeBlock> PIPE_MK2 =
+            BLOCKS.registerBlock("pipe_mk2", props -> new PipeBlock(props, 600), () ->
                     BlockBehaviour.Properties.of()
                             .mapColor(MapColor.METAL)
                             .strength(1f)
@@ -435,10 +446,46 @@ public class ModBlocks {
             );
 
     public static final DeferredBlock<PumpBlock> PUMP =
-            BLOCKS.registerBlock("pump", PumpBlock::new, () ->
+            BLOCKS.registerBlock("pump", props -> new PumpBlock(props, 600, 20, 4), () ->
                     BlockBehaviour.Properties.of()
                             .mapColor(MapColor.METAL)
                             .strength(2f)
+                            .sound(SoundType.METAL)
+                            .noOcclusion()
+            );
+
+    public static final DeferredBlock<PumpBlock> PUMP_MK2 =
+            BLOCKS.registerBlock("pump_mk2", props -> new PumpBlock(props, 600, 50, 8), () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .strength(2f)
+                            .sound(SoundType.METAL)
+                            .noOcclusion()
+            );
+
+    public static final DeferredBlock<ValveBlock> VALVE =
+            BLOCKS.registerBlock("valve", props -> new ValveBlock(props, 600), () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .strength(2f)
+                            .sound(SoundType.METAL)
+                            .noOcclusion()
+            );
+
+    public static final DeferredBlock<FluidBufferBlock> FLUID_BUFFER =
+            BLOCKS.registerBlock("fluid_buffer", props -> new FluidBufferBlock(props, 400), () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .strength(2f)
+                            .sound(SoundType.METAL)
+                            .noOcclusion()
+            );
+
+    public static final DeferredBlock<FluidBufferBlock> LARGE_FLUID_BUFFER =
+            BLOCKS.registerBlock("large_fluid_buffer", props -> new FluidBufferBlock(props, 2_400), () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .strength(3f)
                             .sound(SoundType.METAL)
                             .noOcclusion()
             );
@@ -450,6 +497,7 @@ public class ModBlocks {
                             .requiresCorrectToolForDrops()
                             .strength(3f)
                             .sound(SoundType.METAL)
+                            .noOcclusion()
             );
 
     public static final DeferredBlock<CoalGeneratorBlock> COAL_GENERATOR =
@@ -459,6 +507,7 @@ public class ModBlocks {
                             .requiresCorrectToolForDrops()
                             .strength(3f)
                             .sound(SoundType.METAL)
+                            .noOcclusion()
                             .lightLevel(s -> s.getValue(CoalGeneratorBlock.LIT) ? 13 : 0)
             );
 

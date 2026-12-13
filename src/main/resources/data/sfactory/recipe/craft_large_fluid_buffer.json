@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LzL",
+    "LzL"
+  ],
+  "key": {
+    "L": "sfactory:steel_beam",
+    "z": "sfactory:fluid_buffer"
+  },
+  "result": {
+    "id": "sfactory:large_fluid_buffer",
+    "count": 1
+  }
+}

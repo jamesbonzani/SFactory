@@ -1,5 +1,8 @@
 package com.kingcast25.sfactory.init;
 
+import com.kingcast25.sfactory.item.FluidBufferItem;
+import com.kingcast25.sfactory.item.InlinePipeItem;
+import com.kingcast25.sfactory.item.WaterExtractorItem;
 import com.kingcast25.sfactory.SFactory;
 import com.kingcast25.sfactory.block.MachineTier;
 import com.kingcast25.sfactory.block.entity.SolarPanelBlockEntity;
@@ -307,11 +310,26 @@ public class ModItems {
     public static final DeferredItem<BlockItem> PIPE =
             ITEMS.registerSimpleBlockItem("pipe", ModBlocks.PIPE);
 
+    public static final DeferredItem<BlockItem> PIPE_MK2 =
+            ITEMS.registerSimpleBlockItem("pipe_mk2", ModBlocks.PIPE_MK2);
+
     public static final DeferredItem<BlockItem> PUMP =
-            ITEMS.registerSimpleBlockItem("pump", ModBlocks.PUMP);
+            ITEMS.registerItem("pump", p -> new InlinePipeItem(ModBlocks.PUMP.get(), p.useBlockDescriptionPrefix()));
+
+    public static final DeferredItem<BlockItem> PUMP_MK2 =
+            ITEMS.registerItem("pump_mk2", p -> new InlinePipeItem(ModBlocks.PUMP_MK2.get(), p.useBlockDescriptionPrefix()));
+
+    public static final DeferredItem<BlockItem> VALVE =
+            ITEMS.registerItem("valve", p -> new InlinePipeItem(ModBlocks.VALVE.get(), p.useBlockDescriptionPrefix()));
+
+    public static final DeferredItem<BlockItem> FLUID_BUFFER =
+            ITEMS.registerItem("fluid_buffer", p -> new FluidBufferItem(ModBlocks.FLUID_BUFFER.get(), p.useBlockDescriptionPrefix()));
+
+    public static final DeferredItem<BlockItem> LARGE_FLUID_BUFFER =
+            ITEMS.registerItem("large_fluid_buffer", p -> new FluidBufferItem(ModBlocks.LARGE_FLUID_BUFFER.get(), p.useBlockDescriptionPrefix()));
 
     public static final DeferredItem<BlockItem> FLUID_EXTRACTOR =
-            ITEMS.registerSimpleBlockItem("fluid_extractor", ModBlocks.FLUID_EXTRACTOR);
+            ITEMS.registerItem("fluid_extractor", p -> new WaterExtractorItem(ModBlocks.FLUID_EXTRACTOR.get(), p.useBlockDescriptionPrefix()));
 
     public static final DeferredItem<BlockItem> COAL_GENERATOR =
             ITEMS.registerSimpleBlockItem("coal_generator", ModBlocks.COAL_GENERATOR);

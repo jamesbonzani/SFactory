@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "sfactory:block/large_fluid_buffer"
+    }
+  }
+}
