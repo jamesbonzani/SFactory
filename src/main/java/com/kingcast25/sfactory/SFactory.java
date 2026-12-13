@@ -124,6 +124,7 @@ public class SFactory {
                         output.accept(ModItems.ASSEMBLER_MK1.get());
                         output.accept(ModItems.FOUNDRY.get());
                         output.accept(ModItems.BUILD_GUN.get());
+                        output.accept(ModItems.NODE_SCANNER.get());
                         // --- Machines ---
                         output.accept(ModItems.MINER_MK1.get());
                         output.accept(ModItems.MINER_MK2.get());

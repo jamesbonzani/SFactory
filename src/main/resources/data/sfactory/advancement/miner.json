@@ -25,7 +25,7 @@
                     "sfactory:bauxite_resource_node",
                     "sfactory:raw_quartz_resource_node",
                     "sfactory:sulfur_resource_node",
-                    "sfactory:sam_resource_node"
+                    "sfactory:umbrite_resource_node"
                   ]
                 }
               }
@@ -40,12 +40,13 @@
       "id": "sfactory:miner_mk1"
     },
     "title": "Strike the Earth",
-    "description": "Place a Miner on a Resource Node. Look for patches of ore on the surface"
+    "description": "Place a Miner on a Resource Node. Look for patches of ore on the surface, or craft a Node Scanner"
   },
   "rewards": {
     "recipes": [
       "sfactory:craft_limestone_block",
-      "sfactory:craft_limestone"
+      "sfactory:craft_limestone",
+      "sfactory:craft_node_scanner"
     ]
   }
 }

@@ -155,7 +155,7 @@ An ingredient that takes more than one is written `{"ingredient": "minecraft:iro
 ```json
 { "type": "sfactory:miner", "block": "sfactory:iron_resource_node", "result": {"id": "minecraft:raw_iron", "count": 1}, "duration": 20 }
 ```
-Node rarity is set per resource: `rarity_filter` `chance` (1 in N chunks) in `worldgen/placed_feature/*_resource_node.json`, also replaceable by datapacks.
+Iron, copper, limestone and coal nodes lie on the surface; aurite, quartz and bauxite nodes on flat cave floors (and very rarely on the surface, `surface_*_resource_node.json`). Sulfur and umbrite don't generate yet. `NodeScannerItem` finds nodes. Rarity is set per resource: `rarity_filter` `chance` (1 in N chunks) in `worldgen/placed_feature/*_resource_node.json`, also replaceable by datapacks.
 
 ### Conveyor System
 - `ConveyorBlock`: FACING + SHAPE (STRAIGHT/CORNER_LEFT/CORNER_RIGHT/ASCENDING/DESCENDING) — shape auto-detected on placement and neighbor update
@@ -207,13 +207,13 @@ Since 1.21.x:
 node generate_textures.js
 ```
 
-Regenerates the ore, node and tool textures (16×16 RGBA PNG) to `src/main/resources/assets/sfactory/textures/`. Re-run if colors/patterns need updating.
+Regenerates the machine frame, Build Gun and Conveyor Planner textures (16×16 RGBA PNG) to `src/main/resources/assets/sfactory/textures/`. Re-run if colors/patterns need updating.
 
 ```bash
 python generate_item_textures.py   # needs Pillow
 ```
 
-Draws every other item. Two rules: colours match the ingredients (copper or orange only if the recipe has copper), and each item has its own shape with light parts, because belts are dark.
+Draws every other item, and the layers that ore and node models put over stone. Two rules: colours match the ingredients (copper or orange only if the recipe has copper), and each item has its own shape with light parts, because belts are dark.
 
 ```bash
 python generate_machine_models.py   # needs Pillow

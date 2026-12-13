@@ -100,58 +100,6 @@ function boxBlur(noise, radius = 2) {
 }
 
 // ---------------------------------------------------------------------------
-// BLOCK texture generators (unchanged from before)
-// ---------------------------------------------------------------------------
-function stoneOre(oreRgb, seed) {
-    const rng = makePrng(seed);
-    const raw   = Array.from({length:16}, () => Array.from({length:16}, () => rng.gauss(0, 22)));
-    const noise = boxBlur(raw, 2);
-    const flat  = noise.flat().slice().sort((a,b) => a-b);
-    const thr   = flat[Math.floor(0.72 * 256)];
-    return Array.from({length:16}, (_, y) =>
-        Array.from({length:16}, (_, x) => {
-            const n = noise[y][x];
-            if (n >= thr) { const nn = rng.gauss(0, 14); return [clamp(oreRgb[0]+nn), clamp(oreRgb[1]+nn), clamp(oreRgb[2]+nn), 255]; }
-            const sv = clamp(118 + raw[y][x] * 0.65);
-            return [sv, sv, sv, 255];
-        })
-    );
-}
-function deepslateOre(oreRgb, seed) {
-    const rng = makePrng(seed + 8888);
-    const raw   = Array.from({length:16}, () => Array.from({length:16}, () => rng.gauss(0, 17)));
-    const noise = boxBlur(raw, 2);
-    const flat  = noise.flat().slice().sort((a,b) => a-b);
-    const thr   = flat[Math.floor(0.72 * 256)];
-    return Array.from({length:16}, (_, y) =>
-        Array.from({length:16}, (_, x) => {
-            const n = noise[y][x];
-            if (n >= thr) { const nn = rng.gauss(0, 14); return [clamp(oreRgb[0]+nn), clamp(oreRgb[1]+nn), clamp(oreRgb[2]+nn), 255]; }
-            const bv = clamp(80 + raw[y][x] * 0.55);
-            return [clamp(bv-5), clamp(bv-2), clamp(bv+7), 255];
-        })
-    );
-}
-function resourceNode(mainRgb, seed) {
-    const rng = makePrng(seed + 5555);
-    const [r0, g0, b0] = mainRgb;
-    return Array.from({length:16}, (_, y) =>
-        Array.from({length:16}, (_, x) => {
-            const dx = x - 7.5, dy = y - 7.5;
-            const dist = Math.sqrt(dx*dx + dy*dy);
-            const n = rng.gauss(0, 8);
-            const border = Math.min(x, 15-x, y, 15-y);
-            const borderMult = 0.40 + 0.60 * Math.min(border / 3.0, 1.0);
-            const glow = 0.80 + 0.35 * Math.max(0.0, 1.0 - dist / 7.5);
-            let mult = borderMult * glow;
-            const onCross = (x >= 7 && x <= 8 && y >= 3 && y <= 12) || (y >= 7 && y <= 8 && x >= 3 && x <= 12);
-            if (onCross) mult = Math.min(1.55, mult + 0.28);
-            return [clamp(r0*mult+n), clamp(g0*mult+n), clamp(b0*mult+n), 255];
-        })
-    );
-}
-
-// ---------------------------------------------------------------------------
 // ITEM texture generators — processed items
 // ---------------------------------------------------------------------------
 
@@ -389,27 +337,6 @@ function minerGui() {
 // Texture specs  [generator, subdir, name, [R,G,B]]
 // ---------------------------------------------------------------------------
 const SPECS = [
-    // ---- Block textures (ore + node) ----
-    [stoneOre,     'block', 'aurite_ore',               [220,175,  0]],
-    [deepslateOre, 'block', 'deepslate_aurite_ore',     [220,175,  0]],
-    [stoneOre,     'block', 'bauxite_ore',                [180, 75, 45]],
-    [deepslateOre, 'block', 'deepslate_bauxite_ore',      [180, 75, 45]],
-    [stoneOre,     'block', 'raw_quartz_ore',             [218,210,200]],
-    [deepslateOre, 'block', 'deepslate_raw_quartz_ore',   [218,210,200]],
-    [stoneOre,     'block', 'sulfur_ore',                 [210,195, 10]],
-    [deepslateOre, 'block', 'deepslate_sulfur_ore',       [210,195, 10]],
-    [stoneOre,     'block', 'umbrite_ore',                    [130, 20,185]],
-    [deepslateOre, 'block', 'deepslate_umbrite_ore',          [130, 20,185]],
-    [resourceNode, 'block', 'iron_resource_node',         [155,105, 80]],
-    [resourceNode, 'block', 'copper_resource_node',       [185,100, 65]],
-    [resourceNode, 'block', 'limestone_resource_node',    [210,198,178]],
-    [resourceNode, 'block', 'coal_resource_node',         [ 48, 45, 52]],
-    [resourceNode, 'block', 'aurite_resource_node',     [200,158,  0]],
-    [resourceNode, 'block', 'bauxite_resource_node',      [158, 62, 38]],
-    [resourceNode, 'block', 'raw_quartz_resource_node',   [195,208,218]],
-    [resourceNode, 'block', 'sulfur_resource_node',       [195,178,  0]],
-    [resourceNode, 'block', 'umbrite_resource_node',          [ 88, 12,140]],
-
     // ---- Multiblock machine textures ----
     [machineFrame,       'block', 'machine_frame',        null],
     [buildGun,          'item',  'build_gun',             null],

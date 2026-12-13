@@ -8,6 +8,7 @@ import com.kingcast25.sfactory.item.BuildGunItem;
 import com.kingcast25.sfactory.item.ConveyorPlannerItem;
 import com.kingcast25.sfactory.item.LiftItem;
 import com.kingcast25.sfactory.item.MachineItem;
+import com.kingcast25.sfactory.item.NodeScannerItem;
 import com.kingcast25.sfactory.item.WireItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
@@ -270,6 +271,9 @@ public class ModItems {
 
     public static final DeferredItem<BlockItem> CONVEYOR_LIFT =
             ITEMS.registerItem("conveyor_lift", p -> new LiftItem(ModBlocks.CONVEYOR_LIFT.get(), p.useBlockDescriptionPrefix()));
+
+    public static final DeferredItem<NodeScannerItem> NODE_SCANNER =
+            ITEMS.registerItem("node_scanner", NodeScannerItem::new, p -> p.stacksTo(1));
 
     public static final DeferredItem<ConveyorPlannerItem> CONVEYOR_PLANNER =
             ITEMS.registerItem("conveyor_planner", ConveyorPlannerItem::new);

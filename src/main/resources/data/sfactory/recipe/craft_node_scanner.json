@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " R ",
+    "CnC",
+    "PPP"
+  ],
+  "key": {
+    "C": "sfactory:cable",
+    "P": "sfactory:iron_plate",
+    "R": "sfactory:iron_rod",
+    "n": "minecraft:compass"
+  },
+  "result": {
+    "id": "sfactory:node_scanner",
+    "count": 1
+  }
+}

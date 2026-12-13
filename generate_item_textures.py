@@ -1,4 +1,4 @@
-"""Draws the item textures (16x16), each with its own shape. Run from the repo root; needs Pillow.
+"""Draws the item textures (16x16), each with its own shape, and what shows on ores and resource nodes. Run from the repo root; needs Pillow.
 
 Two rules: colours show what an item is made of (copper only where the recipe has copper),
 and every item has light parts, because belts are dark.
@@ -8,6 +8,7 @@ from math import atan2, hypot, pi, sin
 from PIL import Image
 
 OUT = 'src/main/resources/assets/sfactory/textures/item/'
+BLOCKS = 'src/main/resources/assets/sfactory/textures/block/'
 
 # shades of each material, dark to light, and the letters that stand for them in the drawings
 RAMPS = {
@@ -22,6 +23,7 @@ RAMPS = {
     'quartz':   ('VXZ+*', '#7c4a72 #b57aa8 #e0aed3 #f6d8ee #ffffff'),
     'umbrite':  ('<>()=', '#2c0b4a #5a1c8c #8f3cd0 #bf7bf2 #ecd0ff'),
     'sulfur':   ('[]{}~', '#5f5a08 #99910f #cfc71f #f2ec55 #fffcbf'),
+    'raw iron': ('!@$%&', '#6b4a38 #a07860 #c79c82 #e2c0a6 #f5e0cf'),
     'rubber':   ('kKLlj', '#15171b #343a44 #525a67 #7b8592 #a9b3bf'),
     'plastic':  ('TiOtu', '#12435c #1c6f95 #2fa3cc #74d3ee #d3f6ff'),
     'board':    ('gGh', '#0b3820 #17683a #2b9a55'),
@@ -123,6 +125,26 @@ CRYSTALS = art(
     '.abccdddcccbbba.',
     '..aabbbbbbbaaa..',
     '....aaaaaaa.....',
+)
+
+# drawn over stone or deepslate
+VEIN = art(
+    '................',
+    '..dd......de....',
+    '.dfec....dfec...',
+    '.cecb....cecb...',
+    '..cb......cb....',
+    '.....dd.......d.',
+    '....dfec.....dfe',
+    '....ceecb....cec',
+    '.....ccb......b.',
+    '.de.......de....',
+    'dfec.....dfeec..',
+    'cecb.....ceecb..',
+    '.cb...de..ccb...',
+    '.....dfec.......',
+    '.....cecb....de.',
+    '......cb.....cb.',
 )
 
 # ---- iron ----
@@ -599,6 +621,27 @@ PLASTIC = art(
     '................',
 )
 
+# ---- tools ----
+
+NODE_SCANNER = art(
+    '..........a.....',
+    '.........aYa....'.replace('Y', '3'),
+    '..........a.....',
+    '..aaaaaaaaeaaa..',
+    '.afeeeeeeeeedca.',
+    '.aeaaaaaaaaaaca.',
+    '.aeaggggGgggaca.',
+    '.aeagGggGgGgaca.',
+    '.aeagggghgggaca.',
+    '.aeaGGGhuhGGaca.',
+    '.aeagggghgggaca.',
+    '.aeagGggGgGgaca.',
+    '.aeaaaaaaaaaaca.',
+    '.aecc3ccchcccca.'[:16],
+    '.adccccccccccba.',
+    '..aaaaaaaaaaaa..',
+)
+
 TEXTURES = {
     'screw': screw(), 'iron_plate': IRON_PLATE, 'reinforced_iron_plate': REINFORCED_IRON_PLATE,
     'iron_rod': bar('feedc'), 'rotor': rotor(), 'modular_frame': MODULAR_FRAME,
@@ -615,14 +658,27 @@ TEXTURES = {
     'aluminum_casing': ALUMINUM_CASING, 'alclad_aluminum_sheet': ALCLAD_SHEET,
     'sulfur_crystal': made_of('sulfur', CRYSTALS),
     'umbrite_fragment': made_of('umbrite', LUMP), 'umbrite_fluctuator': umbrite_fluctuator(),
-    'plastic': PLASTIC,
+    'plastic': PLASTIC, 'node_scanner': NODE_SCANNER,
 }
 
+ORES = ('aurite', 'bauxite', 'quartz', 'sulfur', 'umbrite')
+NODES = ORES + ('raw iron', 'copper', 'stone', 'rubber')
+BLOCK_NAMES = {'quartz': 'raw_quartz', 'raw iron': 'iron', 'stone': 'limestone', 'rubber': 'coal'}
+
+
+def block_textures():
+    for material in NODES:
+        name = BLOCK_NAMES.get(material, material)
+        if material in ORES: yield f'{BLOCKS}{name}_vein.png', made_of(material, VEIN)
+        yield f'{BLOCKS}{name}_node.png', made_of(material, LUMP)
+
+
 if __name__ == '__main__':
-    for name, pixels in TEXTURES.items():
+    files = [(OUT + name + '.png', pixels) for name, pixels in TEXTURES.items()] + list(block_textures())
+    for file, pixels in files:
         image = Image.new('RGBA', (16, 16))
         for (x, y), c in pixels.items():
             if 0 <= x < 16 and 0 <= y < 16:
                 image.putpixel((x, y), tuple(bytes.fromhex(COLORS[c][1:])) + (255,))
-        image.save(OUT + name + '.png')
-    print(len(TEXTURES), 'item textures')
+        image.save(file)
+    print(len(files), 'textures')

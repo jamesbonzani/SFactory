@@ -33,6 +33,7 @@ import com.kingcast25.sfactory.init.ModItems;
 import com.kingcast25.sfactory.init.ModRecipeTypes;
 import com.kingcast25.sfactory.item.BuildGunItem;
 import com.kingcast25.sfactory.item.ConveyorPlannerItem;
+import com.kingcast25.sfactory.item.NodeScannerItem;
 import com.kingcast25.sfactory.item.PlacementRotation;
 import com.kingcast25.sfactory.recipe.ConstructorRecipe;
 import com.kingcast25.sfactory.recipe.MachineRecipe;
@@ -143,6 +144,7 @@ public class ModGameTests {
         FUNCTIONS.register("dismantling_takes_line", () -> ModGameTests::dismantlingTakesLine);
         FUNCTIONS.register("steel_smelter_is_faster", () -> ModGameTests::steelSmelterIsFaster);
         FUNCTIONS.register("broken_burner_drops_fuel", () -> ModGameTests::brokenBurnerDropsFuel);
+        FUNCTIONS.register("scanner_finds_free_nodes", () -> ModGameTests::scannerFindsFreeNodes);
         FUNCTIONS.register("old_names_still_load", () -> ModGameTests::oldNamesStillLoad);
         FUNCTIONS.register("blocks_drop_themselves", () -> ModGameTests::blocksDropThemselves);
     }
@@ -262,7 +264,7 @@ public class ModGameTests {
             boolean building = isOurs(item) && block != Blocks.AIR && block.getClass() != Block.class && !(block instanceof ResourceNodeBlock);
             if (building && !waiting.contains(item)) helper.assertTrue(have.contains(item), "no way to get " + item);
         }
-        for (Item tool : List.of(ModItems.BUILD_GUN.get(), ModItems.CONVEYOR_PLANNER.get(), ModItems.POWER_WIRE.get())) {
+        for (Item tool : List.of(ModItems.BUILD_GUN.get(), ModItems.CONVEYOR_PLANNER.get(), ModItems.POWER_WIRE.get(), ModItems.NODE_SCANNER.get())) {
             helper.assertTrue(have.contains(tool), "no way to get " + tool);
         }
 
@@ -697,6 +699,25 @@ public class ModGameTests {
         helper.setBlock(merger.north(), Blocks.AIR);
         place(helper, player, new ItemStack(ModItems.CONVEYOR_MK1.get()), merger, Direction.NORTH);
         helper.assertTrue(helper.getBlockState(merger.north()).getValue(ConveyorBlock.FACING) == Direction.SOUTH, "belt should lead in");
+        helper.succeed();
+    }
+
+    /** Sneaking chooses the resource; a node with a miner on it is taken. */
+    private static void scannerFindsFreeNodes(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.snapTo(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(0, 1, 0))));
+        ItemStack scanner = new ItemStack(ModItems.NODE_SCANNER.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, scanner);
+        BlockPos taken = new BlockPos(1, 1, 1), free = new BlockPos(4, 1, 1);
+        helper.setBlock(taken, ModBlocks.BAUXITE_RESOURCE_NODE.get());
+        helper.setBlock(taken.above(), ModBlocks.MINER_MK1.get());
+        helper.setBlock(free, ModBlocks.BAUXITE_RESOURCE_NODE.get());
+        helper.setBlock(new BlockPos(1, 1, 0), ModBlocks.IRON_RESOURCE_NODE.get());
+        player.setShiftKeyDown(true);
+        for (int i = 0; i < 6; i++) scanner.getItem().use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+        player.setShiftKeyDown(false);
+        scanner.getItem().use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+        helper.assertTrue(helper.absolutePos(free).equals(NodeScannerItem.target(scanner)), "found " + NodeScannerItem.target(scanner));
         helper.succeed();
     }
 

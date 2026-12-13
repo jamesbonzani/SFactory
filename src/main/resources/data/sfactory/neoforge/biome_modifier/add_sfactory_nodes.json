@@ -9,8 +9,9 @@
     "sfactory:aurite_resource_node",
     "sfactory:bauxite_resource_node",
     "sfactory:raw_quartz_resource_node",
-    "sfactory:sulfur_resource_node",
-    "sfactory:umbrite_resource_node"
+    "sfactory:surface_aurite_resource_node",
+    "sfactory:surface_raw_quartz_resource_node",
+    "sfactory:surface_bauxite_resource_node"
   ],
   "step": "underground_ores"
 }
