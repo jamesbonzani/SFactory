@@ -133,8 +133,8 @@ public class BuildGunItem extends Item {
         // Check every required position is free
         for (MultiblockTemplate.WorldEntry entry : entries) {
             if (!level.getBlockState(entry.pos()).canBeReplaced()) {
-                player.displayClientMessage(
-                        Component.literal("Not enough space to build " + displayName(template) + "!"), true);
+                player.sendOverlayMessage(
+                        Component.literal("Not enough space to build " + displayName(template) + "!"));
                 return InteractionResult.FAIL;
             }
         }
@@ -146,7 +146,7 @@ public class BuildGunItem extends Item {
                     .count();
             if (!hasMaterials(player, template, tier, (int) frameCount)) {
                 String need = needsMessage(template, tier, (int) frameCount);
-                player.displayClientMessage(Component.literal(need), true);
+                player.sendOverlayMessage(Component.literal(need));
                 return InteractionResult.FAIL;
             }
             consumeMaterials(player, template, tier, (int) frameCount);
@@ -168,8 +168,8 @@ public class BuildGunItem extends Item {
             machineBlock.tryForm(level, controllerPos, facing, machine);
         }
 
-        player.displayClientMessage(
-                Component.literal(displayName(template) + " assembled!"), true);
+        player.sendOverlayMessage(
+                Component.literal(displayName(template) + " assembled!"));
         return InteractionResult.SUCCESS;
     }
 
@@ -249,7 +249,7 @@ public class BuildGunItem extends Item {
         MachineTier tier = MachineTier.fromIndex(getTierIndex(stack));
         tooltipAdder.accept(Component.literal("Tier: " + tierDisplayName(tier))
                 .withStyle(ChatFormatting.GRAY));
-        tooltipAdder.accept(Component.literal("Press [T] to cycle tier")
+        tooltipAdder.accept(Component.literal("Press [B] to cycle tier")
                 .withStyle(ChatFormatting.DARK_GRAY));
     }
 

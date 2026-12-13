@@ -5,7 +5,6 @@ import com.kingcast25.satisfactorycraft.block.MachineTier;
 import com.kingcast25.satisfactorycraft.block.multiblock.AbstractMultiblockControllerBlock;
 import com.kingcast25.satisfactorycraft.init.ModBlockEntities;
 import com.kingcast25.satisfactorycraft.screen.AssemblerMenu;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -19,15 +18,8 @@ import org.jetbrains.annotations.Nullable;
 
 public class AssemblerBlock extends AbstractMultiblockControllerBlock {
 
-    public static final MapCodec<AssemblerBlock> CODEC = simpleCodec(AssemblerBlock::new);
-
     public AssemblerBlock(BlockBehaviour.Properties props) {
         super(props);
-    }
-
-    @Override
-    protected MapCodec<AssemblerBlock> codec() {
-        return CODEC;
     }
 
     @Override

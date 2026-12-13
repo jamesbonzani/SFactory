@@ -103,7 +103,7 @@ public class ConstructorMenu extends AbstractMachineMenu {
                 .stream()
                 .sorted(Comparator.comparing(r -> r.id().toString()))
                 .map(r -> (RecipeHolder<ConstructorRecipe>) r)
-                .map(r -> r.value().result())
+                .map(r -> r.value().result().create())
                 .toList();
         buf.writeVarInt(results.size());
         for (ItemStack stack : results) {

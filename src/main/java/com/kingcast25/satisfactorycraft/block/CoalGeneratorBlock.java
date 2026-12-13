@@ -2,7 +2,6 @@ package com.kingcast25.satisfactorycraft.block;
 
 import com.kingcast25.satisfactorycraft.block.entity.CoalGeneratorBlockEntity;
 import com.kingcast25.satisfactorycraft.init.ModBlockEntities;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -25,16 +24,12 @@ import org.jetbrains.annotations.Nullable;
  */
 public class CoalGeneratorBlock extends BaseEntityBlock {
 
-    public static final MapCodec<CoalGeneratorBlock> CODEC = simpleCodec(CoalGeneratorBlock::new);
     public static final BooleanProperty LIT = BooleanProperty.create("lit");
 
     public CoalGeneratorBlock(BlockBehaviour.Properties props) {
         super(props);
         registerDefaultState(defaultBlockState().setValue(LIT, false));
     }
-
-    @Override
-    protected MapCodec<CoalGeneratorBlock> codec() { return CODEC; }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<net.minecraft.world.level.block.Block, BlockState> builder) {

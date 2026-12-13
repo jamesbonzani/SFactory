@@ -2,7 +2,6 @@ package com.kingcast25.satisfactorycraft.block;
 
 import com.kingcast25.satisfactorycraft.block.entity.FluidExtractorBlockEntity;
 import com.kingcast25.satisfactorycraft.init.ModBlockEntities;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -23,14 +22,9 @@ import org.jetbrains.annotations.Nullable;
  */
 public class FluidExtractorBlock extends BaseEntityBlock {
 
-    public static final MapCodec<FluidExtractorBlock> CODEC = simpleCodec(FluidExtractorBlock::new);
-
     public FluidExtractorBlock(BlockBehaviour.Properties props) {
         super(props);
     }
-
-    @Override
-    protected MapCodec<FluidExtractorBlock> codec() { return CODEC; }
 
     @Override
     public RenderShape getRenderShape(BlockState state) { return RenderShape.MODEL; }

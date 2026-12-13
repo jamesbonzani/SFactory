@@ -43,8 +43,8 @@ public record CycleMachineTierPayload() implements CustomPacketPayload {
             if (gun.isEmpty()) return;
 
             String tierName = BuildGunItem.cycleTier(gun);
-            player.displayClientMessage(
-                    Component.literal("Build Gun tier: " + tierName), true);
+            player.sendOverlayMessage(
+                    Component.literal("Build Gun tier: " + tierName));
         });
     }
 }

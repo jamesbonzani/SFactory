@@ -3,7 +3,6 @@ package com.kingcast25.satisfactorycraft.block;
 import com.kingcast25.satisfactorycraft.block.entity.SmelterBlockEntity;
 import com.kingcast25.satisfactorycraft.block.multiblock.AbstractMultiblockControllerBlock;
 import com.kingcast25.satisfactorycraft.init.ModBlockEntities;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.Level;
@@ -16,15 +15,8 @@ import org.jetbrains.annotations.Nullable;
 
 public class SmelterBlock extends AbstractMultiblockControllerBlock {
 
-    public static final MapCodec<SmelterBlock> CODEC = simpleCodec(SmelterBlock::new);
-
     public SmelterBlock(BlockBehaviour.Properties props) {
         super(props);
-    }
-
-    @Override
-    protected MapCodec<SmelterBlock> codec() {
-        return CODEC;
     }
 
     @Override

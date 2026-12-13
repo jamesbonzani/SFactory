@@ -2,7 +2,6 @@ package com.kingcast25.satisfactorycraft.block;
 
 import com.kingcast25.satisfactorycraft.block.entity.ConveyorBlockEntity;
 import com.kingcast25.satisfactorycraft.init.ModBlockEntities;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -47,9 +46,6 @@ public class ConveyorBlock extends BaseEntityBlock {
         Tier(float speed) { this.speed = speed; }
     }
 
-    public static final MapCodec<ConveyorBlock> MK1_CODEC = simpleCodec(p -> new ConveyorBlock(p, Tier.MK1));
-    public static final MapCodec<ConveyorBlock> MK2_CODEC = simpleCodec(p -> new ConveyorBlock(p, Tier.MK2));
-
     public final Tier tier;
 
     public ConveyorBlock(BlockBehaviour.Properties props, Tier tier) {
@@ -59,11 +55,6 @@ public class ConveyorBlock extends BaseEntityBlock {
                 .setValue(FACING, Direction.NORTH)
                 .setValue(SHAPE, ConveyorShape.STRAIGHT)
                 .setValue(IMPORTING, false));
-    }
-
-    @Override
-    protected MapCodec<ConveyorBlock> codec() {
-        return tier == Tier.MK1 ? MK1_CODEC : MK2_CODEC;
     }
 
     @Override
@@ -77,8 +68,8 @@ public class ConveyorBlock extends BaseEntityBlock {
         if (!level.isClientSide()) {
             boolean now = !state.getValue(IMPORTING);
             level.setBlockAndUpdate(pos, state.setValue(IMPORTING, now));
-            player.displayClientMessage(
-                    Component.literal("Belt import: " + (now ? "ON" : "OFF")), true);
+            player.sendOverlayMessage(
+                    Component.literal("Belt import: " + (now ? "ON" : "OFF")));
         }
         return InteractionResult.SUCCESS;
     }

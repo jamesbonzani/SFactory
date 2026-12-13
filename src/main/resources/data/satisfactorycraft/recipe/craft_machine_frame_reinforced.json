@@ -6,8 +6,11 @@
     "R R"
   ],
   "key": {
-    "R": { "item": "satisfactorycraft:reinforced_iron_plate" },
-    "F": { "item": "satisfactorycraft:machine_frame" }
+    "R": "satisfactorycraft:reinforced_iron_plate",
+    "F": "satisfactorycraft:machine_frame"
   },
-  "result": { "id": "satisfactorycraft:machine_frame_reinforced", "count": 1 }
+  "result": {
+    "id": "satisfactorycraft:machine_frame_reinforced",
+    "count": 1
+  }
 }

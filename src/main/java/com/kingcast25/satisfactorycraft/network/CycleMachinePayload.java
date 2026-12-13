@@ -43,8 +43,8 @@ public record CycleMachinePayload() implements CustomPacketPayload {
             if (gun.isEmpty()) return;
 
             String newName = BuildGunItem.cycleTemplate(gun);
-            player.displayClientMessage(
-                    Component.literal("Build Gun: " + newName), true);
+            player.sendOverlayMessage(
+                    Component.literal("Build Gun: " + newName));
         });
     }
 }

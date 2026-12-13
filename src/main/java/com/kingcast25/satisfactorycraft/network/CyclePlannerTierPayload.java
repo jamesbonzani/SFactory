@@ -40,8 +40,8 @@ public record CyclePlannerTierPayload() implements CustomPacketPayload {
             int newTier = 1 - ConveyorPlannerItem.getTier(stack); // toggle 0 ↔ 1
             ConveyorPlannerItem.setTier(stack, newTier);
             String tierName = newTier == 0 ? "Mk.1" : "Mk.2";
-            player.displayClientMessage(
-                    Component.literal("Planner: tier set to " + tierName), true);
+            player.sendOverlayMessage(
+                    Component.literal("Planner: tier set to " + tierName));
         });
     }
 }

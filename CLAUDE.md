@@ -76,11 +76,11 @@ JAVA_HOME="C:/Users/jvbon/.jdks/corretto-22.0.2" ./gradlew runClient
 ./gradlew clean
 ```
 
-There are no unit tests in this project. Testing is done by running the game.
+In-game tests live in `gametest/ModGameTests.java`. Run them with `./gradlew runGameTestServer`; it also reports any data file that fails to load. Visuals still need checking in the client.
 
 ## Project Overview
 
-NeoForge Minecraft mod for MC 1.21.11 that ports Satisfactory factory mechanics into Minecraft. Uses NeoForge 21.11.38-beta, Java 21, Gradle 9.2.1.
+NeoForge Minecraft mod for MC 26.3 that ports Satisfactory factory mechanics into Minecraft. Uses NeoForge 26.3.0.119, Java 25, Gradle 9.2.1.
 
 **Mod ID:** `satisfactorycraft` | **Group:** `com.kingcast25.satisfactorycraft`
 
@@ -161,7 +161,19 @@ NeoForge `IEnergyStorage` capability. Machines expose `energyCap` directly. `Pow
 ### Networking
 All packets are client→server only (`playToServer`). Payload classes in `network/` use `CustomPacketPayload` with a `TYPE` constant and `CODEC`. Registered in `SatisfactoryCraft.onRegisterPayloads`.
 
-## MC 1.21.11 API Notes
+## MC API Notes
+
+Changed in 26.x:
+- **Block codecs are gone**: no `codec()` / `simpleCodec` on blocks
+- **Recipe results** use `ItemStackTemplate` (call `.create()` for a stack); `RecipeSerializer` is a record of two codecs
+- **Overlay messages**: `player.sendOverlayMessage(component)`
+- **Fuel** is the `COOKING_FUEL` item component; use `FuelBurnTime.of(...)`
+- **World-space lines/outlines**: submit them in `SubmitCustomGeometryEvent`
+- **Screens**: override `extractBackground` (call super); draw with `g.text`, `g.centeredText`, `g.item`; colours need an alpha byte
+- **Ore features**: `worldgen/feature/`, no `config` wrapper; block states use `id` / `properties`
+- **Loot tables**: `modifier` and `condition`, each entry keyed by `type`
+
+Since 1.21.x:
 
 - **Item models**: Items need BOTH `models/item/<name>.json` (geometry) AND `items/<name>.json` (new 1.21.4+ definition). Format: `{"model": {"type": "minecraft:model", "model": "satisfactorycraft:item/<name>"}}`
 - **BlockEntity NBT**: `saveAdditional(ValueOutput)` / `loadAdditional(ValueInput)` — use `output.putInt(k,v)`, `input.getIntOr(k,default)`

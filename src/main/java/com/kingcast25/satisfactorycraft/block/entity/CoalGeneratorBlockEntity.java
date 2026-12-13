@@ -9,6 +9,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.SimpleContainer;
@@ -129,7 +130,7 @@ public class CoalGeneratorBlockEntity extends BlockEntity implements MenuProvide
         } else {
             // Try to ignite next fuel item
             ItemStack fuel = be.inventory.getItem(0);
-            int duration = level.fuelValues().burnDuration(fuel);
+            int duration = FuelBurnTime.of((ServerLevel) level, be, be.inventory, fuel);
             if (duration > 0 && be.fluidCap.getAmountAsInt(0) >= WATER_PER_TICK
                     && be.energyCap.getAmountAsInt() < MAX_ENERGY) {
                 fuel.shrink(1);

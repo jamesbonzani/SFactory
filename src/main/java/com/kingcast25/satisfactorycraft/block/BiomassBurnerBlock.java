@@ -2,7 +2,6 @@ package com.kingcast25.satisfactorycraft.block;
 
 import com.kingcast25.satisfactorycraft.block.entity.BiomassBurnerBlockEntity;
 import com.kingcast25.satisfactorycraft.init.ModBlockEntities;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -18,10 +17,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
 public class BiomassBurnerBlock extends BaseEntityBlock {
-
-    public static final MapCodec<BiomassBurnerBlock> CODEC = simpleCodec(BiomassBurnerBlock::new);
-
-    @Override protected MapCodec<BiomassBurnerBlock> codec() { return CODEC; }
 
     public BiomassBurnerBlock(BlockBehaviour.Properties props) {
         super(props);

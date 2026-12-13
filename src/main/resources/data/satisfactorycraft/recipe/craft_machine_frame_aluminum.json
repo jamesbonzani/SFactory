@@ -6,8 +6,11 @@
     "A A"
   ],
   "key": {
-    "A": { "item": "satisfactorycraft:aluminum_casing" },
-    "F": { "item": "satisfactorycraft:machine_frame_steel" }
+    "A": "satisfactorycraft:aluminum_casing",
+    "F": "satisfactorycraft:machine_frame_steel"
   },
-  "result": { "id": "satisfactorycraft:machine_frame_aluminum", "count": 1 }
+  "result": {
+    "id": "satisfactorycraft:machine_frame_aluminum",
+    "count": 1
+  }
 }

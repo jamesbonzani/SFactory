@@ -2,7 +2,6 @@ package com.kingcast25.satisfactorycraft.block;
 
 import com.kingcast25.satisfactorycraft.block.entity.IMultiblockController;
 import com.kingcast25.satisfactorycraft.block.entity.MachineFrameBlockEntity;
-import com.mojang.serialization.MapCodec;
 import com.kingcast25.satisfactorycraft.init.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.StringRepresentable;
@@ -36,26 +35,14 @@ public class MachineFrameBlock extends BaseEntityBlock {
         public String getSerializedName() { return name; }
     }
 
-    public static final MapCodec<MachineFrameBlock> CODEC_BASIC      = simpleCodec(p -> new MachineFrameBlock(p, MachineTier.BASIC));
-    public static final MapCodec<MachineFrameBlock> CODEC_REINFORCED = simpleCodec(p -> new MachineFrameBlock(p, MachineTier.REINFORCED));
-    public static final MapCodec<MachineFrameBlock> CODEC_STEEL      = simpleCodec(p -> new MachineFrameBlock(p, MachineTier.STEEL));
-    public static final MapCodec<MachineFrameBlock> CODEC_ALUMINUM   = simpleCodec(p -> new MachineFrameBlock(p, MachineTier.ALUMINUM));
-
     public static final EnumProperty<PortType> PORT_TYPE = EnumProperty.create("port_type", PortType.class);
     public static final BooleanProperty FORMED = BooleanProperty.create("formed");
 
     private final MachineTier tier;
-    private final MapCodec<MachineFrameBlock> codec;
 
     public MachineFrameBlock(BlockBehaviour.Properties props, MachineTier tier) {
         super(props);
         this.tier = tier;
-        this.codec = switch (tier) {
-            case BASIC      -> CODEC_BASIC;
-            case REINFORCED -> CODEC_REINFORCED;
-            case STEEL      -> CODEC_STEEL;
-            case ALUMINUM   -> CODEC_ALUMINUM;
-        };
         this.registerDefaultState(this.stateDefinition.any()
                 .setValue(PORT_TYPE, PortType.NONE)
                 .setValue(FORMED, false));
@@ -64,18 +51,13 @@ public class MachineFrameBlock extends BaseEntityBlock {
     public MachineTier getTier() { return tier; }
 
     @Override
-    protected MapCodec<MachineFrameBlock> codec() {
-        return codec;
-    }
-
-    @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(PORT_TYPE, FORMED);
     }
 
     @Override
     public RenderShape getRenderShape(BlockState state) {
-        return state.getValue(FORMED) ? RenderShape.INVISIBLE : RenderShape.MODEL;
+        return RenderShape.MODEL;
     }
 
     @Override

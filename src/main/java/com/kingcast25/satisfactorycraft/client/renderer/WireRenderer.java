@@ -5,12 +5,11 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 
 import java.util.HashSet;
 import java.util.List;
@@ -32,7 +31,7 @@ public class WireRenderer {
         }
     }
 
-    public static void onRenderLevel(RenderLevelStageEvent.AfterTranslucentBlocks event) {
+    public static void onSubmitGeometry(SubmitCustomGeometryEvent event) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null) return;
         ClientLevel level = mc.level;
@@ -40,8 +39,6 @@ public class WireRenderer {
         Vec3 cam   = event.getLevelRenderState().cameraRenderState.pos;
         PoseStack pose = event.getPoseStack();
 
-        MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
-        VertexConsumer vc = buffers.getBuffer(RenderTypes.lines());
 
         Set<WirePair> drawn = new HashSet<>();
 
@@ -73,24 +70,22 @@ public class WireRenderer {
                         double y2 = connPos.getY() + (connIsPole ? 3.0 : 1.0) - cam.y;
                         double z2 = connPos.getZ() + 0.5 - cam.z;
 
-                        drawCatenary(pose, vc, x1, y1, z1, x2, y2, z2);
+                        event.getSubmitNodeCollector().submitCustomGeometry(pose, RenderTypes.lines(),
+                                (poseEntry, vc) -> drawCatenary(poseEntry, vc, x1, y1, z1, x2, y2, z2));
                     }
                 }
             }
         }
 
-        buffers.endBatch(RenderTypes.lines());
     }
 
-    private static void drawCatenary(PoseStack pose, VertexConsumer vc,
+    private static void drawCatenary(PoseStack.Pose pose, VertexConsumer vc,
                                      double x1, double y1, double z1,
                                      double x2, double y2, double z2) {
         double dx = x2 - x1, dy = y2 - y1, dz = z2 - z1;
         double hDist = Math.sqrt(dx * dx + dz * dz);
         double sag   = hDist * SAG_FACTOR;
 
-        var matrix = pose.last().pose();
-        PoseStack.Pose poseEntry = pose.last();
 
         double px = x1, py = y1, pz = z1;
         for (int i = 1; i <= SEGMENTS; i++) {
@@ -104,13 +99,13 @@ public class WireRenderer {
             double len = Math.sqrt(sdx * sdx + sdy * sdy + sdz * sdz);
             if (len > 1e-6) { sdx /= len; sdy /= len; sdz /= len; }
 
-            vc.addVertex(matrix, (float) px, (float) py, (float) pz)
+            vc.addVertex(pose, (float) px, (float) py, (float) pz)
               .setColor(R, G, B, A)
-              .setNormal(poseEntry, (float) sdx, (float) sdy, (float) sdz)
+              .setNormal(pose, (float) sdx, (float) sdy, (float) sdz)
               .setLineWidth(2.0f);
-            vc.addVertex(matrix, (float) nx, (float) ny, (float) nz)
+            vc.addVertex(pose, (float) nx, (float) ny, (float) nz)
               .setColor(R, G, B, A)
-              .setNormal(poseEntry, (float) sdx, (float) sdy, (float) sdz)
+              .setNormal(pose, (float) sdx, (float) sdy, (float) sdz)
               .setLineWidth(2.0f);
 
             px = nx; py = ny; pz = nz;

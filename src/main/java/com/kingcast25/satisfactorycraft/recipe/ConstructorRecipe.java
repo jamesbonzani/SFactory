@@ -6,30 +6,30 @@ import com.kingcast25.satisfactorycraft.init.ModRecipeTypes;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
 
 import java.util.List;
 import java.util.Optional;
 
-public record ConstructorRecipe(Ingredient ingredient, ItemStack result, int duration)
+public record ConstructorRecipe(Ingredient ingredient, ItemStackTemplate result, int duration)
         implements Recipe<SingleRecipeInput> {
 
     public static final MapCodec<ConstructorRecipe> CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
             Ingredient.CODEC.fieldOf("ingredient").forGetter(ConstructorRecipe::ingredient),
-            ItemStack.CODEC.fieldOf("result").forGetter(ConstructorRecipe::result),
+            ItemStackTemplate.CODEC.fieldOf("result").forGetter(ConstructorRecipe::result),
             Codec.INT.optionalFieldOf("duration", 200).forGetter(ConstructorRecipe::duration)
     ).apply(inst, ConstructorRecipe::new));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, ConstructorRecipe> STREAM_CODEC =
             StreamCodec.composite(
                     Ingredient.CONTENTS_STREAM_CODEC, ConstructorRecipe::ingredient,
-                    ItemStack.STREAM_CODEC, ConstructorRecipe::result,
+                    ItemStackTemplate.STREAM_CODEC, ConstructorRecipe::result,
                     ByteBufCodecs.INT, ConstructorRecipe::duration,
                     ConstructorRecipe::new);
 
@@ -39,9 +39,15 @@ public record ConstructorRecipe(Ingredient ingredient, ItemStack result, int dur
     }
 
     @Override
-    public ItemStack assemble(SingleRecipeInput input, HolderLookup.Provider regs) {
-        return result.copy();
+    public ItemStack assemble(SingleRecipeInput input) {
+        return result.create();
     }
+
+    @Override
+    public boolean showNotification() { return false; }
+
+    @Override
+    public String group() { return ""; }
 
     @Override
     public RecipeSerializer<? extends Recipe<SingleRecipeInput>> getSerializer() {

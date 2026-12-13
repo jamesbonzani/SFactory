@@ -12,7 +12,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
-import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
@@ -164,13 +164,13 @@ public class ConveyorBER implements BlockEntityRenderer<ConveyorBlockEntity, Con
             //   XP(90°)   → lay item flat
             //   XP(±45°)  → tilt along slope (ascending/descending only)
             //   YP(yaw)   → rotate to face travel direction
-            poseStack.mulPose(Axis.YP.rotationDegrees(yaw));
+            poseStack.rotateDegrees(Axis.YP, yaw);
             if (shape == ConveyorShape.ASCENDING) {
-                poseStack.mulPose(Axis.XP.rotationDegrees(45.0f));
+                poseStack.rotateDegrees(Axis.XP, 45.0f);
             } else if (shape == ConveyorShape.DESCENDING) {
-                poseStack.mulPose(Axis.XP.rotationDegrees(-135.0f));
+                poseStack.rotateDegrees(Axis.XP, -135.0f);
             }
-            poseStack.mulPose(Axis.XP.rotationDegrees(90.0f));
+            poseStack.rotateDegrees(Axis.XP, 90.0f);
 
             // Scale to 50% of GROUND context size — keeps items well within MIN_SPACING (0.25 blocks)
             poseStack.scale(0.5f, 0.5f, 0.5f);

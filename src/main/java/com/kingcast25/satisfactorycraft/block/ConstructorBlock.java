@@ -4,7 +4,6 @@ import com.kingcast25.satisfactorycraft.block.entity.ConstructorBlockEntity;
 import com.kingcast25.satisfactorycraft.block.multiblock.AbstractMultiblockControllerBlock;
 import com.kingcast25.satisfactorycraft.init.ModBlockEntities;
 import com.kingcast25.satisfactorycraft.screen.ConstructorMenu;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -18,15 +17,8 @@ import org.jetbrains.annotations.Nullable;
 
 public class ConstructorBlock extends AbstractMultiblockControllerBlock {
 
-    public static final MapCodec<ConstructorBlock> CODEC = simpleCodec(ConstructorBlock::new);
-
     public ConstructorBlock(BlockBehaviour.Properties props) {
         super(props);
-    }
-
-    @Override
-    protected MapCodec<ConstructorBlock> codec() {
-        return CODEC;
     }
 
     @Override

@@ -2,7 +2,6 @@ package com.kingcast25.satisfactorycraft.block;
 
 import com.kingcast25.satisfactorycraft.block.entity.PowerPoleBlockEntity;
 import com.kingcast25.satisfactorycraft.init.ModBlockEntities;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
@@ -31,9 +30,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 public class PowerPoleBlock extends BaseEntityBlock {
-
-    public static final MapCodec<PowerPoleBlock> CODEC = simpleCodec(PowerPoleBlock::new);
-    @Override protected MapCodec<PowerPoleBlock> codec() { return CODEC; }
 
     // -------------------------------------------------------------------------
     // Part enum

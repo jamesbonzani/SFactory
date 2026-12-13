@@ -56,14 +56,14 @@ public class ConstructorScreen extends AbstractMachineScreen<ConstructorMenu> {
             int idx = Math.floorMod(menu.getSelectedRecipeIndex(), menu.recipeResults.size());
             ItemStack result = menu.recipeResults.get(idx);
 
-            g.renderItem(result, leftPos + RECIPE_ICON_X, topPos + RECIPE_ICON_Y);
-            g.renderItemDecorations(font, result, leftPos + RECIPE_ICON_X, topPos + RECIPE_ICON_Y);
+            g.item(result, leftPos + RECIPE_ICON_X, topPos + RECIPE_ICON_Y);
+            g.itemDecorations(font, result, leftPos + RECIPE_ICON_X, topPos + RECIPE_ICON_Y);
 
             String name = result.getHoverName().getString();
-            g.drawCenteredString(font, name, leftPos + imageWidth / 2, topPos + 47, 0x404040);
+            g.centeredText(font, name, leftPos + imageWidth / 2, topPos + 47, 0xFF404040);
 
             String counter = (idx + 1) + " / " + menu.recipeResults.size();
-            g.drawCenteredString(font, counter, leftPos + imageWidth / 2, topPos + 22, 0x404040);
+            g.centeredText(font, counter, leftPos + imageWidth / 2, topPos + 22, 0xFF404040);
         }
     }
 }

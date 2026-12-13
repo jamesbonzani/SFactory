@@ -82,7 +82,7 @@ public class WireItem extends Item {
             }
             if (resolvedPos == null) {
                 if (!level.isClientSide())
-                    player.displayClientMessage(Component.literal("Wire: machine has no power input port"), true);
+                    player.sendOverlayMessage(Component.literal("Wire: machine has no power input port"));
                 return InteractionResult.FAIL;
             }
         } else if (be instanceof AbstractMultiblockControllerBE ctrl && ctrl.formed) {
@@ -90,7 +90,7 @@ public class WireItem extends Item {
             resolvedPos = findPowerInPort(level, ctrl);
             if (resolvedPos == null) {
                 if (!level.isClientSide())
-                    player.displayClientMessage(Component.literal("Wire: machine has no power input port"), true);
+                    player.sendOverlayMessage(Component.literal("Wire: machine has no power input port"));
                 return InteractionResult.FAIL;
             }
         } else {
@@ -111,10 +111,10 @@ public class WireItem extends Item {
                         }
                     }
                     clickedPole.clearConnections();
-                    player.displayClientMessage(Component.literal("Wire: disconnected all"), true);
+                    player.sendOverlayMessage(Component.literal("Wire: disconnected all"));
                 } else {
-                    player.displayClientMessage(
-                            Component.literal("Wire: sneak-click the Power Pole to disconnect"), true);
+                    player.sendOverlayMessage(
+                            Component.literal("Wire: sneak-click the Power Pole to disconnect"));
                 }
                 clearPending(stack);
             }
@@ -129,9 +129,9 @@ public class WireItem extends Item {
             if (!level.isClientSide()) {
                 setPending(stack, resolvedPos, clickedIsPole);
                 String kind = clickedIsPole ? "pole" : "machine";
-                player.displayClientMessage(
+                player.sendOverlayMessage(
                         Component.literal("Wire: first end set (" + kind + ") at "
-                                + resolvedPos.toShortString()), true);
+                                + resolvedPos.toShortString()));
             }
             return InteractionResult.SUCCESS;
         }
@@ -140,7 +140,7 @@ public class WireItem extends Item {
         if (pending.pos().equals(resolvedPos)) {
             if (!level.isClientSide()) {
                 clearPending(stack);
-                player.displayClientMessage(Component.literal("Wire: cancelled"), true);
+                player.sendOverlayMessage(Component.literal("Wire: cancelled"));
             }
             return InteractionResult.SUCCESS;
         }
@@ -148,8 +148,8 @@ public class WireItem extends Item {
         if (pending.pos().distSqr(resolvedPos) > PowerPoleBlockEntity.MAX_RANGE_SQ) {
             if (!level.isClientSide()) {
                 clearPending(stack);
-                player.displayClientMessage(
-                        Component.literal("Wire: too far apart (max 8 blocks)"), true);
+                player.sendOverlayMessage(
+                        Component.literal("Wire: too far apart (max 8 blocks)"));
             }
             return InteractionResult.FAIL;
         }
@@ -158,8 +158,8 @@ public class WireItem extends Item {
             // At least one end must be a pole
             if (!pending.isPole() && !clickedIsPole) {
                 clearPending(stack);
-                player.displayClientMessage(
-                        Component.literal("Wire: at least one end must be a Power Pole"), true);
+                player.sendOverlayMessage(
+                        Component.literal("Wire: at least one end must be a Power Pole"));
                 return InteractionResult.FAIL;
             }
 
@@ -168,16 +168,16 @@ public class WireItem extends Item {
                 BlockEntity pendingBE = level.getBlockEntity(pending.pos());
                 if (!(pendingBE instanceof PowerPoleBlockEntity pendingPole)) {
                     clearPending(stack);
-                    player.displayClientMessage(
-                            Component.literal("Wire: first pole no longer valid, reset"), true);
+                    player.sendOverlayMessage(
+                            Component.literal("Wire: first pole no longer valid, reset"));
                     return InteractionResult.FAIL;
                 }
                 boolean ok = pendingPole.addConnection(resolvedPos)
                            & clickedPole.addConnection(pending.pos());
                 clearPending(stack);
-                player.displayClientMessage(ok
+                player.sendOverlayMessage(ok
                         ? Component.literal("Wire: poles connected!")
-                        : Component.literal("Wire: already connected or max connections reached"), true);
+                        : Component.literal("Wire: already connected or max connections reached"));
 
             } else {
                 // Pole → machine (one-directional; only the pole stores the machine pos)
@@ -187,15 +187,15 @@ public class WireItem extends Item {
                 BlockEntity poleBE = level.getBlockEntity(polePos);
                 if (!(poleBE instanceof PowerPoleBlockEntity pole)) {
                     clearPending(stack);
-                    player.displayClientMessage(
-                            Component.literal("Wire: pole no longer valid, reset"), true);
+                    player.sendOverlayMessage(
+                            Component.literal("Wire: pole no longer valid, reset"));
                     return InteractionResult.FAIL;
                 }
                 boolean ok = pole.addConnection(machinePos);
                 clearPending(stack);
-                player.displayClientMessage(ok
+                player.sendOverlayMessage(ok
                         ? Component.literal("Wire: pole wired to machine!")
-                        : Component.literal("Wire: already connected or max connections reached"), true);
+                        : Component.literal("Wire: already connected or max connections reached"));
             }
         }
         return InteractionResult.SUCCESS;

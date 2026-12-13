@@ -127,7 +127,7 @@ public class AssemblerBlockEntity extends AbstractMultiblockControllerBE {
 
         be.maxProgress = Math.max(1, (int)(recipe.duration() / be.tier.speed()));
         ItemStack output = be.inventory.getItem(2);
-        ItemStack result = recipe.result();
+        ItemStack result = recipe.result().create();
         boolean canOutput = output.isEmpty()
                 || (ItemStack.isSameItemSameComponents(output, result) && output.getCount() < output.getMaxStackSize());
 

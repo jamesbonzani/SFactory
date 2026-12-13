@@ -6,8 +6,11 @@
     "S S"
   ],
   "key": {
-    "S": { "item": "satisfactorycraft:steel_beam" },
-    "F": { "item": "satisfactorycraft:machine_frame_reinforced" }
+    "S": "satisfactorycraft:steel_beam",
+    "F": "satisfactorycraft:machine_frame_reinforced"
   },
-  "result": { "id": "satisfactorycraft:machine_frame_steel", "count": 1 }
+  "result": {
+    "id": "satisfactorycraft:machine_frame_steel",
+    "count": 1
+  }
 }

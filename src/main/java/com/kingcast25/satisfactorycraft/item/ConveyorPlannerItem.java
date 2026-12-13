@@ -143,7 +143,7 @@ public class ConveyorPlannerItem extends Item {
             ItemStack stack = player.getItemInHand(hand);
             if (player.isShiftKeyDown() && hasStart(stack)) {
                 clearStart(stack);
-                player.displayClientMessage(Component.literal("Planner: start cleared"), true);
+                player.sendOverlayMessage(Component.literal("Planner: start cleared"));
             }
         }
         return InteractionResult.SUCCESS;
@@ -170,12 +170,12 @@ public class ConveyorPlannerItem extends Item {
                 // Copy that belt's tier
                 int newTier = (conveyor.tier == ConveyorBlock.Tier.MK1) ? 0 : 1;
                 setTier(stack, newTier);
-                player.displayClientMessage(
-                        Component.literal("Planner: tier set to " + tierName(newTier)), true);
+                player.sendOverlayMessage(
+                        Component.literal("Planner: tier set to " + tierName(newTier)));
             } else {
                 // Any non-conveyor block: clear start
                 clearStart(stack);
-                player.displayClientMessage(Component.literal("Planner: start cleared"), true);
+                player.sendOverlayMessage(Component.literal("Planner: start cleared"));
             }
             return InteractionResult.SUCCESS;
         }
@@ -200,9 +200,8 @@ public class ConveyorPlannerItem extends Item {
         if (!hasStart(stack)) {
             setStart(stack, connectionPoint, connectionDir);
             String portMsg = buildPortMessage(clickedState, connectionDir, true);
-            player.displayClientMessage(
-                    Component.literal(portMsg != null ? portMsg : "Planner: start set at " + connectionPoint.toShortString()),
-                    true);
+            player.sendOverlayMessage(
+                    Component.literal(portMsg != null ? portMsg : "Planner: start set at " + connectionPoint.toShortString()));
             return InteractionResult.SUCCESS;
         }
 
@@ -230,8 +229,8 @@ public class ConveyorPlannerItem extends Item {
         ConveyorRoute route = ConveyorRouter.route(level, startPos, startFacing, connectionPoint, endFacing, gentle);
 
         if (route == null) {
-            player.displayClientMessage(
-                    Component.literal("Planner: no path found (max " + ConveyorRouter.MAX_PATH + " segments)!"), true);
+            player.sendOverlayMessage(
+                    Component.literal("Planner: no path found (max " + ConveyorRouter.MAX_PATH + " segments)!"));
             clearStart(stack);
             return InteractionResult.FAIL;
         }
@@ -241,9 +240,9 @@ public class ConveyorPlannerItem extends Item {
             int needed    = route.length();
             int available = countInInventory(player, beltItem);
             if (available < needed) {
-                player.displayClientMessage(
+                player.sendOverlayMessage(
                         Component.literal("Planner: need " + needed + " " + tierName(tier)
-                                + " belts, have " + available + "!"), true);
+                                + " belts, have " + available + "!"));
                 return InteractionResult.FAIL;
             }
             shrinkFromInventory(player, beltItem, needed);
@@ -263,7 +262,7 @@ public class ConveyorPlannerItem extends Item {
         clearStart(stack);
         String portMsg = buildPortMessage(clickedState, connectionDir, false);
         String baseMsg = portMsg != null ? portMsg : "Planner: " + route.length() + " belts placed!";
-        player.displayClientMessage(Component.literal(baseMsg), true);
+        player.sendOverlayMessage(Component.literal(baseMsg));
         return InteractionResult.SUCCESS;
     }
 

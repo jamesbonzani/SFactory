@@ -37,7 +37,6 @@ import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.common.NeoForge;
-import org.lwjgl.glfw.GLFW;
 
 @Mod(value = SatisfactoryCraft.MODID, dist = Dist.CLIENT)
 @EventBusSubscriber(modid = SatisfactoryCraft.MODID, value = Dist.CLIENT)
@@ -48,33 +47,33 @@ public class SatisfactoryCraftClient {
 
     public static final KeyMapping CYCLE_MACHINE_KEY = new KeyMapping(
             "key.satisfactorycraft.cycle_machine",
-            InputConstants.Type.KEYSYM,
-            GLFW.GLFW_KEY_N,
+            InputConstants.Type.KEYBOARD,
+            InputConstants.KEY_N,
             SATISFACTORYCRAFT_CATEGORY);
 
     public static final KeyMapping CYCLE_MACHINE_TIER_KEY = new KeyMapping(
             "key.satisfactorycraft.cycle_machine_tier",
-            InputConstants.Type.KEYSYM,
-            GLFW.GLFW_KEY_T,
+            InputConstants.Type.KEYBOARD,
+            InputConstants.KEY_B,
             SATISFACTORYCRAFT_CATEGORY);
 
     public static final KeyMapping CYCLE_PLANNER_TIER_KEY = new KeyMapping(
             "key.satisfactorycraft.cycle_planner_tier",
-            InputConstants.Type.KEYSYM,
-            GLFW.GLFW_KEY_R,
+            InputConstants.Type.KEYBOARD,
+            InputConstants.KEY_R,
             SATISFACTORYCRAFT_CATEGORY);
 
     public static final KeyMapping TOGGLE_PLANNER_MODE_KEY = new KeyMapping(
             "key.satisfactorycraft.toggle_planner_mode",
-            InputConstants.Type.KEYSYM,
-            GLFW.GLFW_KEY_M,
+            InputConstants.Type.KEYBOARD,
+            InputConstants.KEY_M,
             SATISFACTORYCRAFT_CATEGORY);
 
     public SatisfactoryCraftClient(ModContainer container) {
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         NeoForge.EVENT_BUS.addListener(SatisfactoryCraftClient::onClientTick);
-        NeoForge.EVENT_BUS.addListener(ClientEvents::onRenderLevel);
-        NeoForge.EVENT_BUS.addListener(WireRenderer::onRenderLevel);
+        NeoForge.EVENT_BUS.addListener(ClientEvents::onSubmitGeometry);
+        NeoForge.EVENT_BUS.addListener(WireRenderer::onSubmitGeometry);
     }
 
     @SubscribeEvent

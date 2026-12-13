@@ -59,6 +59,7 @@ public abstract class AbstractMachineScreen<M extends AbstractMachineMenu> exten
 
     @Override
     public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float partialTick) {
+        super.extractBackground(g, mx, my, partialTick);
         // Background panel
         g.fill(leftPos, topPos, leftPos + GUI_WIDTH, topPos + GUI_HEIGHT, COL_BG);
 
@@ -117,7 +118,7 @@ public abstract class AbstractMachineScreen<M extends AbstractMachineMenu> exten
         }
         // Numeric label right-aligned to the bar, drawn below it
         String label = stored + " / " + capacity;
-        g.drawString(font, label, bx + ENERGY_BAR_W + 1 - font.width(label),
+        g.text(font, label, bx + ENERGY_BAR_W + 1 - font.width(label),
                 by + ENERGY_BAR_H + 4, COL_ENERGY_FILL, false);
     }
 

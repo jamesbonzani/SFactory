@@ -104,13 +104,13 @@ public abstract class AbstractMultiblockControllerBlock extends BaseEntityBlock 
                         writeMenuOpenData(buf, level);
                     });
                 } else if (tryForm(level, pos, facing, machine)) {
-                    player.displayClientMessage(getFormedMessage(), true);
+                    player.sendOverlayMessage(getFormedMessage());
                     player.openMenu(machine, buf -> {
                         buf.writeBlockPos(pos);
                         writeMenuOpenData(buf, level);
                     });
                 } else {
-                    player.displayClientMessage(getIncompleteMessage(), true);
+                    player.sendOverlayMessage(getIncompleteMessage());
                 }
             }
         }

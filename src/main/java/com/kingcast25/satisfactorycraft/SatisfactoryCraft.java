@@ -2,6 +2,7 @@ package com.kingcast25.satisfactorycraft;
 
 import com.kingcast25.satisfactorycraft.block.entity.IMultiblockController;
 import com.kingcast25.satisfactorycraft.block.entity.MachineFrameBlockEntity;
+import com.kingcast25.satisfactorycraft.gametest.ModGameTests;
 import com.kingcast25.satisfactorycraft.init.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import com.kingcast25.satisfactorycraft.network.CycleMachinePayload;
@@ -148,6 +149,7 @@ public class SatisfactoryCraft {
         ModRecipeSerializers.RECIPE_SERIALIZERS.register(modEventBus);
         ModRecipeBookCategories.CATEGORIES.register(modEventBus);
         CREATIVE_MODE_TABS.register(modEventBus);
+        ModGameTests.register(modEventBus);
         modEventBus.addListener(SatisfactoryCraft::onRegisterPayloads);
         modEventBus.addListener(SatisfactoryCraft::onRegisterCapabilities);
     }

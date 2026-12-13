@@ -28,6 +28,7 @@ public class BiomassBurnerScreen extends AbstractContainerScreen<BiomassBurnerMe
 
     @Override
     public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float partialTick) {
+        super.extractBackground(g, mx, my, partialTick);
         g.fill(leftPos, topPos, leftPos + GUI_WIDTH, topPos + GUI_HEIGHT, COL_BG);
 
         // Fuel slot

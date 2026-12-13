@@ -1,6 +1,5 @@
 package com.kingcast25.satisfactorycraft.block;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
@@ -21,8 +20,6 @@ import org.jetbrains.annotations.Nullable;
  */
 public class PipeBlock extends Block {
 
-    public static final MapCodec<PipeBlock> CODEC = simpleCodec(PipeBlock::new);
-
     public static final BooleanProperty NORTH = BooleanProperty.create("north");
     public static final BooleanProperty SOUTH = BooleanProperty.create("south");
     public static final BooleanProperty EAST  = BooleanProperty.create("east");
@@ -37,9 +34,6 @@ public class PipeBlock extends Block {
                 .setValue(EAST,  false).setValue(WEST,  false)
                 .setValue(UP,    false).setValue(DOWN,  false));
     }
-
-    @Override
-    protected MapCodec<PipeBlock> codec() { return CODEC; }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {

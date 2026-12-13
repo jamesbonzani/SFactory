@@ -41,6 +41,7 @@ public class MinerScreen extends AbstractContainerScreen<MinerMenu> {
 
     @Override
     public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float partialTick) {
+        super.extractBackground(g, mx, my, partialTick);
         // Main panel
         g.fill(leftPos, topPos, leftPos + GUI_WIDTH, topPos + GUI_HEIGHT, COL_BG);
 
@@ -91,7 +92,7 @@ public class MinerScreen extends AbstractContainerScreen<MinerMenu> {
             g.fill(bx, by + ENERGY_BAR_H - energyFilled, bx + ENERGY_BAR_W, by + ENERGY_BAR_H, COL_ENERGY_FILL);
         }
         String label = stored + " / " + capacity;
-        g.drawString(font, label, bx + ENERGY_BAR_W + 1 - font.width(label),
+        g.text(font, label, bx + ENERGY_BAR_W + 1 - font.width(label),
                 by + ENERGY_BAR_H + 4, COL_ENERGY_FILL, false);
     }
 

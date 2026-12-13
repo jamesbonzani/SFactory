@@ -126,7 +126,7 @@ public class AssemblerMenu extends AbstractMachineMenu {
                 .stream()
                 .sorted(Comparator.comparing(r -> r.id().toString()))
                 .map(r -> (RecipeHolder<AssemblerRecipe>) r)
-                .map(r -> r.value().result())
+                .map(r -> r.value().result().create())
                 .toList();
         buf.writeVarInt(results.size());
         for (ItemStack stack : results) {

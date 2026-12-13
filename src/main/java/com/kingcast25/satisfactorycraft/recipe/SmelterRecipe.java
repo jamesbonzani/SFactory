@@ -6,30 +6,30 @@ import com.kingcast25.satisfactorycraft.init.ModRecipeTypes;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
 
 import java.util.List;
 import java.util.Optional;
 
-public record SmelterRecipe(Ingredient ingredient, ItemStack result, int duration)
+public record SmelterRecipe(Ingredient ingredient, ItemStackTemplate result, int duration)
         implements Recipe<SingleRecipeInput> {
 
     public static final MapCodec<SmelterRecipe> CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
             Ingredient.CODEC.fieldOf("ingredient").forGetter(SmelterRecipe::ingredient),
-            ItemStack.CODEC.fieldOf("result").forGetter(SmelterRecipe::result),
+            ItemStackTemplate.CODEC.fieldOf("result").forGetter(SmelterRecipe::result),
             Codec.INT.optionalFieldOf("duration", 200).forGetter(SmelterRecipe::duration)
     ).apply(inst, SmelterRecipe::new));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, SmelterRecipe> STREAM_CODEC =
             StreamCodec.composite(
                     Ingredient.CONTENTS_STREAM_CODEC, SmelterRecipe::ingredient,
-                    ItemStack.STREAM_CODEC, SmelterRecipe::result,
+                    ItemStackTemplate.STREAM_CODEC, SmelterRecipe::result,
                     ByteBufCodecs.INT, SmelterRecipe::duration,
                     SmelterRecipe::new);
 
@@ -39,9 +39,15 @@ public record SmelterRecipe(Ingredient ingredient, ItemStack result, int duratio
     }
 
     @Override
-    public ItemStack assemble(SingleRecipeInput input, HolderLookup.Provider regs) {
-        return result.copy();
+    public ItemStack assemble(SingleRecipeInput input) {
+        return result.create();
     }
+
+    @Override
+    public boolean showNotification() { return false; }
+
+    @Override
+    public String group() { return ""; }
 
     @Override
     public RecipeSerializer<? extends Recipe<SingleRecipeInput>> getSerializer() {

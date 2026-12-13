@@ -39,8 +39,8 @@ public record TogglePlannerModePayload() implements CustomPacketPayload {
 
             boolean newGentle = !ConveyorPlannerItem.isGentleSlope(stack);
             ConveyorPlannerItem.setGentleSlope(stack, newGentle);
-            player.displayClientMessage(
-                    Component.literal("Planner: slope mode set to " + (newGentle ? "Gentle" : "Grouped")), true);
+            player.sendOverlayMessage(
+                    Component.literal("Planner: slope mode set to " + (newGentle ? "Gentle" : "Grouped")));
         });
     }
 }

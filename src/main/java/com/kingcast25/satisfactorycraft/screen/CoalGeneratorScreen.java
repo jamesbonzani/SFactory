@@ -30,6 +30,7 @@ public class CoalGeneratorScreen extends AbstractContainerScreen<CoalGeneratorMe
 
     @Override
     public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float partialTick) {
+        super.extractBackground(g, mx, my, partialTick);
         g.fill(leftPos, topPos, leftPos + GUI_WIDTH, topPos + GUI_HEIGHT, COL_BG);
 
         // Fuel slot
@@ -84,7 +85,7 @@ public class CoalGeneratorScreen extends AbstractContainerScreen<CoalGeneratorMe
             g.fill(bx, by + bh - filled, bx + bw, by + bh, COL_WATER_FILL);
         }
         // Label
-        g.drawCenteredString(this.font, "W", bx + bw / 2, by - 10, 0xFF0055AA);
+        g.centeredText(this.font, "W", bx + bw / 2, by - 10, 0xFF0055AA);
     }
 
     private void renderEnergyBar(GuiGraphicsExtractor g) {
@@ -101,7 +102,7 @@ public class CoalGeneratorScreen extends AbstractContainerScreen<CoalGeneratorMe
             g.fill(bx, by + bh - filled, bx + bw, by + bh, COL_ENERGY_FILL);
         }
         // Label
-        g.drawCenteredString(this.font, "FE", bx + bw / 2, by - 10, 0xFFAA4400);
+        g.centeredText(this.font, "FE", bx + bw / 2, by - 10, 0xFFAA4400);
     }
 
     private void drawSlotHole(GuiGraphicsExtractor g, int x, int y) {

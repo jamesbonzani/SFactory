@@ -6,24 +6,24 @@ import com.kingcast25.satisfactorycraft.init.ModRecipeTypes;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
 
 import java.util.List;
 import java.util.Optional;
 
-public record AssemblerRecipe(Ingredient ingredient1, Ingredient ingredient2, ItemStack result, int duration)
+public record AssemblerRecipe(Ingredient ingredient1, Ingredient ingredient2, ItemStackTemplate result, int duration)
         implements Recipe<SingleRecipeInput> {
 
     public static final MapCodec<AssemblerRecipe> CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
             Ingredient.CODEC.fieldOf("ingredient1").forGetter(AssemblerRecipe::ingredient1),
             Ingredient.CODEC.fieldOf("ingredient2").forGetter(AssemblerRecipe::ingredient2),
-            ItemStack.CODEC.fieldOf("result").forGetter(AssemblerRecipe::result),
+            ItemStackTemplate.CODEC.fieldOf("result").forGetter(AssemblerRecipe::result),
             Codec.INT.optionalFieldOf("duration", 400).forGetter(AssemblerRecipe::duration)
     ).apply(inst, AssemblerRecipe::new));
 
@@ -31,7 +31,7 @@ public record AssemblerRecipe(Ingredient ingredient1, Ingredient ingredient2, It
             StreamCodec.composite(
                     Ingredient.CONTENTS_STREAM_CODEC, AssemblerRecipe::ingredient1,
                     Ingredient.CONTENTS_STREAM_CODEC, AssemblerRecipe::ingredient2,
-                    ItemStack.STREAM_CODEC, AssemblerRecipe::result,
+                    ItemStackTemplate.STREAM_CODEC, AssemblerRecipe::result,
                     ByteBufCodecs.INT, AssemblerRecipe::duration,
                     AssemblerRecipe::new);
 
@@ -46,9 +46,15 @@ public record AssemblerRecipe(Ingredient ingredient1, Ingredient ingredient2, It
     }
 
     @Override
-    public ItemStack assemble(SingleRecipeInput input, HolderLookup.Provider regs) {
-        return result.copy();
+    public ItemStack assemble(SingleRecipeInput input) {
+        return result.create();
     }
+
+    @Override
+    public boolean showNotification() { return false; }
+
+    @Override
+    public String group() { return ""; }
 
     @Override
     public RecipeSerializer<? extends Recipe<SingleRecipeInput>> getSerializer() {
