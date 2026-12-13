@@ -17,6 +17,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * What the Splitter and Merger share. When placed, it turns to fit the belts around it.
@@ -49,7 +50,14 @@ public abstract class BeltJunctionBlock extends BaseEntityBlock {
         return defaultBlockState().setValue(FACING, fitToBelts(ctx.getLevel(), ctx.getClickedPos(), preferred));
     }
 
-    /** The direction that suits most neighbouring belts; {@code preferred} if several do equally well. */
+    /** Which way items go through {@code pos} if its neighbour on {@code side} is a splitter or merger, otherwise null. */
+    public static @Nullable Direction flowAt(LevelReader level, BlockPos pos, Direction side) {
+        BlockState state = level.getBlockState(pos.relative(side));
+        if (!side.getAxis().isHorizontal() || !(state.getBlock() instanceof BeltJunctionBlock junction)) return null;
+        return junction.isOutput(state.getValue(FACING), side.getOpposite()) ? side.getOpposite() : side;
+    }
+
+    /** The direction that suits most neighbouring belts and lifts; {@code preferred} if several do equally well. */
     private Direction fitToBelts(LevelReader level, BlockPos pos, Direction preferred) {
         Direction best = preferred;
         int bestScore = Integer.MIN_VALUE;
@@ -58,9 +66,11 @@ public abstract class BeltJunctionBlock extends BaseEntityBlock {
             int score = 0;
             for (Direction side : Direction.Plane.HORIZONTAL) {
                 BlockState belt = level.getBlockState(pos.relative(side));
-                if (!(belt.getBlock() instanceof ConveyorBlock)) continue;
-                Direction flow = belt.getValue(ConveyorBlock.FACING);
+                boolean lift = belt.getBlock() instanceof LiftBlock;
+                if (!lift && !(belt.getBlock() instanceof ConveyorBlock)) continue;
+                Direction flow = belt.getValue(BlockStateProperties.HORIZONTAL_FACING);
                 if (flow.getAxis() != side.getAxis()) continue; // only passing by
+                if (lift && !(flow == side ? LiftBlock.isEntry(belt) : LiftBlock.isExit(belt))) continue;
                 score += (flow == side) == isOutput(facing, side) ? 1 : -1;
             }
             if (score > bestScore) {

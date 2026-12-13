@@ -77,7 +77,16 @@ public class LiftBlock extends BaseEntityBlock {
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext ctx) {
-        BlockState lift = defaultBlockState().setValue(FACING, PlacementRotation.facing(ctx));
+        Direction facing = PlacementRotation.facing(ctx);
+        if (ctx.getPlayer() == null || PlacementRotation.chosen(ctx.getPlayer()) == null) {
+            // line up with a splitter or merger beside it, the one that was clicked first
+            Direction flow = BeltJunctionBlock.flowAt(ctx.getLevel(), ctx.getClickedPos(), ctx.getClickedFace().getOpposite());
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                if (flow == null) flow = BeltJunctionBlock.flowAt(ctx.getLevel(), ctx.getClickedPos(), side);
+            }
+            if (flow != null) facing = flow;
+        }
+        BlockState lift = defaultBlockState().setValue(FACING, facing);
         for (BlockPos next : new BlockPos[]{ctx.getClickedPos().below(), ctx.getClickedPos().above()}) {
             BlockState column = ctx.getLevel().getBlockState(next);
             if (column.getBlock() instanceof LiftBlock) {

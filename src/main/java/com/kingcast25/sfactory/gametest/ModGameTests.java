@@ -121,6 +121,8 @@ public class ModGameTests {
         FUNCTIONS.register("miner_mines_node", () -> ModGameTests::minerMinesNode);
         FUNCTIONS.register("miner_recipes_take_any_block", () -> ModGameTests::minerRecipesTakeAnyBlock);
         FUNCTIONS.register("lifts_carry_both_ways", () -> ModGameTests::liftsCarryBothWays);
+        FUNCTIONS.register("lifts_touch_junctions", () -> ModGameTests::liftsTouchJunctions);
+        FUNCTIONS.register("lifts_and_junctions_line_up", () -> ModGameTests::liftsAndJunctionsLineUp);
         FUNCTIONS.register("lifts_form_columns", () -> ModGameTests::liftsFormColumns);
         FUNCTIONS.register("planner_uses_lifts", () -> ModGameTests::plannerUsesLifts);
         FUNCTIONS.register("foundry_makes_steel", () -> ModGameTests::foundryMakesSteel);
@@ -387,6 +389,54 @@ public class ModGameTests {
                     }
                 })
                 .thenSucceed();
+    }
+
+    /** No belts in between: lift, splitter, a lift on each output, and a merger behind each of those. */
+    private static void liftsTouchJunctions(GameTestHelper helper) {
+        BlockPos splitter = new BlockPos(2, 22, 4);
+        helper.setBlock(splitter, ModBlocks.SPLITTER.get().defaultBlockState().setValue(BeltJunctionBlock.FACING, Direction.EAST));
+        for (int y = 20; y <= 22; y++) helper.setBlock(new BlockPos(1, y, 4), lift(Direction.EAST, true));
+        for (Direction side : new Direction[]{Direction.EAST, Direction.NORTH, Direction.SOUTH}) {
+            for (int y = 22; y <= 24; y++) helper.setBlock(splitter.relative(side).atY(y), lift(side, true));
+            helper.setBlock(splitter.relative(side, 2).above(2), ModBlocks.MERGER.get().defaultBlockState().setValue(BeltJunctionBlock.FACING, side));
+            helper.setBlock(splitter.relative(side, 3).above(2), Blocks.CHEST);
+        }
+        for (int i = 0; i < 6; i++) helper.runAfterDelay(1 + 10 * i, () -> helper.assertTrue(Transfer.pushItem(helper.getLevel(),
+                helper.absolutePos(new BlockPos(1, 20, 4)), Direction.EAST, new ItemStack(Items.COAL)), "lift refused the coal"));
+        helper.succeedWhen(() -> {
+            for (Direction side : new Direction[]{Direction.EAST, Direction.NORTH, Direction.SOUTH}) {
+                int coal = helper.getBlockEntity(splitter.relative(side, 3).above(2), ChestBlockEntity.class).countItem(Items.COAL);
+                helper.assertTrue(coal == 2, side + " got " + coal);
+            }
+        });
+    }
+
+    /** Nobody presses the rotate key here, and the player looks south. */
+    private static void liftsAndJunctionsLineUp(GameTestHelper helper) {
+        for (BlockPos pos : BlockPos.betweenClosed(0, 1, 0, 8, 4, 6)) helper.setBlock(pos, Blocks.AIR);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+
+        // a splitter in front of a lift takes its items in
+        for (int y = 1; y <= 2; y++) helper.setBlock(new BlockPos(1, y, 2), lift(Direction.EAST, false));
+        BlockPos splitter = new BlockPos(2, 1, 2);
+        helper.setBlock(splitter.below(), Blocks.STONE);
+        place(helper, player, new ItemStack(ModItems.SPLITTER.get()), splitter.below(), Direction.UP);
+        helper.assertTrue(helper.getBlockState(splitter).getValue(BeltJunctionBlock.FACING) == Direction.EAST, "splitter ignores the lift");
+
+        // lifts lead away from its outputs, whether placed against it or on the ground beside it
+        BlockPos beside = splitter.north();
+        helper.setBlock(beside.below(), Blocks.STONE);
+        place(helper, player, new ItemStack(ModItems.CONVEYOR_LIFT.get()), beside.below(), Direction.UP);
+        helper.assertTrue(helper.getBlockState(beside).getValue(LiftBlock.FACING) == Direction.NORTH, "lift on the ground doesn't lead out");
+        place(helper, player, new ItemStack(ModItems.CONVEYOR_LIFT.get()), splitter, Direction.EAST);
+        helper.assertTrue(helper.getBlockState(splitter.east()).getValue(LiftBlock.FACING) == Direction.EAST, "lift doesn't lead out");
+
+        // and into a merger
+        BlockPos merger = new BlockPos(6, 1, 2);
+        helper.setBlock(merger, ModBlocks.MERGER.get().defaultBlockState().setValue(BeltJunctionBlock.FACING, Direction.SOUTH));
+        place(helper, player, new ItemStack(ModItems.CONVEYOR_LIFT.get()), merger, Direction.EAST);
+        helper.assertTrue(helper.getBlockState(merger.east()).getValue(LiftBlock.FACING) == Direction.WEST, "lift doesn't lead in");
+        helper.succeed();
     }
 
     /** Using a lift on a column extends it, an empty hand turns all of it around. */

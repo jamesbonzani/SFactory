@@ -163,7 +163,7 @@ Node rarity is set per resource: `rarity_filter` `chance` (1 in N chunks) in `wo
 - `LiftBlock` / `LiftBlockEntity`: one block of a vertical column. Lifts above each other with the same FACING and UP join; belts enter at the back of one end and leave at the front of the other. One tier, as fast as a Mk.3 belt. `LiftItem` extends a clicked column
 - `ConveyorBlockEntity`: hands items on with `Transfer.pushItem`; BER renders items in transit
 - `ConveyorBER`: extracts render state then submits; 5 shape-specific item paths
-- `BeltJunctionBlock`: base of `SplitterBlock` and `MergerBlock`; turns to fit the belts around it when placed, and `isOutput()` says which way each side runs. `BeltJunctionItem` can replace a belt. Models come from `generate_machine_models.py`
+- `BeltJunctionBlock`: base of `SplitterBlock` and `MergerBlock`; turns to fit the belts and lifts around it when placed, and `isOutput()` says which way each side runs. `BeltJunctionItem` can replace a belt. Models come from `generate_machine_models.py`
 - `ConveyorPlannerItem`: tool for placing conveyors. `ConveyorStops` turns a clicked block into possible belt ends (ports, belts, chests, ground) and `ConveyorRouter` finds the route, with the costs of the chosen `RouteMode`; `plan()` runs both, for the preview and for placing. `ConveyorRoute.lifts` marks the positions that are lifts; the router only lifts to the height of a goal, and only as high as the player has lifts for. A move the router allows must match what `ConveyorBlock.determineShape` produces; `CyclePlannerTierPayload` / `TogglePlannerModePayload` for mode switching
 
 ### Power System

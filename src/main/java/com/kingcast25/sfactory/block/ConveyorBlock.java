@@ -87,12 +87,9 @@ public class ConveyorBlock extends BaseEntityBlock {
     public BlockState getStateForPlacement(BlockPlaceContext ctx) {
         Direction facing = PlacementRotation.facing(ctx);
         // placed against a splitter or merger: follow the direction of the side that was clicked
-        Direction side = ctx.getClickedFace();
-        BlockState behind = ctx.getLevel().getBlockState(ctx.getClickedPos().relative(side.getOpposite()));
+        Direction flow = BeltJunctionBlock.flowAt(ctx.getLevel(), ctx.getClickedPos(), ctx.getClickedFace().getOpposite());
         boolean chosen = ctx.getPlayer() != null && PlacementRotation.chosen(ctx.getPlayer()) != null;
-        if (!chosen && side.getAxis().isHorizontal() && behind.getBlock() instanceof BeltJunctionBlock junction) {
-            facing = junction.isOutput(behind.getValue(BeltJunctionBlock.FACING), side) ? side : side.getOpposite();
-        }
+        if (!chosen && flow != null) facing = flow;
         return fitted(ctx.getLevel(), ctx.getClickedPos(), this.defaultBlockState().setValue(FACING, facing));
     }
 

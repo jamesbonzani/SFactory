@@ -204,11 +204,11 @@ def belt_textures(tier, trim):
 
 
 def lift_belt(name, down):
-    """The sides of a lift, 12 wide: dark rubber with chevrons that point where items go."""
+    """The strip on the side of a lift, 4 wide: dark rubber with chevrons that point where items go."""
     im = Image.new('RGBA', (SIZE, SIZE))
     for y in range(16):
-        for x in range(12):
-            im.putpixel((x, 15 - y if down else y), belt_pixel(x + 2.5, y + 0.5, (206, 210, 216)) if 3 <= x < 9 else (72, 76, 84, 255))
+        for x in range(4):
+            im.putpixel((x, 15 - y if down else y), belt_pixel(x + 6.5, y + 0.5, (206, 210, 216)))
     save(name, im)
 
 
@@ -518,16 +518,16 @@ def conveyor(tier):
 def lift():
     """One block of a conveyor lift. The bottom and top of a column, and the belts at its ends, are separate parts."""
     def shaft(belt):
-        return [box(1, 0, 2, 3, 16, 14, belt, up=None, down=None, north='metal', south='metal'),
-                box(13, 0, 2, 15, 16, 14, belt, up=None, down=None, north='metal', south='metal'),
-                *[box(x, 0, z, x + 3, 16, z + 3, 'metal', up=None, down=None) for x in (0, 13) for z in (0, 13)]]
+        # open on all sides, with the arrows on one: they can be seen from the other side too
+        return [box(1, 0, 6, 2, 16, 10, belt, up=None, down=None, north='metal', south='metal'),
+                *[box(x, 0, z, x + 2, 16, z + 2, 'metal', up=None, down=None) for x in (0, 14) for z in (0, 14)]]
     parts = {
         'up': shaft('lift_up'), 'down': shaft('lift_down'),
         'top': [box(0, 15, 0, 16, 16, 16, 'paint')],
         'bottom': [box(0, 0, 0, 16, 1, 16, 'metal')],
         # like a belt, as far as the middle; the bar on top has the colour of the ports
-        'entry': [box(4, 1, 8, 12, 4, 16, 'metal', up='grille'), box(3, 12, 14, 13, 14, 16, 'port_in')],
-        'exit': [box(4, 1, 0, 12, 4, 8, 'metal', up='grille'), box(3, 12, 0, 13, 14, 2, 'port_out')],
+        'entry': [box(2, 1, 8, 14, 4, 16, 'metal', up='grille'), box(2, 12, 14, 14, 14, 16, 'port_in')],
+        'exit': [box(2, 1, 0, 14, 4, 8, 'metal', up='grille'), box(2, 12, 0, 14, 14, 2, 'port_out')],
     }
     tex = {k: f'{NS}block/machine_{k}' for k in ('metal', 'grille', 'port_in', 'port_out')}
     tex |= {'lift_up': f'{NS}block/lift_up', 'lift_down': f'{NS}block/lift_down', 'paint': f'{NS}block/machine_paint_basic', 'particle': '#metal'}
