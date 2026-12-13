@@ -1,5 +1,7 @@
 package com.kingcast25.sfactory.fluid;
 
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import com.kingcast25.sfactory.block.AbstractPipeBlock;
 import com.kingcast25.sfactory.block.entity.PipeBlockEntity;
 import net.minecraft.core.BlockPos;
@@ -56,6 +58,13 @@ public final class PipeNetworks {
         PipeNetworks all = LEVELS.get(pipe.getLevel());
         PipeNetwork network = all == null ? null : all.networks.get(pipe.getBlockPos());
         return network == null ? Component.empty() : network.describe(pipe.getBlockPos());
+    }
+
+    /** Fluid that another mod pushes into this side of a pipe. Returns how much was taken. */
+    static int push(PipeBlockEntity pipe, Direction side, FluidResource resource, int amount, TransactionContext transaction) {
+        PipeNetworks all = LEVELS.get(pipe.getLevel());
+        PipeNetwork network = all == null ? null : all.networks.get(pipe.getBlockPos());
+        return network == null ? 0 : network.push(pipe.getBlockPos(), side, resource, amount, transaction);
     }
 
     private void takeApart(BlockPos pos) {

@@ -1,5 +1,8 @@
 package com.kingcast25.sfactory.fluid;
 
+import java.util.stream.IntStream;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
+import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
 import com.kingcast25.sfactory.Config;
 import com.kingcast25.sfactory.block.AbstractPipeBlock;
 import com.kingcast25.sfactory.block.entity.PipeBlockEntity;
@@ -94,16 +97,13 @@ public final class PipeNetwork {
 
     void tick() {
         pass++;
-        Arrays.fill(used, 0);
         tanks.clear();
-        for (End end : ends) {
-            tanks.add(level.isLoaded(end.pos) ? level.getCapability(Capabilities.Fluid.BLOCK, end.pos, end.side.getOpposite()) : null);
-        }
+        for (End end : ends) tanks.add(tank(end));
         List<Integer> sources = findSources();
         if (second == null && !sources.isEmpty()) {
             FluidResource resource = FluidResource.of(fluid);
             boolean[] storage = new boolean[ends.size()];
-            for (int i = 0; i < ends.size(); i++) storage[i] = isStorage(tanks.get(i), resource);
+            for (int i = 0; i < ends.size(); i++) storage[i] = isStorage(tanks.get(i), resource, null);
 
             // machines first, then what is left goes into storage; storage only fills up the machines, and levels out
             for (int from : sources) if (!storage[from]) { give(from, resource, storage, false); give(from, resource, storage, true); }
@@ -113,7 +113,56 @@ public final class PipeNetwork {
             average[i] += (used[i] - average[i]) / 4;
             if (used[i] > 0) pipes.get(i).onFlow();
         }
+        Arrays.fill(used, 0); // not at the start, so what was pushed in between two passes counts
         if (pass % 4 == 0) showFluid();
+    }
+
+    private @Nullable ResourceHandler<FluidResource> tank(End end) {
+        return level.isLoaded(end.pos) ? level.getCapability(Capabilities.Fluid.BLOCK, end.pos, end.side.getOpposite()) : null;
+    }
+
+    // ---------------------------------------------------------------- pushed in by other mods
+
+    private record Before(int[] used, int[] lastOffer, Fluid fluid) {}
+
+    /** Other mods often try something out first and take it back. */
+    private final SnapshotJournal<Before> journal = new SnapshotJournal<>() {
+        @Override protected Before createSnapshot() { return new Before(used.clone(), lastOffer.clone(), fluid); }
+        @Override protected void revertToSnapshot(Before before) {
+            System.arraycopy(before.used, 0, used, 0, used.length);
+            System.arraycopy(before.lastOffer, 0, lastOffer, 0, lastOffer.length);
+            fluid = before.fluid;
+        }
+    };
+    private boolean pushing;
+
+    /** Passes fluid on to the tanks on this line, machines first. Returns how much they took. */
+    int push(BlockPos pipe, Direction side, FluidResource resource, int amount, TransactionContext transaction) {
+        int from = -1;
+        for (int i = 0; i < ends.size(); i++) if (ends.get(i).side == side && pipes.get(ends.get(i).node).getBlockPos().equals(pipe)) from = i;
+        // a line of another mod can lead back here, so {@code pushing} stops it from going round and round
+        if (from < 0 || pushing || resource.isEmpty() || resource.getFluid() != fluid && IntStream.range(0, ends.size()).anyMatch(this::isActive)) return 0;
+        pushing = true;
+        try {
+            int left = amount;
+            for (boolean toStorage : new boolean[]{false, true}) {
+                for (Route route : reach(from).routes) {
+                    int most = Math.min(left, room(route.path));
+                    ResourceHandler<FluidResource> target = most > 0 ? tank(ends.get(route.to)) : null;
+                    if (target == null || isStorage(target, resource, transaction) != toStorage) continue;
+                    int moved = target.insert(resource, most, transaction);
+                    if (moved == 0) continue;
+                    journal.updateSnapshots(transaction);
+                    for (int node : route.path) used[node] += moved;
+                    lastOffer[from] = pass;
+                    fluid = resource.getFluid();
+                    left -= moved;
+                }
+            }
+            return amount - left;
+        } finally {
+            pushing = false;
+        }
     }
 
     /** Tanks with something to give. Also sets which fluid this line carries, and {@link #second} if there are two. */
@@ -136,9 +185,9 @@ public final class PipeNetwork {
     }
 
     /** Whether this tank both takes and gives the fluid, like a buffer and unlike a machine. */
-    private static boolean isStorage(@Nullable ResourceHandler<FluidResource> tank, FluidResource resource) {
+    private static boolean isStorage(@Nullable ResourceHandler<FluidResource> tank, FluidResource resource, @Nullable TransactionContext outer) {
         if (tank == null) return false;
-        try (Transaction tx = Transaction.openRoot()) {
+        try (Transaction tx = Transaction.open(outer)) {
             return tank.insert(resource, 1, tx) > 0 ? tank.extract(resource, 1, tx) > 0
                     : tank.extract(resource, 1, tx) > 0 && tank.insert(resource, 1, tx) > 0;
         }
@@ -208,7 +257,7 @@ public final class PipeNetwork {
         End source = ends.get(from);
         Queue<Step> queue = new ArrayDeque<>();
         boolean free = !Config.PUMPS_NEEDED.get();
-        visit(queue, best, source.node, source.side.getOpposite(), free ? Integer.MAX_VALUE : source.pos.getY() + SOURCE_LIFT, null);
+        visit(queue, best, source.node, source.side.getOpposite(), free ? Integer.MAX_VALUE : source.pos.getY() + Config.lift(SOURCE_LIFT), null);
         while (!queue.isEmpty()) {
             Step step = queue.remove();
             PipeBlockEntity pipe = pipes.get(step.node);

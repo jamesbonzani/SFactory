@@ -14,5 +14,27 @@ public class Config {
             .comment("Whether a Refinery stops when there is no room for its byproduct. If not, what doesn't fit is lost")
             .define("byproductsBlock", true);
 
+    public static final ModConfigSpec.DoubleValue PIPE_FLOW = BUILDER
+            .comment("How much flows through pipes, pumps and valves, compared to normal")
+            .defineInRange("pipeFlow", 1.0, 0.1, 10);
+
+    private static final ModConfigSpec.DoubleValue PIPE_LIFT = BUILDER
+            .comment("How high fluid rises by itself and with pumps, compared to normal")
+            .defineInRange("pipeLift", 1.0, 0.1, 10);
+
+    private static final ModConfigSpec.DoubleValue POWER_USE = BUILDER
+            .comment("How much power machines, miners, extractors and pumps use, compared to normal")
+            .defineInRange("powerUse", 1.0, 0, 5);
+
+    private static final ModConfigSpec.DoubleValue POWER_MADE = BUILDER
+            .comment("How much power generators and solar panels make, compared to normal")
+            .defineInRange("powerMade", 1.0, 0.1, 10);
+
+    public static int lift(int blocks) { return Math.max(1, (int) (blocks * PIPE_LIFT.get())); }
+
+    public static int powerUse(int fe) { return (int) Math.ceil(fe * POWER_USE.get()); }
+
+    public static int powerMade(int fe) { return (int) Math.ceil(fe * POWER_MADE.get()); }
+
     static final ModConfigSpec SPEC = BUILDER.build();
 }

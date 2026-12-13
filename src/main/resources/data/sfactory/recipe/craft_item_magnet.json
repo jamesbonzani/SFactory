@@ -9,7 +9,7 @@
   "key": {
     "T": "sfactory:steel_pipe",
     "h": "sfactory:high_speed_connector",
-    "l": "sfactory:steel_ingot",
+    "l": "#c:ingots/steel",
     "q": "sfactory:crystal_oscillator"
   },
   "result": {

@@ -1,5 +1,7 @@
 package com.kingcast25.sfactory.gametest;
 
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.LiquidBlock;
 import com.kingcast25.sfactory.block.entity.FuelGeneratorBlockEntity;
@@ -178,6 +180,7 @@ public class ModGameTests {
         FUNCTIONS.register("oil_becomes_power", () -> ModGameTests::oilBecomesPower);
         FUNCTIONS.register("byproduct_blocks_refinery", () -> ModGameTests::byproductBlocksRefinery);
         FUNCTIONS.register("advancements_unlock_tiers", () -> ModGameTests::advancementsUnlockTiers);
+        FUNCTIONS.register("pipes_accept_pushes", () -> ModGameTests::pipesAcceptPushes);
         FUNCTIONS.register("assembler_line", () -> ModGameTests::assemblerLine);
         FUNCTIONS.register("build_gun_copies_machine", () -> ModGameTests::buildGunCopiesMachine);
         FUNCTIONS.register("build_gun_refunds", () -> ModGameTests::buildGunRefunds);
@@ -693,6 +696,31 @@ public class ModGameTests {
         helper.assertBlockPresent(ModBlocks.SMELTER_MK1.get(), controller);
         helper.getLevel().getServer().getPlayerList().remove(connected);
         helper.succeed();
+    }
+
+    /** What another mod does that pushes into the end of a pipe: it fits as much as the pipe carries, and trying it out changes nothing. */
+    private static void pipesAcceptPushes(GameTestHelper helper) {
+        buffer(helper, new BlockPos(0, 1, 0), Fluids.WATER, 0); // stands in for the other mod's block
+        for (int x = 1; x < 4; x++) pipe(helper, new BlockPos(x, 1, 0), ModBlocks.PIPE.get(), Direction.EAST);
+        FluidBufferBlockEntity target = buffer(helper, new BlockPos(4, 1, 0), Fluids.WATER, 0);
+        pipe(helper, new BlockPos(3, 1, 0), ModBlocks.PIPE.get(), Direction.EAST);
+        BlockPos first = helper.absolutePos(new BlockPos(1, 1, 0));
+        helper.runAfterDelay(7, () -> {
+            var inlet = helper.getLevel().getCapability(Capabilities.Fluid.BLOCK, first, Direction.WEST);
+            FluidResource water = FluidResource.of(Fluids.WATER);
+            int perPass = 300 * 1000 / (1200 / PipeNetworks.INTERVAL);
+            try (Transaction tx = Transaction.openRoot()) {
+                helper.assertTrue(inlet.insert(water, 5000, tx) == perPass, "took a different amount");
+            }
+            helper.assertTrue(stored(target) == 0, "kept what was only tried out");
+            try (Transaction tx = Transaction.openRoot()) {
+                helper.assertTrue(inlet.insert(water, 5000, tx) == perPass && inlet.insert(water, 5000, tx) == 0, "wrong limit");
+                helper.assertTrue(inlet.insert(FluidResource.of(Fluids.LAVA), 5, tx) == 0, "mixed two fluids");
+                tx.commit();
+            }
+            helper.assertTrue(stored(target) == perPass, "water did not arrive");
+            helper.succeed();
+        });
     }
 
     /** Places a pipe joined to everything around it, or a pump or valve that sends fluid towards {@code facing}. */

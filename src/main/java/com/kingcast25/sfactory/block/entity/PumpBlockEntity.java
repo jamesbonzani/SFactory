@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.block.entity;
 
+import com.kingcast25.sfactory.Config;
 import com.kingcast25.sfactory.block.PumpBlock;
 import com.kingcast25.sfactory.fluid.PipeNetworks;
 import com.kingcast25.sfactory.init.ModBlockEntities;
@@ -27,17 +28,17 @@ public class PumpBlockEntity extends PipeBlockEntity {
     private PumpBlock block() { return (PumpBlock) getBlockState().getBlock(); }
 
     @Override
-    public int lift() { return powered ? block().lift : 0; }
+    public int lift() { return powered ? Config.lift(block().lift) : 0; }
 
     /** A pump only uses power while something flows through it. */
     @Override
     public void onFlow() {
-        energyCap.set(Math.max(0, energyCap.getAmountAsInt() - block().powerPerTick * PipeNetworks.INTERVAL));
+        energyCap.set(Math.max(0, energyCap.getAmountAsInt() - Config.powerUse(block().powerPerTick) * PipeNetworks.INTERVAL));
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, PumpBlockEntity pump) {
         Transfer.pullEnergy(level, pos, pump.energyCap, MAX_ENERGY);
-        boolean powered = pump.energyCap.getAmountAsInt() >= pump.block().powerPerTick * PipeNetworks.INTERVAL;
+        boolean powered = pump.energyCap.getAmountAsInt() >= Config.powerUse(pump.block().powerPerTick) * PipeNetworks.INTERVAL;
         if (powered == pump.powered) return;
         pump.powered = powered;
         PipeNetworks.changed(pump);

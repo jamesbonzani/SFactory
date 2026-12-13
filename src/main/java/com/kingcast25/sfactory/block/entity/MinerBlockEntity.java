@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.block.entity;
 
+import com.kingcast25.sfactory.Config;
 import com.kingcast25.sfactory.block.MinerBlock;
 import com.kingcast25.sfactory.block.ResourceNodeBlock;
 import com.kingcast25.sfactory.init.ModBlockEntities;
@@ -78,11 +79,12 @@ public class MinerBlockEntity extends BlockEntity implements MenuProvider, World
         // Pull FE from adjacent sources
         Transfer.pullEnergy(level, pos, be.energyCap, MAX_RECEIVE);
 
-        if (be.energyCap.getAmountAsInt() < miner.powerPerTick) {
+        int power = Config.powerUse(miner.powerPerTick);
+        if (be.energyCap.getAmountAsInt() < power) {
             pushOutput(level, pos, state, be);
             return;
         }
-        be.energyCap.set(be.energyCap.getAmountAsInt() - miner.powerPerTick);
+        be.energyCap.set(be.energyCap.getAmountAsInt() - power);
 
         float multiplier = nodeState.getBlock() instanceof ResourceNodeBlock node ? node.getExtractionMultiplier(nodeState) : 1;
         be.maxProgress = Math.max(1, Math.round(recipe.duration() / (multiplier * miner.speed)));

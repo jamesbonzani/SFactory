@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.block.entity;
 
+import com.kingcast25.sfactory.Config;
 import com.kingcast25.sfactory.init.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
@@ -41,7 +42,7 @@ public class SolarPanelBlockEntity extends BlockEntity {
         // Generate only when sky is visible, it's bright outside, and sky brightness is full
         if (be.energyCap.getAmountAsInt() < MAX_ENERGY) {
             if (hasSun(level, pos)) {
-                be.energyCap.set(Math.min(be.energyCap.getAmountAsInt() + FE_PER_TICK, MAX_ENERGY));
+                be.energyCap.set(Math.min(be.energyCap.getAmountAsInt() + Config.powerMade(FE_PER_TICK), MAX_ENERGY));
                 changed = true;
             }
         }

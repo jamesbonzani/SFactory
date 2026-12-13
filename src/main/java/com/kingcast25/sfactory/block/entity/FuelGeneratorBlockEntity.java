@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.block.entity;
 
+import com.kingcast25.sfactory.Config;
 import com.kingcast25.sfactory.block.FuelGeneratorBlock;
 import com.kingcast25.sfactory.init.ModBlockEntities;
 import com.kingcast25.sfactory.init.ModDataMaps;
@@ -84,13 +85,14 @@ public class FuelGeneratorBlockEntity extends BlockEntity implements MenuProvide
     private boolean burn() {
         FluidResource fluid = fluidCap.getResource(0);
         Float rate = bucketsPerMinute(fluid);
-        if (rate == null || energyCap.getAmountAsInt() + FE_PER_TICK > MAX_ENERGY) return false;
+        int made = Config.powerMade(FE_PER_TICK);
+        if (rate == null || energyCap.getAmountAsInt() + made > MAX_ENERGY) return false;
         float needed = owed + rate * 1000 / 1200;
         int take = (int) needed, left = fluidCap.getAmountAsInt(0) - take;
         if (left < 0) return false;
         owed = needed - take;
         fluidCap.set(0, left == 0 ? FluidResource.EMPTY : fluid, left);
-        energyCap.set(energyCap.getAmountAsInt() + FE_PER_TICK);
+        energyCap.set(energyCap.getAmountAsInt() + made);
         return true;
     }
 

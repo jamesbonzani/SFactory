@@ -1,5 +1,10 @@
 package com.kingcast25.sfactory.block.entity;
 
+import org.jetbrains.annotations.Nullable;
+import net.minecraft.core.Direction;
+import com.kingcast25.sfactory.block.PipeBlock;
+import com.kingcast25.sfactory.fluid.PipeInlet;
+import com.kingcast25.sfactory.Config;
 import com.kingcast25.sfactory.block.AbstractPipeBlock;
 import com.kingcast25.sfactory.fluid.PipeNetworks;
 import com.kingcast25.sfactory.init.ModBlockEntities;
@@ -32,7 +37,13 @@ public class PipeBlockEntity extends BlockEntity {
     }
 
     /** Buckets per minute. */
-    public int flowPerMinute() { return ((AbstractPipeBlock) getBlockState().getBlock()).flow; }
+    public int flowPerMinute() { return (int) (((AbstractPipeBlock) getBlockState().getBlock()).flow * Config.PIPE_FLOW.get()); }
+
+    /** Where other mods can push fluid in. Pipes also have this on closed sides, because they open once something is there to join. */
+    public @Nullable PipeInlet inlet(@Nullable Direction side) {
+        boolean open = side != null && (getBlockState().getBlock() instanceof PipeBlock || ((AbstractPipeBlock) getBlockState().getBlock()).connects(getBlockState(), side));
+        return open ? new PipeInlet(this, side) : null;
+    }
 
     /** How far above itself it lets fluid rise, or 0 if it doesn't help. */
     public int lift() { return 0; }
@@ -61,7 +72,9 @@ public class PipeBlockEntity extends BlockEntity {
     @SuppressWarnings("deprecation")
     public void setBlockState(BlockState state) {
         super.setBlockState(state);
-        if (level != null) PipeNetworks.changed(this);
+        if (level == null) return;
+        PipeNetworks.changed(this);
+        invalidateCapabilities();
     }
 
     @Override

@@ -1,5 +1,9 @@
 package com.kingcast25.sfactory.client.renderer;
 
+import com.mojang.blaze3d.platform.NativeImage;
+import net.minecraft.util.ARGB;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.Map;
 import com.kingcast25.sfactory.block.entity.FluidBufferBlockEntity;
 import com.kingcast25.sfactory.block.entity.PipeBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -30,7 +34,10 @@ import org.jetbrains.annotations.Nullable;
 /** How fluids look in pipes and buffers. */
 public final class FluidRendering {
 
-    private static final int EMPTY_PIPE = 0xFF1B1E23, LAVA = 0xFFE8681C;
+    private static final int EMPTY_PIPE = 0xFF1B1E23;
+
+    /** The average colour of each fluid's texture. Chunks are drawn on several threads. */
+    private static final Map<Fluid, Integer> TEXTURE_COLORS = new ConcurrentHashMap<>();
 
     /**
      * The colour behind the windows of a pipe. It becomes part of the chunk, so thousands of pipes cost nothing to draw.
@@ -55,11 +62,25 @@ public final class FluidRendering {
         return 0xFF000000 | (tint == null ? -1 : tint.colorAsStack(stack));
     }
 
-    /** One colour for a whole fluid. Lava and others have theirs in the texture instead of a tint, so take the one from maps. */
+    /** One colour for a whole fluid: that of its texture, such as lava, or its tint if the texture is gray, such as water. */
     public static int fluidColor(FluidStack stack) {
-        if (stack.is(Fluids.LAVA)) return LAVA; // pure red on maps
-        int tint = tint(stack);
-        return tint != -1 ? tint : 0xFF000000 | stack.getFluid().defaultFluidState().createLegacyBlock().getBlock().defaultMapColor().col;
+        int texture = TEXTURE_COLORS.computeIfAbsent(stack.getFluid(), FluidRendering::textureColor), tint = tint(stack);
+        int spread = Math.max(Math.max(ARGB.red(texture), ARGB.green(texture)), ARGB.blue(texture)) - Math.min(Math.min(ARGB.red(texture), ARGB.green(texture)), ARGB.blue(texture));
+        return tint == -1 ? texture : spread < 16 ? tint : ARGB.multiply(texture, tint);
+    }
+
+    private static int textureColor(Fluid fluid) {
+        NativeImage image = model(fluid).stillMaterial().sprite().contents().getOriginalImage();
+        long r = 0, g = 0, b = 0, n = 0;
+        for (int y = 0; y < image.getHeight(); y++) for (int x = 0; x < image.getWidth(); x++) {
+            int pixel = image.getPixel(x, y);
+            if (ARGB.alpha(pixel) == 0) continue;
+            r += ARGB.red(pixel);
+            g += ARGB.green(pixel);
+            b += ARGB.blue(pixel);
+            n++;
+        }
+        return n == 0 ? -1 : ARGB.color(255, (int) (r / n), (int) (g / n), (int) (b / n));
     }
 
     /** The fluid in a buffer, as high as it is full. */

@@ -1,0 +1,8 @@
+{
+  "values": [
+    "#c:buckets/crude_oil",
+    "#c:buckets/heavy_oil_residue",
+    "#c:buckets/fuel",
+    "#c:buckets/turbofuel"
+  ]
+}

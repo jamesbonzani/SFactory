@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.block.entity;
 
+import com.kingcast25.sfactory.Config;
 import net.minecraft.world.Containers;
 import com.kingcast25.sfactory.init.ModBlockEntities;
 import com.kingcast25.sfactory.screen.BiomassBurnerMenu;
@@ -79,7 +80,7 @@ public class BiomassBurnerBlockEntity extends BlockEntity implements MenuProvide
         if (be.burnTime > 0) {
             be.burnTime--;
             if (be.energyCap.getAmountAsInt() < MAX_ENERGY) {
-                be.energyCap.set(Math.min(be.energyCap.getAmountAsInt() + FE_PER_TICK, MAX_ENERGY));
+                be.energyCap.set(Math.min(be.energyCap.getAmountAsInt() + Config.powerMade(FE_PER_TICK), MAX_ENERGY));
             }
             changed = true;
         } else {

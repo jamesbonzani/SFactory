@@ -1,7 +1,7 @@
 {
   "type": "sfactory:constructor",
   "ingredient": {
-    "ingredient": "sfactory:steel_ingot",
+    "ingredient": "#c:ingots/steel",
     "count": 8
   },
   "result": {

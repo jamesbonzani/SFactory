@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.block.entity.multiblock;
 
+import com.kingcast25.sfactory.Config;
 import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
 import com.kingcast25.sfactory.block.MachineFrameBlock;
 import com.kingcast25.sfactory.block.MachineTier;
@@ -201,7 +202,7 @@ public abstract class AbstractMultiblockControllerBE extends BlockEntity impleme
         }
         be.maxProgress = be.craftTicks(recipe);
 
-        int power = Math.max(1, (int) (be.powerPerTick * be.tier.power()));
+        int power = Config.powerUse((int) (be.powerPerTick * be.tier.power()));
         if (!be.fits(recipe) || be.energyCap.getAmountAsInt() < power) return;
 
         be.energyCap.set(be.energyCap.getAmountAsInt() - power);

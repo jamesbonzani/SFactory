@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.block.entity;
 
+import com.kingcast25.sfactory.Config;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import com.kingcast25.sfactory.init.ModBlockEntities;
@@ -119,10 +120,11 @@ public class FluidExtractorBlockEntity extends BlockEntity implements MenuProvid
 
         if (level.getGameTime() % 20 == 0) be.found = be.lookAround();
 
-        if (be.energyCap.getAmountAsInt() >= be.powerPerTick()
+        int power = Config.powerUse(be.powerPerTick());
+        if (be.energyCap.getAmountAsInt() >= power
                 && be.perTick() > 0
                 && be.fluidCap.getAmountAsInt(0) < MAX_FLUID) {
-            be.energyCap.set(be.energyCap.getAmountAsInt() - be.powerPerTick());
+            be.energyCap.set(be.energyCap.getAmountAsInt() - power);
             int current = be.fluidCap.getAmountAsInt(0);
             int filled = Math.min(current + be.perTick(), MAX_FLUID);
             if (filled == 0) be.fluidCap.set(0, FluidResource.EMPTY, 0);
@@ -134,7 +136,7 @@ public class FluidExtractorBlockEntity extends BlockEntity implements MenuProvid
         for (Direction side : Direction.values()) {
             if (be.fluidCap.getAmountAsInt(0) == 0) break;
             BlockPos beside = pos.relative(side);
-            if (!level.isLoaded(beside)) continue;
+            if (!level.isLoaded(beside) || level.getBlockEntity(beside) instanceof PipeBlockEntity) continue;
             ResourceHandler<FluidResource> tank = level.getCapability(Capabilities.Fluid.BLOCK, beside, side.getOpposite());
             if (tank == null) continue;
             try (Transaction tx = Transaction.openRoot()) {

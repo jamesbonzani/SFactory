@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.block;
 
+import com.kingcast25.sfactory.Config;
 import com.kingcast25.sfactory.block.entity.SolarPanelBlockEntity;
 import com.kingcast25.sfactory.init.ModBlockEntities;
 import net.minecraft.core.BlockPos;
@@ -46,7 +47,7 @@ public class SolarPanelBlock extends BaseEntityBlock {
         if (!level.isClientSide() && level.getBlockEntity(pos) instanceof SolarPanelBlockEntity panel) {
             int stored = panel.energyCap.getAmountAsInt(), capacity = panel.energyCap.getCapacityAsInt();
             String making = !SolarPanelBlockEntity.hasSun(level, pos) ? "No power: needs daylight and open sky"
-                    : stored >= capacity ? "Full, nothing is using its power" : "Making " + SolarPanelBlockEntity.FE_PER_TICK + " FE/t";
+                    : stored >= capacity ? "Full, nothing is using its power" : "Making " + Config.powerMade(SolarPanelBlockEntity.FE_PER_TICK) + " FE/t";
             player.sendOverlayMessage(Component.literal(making + ", stored: " + stored + " / " + capacity + " FE"));
         }
         return InteractionResult.SUCCESS;

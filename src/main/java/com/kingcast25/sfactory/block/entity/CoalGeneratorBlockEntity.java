@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.block.entity;
 
+import com.kingcast25.sfactory.Config;
 import net.minecraft.world.Containers;
 import com.kingcast25.sfactory.block.CoalGeneratorBlock;
 import com.kingcast25.sfactory.init.ModBlockEntities;
@@ -117,7 +118,7 @@ public class CoalGeneratorBlockEntity extends BlockEntity implements MenuProvide
                 int newWater = waterStored - (WATER_PER_2_TICKS + (int) (level.getGameTime() % 2)) / 2;
                 if (newWater == 0) be.fluidCap.set(0, FluidResource.EMPTY, 0);
                 else be.fluidCap.set(0, FluidResource.of(Fluids.WATER), newWater);
-                be.energyCap.set(Math.min(be.energyCap.getAmountAsInt() + FE_PER_TICK, MAX_ENERGY));
+                be.energyCap.set(Math.min(be.energyCap.getAmountAsInt() + Config.powerMade(FE_PER_TICK), MAX_ENERGY));
             }
             changed = true;
         } else {
