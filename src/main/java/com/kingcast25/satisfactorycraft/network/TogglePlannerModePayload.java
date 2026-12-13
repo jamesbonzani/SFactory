@@ -2,6 +2,7 @@ package com.kingcast25.satisfactorycraft.network;
 
 import com.kingcast25.satisfactorycraft.SatisfactoryCraft;
 import com.kingcast25.satisfactorycraft.item.ConveyorPlannerItem;
+import com.kingcast25.satisfactorycraft.routing.RouteMode;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
@@ -13,7 +14,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
  * Sent client → server when the player presses the toggle-planner-mode keybind (default M)
- * while holding a Conveyor Planner. Toggles slope mode between Grouped and Gentle.
+ * while holding a Conveyor Planner. Switches to the next RouteMode.
  */
 public record TogglePlannerModePayload() implements CustomPacketPayload {
 
@@ -37,10 +38,10 @@ public record TogglePlannerModePayload() implements CustomPacketPayload {
             }
             if (!(stack.getItem() instanceof ConveyorPlannerItem)) return;
 
-            boolean newGentle = !ConveyorPlannerItem.isGentleSlope(stack);
-            ConveyorPlannerItem.setGentleSlope(stack, newGentle);
+            RouteMode mode = RouteMode.fromIndex(ConveyorPlannerItem.getMode(stack).ordinal() + 1);
+            ConveyorPlannerItem.setMode(stack, mode);
             player.sendOverlayMessage(
-                    Component.literal("Planner: slope mode set to " + (newGentle ? "Gentle" : "Grouped")));
+                    Component.literal("Planner route: " + mode.displayName));
         });
     }
 }

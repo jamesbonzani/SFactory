@@ -26,7 +26,9 @@ public class ConveyorRouter {
     /** How many steps to look at before giving up. */
     private static final int MAX_NODES = 20_000;
 
-    private static final int TURN_COST = 2, SLOPE_COST = 1, SLOPE_CHANGE_COST = 2, FLOATING_COST = 1;
+    private static final int SLOPE_COST = 1, SLOPE_CHANGE_COST = 2;
+    /** Costs are counted in quarters of a belt, so that avoiding a space can cost less than a whole one. */
+    private static final int BELT = 4, AVOID_COST = 1;
 
     /** A place where a route may begin or end. {@code corner}: this belt already turns, so it can't also be a ramp. */
     public record Stop(BlockPos pos, Direction facing, boolean corner) {
@@ -47,12 +49,14 @@ public class ConveyorRouter {
         }
     }
 
-    /**
-     * The best route from any of {@code starts} to any of {@code goals}, or null if there is none.
-     *
-     * @param gentleSlope true lets flat and sloped belts alternate, false keeps slopes together
-     */
-    public static @Nullable ConveyorRoute route(Level level, List<Stop> starts, List<Stop> goals, boolean gentleSlope) {
+    /** The best route from any of {@code starts} to any of {@code goals}, or null if there is none. */
+    public static @Nullable ConveyorRoute route(Level level, List<Stop> starts, List<Stop> goals, RouteMode mode) {
+        if (mode != RouteMode.OTHER_CORNER) return route(level, starts, goals, mode, Set.of());
+        ConveyorRoute usual = route(level, starts, goals, RouteMode.DEFAULT, Set.of());
+        return usual == null ? null : route(level, starts, goals, mode, Set.copyOf(usual.positions()));
+    }
+
+    private static @Nullable ConveyorRoute route(Level level, List<Stop> starts, List<Stop> goals, RouteMode mode, Set<BlockPos> avoid) {
         List<Stop> openGoals = goals.stream().filter(g -> isFree(level, g.pos())).toList();
         if (openGoals.isEmpty()) return null;
 
@@ -60,10 +64,10 @@ public class ConveyorRouter {
         Map<Node, Integer> cost = new HashMap<>();
         PriorityQueue<Entry> open = new PriorityQueue<>();
         for (Stop start : starts) {
-            if (!isFree(level, start.pos()) || distance(start.pos(), openGoals) >= MAX_PATH) continue;
+            if (!isFree(level, start.pos()) || openGoals.stream().allMatch(g -> distance(start.pos(), g.pos()) >= MAX_PATH)) continue;
             Node node = new Node(start.pos(), start.facing(), start.corner() ? Step.TURN : Step.FLAT);
             cost.put(node, 0);
-            open.add(new Entry(distance(start.pos(), openGoals), 0, node));
+            open.add(new Entry(estimate(node, openGoals, mode), 0, node));
         }
 
         Set<Node> closed = new HashSet<>();
@@ -77,11 +81,11 @@ public class ConveyorRouter {
             if (used.size() >= MAX_PATH) continue;
 
             for (Node next : steps(level, current, used)) {
-                int travelled = cost.get(current) + cost(level, current, next, gentleSlope);
+                int travelled = cost.get(current) + cost(level, current, next, mode) + (avoid.contains(next.pos()) ? AVOID_COST : 0);
                 if (closed.contains(next) || travelled >= cost.getOrDefault(next, Integer.MAX_VALUE)) continue;
                 cost.put(next, travelled);
                 cameFrom.put(next, current);
-                open.add(new Entry(travelled + distance(next.pos(), openGoals), travelled, next));
+                open.add(new Entry(travelled + estimate(next, openGoals, mode), travelled, next));
             }
         }
         return null;
@@ -112,13 +116,13 @@ public class ConveyorRouter {
         return steps;
     }
 
-    private static int cost(Level level, Node from, Node to, boolean gentleSlope) {
+    private static int cost(Level level, Node from, Node to, RouteMode mode) {
         int cost = 1;
-        if (to.step() == Step.TURN) cost += TURN_COST;
+        if (to.step() == Step.TURN) cost += mode.turnCost;
         if (to.slope()) cost += SLOPE_COST;
-        if (!gentleSlope && from.slope() != to.slope()) cost += SLOPE_CHANGE_COST;
-        if (isFree(level, to.pos().below())) cost += FLOATING_COST;
-        return cost;
+        if (from.slope() != to.slope()) cost += SLOPE_CHANGE_COST;
+        if (isFree(level, to.pos().below())) cost += mode.floatingCost;
+        return cost * BELT;
     }
 
     private static boolean isFree(Level level, BlockPos pos) {
@@ -136,15 +140,29 @@ public class ConveyorRouter {
         return false;
     }
 
-    /** The fewest belts needed to the nearest goal. Every belt moves one block sideways and at most one up or down. */
-    private static int distance(BlockPos from, List<Stop> goals) {
+    /** The fewest belts needed. Every belt moves one block sideways and at most one up or down. */
+    private static int distance(BlockPos from, BlockPos to) {
+        return Math.max(Math.abs(to.getY() - from.getY()),
+                Math.abs(to.getX() - from.getX()) + Math.abs(to.getZ() - from.getZ()));
+    }
+
+    /** The least it can cost to reach the nearest goal. */
+    private static int estimate(Node node, List<Stop> goals, RouteMode mode) {
         int best = Integer.MAX_VALUE;
         for (Stop goal : goals) {
-            BlockPos to = goal.pos();
-            best = Math.min(best, Math.max(Math.abs(to.getY() - from.getY()),
-                    Math.abs(to.getX() - from.getX()) + Math.abs(to.getZ() - from.getZ())));
+            BlockPos way = goal.pos().subtract(node.pos());
+            best = Math.min(best, distance(node.pos(), goal.pos()) + Math.abs(way.getY()) * SLOPE_COST
+                    + minTurns(node.facing(), goal.facing(), way) * mode.turnCost);
         }
-        return best;
+        return best * BELT;
+    }
+
+    private static int minTurns(Direction from, Direction to, BlockPos way) {
+        int ahead = way.getX() * from.getStepX() + way.getZ() * from.getStepZ();
+        int along = way.getX() * to.getStepX() + way.getZ() * to.getStepZ();
+        if (from == to) return ahead >= 0 && ahead == Math.abs(way.getX()) + Math.abs(way.getZ()) ? 0 : 2;
+        if (from == to.getOpposite()) return 2;
+        return ahead > 0 && along >= 0 ? 1 : 3;
     }
 
     private static ConveyorRoute trace(Map<Node, Node> cameFrom, Node end) {

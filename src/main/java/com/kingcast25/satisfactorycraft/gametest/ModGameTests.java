@@ -24,6 +24,7 @@ import com.kingcast25.satisfactorycraft.item.BuildGunItem;
 import com.kingcast25.satisfactorycraft.item.ConveyorPlannerItem;
 import com.kingcast25.satisfactorycraft.recipe.RecipeInfo;
 import com.kingcast25.satisfactorycraft.routing.ConveyorRoute;
+import com.kingcast25.satisfactorycraft.routing.RouteMode;
 import com.kingcast25.satisfactorycraft.screen.ConstructorMenu;
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;
@@ -82,6 +83,7 @@ public class ModGameTests {
         FUNCTIONS.register("junctions_fit_belts", () -> ModGameTests::junctionsFitBelts);
         FUNCTIONS.register("planned_belts_deliver", () -> ModGameTests::plannedBeltsDeliver);
         FUNCTIONS.register("planner_finds_ports", () -> ModGameTests::plannerFindsPorts);
+        FUNCTIONS.register("planner_modes", () -> ModGameTests::plannerModes);
         FUNCTIONS.register("miner_mines_node", () -> ModGameTests::minerMinesNode);
         FUNCTIONS.register("iron_plate_line", () -> ModGameTests::ironPlateLine);
         FUNCTIONS.register("constructor_filters_and_saves", () -> ModGameTests::constructorFiltersAndSaves);
@@ -256,6 +258,38 @@ public class ModGameTests {
         }
         helper.assertTrue(player.getInventory().countItem(ModItems.CONVEYOR_MK1.get()) == 6, "wrong number of belts used");
         helper.succeed();
+    }
+
+    private static void plannerModes(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.CREATIVE);
+
+        // a wide dip: the default route follows the ground, the straight one stays level
+        BlockPos from = new BlockPos(0, 20, 0), to = from.east(20);
+        for (int x = 0; x <= 20; x++) helper.setBlock(new BlockPos(x, x < 3 || x > 17 ? 19 : 18, 0), Blocks.STONE);
+        helper.setBlock(from, Blocks.CHEST);
+        helper.setBlock(to, Blocks.CHEST);
+        ItemStack planner = new ItemStack(ModItems.CONVEYOR_PLANNER.get());
+        place(helper, player, planner, from, Direction.EAST);
+        int level = helper.absolutePos(from).getY();
+        helper.assertTrue(planned(helper, planner, RouteMode.DEFAULT, to).stream().anyMatch(p -> p.getY() < level), "default route floats");
+        helper.assertTrue(planned(helper, planner, RouteMode.STRAIGHT, to).stream().allMatch(p -> p.getY() == level), "straight route dips");
+        helper.assertTrue(planned(helper, planner, RouteMode.OTHER_CORNER, to).size() == 19, "other corner should not leave a straight line");
+
+        // in the open the other corner is just as short, but shares little with the default route
+        BlockPos aside = new BlockPos(12, 30, 9), start = new BlockPos(0, 30, 0);
+        helper.setBlock(start, Blocks.CHEST);
+        helper.setBlock(aside, Blocks.CHEST);
+        ItemStack second = new ItemStack(ModItems.CONVEYOR_PLANNER.get());
+        place(helper, player, second, start, Direction.EAST);
+        List<BlockPos> usual = planned(helper, second, RouteMode.DEFAULT, aside), other = planned(helper, second, RouteMode.OTHER_CORNER, aside);
+        helper.assertTrue(usual.size() == other.size(), "other corner is longer");
+        helper.assertTrue(other.stream().filter(usual::contains).count() <= 4, "other corner follows the default route");
+        helper.succeed();
+    }
+
+    private static List<BlockPos> planned(GameTestHelper helper, ItemStack planner, RouteMode mode, BlockPos to) {
+        ConveyorPlannerItem.setMode(planner, mode);
+        return ConveyorPlannerItem.plan(helper.getLevel(), planner, helper.absolutePos(to), Direction.WEST).positions();
     }
 
     private static void smelterSmeltsIron(GameTestHelper helper) {

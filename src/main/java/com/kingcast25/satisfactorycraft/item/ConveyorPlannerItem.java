@@ -7,6 +7,7 @@ import com.kingcast25.satisfactorycraft.routing.ConveyorRoute;
 import com.kingcast25.satisfactorycraft.routing.ConveyorRouter;
 import com.kingcast25.satisfactorycraft.routing.ConveyorRouter.Stop;
 import com.kingcast25.satisfactorycraft.routing.ConveyorStops;
+import com.kingcast25.satisfactorycraft.routing.RouteMode;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -38,14 +39,14 @@ import java.util.function.Consumer;
  *   tier        int   0 = Mk.1, 1 = Mk.2
  *   start       long  the block clicked first
  *   startFace   int   which face of it was clicked
- *   gentleSlope byte  1 = gentle mode, 0 = grouped mode
+ *   mode        int   RouteMode ordinal
  */
 public class ConveyorPlannerItem extends Item {
 
     private static final String TAG_TIER          = "tier";
     private static final String TAG_START         = "start";
     private static final String TAG_START_FACE    = "startFace";
-    private static final String TAG_GENTLE_SLOPE  = "gentleSlope";
+    private static final String TAG_MODE          = "mode";
 
     public ConveyorPlannerItem(Properties props) {
         super(props.stacksTo(1));
@@ -74,13 +75,13 @@ public class ConveyorPlannerItem extends Item {
         setTag(stack, tag);
     }
 
-    public static boolean isGentleSlope(ItemStack stack) {
-        return getTag(stack).getIntOr(TAG_GENTLE_SLOPE, 0) != 0;
+    public static RouteMode getMode(ItemStack stack) {
+        return RouteMode.fromIndex(getTag(stack).getIntOr(TAG_MODE, 0));
     }
 
-    public static void setGentleSlope(ItemStack stack, boolean gentle) {
+    public static void setMode(ItemStack stack, RouteMode mode) {
         CompoundTag tag = getTag(stack);
-        tag.putInt(TAG_GENTLE_SLOPE, gentle ? 1 : 0);
+        tag.putInt(TAG_MODE, mode.ordinal());
         setTag(stack, tag);
     }
 
@@ -117,7 +118,7 @@ public class ConveyorPlannerItem extends Item {
             starts = ConveyorStops.of(level, pos, face, true);
             goals = ConveyorStops.of(level, start, startFace, false);
         }
-        return ConveyorRouter.route(level, starts, goals, isGentleSlope(stack));
+        return ConveyorRouter.route(level, starts, goals, getMode(stack));
     }
 
     /** Whether the player carries enough belts of the planner's tier. */
@@ -127,7 +128,7 @@ public class ConveyorPlannerItem extends Item {
 
     /** e.g. "12 Mk.1 belts", plus how many the player has if that is too few. */
     public static String describe(Player player, ItemStack stack, ConveyorRoute route) {
-        String text = route.length() + " " + tierName(getTier(stack)) + (route.length() == 1 ? " belt" : " belts");
+        String text = route.length() + " " + tierName(getTier(stack)) + (route.length() == 1 ? " belt" : " belts") + " (" + getMode(stack).displayName + ")";
         return canAfford(player, stack, route) ? text : "Needs " + text + ", you have " + countInInventory(player, beltItem(stack));
     }
 
@@ -236,13 +237,12 @@ public class ConveyorPlannerItem extends Item {
                                  Consumer<Component> tooltipAdder, TooltipFlag flag) {
         super.appendHoverText(stack, context, tooltipDisplay, tooltipAdder, flag);
         int tier    = getTier(stack);
-        boolean gentle = isGentleSlope(stack);
         tooltipAdder.accept(Component.literal("Tier: " + tierName(tier)).withStyle(ChatFormatting.GRAY));
-        tooltipAdder.accept(Component.literal("Slope: " + (gentle ? "Gentle" : "Grouped")).withStyle(ChatFormatting.GRAY));
+        tooltipAdder.accept(Component.literal("Route: " + getMode(stack).displayName).withStyle(ChatFormatting.GRAY));
         if (hasStart(stack)) {
             tooltipAdder.accept(Component.literal("Start set, sneak-click to clear it").withStyle(ChatFormatting.AQUA));
         }
-        tooltipAdder.accept(Component.literal("[R] Cycle tier  [M] Toggle slope mode").withStyle(ChatFormatting.DARK_GRAY));
+        tooltipAdder.accept(Component.literal("[R] Cycle tier  [M] Change route mode").withStyle(ChatFormatting.DARK_GRAY));
     }
 
     // =========================================================================
