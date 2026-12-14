@@ -44,7 +44,7 @@ public class NodeScannerItem extends Item {
     private static final List<DeferredBlock<ResourceNodeBlock>> NODES = List.of(
             ModBlocks.IRON_RESOURCE_NODE, ModBlocks.COPPER_RESOURCE_NODE, ModBlocks.LIMESTONE_RESOURCE_NODE, ModBlocks.COAL_RESOURCE_NODE,
             ModBlocks.AURITE_RESOURCE_NODE, ModBlocks.RAW_QUARTZ_RESOURCE_NODE, ModBlocks.BAUXITE_RESOURCE_NODE,
-            ModBlocks.OIL_RESOURCE_NODE, ModBlocks.SULFUR_RESOURCE_NODE);
+            ModBlocks.OIL_RESOURCE_NODE, ModBlocks.SULFUR_RESOURCE_NODE, ModBlocks.UMBRITE_RESOURCE_NODE);
 
     public NodeScannerItem(Properties props) {
         super(props);

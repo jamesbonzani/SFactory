@@ -170,6 +170,26 @@ VEIN = art(
     '......cb.....cb.',
 )
 
+# splinters like the power shard
+SHARD_VEIN = art(
+    '................',
+    '..ee.......fe...',
+    '..dfe.....fed...',
+    '...dfe...fed....',
+    '....dfe..edc....',
+    '.....dc..c...f..',
+    '............fe..',
+    '.f.........fed..',
+    '.ef...ee...edc..',
+    '.def..dfe..dc...',
+    '..dec..dfe......',
+    '...cb...dfe.....',
+    '.........dfe.fe.',
+    '...fee....dcfed.',
+    '..feddc.....edc.',
+    '..edcb......dc..',
+)
+
 # ---- iron ----
 
 # a plain sheet with a hole in each corner
@@ -853,6 +873,7 @@ def block_textures():
         if material in ORES: yield f'{BLOCKS}{name}_vein.png', made_of(material, VEIN)
         yield f'{BLOCKS}{name}_node.png', made_of(material, crystal())
     yield f'{BLOCKS}oil_node.png', oil_seep()
+    yield f'{BLOCKS}power_shard_vein.png', made_of('umbrite', SHARD_VEIN)
 
 
 def worn_jetpack():

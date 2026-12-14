@@ -71,6 +71,7 @@ public class SFactory {
                         output.accept(ModItems.DEEPSLATE_SULFUR_ORE.get());
                         output.accept(ModItems.UMBRITE_ORE.get());
                         output.accept(ModItems.DEEPSLATE_UMBRITE_ORE.get());
+                        output.accept(ModItems.POWER_SHARD_ORE.get());
                         // --- Resource Nodes ---
                         output.accept(ModItems.IRON_RESOURCE_NODE.get());
                         output.accept(ModItems.COPPER_RESOURCE_NODE.get());

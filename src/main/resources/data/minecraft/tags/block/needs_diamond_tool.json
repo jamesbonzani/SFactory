@@ -3,6 +3,7 @@
   "values": [
     "sfactory:umbrite_ore",
     "sfactory:deepslate_umbrite_ore",
+    "sfactory:power_shard_ore",
     "sfactory:umbrite_resource_node"
   ]
 }

@@ -4,6 +4,7 @@
     "#c:ores/bauxite",
     "#c:ores/raw_quartz",
     "#c:ores/sulfur",
-    "#c:ores/umbrite"
+    "#c:ores/umbrite",
+    "sfactory:power_shard_ore"
   ]
 }

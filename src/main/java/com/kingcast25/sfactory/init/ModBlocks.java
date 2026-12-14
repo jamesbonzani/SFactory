@@ -146,6 +146,17 @@ public class ModBlocks {
                             .sound(SoundType.DEEPSLATE)
             );
 
+    /** Lies only in the deepslate around umbrite nodes. */
+    public static final DeferredBlock<Block> POWER_SHARD_ORE =
+            BLOCKS.registerBlock("power_shard_ore", Block::new, () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.DEEPSLATE)
+                            .requiresCorrectToolForDrops()
+                            .strength(6f, 6f)
+                            .sound(SoundType.DEEPSLATE)
+                            .lightLevel(s -> 7)
+            );
+
     // -------------------------------------------------------------------------
     // RESOURCE NODES — infinite, machine-only, purity blockstate
     // Dropping nothing (noLootTable). Require a Miner to extract resources.

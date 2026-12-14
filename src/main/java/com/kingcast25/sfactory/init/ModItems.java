@@ -63,6 +63,8 @@ public class ModItems {
             ITEMS.registerSimpleBlockItem("umbrite_ore", ModBlocks.UMBRITE_ORE);
     public static final DeferredItem<BlockItem> DEEPSLATE_UMBRITE_ORE =
             ITEMS.registerSimpleBlockItem("deepslate_umbrite_ore", ModBlocks.DEEPSLATE_UMBRITE_ORE);
+    public static final DeferredItem<BlockItem> POWER_SHARD_ORE =
+            ITEMS.registerSimpleBlockItem("power_shard_ore", ModBlocks.POWER_SHARD_ORE);
 
     public static final DeferredItem<BlockItem> LIMESTONE_BLOCK =
             ITEMS.registerSimpleBlockItem("limestone_block", ModBlocks.LIMESTONE_BLOCK);

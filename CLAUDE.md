@@ -162,7 +162,7 @@ An ingredient that takes more than one is written `{"ingredient": "minecraft:iro
 ```json
 { "type": "sfactory:miner", "block": "sfactory:iron_resource_node", "result": {"id": "minecraft:raw_iron", "count": 1}, "duration": 20 }
 ```
-Iron, copper, limestone and coal nodes lie on the surface; aurite, quartz, bauxite and sulfur nodes on flat cave floors (and very rarely on the surface, `surface_*_resource_node.json`). Oil nodes lie in pools of crude oil in the biomes of `#sfactory:has_oil` and badlands, and in mud on the sea floor (water would replace the oil); they have no miner recipe and need an Oil Extractor. Umbrite has rare ore deep underground, but no nodes yet. `NodeScannerItem` finds nodes. Rarity is set per resource: `rarity_filter` `chance` (1 in N chunks) in `worldgen/placed_feature/*_resource_node.json`, also replaceable by datapacks.
+Iron, copper, limestone and coal nodes lie on the surface; aurite, quartz, bauxite and sulfur nodes on flat cave floors (and very rarely on the surface, `surface_*_resource_node.json`). Oil nodes lie in pools of crude oil in the biomes of `#sfactory:has_oil` and badlands, and in mud on the sea floor (water would replace the oil); they have no miner recipe and need an Oil Extractor. Umbrite nodes lie only in deepslate caves, with the only `power_shard_ore` in the ring of ore around them. `NodeScannerItem` finds nodes. Rarity is set per resource: `rarity_filter` `chance` (1 in N chunks) in `worldgen/placed_feature/*_resource_node.json`, also replaceable by datapacks.
 
 ### Conveyor System
 - `ConveyorBlock`: FACING + SHAPE (STRAIGHT/CORNER_LEFT/CORNER_RIGHT/ASCENDING/DESCENDING) — shape auto-detected on placement and neighbor update
@@ -193,7 +193,7 @@ Iron, copper, limestone and coal nodes lie on the surface; aurite, quartz, bauxi
 - `JetpackItem.tick()` runs on both sides; fuel and how long it lasts come from the `generator_fuel` data map
 
 ### Clock (overclocking)
-`Clock` holds the speed and Power Shards of a machine, miner, extractor or Packager: implement `Clock.Owner`, count progress with `work()` (exact over time) and use `power()`, and save, load and drop it. Speeds are in hundredths of a percent. The screen's `rate()` is what the player can type. A menu that extends `ClockedMenu` and calls `addClock()` last gets the panel on the left. Shards come from umbrite ore.
+`Clock` holds the speed and Power Shards of a machine, miner, extractor or Packager: implement `Clock.Owner`, count progress with `work()` (exact over time) and use `power()`, and save, load and drop it. Speeds are in hundredths of a percent. The screen's `rate()` is what the player can type. A menu that extends `ClockedMenu` and calls `addClock()` last gets the panel on the left. Shards come only from `power_shard_ore`, up to 3 with Fortune; they can't be made, because umbrite is endless.
 
 ### Build Gun tiers
 `MachineTier` names the advancement that unlocks it. `BuildGunItem.isUnlocked()` checks on the server, `SFactoryClient.isUnlocked()` on the client.

@@ -104,6 +104,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
@@ -346,7 +347,7 @@ public class ModGameTests {
         }
 
         // no dead ends: every part that can be made goes into something else
-        Set<Item> used = new HashSet<>(Set.of(ModItems.POWER_SHARD.get())); // goes into machines
+        Set<Item> used = new HashSet<>();
         for (RecipeHolder<?> holder : recipes) {
             List<Ingredient> needs = holder.value() instanceof MachineRecipe recipe ? recipe.ingredients().stream().map(SizedIngredient::ingredient).toList()
                     : holder.value() instanceof ShapedRecipe recipe ? recipe.getIngredients().stream().flatMap(Optional::stream).toList() : List.of();
@@ -1806,6 +1807,18 @@ public class ModGameTests {
             helper.assertTrue(pickaxe.isCorrectToolForDrops(block.defaultBlockState()), holder.getId() + " can't be mined");
             helper.assertTrue(!Block.getDrops(block.defaultBlockState(), helper.getLevel(), helper.absolutePos(BlockPos.ZERO),
                     null, null, pickaxe).isEmpty(), holder.getId() + " drops nothing");
+        }
+
+        // power shards can't be made, so Fortune counts, but only up to 3
+        for (int fortune = 0; fortune <= 3; fortune++) {
+            ItemStack tool = new ItemStack(Items.NETHERITE_PICKAXE);
+            tool.enchant(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE), Math.max(1, fortune));
+            int most = 0;
+            for (int i = 0; i < 100; i++) {
+                most = Math.max(most, Block.getDrops(ModBlocks.POWER_SHARD_ORE.get().defaultBlockState(), helper.getLevel(), helper.absolutePos(BlockPos.ZERO),
+                        null, null, fortune == 0 ? pickaxe : tool).stream().mapToInt(ItemStack::getCount).sum());
+            }
+            helper.assertTrue(most == Math.min(3, fortune + 1), "Fortune " + fortune + " gives up to " + most + " shards");
         }
         helper.succeed();
     }

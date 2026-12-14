@@ -129,7 +129,7 @@ public class JeiCompat implements IModPlugin {
         }
         registration.addRecipes(PACKAGER, filling);
         registration.addIngredientInfo(ModBlocks.PACKAGER.get(), Component.literal("Also empties full canisters and buckets into its pipes, when those are put in at the back."));
-        registration.addIngredientInfo(ModItems.POWER_SHARD.get(), Component.literal("Put up to 2 in the slot beside a machine, miner or extractor. Each one allows 50% more speed, which takes more power."));
+        registration.addIngredientInfo(ModItems.POWER_SHARD.get(), Component.literal("Put up to 2 in the slot beside a machine, miner or extractor. Each one allows 50% more speed, which takes more power. They come from Power Shard Ore, which glows around umbrite nodes deep underground."));
     }
 
     private static RecipeInfo info(Ingredient ingredient, ItemStackTemplate result, int ticks, Optional<SizedFluidIngredient> fluid) {
