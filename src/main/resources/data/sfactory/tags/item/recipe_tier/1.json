@@ -1,0 +1,12 @@
+{
+  "values": [
+    "sfactory:iron_plate",
+    "sfactory:iron_rod",
+    "sfactory:screw",
+    "sfactory:copper_sheet",
+    "sfactory:wire",
+    "sfactory:cable",
+    "sfactory:concrete",
+    "sfactory:machine_frame"
+  ]
+}

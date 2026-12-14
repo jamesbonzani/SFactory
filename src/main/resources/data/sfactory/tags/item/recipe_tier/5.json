@@ -1,0 +1,12 @@
+{
+  "values": [
+    "sfactory:computer",
+    "sfactory:heavy_modular_frame",
+    "sfactory:crystal_oscillator",
+    "sfactory:high_speed_connector",
+    "sfactory:power_shard",
+    "sfactory:compacted_coal",
+    "sfactory:turbofuel_bucket",
+    "sfactory:machine_frame_aluminum"
+  ]
+}

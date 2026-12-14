@@ -208,7 +208,7 @@ NeoForge `IEnergyStorage` capability. Machines expose `energyCap` directly. `Pow
 - `Theme`: every colour plus the panel, slot, gauge and arrow drawing. Don't put colours in a screen
 - `ThemedContainerScreen`: base for screens with slots. It draws the panel, title and all the menu's slots; implement `drawMachine()`
 - `ThemeButton`: flat button with custom contents and a selected state
-- `MachineScreen`: every crafting machine, including the recipe grid. `RecipeInfo` carries the recipes to the client
+- `MachineScreen`: every crafting machine, including the recipe grid. `RecipeInfo` carries the recipes to the client. The grid is grouped and ordered by the item tags `sfactory:recipe_tier/1` to `5`; a game test checks that every new product is in one (a fluid by its bucket)
 
 ### Networking
 All packets are client→server only (`playToServer`). Payload classes in `network/` use `CustomPacketPayload` with a `TYPE` constant and `CODEC`. Registered in `SFactory.onRegisterPayloads`.

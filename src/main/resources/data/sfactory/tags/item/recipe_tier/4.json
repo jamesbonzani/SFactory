@@ -1,0 +1,13 @@
+{
+  "values": [
+    "sfactory:quartz_crystal",
+    "sfactory:silica",
+    "sfactory:aurite_wire",
+    "sfactory:ai_limiter",
+    "sfactory:circuit_board",
+    "sfactory:plastic",
+    "sfactory:rubber",
+    "sfactory:fuel_bucket",
+    "sfactory:fluid_canister"
+  ]
+}

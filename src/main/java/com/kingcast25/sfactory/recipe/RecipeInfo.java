@@ -1,9 +1,15 @@
 package com.kingcast25.sfactory.recipe;
 
 import com.kingcast25.sfactory.block.entity.Clock;
+import com.kingcast25.sfactory.SFactory;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.Identifier;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
@@ -13,6 +19,7 @@ import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.IntStream;
 
 /** What a machine's screen shows about a recipe; the client has no recipes of its own. Ticks are at the machine's tier. */
 public record RecipeInfo(List<SizedIngredient> ingredients, Optional<ItemStackTemplate> result, double ticks,
@@ -26,6 +33,30 @@ public record RecipeInfo(List<SizedIngredient> ingredients, Optional<ItemStackTe
             ByteBufCodecs.optional(FluidStackTemplate.STREAM_CODEC), RecipeInfo::fluidResult,
             ByteBufCodecs.BOOL, RecipeInfo::fluidIsMain,
             RecipeInfo::new);
+
+    /** Item tags that say which tier of the recipe list something is in; within a tier, the order of the tag counts. */
+    private static final List<TagKey<Item>> TIERS = IntStream.rangeClosed(1, 5)
+            .mapToObj(i -> TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(SFactory.MODID, "recipe_tier/" + i))).toList();
+
+    /** From 1, or one more than the last tier if it is in none. */
+    public int tier() {
+        ItemStack icon = icon();
+        for (int i = 0; i < TIERS.size(); i++) if (icon.is(TIERS.get(i))) return i + 1;
+        return TIERS.size() + 1;
+    }
+
+    public String tierName() { return tier() > TIERS.size() ? "Other" : "Tier " + tier(); }
+
+    /** For sorting: tier first, then the place in its tag. */
+    public int order() {
+        int tier = tier(), place = 0;
+        if (tier > TIERS.size()) return tier * 1000;
+        for (var item : BuiltInRegistries.ITEM.getTagOrEmpty(TIERS.get(tier - 1))) {
+            if (icon().is(item)) break;
+            place++;
+        }
+        return tier * 1000 + place;
+    }
 
     public static RecipeInfo of(MachineRecipe recipe, int ticks) {
         Optional<ItemStackTemplate> result = Optional.ofNullable(recipe.result());

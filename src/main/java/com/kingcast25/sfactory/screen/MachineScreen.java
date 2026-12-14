@@ -15,14 +15,22 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.IntStream;
 
 /** Screen of every crafting machine, with a grid of recipes beside it if the player picks one. */
 public class MachineScreen<M extends AbstractMachineMenu> extends ThemedContainerScreen<M> {
 
-    private static final int GAP = 4, CELL = 20, COLUMNS = 4, PAD = 6, GRID_Y = 20;
+    private static final int GAP = 4, CELL = 19, COLUMNS = 5, PAD = 6, GRID_Y = 18, HEADER = 10;
     private static final int GRID_WIDTH = COLUMNS * CELL + 2 * PAD;
     private static final int GHOST_SHADE = 0xB0121417;
+
+    /** Names of the tiers in the recipe list, by how far down they are. */
+    private final Map<Integer, String> headers = new LinkedHashMap<>();
+    private int listHeight;
 
     public MachineScreen(M menu, Inventory playerInv, Component title) {
         super(menu, playerInv, title, menu.canPickRecipe() ? GAP + GRID_WIDTH : 0);
@@ -32,13 +40,22 @@ public class MachineScreen<M extends AbstractMachineMenu> extends ThemedContaine
     protected void init() {
         super.init();
         if (!menu.canPickRecipe()) return;
-        // ponytail: 7 rows of 4 fit; add scrolling if a machine ever has more than 28 recipes
-        for (int i = 0; i < menu.recipes.size(); i++) {
-            int index = i;
-            RecipeInfo recipe = menu.recipes.get(i);
+        headers.clear();
+        // ponytail: the list gets longer with every row; add scrolling if a machine ever needs more than 9
+        int y = GRID_Y - CELL, column = 0;
+        for (int index : IntStream.range(0, menu.recipes.size()).boxed().sorted(Comparator.comparingInt(i -> menu.recipes.get(i).order())).toList()) {
+            RecipeInfo recipe = menu.recipes.get(index);
+            if (!headers.containsValue(recipe.tierName())) {
+                headers.put(y + CELL, recipe.tierName());
+                y += CELL + HEADER;
+                column = 0;
+            } else if (column == COLUMNS) {
+                y += CELL;
+                column = 0;
+            }
             ItemStack result = recipe.icon();
             addRenderableWidget(new ThemeButton(
-                    leftPos + WIDTH + GAP + PAD + i % COLUMNS * CELL, topPos + GRID_Y + i / COLUMNS * CELL, CELL - 1, CELL - 1,
+                    leftPos + WIDTH + GAP + PAD + column++ * CELL, topPos + y, CELL - 1, CELL - 1,
                     name(recipe), () -> menu.getSelectedRecipeIndex() == index,
                     (g, button, mx, my) -> {
                         g.item(result, button.getX() + 1, button.getY() + 1);
@@ -47,6 +64,7 @@ public class MachineScreen<M extends AbstractMachineMenu> extends ThemedContaine
                     },
                     () -> ClientPacketDistributor.sendToServer(new SelectRecipePayload(index))));
         }
+        listHeight = Math.max(HEIGHT, y + CELL + PAD - 1);
     }
 
     private static List<Component> describe(RecipeInfo recipe) {
@@ -117,7 +135,8 @@ public class MachineScreen<M extends AbstractMachineMenu> extends ThemedContaine
 
         if (menu.canPickRecipe()) {
             int x = leftPos + WIDTH + GAP;
-            Theme.panel(g, x, topPos, GRID_WIDTH, HEIGHT);
+            Theme.panel(g, x, topPos, GRID_WIDTH, listHeight);
+            headers.forEach((y, tier) -> g.text(font, tier, x + PAD, topPos + y, Theme.DIM));
             g.text(font, "Recipes", x + PAD, topPos + titleLabelY, Theme.TEXT);
         }
     }

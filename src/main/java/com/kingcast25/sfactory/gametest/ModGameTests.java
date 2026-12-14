@@ -1448,6 +1448,10 @@ public class ModGameTests {
         RecipeInfo shown = menu.recipes.get(constructor.containerData.get(2));
         helper.assertTrue(shown.resultStack().is(ModItems.IRON_PLATE.get()) && shown.ingredientIcon(0).is(Items.IRON_INGOT),
                 "the menu shows a different recipe from the one selected");
+        for (var holder : helper.getLevel().recipeAccess().getRecipes()) {
+            if (!(holder.value() instanceof MachineRecipe recipe) || recipe instanceof SmelterRecipe) continue;
+            helper.assertTrue(RecipeInfo.of(recipe, 1).tierName().startsWith("Tier"), holder.id().identifier() + " is in no tier of the recipe list");
+        }
         helper.assertTrue(RecipeInfo.perMinute(2, 80).equals("30") && RecipeInfo.perMinute(1, 160).equals("7.5"), "wrong rate");
 
         // A recipe that doesn't use iron ingots: they must come back to the player.
