@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "belt_wall",
+  "pattern": [
+    "#B"
+  ],
+  "key": {
+    "#": "sfactory:yellow_wall_panel",
+    "B": "sfactory:conveyor_lift"
+  },
+  "result": {
+    "id": "sfactory:yellow_belt_wall",
+    "count": 1
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "sfactory:block/building/scorched_hull_slab"
+    },
+    "type=top": {
+      "model": "sfactory:block/building/scorched_hull_slab_top"
+    },
+    "type=double": {
+      "model": "sfactory:block/building/scorched_hull"
+    }
+  }
+}

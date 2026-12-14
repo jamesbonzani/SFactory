@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "sfactory:iron_plate",
+  "result": {
+    "id": "sfactory:items_sign",
+    "count": 2
+  }
+}

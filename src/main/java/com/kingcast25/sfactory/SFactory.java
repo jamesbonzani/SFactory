@@ -18,6 +18,7 @@ import com.kingcast25.sfactory.init.ModDataMaps;
 import com.kingcast25.sfactory.init.ModFluids;
 import com.kingcast25.sfactory.fluid.PipeNetworks;
 import com.kingcast25.sfactory.item.MarkUpgrade;
+import com.kingcast25.sfactory.item.Painting;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.NeoForge;
@@ -210,6 +211,15 @@ public class SFactory {
                     })
                     .build());
 
+    static {
+        CREATIVE_MODE_TABS.register("building_tab", () -> CreativeModeTab.builder()
+                .title(Component.translatable("itemGroup.sfactory.building"))
+                .withTabsBefore(SFACTORY_TAB.getKey())
+                .icon(() -> ModBuilding.ITEMS.getFirst().toStack())
+                .displayItems((parameters, output) -> ModBuilding.ITEMS.forEach(output::accept))
+                .build());
+    }
+
     /** Worlds saved before these were renamed still hold the old names. */
     private static void keepOldNames() {
         Map<String, String> blocks = Map.of(
@@ -228,6 +238,7 @@ public class SFactory {
     public SFactory(IEventBus modEventBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.SYNCED, Config.SPEC);
         keepOldNames();
+        ModBuilding.init();
         ModBlocks.BLOCKS.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
         ModFluids.FLUID_TYPES.register(modEventBus);
@@ -247,6 +258,7 @@ public class SFactory {
         modEventBus.addListener(SFactory::onRegisterPayloads);
         modEventBus.addListener(SFactory::onRegisterCapabilities);
         NeoForge.EVENT_BUS.addListener(MarkUpgrade::onClickBlock);
+        NeoForge.EVENT_BUS.addListener(Painting::onClickBlock);
         NeoForge.EVENT_BUS.addListener(JetpackItem::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(PoleCharging::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, PowerDrillItem::onBreakBlock); // after whoever may forbid it

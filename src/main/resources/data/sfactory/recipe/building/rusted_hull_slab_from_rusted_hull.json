@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "sfactory:rusted_hull",
+  "result": {
+    "id": "sfactory:rusted_hull_slab",
+    "count": 2
+  }
+}

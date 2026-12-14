@@ -33,6 +33,8 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public class ModBlockEntities {
 
@@ -86,7 +88,8 @@ public class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ConveyorBlockEntity>> CONVEYOR =
             BLOCK_ENTITY_TYPES.register("conveyor", () ->
                     new BlockEntityType<>(ConveyorBlockEntity::new,
-                            Set.of(ModBlocks.CONVEYOR_MK1.get(), ModBlocks.CONVEYOR_MK2.get(), ModBlocks.CONVEYOR_MK3.get())));
+                            Stream.concat(Stream.of(ModBlocks.CONVEYOR_MK1.get(), ModBlocks.CONVEYOR_MK2.get(), ModBlocks.CONVEYOR_MK3.get()),
+                                    ModBuilding.beltWalls()).collect(Collectors.toSet())));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<LiftBlockEntity>> CONVEYOR_LIFT =
             BLOCK_ENTITY_TYPES.register("conveyor_lift", () ->

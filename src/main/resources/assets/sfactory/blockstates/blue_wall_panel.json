@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "sfactory:block/building/blue_wall_panel"
+    }
+  }
+}

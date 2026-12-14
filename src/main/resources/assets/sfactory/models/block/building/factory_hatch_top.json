@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_orientable_trapdoor_top",
+  "textures": {
+    "particle": "sfactory:block/building/factory_hatch",
+    "texture": "sfactory:block/building/factory_hatch"
+  }
+}

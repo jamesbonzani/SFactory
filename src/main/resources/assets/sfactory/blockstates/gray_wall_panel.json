@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "sfactory:block/building/gray_wall_panel"
+    }
+  }
+}

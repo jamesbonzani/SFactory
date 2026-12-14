@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "dyed_foundation",
+  "pattern": [
+    "###",
+    "#d#",
+    "###"
+  ],
+  "key": {
+    "#": "#sfactory:painted/foundation",
+    "d": "#c:dyes/yellow"
+  },
+  "result": {
+    "id": "sfactory:yellow_foundation",
+    "count": 8
+  }
+}

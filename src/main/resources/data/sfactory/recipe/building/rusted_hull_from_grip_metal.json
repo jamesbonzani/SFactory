@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "sfactory:grip_metal",
+  "result": {
+    "id": "sfactory:rusted_hull",
+    "count": 1
+  }
+}

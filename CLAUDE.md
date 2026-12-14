@@ -218,6 +218,9 @@ Iron, copper, limestone and coal nodes lie on the surface; aurite, quartz and ba
 ### Other mods
 `compat/JeiCompat` (recipes; a new machine needs a line in `registerCategories`) and `compat/JadeCompat` (status) are only loaded by those mods; don't use them elsewhere. `Config` scales flow, lift and power. Our items are in the `c:` tags.
 
+### Building blocks
+`ModBuilding` registers all decorative blocks (classes in `block/building/`) and `generate_building_blocks.py` writes everything else for them: textures, models, recipes, tags, loot and names. Both list the same blocks, which a game test checks. Painted kinds exist in all 16 colours; `Painting` repaints a clicked block with a dye, which isn't used up. `BeltWallBlock` is a Mk.3 belt in a wall that never bends. `RailingBlock` holds up to four railings, so it costs and drops as many (`count()`). Wrecks and the Engineer's houses are made of these blocks.
+
 ### Mk. Upgrades
 `MarkUpgrade`: clicking a belt, miner, pipe, pump or power pole with a higher Mk. swaps it in place, keeps direction and contents, and returns the old block. A new Mk. must be added to `families()`, and has to share its block entity and properties with the others.
 
@@ -277,6 +280,12 @@ python generate_machine_models.py   # needs Pillow
 ```
 
 Generates the whole-machine models (one model drawn by the controller block), their blockstates and `machine_*` textures, plus the splitter, merger, conveyor, lift, miner, pipe, pump, valve, fluid buffer, Water Extractor, Oil Extractor, generator, oil fluid, limestone block and power pole models and textures. Edit the script, not the JSON. A model reaches at most one block from its controller, so a 3-deep machine has its controller in the centre. Faces in the same plane flicker: keep them at least 0.2 apart.
+
+```bash
+python generate_building_blocks.py   # needs Pillow
+```
+
+Writes all data and art of the decorative blocks, see "Building blocks".
 
 ```bash
 python generate_structures.py

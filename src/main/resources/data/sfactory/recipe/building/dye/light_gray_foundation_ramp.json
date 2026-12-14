@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "dyed_foundation_ramp",
+  "pattern": [
+    "###",
+    "#d#",
+    "###"
+  ],
+  "key": {
+    "#": "#sfactory:painted/foundation_ramp",
+    "d": "#c:dyes/light_gray"
+  },
+  "result": {
+    "id": "sfactory:light_gray_foundation_ramp",
+    "count": 8
+  }
+}

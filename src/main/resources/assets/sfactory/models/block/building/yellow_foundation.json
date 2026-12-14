@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "particle": "sfactory:block/building/yellow_foundation_side",
+    "side": "sfactory:block/building/yellow_foundation_side",
+    "top": "sfactory:block/building/foundation_top",
+    "bottom": "sfactory:block/building/foundation_bottom"
+  }
+}

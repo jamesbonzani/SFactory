@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "sfactory:scorched_hull",
+  "result": {
+    "id": "sfactory:scorched_hull_stairs",
+    "count": 1
+  }
+}

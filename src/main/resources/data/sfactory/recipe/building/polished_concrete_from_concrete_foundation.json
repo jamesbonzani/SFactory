@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "sfactory:concrete_foundation",
+  "result": {
+    "id": "sfactory:polished_concrete",
+    "count": 1
+  }
+}

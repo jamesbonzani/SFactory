@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "sfactory:polished_concrete",
+  "result": {
+    "id": "sfactory:polished_concrete_ramp",
+    "count": 1
+  }
+}

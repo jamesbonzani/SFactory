@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "RPR",
+    "RPR"
+  ],
+  "key": {
+    "P": "sfactory:iron_plate",
+    "R": "sfactory:iron_rod"
+  },
+  "result": {
+    "id": "sfactory:catwalk",
+    "count": 8
+  }
+}

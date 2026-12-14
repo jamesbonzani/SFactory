@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "sfactory:ceiling_light",
+  "result": {
+    "id": "sfactory:wall_light",
+    "count": 1
+  }
+}

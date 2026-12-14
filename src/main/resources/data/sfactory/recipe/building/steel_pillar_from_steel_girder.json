@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "sfactory:steel_girder",
+  "result": {
+    "id": "sfactory:steel_pillar",
+    "count": 1
+  }
+}

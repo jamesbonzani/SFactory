@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "sfactory:block/building/asphalt_slab"
+    },
+    "type=top": {
+      "model": "sfactory:block/building/asphalt_slab_top"
+    },
+    "type=double": {
+      "model": "sfactory:block/building/asphalt"
+    }
+  }
+}

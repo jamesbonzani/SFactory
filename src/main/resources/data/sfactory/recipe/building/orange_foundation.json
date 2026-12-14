@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PPP",
+    "CCC"
+  ],
+  "key": {
+    "P": "sfactory:iron_plate",
+    "C": "sfactory:concrete"
+  },
+  "result": {
+    "id": "sfactory:orange_foundation",
+    "count": 16
+  }
+}

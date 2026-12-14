@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "#c#",
+    "###"
+  ],
+  "key": {
+    "#": "sfactory:dented_hull",
+    "c": "#minecraft:coals"
+  },
+  "result": {
+    "id": "sfactory:scorched_hull",
+    "count": 8
+  }
+}

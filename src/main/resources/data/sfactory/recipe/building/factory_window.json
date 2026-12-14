@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PGP",
+    "GGG",
+    "PGP"
+  ],
+  "key": {
+    "P": "sfactory:iron_plate",
+    "G": "#c:glass_blocks"
+  },
+  "result": {
+    "id": "sfactory:factory_window",
+    "count": 8
+  }
+}

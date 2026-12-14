@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "particle": "sfactory:block/building/hazard_block",
+    "side": "sfactory:block/building/hazard_block",
+    "top": "sfactory:block/building/hazard_block",
+    "bottom": "sfactory:block/building/hazard_block"
+  }
+}

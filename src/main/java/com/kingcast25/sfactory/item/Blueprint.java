@@ -10,6 +10,7 @@ import com.kingcast25.sfactory.block.OilExtractorBlock;
 import com.kingcast25.sfactory.block.PipeBlock;
 import com.kingcast25.sfactory.block.PowerPoleBlock;
 import com.kingcast25.sfactory.block.ResourceNodeBlock;
+import com.kingcast25.sfactory.block.building.RailingBlock;
 import com.kingcast25.sfactory.block.entity.MachineFrameBlockEntity;
 import com.kingcast25.sfactory.block.entity.PowerPoleBlockEntity;
 import com.kingcast25.sfactory.block.multiblock.AbstractMultiblockControllerBlock;
@@ -260,7 +261,7 @@ public record Blueprint(Vec3i size, Direction facing, List<BlockState> palette, 
         for (var facing : List.of(BlockStateProperties.HORIZONTAL_FACING, BlockStateProperties.FACING)) {
             if (state.hasProperty(facing)) return state.setValue(facing, rotation.rotate(state.getValue(facing)));
         }
-        if (!(state.getBlock() instanceof PipeBlock)) return state;
+        if (!(state.getBlock() instanceof PipeBlock)) return state.rotate(rotation);
         BlockState turned = state;
         for (Direction side : Direction.values()) turned = turned.setValue(PipeBlock.SIDES.get(rotation.rotate(side)), state.getValue(PipeBlock.SIDES.get(side)));
         return turned;
@@ -297,6 +298,7 @@ public record Blueprint(Vec3i size, Direction facing, List<BlockState> palette, 
                 || state.getValueOrElse(BlockStateProperties.BED_PART, BedPart.FOOT) == BedPart.HEAD
                 || state.getValueOrElse(PowerPoleBlock.PART, PowerPoleBlock.Part.BOTTOM) != PowerPoleBlock.Part.BOTTOM) return 0;
         if (state.getValueOrElse(BlockStateProperties.SLAB_TYPE, SlabType.BOTTOM) == SlabType.DOUBLE) return 2;
+        if (state.getBlock() instanceof RailingBlock) return RailingBlock.count(state);
         return AMOUNTS.stream().filter(state::hasProperty).findFirst().map(state::getValue).orElse(1);
     }
 

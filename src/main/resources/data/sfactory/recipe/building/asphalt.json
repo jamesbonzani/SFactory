@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "#c#",
+    "###"
+  ],
+  "key": {
+    "#": "sfactory:concrete_foundation",
+    "c": "#minecraft:coals"
+  },
+  "result": {
+    "id": "sfactory:asphalt",
+    "count": 8
+  }
+}

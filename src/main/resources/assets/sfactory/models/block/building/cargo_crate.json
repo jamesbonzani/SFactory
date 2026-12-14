@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "particle": "sfactory:block/building/cargo_crate",
+    "side": "sfactory:block/building/cargo_crate",
+    "top": "sfactory:block/building/cargo_crate",
+    "bottom": "sfactory:block/building/cargo_crate"
+  }
+}

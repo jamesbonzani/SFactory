@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "sfactory:block/building/danger_sign"
+    },
+    "facing=east": {
+      "model": "sfactory:block/building/danger_sign",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "sfactory:block/building/danger_sign",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "sfactory:block/building/danger_sign",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "sfactory:block/building/danger_sign",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "sfactory:block/building/danger_sign",
+      "x": 90
+    }
+  }
+}

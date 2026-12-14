@@ -1,0 +1,47 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "sfactory:block/building/catwalk",
+    "grate": "sfactory:block/building/catwalk",
+    "s": "sfactory:block/building/steel"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        14,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#s",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#s",
+          "cullface": "south"
+        },
+        "east": {
+          "texture": "#s",
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#s",
+          "cullface": "west"
+        },
+        "up": {
+          "texture": "#grate",
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#grate"
+        }
+      }
+    }
+  ]
+}

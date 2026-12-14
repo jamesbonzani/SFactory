@@ -1,5 +1,16 @@
 package com.kingcast25.sfactory.gametest;
 
+import net.minecraft.world.item.crafting.StonecutterRecipe;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
+import com.kingcast25.sfactory.init.ModBuilding;
+import com.kingcast25.sfactory.item.Painting;
+import com.kingcast25.sfactory.block.building.RailingBlock;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.crafting.display.SlotDisplayContext;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.state.properties.Half;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.BlockItem;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -222,6 +233,9 @@ public class ModGameTests {
         FUNCTIONS.register("power_drill_digs_around", () -> ModGameTests::powerDrillDigsAround);
         FUNCTIONS.register("poles_charge_items", () -> ModGameTests::polesChargeItems);
         FUNCTIONS.register("rebar_gun_shoots", () -> ModGameTests::rebarGunShoots);
+        FUNCTIONS.register("building_blocks_have_data", () -> ModGameTests::buildingBlocksHaveData);
+        FUNCTIONS.register("painting_and_railings", () -> ModGameTests::paintingAndRailings);
+        FUNCTIONS.register("belts_run_through_walls", () -> ModGameTests::beltsRunThroughWalls);
         FUNCTIONS.register("research_teaches_recipes", () -> ModGameTests::researchTeachesRecipes);
         FUNCTIONS.register("engineer_works_and_trades", () -> ModGameTests::engineerWorksAndTrades);
         FUNCTIONS.register("crash_sites_hold_drives", () -> ModGameTests::crashSitesHoldDrives);
@@ -251,6 +265,14 @@ public class ModGameTests {
             event.registerTest(fn.getId(), new FunctionGameTestInstance(fn.getKey(), new TestData<>(
                     env, Level.OVERWORLD, Identifier.withDefaultNamespace("empty"),
                     1200, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
+        }
+    }
+
+    /** Only the chunk of the test's corner ticks entities by itself, and a test can lie across a chunk border. */
+    private static void tickEntities(GameTestHelper helper) {
+        BlockPos from = helper.absolutePos(BlockPos.ZERO), to = helper.absolutePos(new BlockPos(8, 0, 8));
+        for (int x = from.getX() >> 4; x <= to.getX() >> 4; x++) {
+            for (int z = from.getZ() >> 4; z <= to.getZ() >> 4; z++) helper.getLevel().setChunkForced(x, z, true);
         }
     }
 
@@ -359,6 +381,9 @@ public class ModGameTests {
                     result = recipe.assemble(grid).getItem();
                     long matches = recipes.stream().filter(r -> r.value() instanceof CraftingRecipe c && c.matches(grid, helper.getLevel())).count();
                     helper.assertTrue(matches == 1, holder.id().identifier() + " shares its pattern with another recipe");
+                } else if (holder.value() instanceof StonecutterRecipe recipe) {
+                    needs = List.of(recipe.input());
+                    result = recipe.assemble(new SingleRecipeInput(ItemStack.EMPTY)).getItem();
                 } else {
                     continue;
                 }
@@ -394,7 +419,7 @@ public class ModGameTests {
             if (advancement.id().getNamespace().equals(SFactory.MODID)) unlocked.addAll(advancement.value().rewards().recipes());
         }
         for (RecipeHolder<?> holder : recipes) {
-            if (holder.value() instanceof ShapedRecipe && holder.id().identifier().getNamespace().equals(SFactory.MODID)) {
+            if ((holder.value() instanceof ShapedRecipe || holder.value() instanceof StonecutterRecipe) && holder.id().identifier().getNamespace().equals(SFactory.MODID)) {
                 helper.assertTrue(unlocked.remove(holder.id()), "no advancement unlocks " + holder.id().identifier());
             }
         }
@@ -942,6 +967,82 @@ public class ModGameTests {
         helper.succeed();
     }
 
+    /** ModBuilding and generate_building_blocks.py list the same blocks, and each can be made. */
+    private static void buildingBlocksHaveData(GameTestHelper helper) {
+        TagKey<Block> tag = TagKey.create(Registries.BLOCK, Identifier.parse("sfactory:building"));
+        Set<Item> made = new HashSet<>();
+        for (RecipeHolder<?> recipe : helper.getLevel().getServer().getRecipeManager().getRecipes()) {
+            if (!recipe.id().identifier().getPath().startsWith("building/")) continue;
+            recipe.value().display().forEach(display -> display.result().resolveForStacks(SlotDisplayContext.fromLevel(helper.getLevel())).forEach(s -> made.add(s.getItem())));
+        }
+        for (var item : ModBuilding.ITEMS) {
+            helper.assertTrue(Block.byItem(item.get()).defaultBlockState().is(tag), item + " is not in the generator");
+            helper.assertTrue(made.contains(item.get()), item + " has no recipe");
+        }
+        long tagged = BuiltInRegistries.BLOCK.stream().filter(block -> block.defaultBlockState().is(tag)).count();
+        helper.assertTrue(tagged == ModBuilding.ITEMS.size(), tagged + " blocks in the generator, " + ModBuilding.ITEMS.size() + " in the code");
+        helper.succeed();
+    }
+
+    /** Dye changes the colour and nothing else. A block with two railings costs and gives back two, also when it is turned. */
+    private static void paintingAndRailings(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        BlockPos stairs = new BlockPos(1, 1, 1), rails = new BlockPos(3, 1, 1);
+        helper.setBlock(stairs, block("orange_foundation_stairs").defaultBlockState().setValue(StairBlock.FACING, Direction.WEST).setValue(StairBlock.HALF, Half.TOP));
+        ItemStack dye = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse("minecraft:blue_dye")));
+        helper.assertTrue(Painting.tryPaint(player, dye, helper.getLevel(), helper.absolutePos(stairs)), "not painted");
+        BlockState painted = helper.getBlockState(stairs);
+        helper.assertTrue(painted.is(block("blue_foundation_stairs")) && painted.getValue(StairBlock.FACING) == Direction.WEST
+                && painted.getValue(StairBlock.HALF) == Half.TOP && dye.getCount() == 1, "painted to " + painted);
+        helper.assertTrue(!Painting.tryPaint(player, dye, helper.getLevel(), helper.absolutePos(stairs)), "painted twice");
+
+        Item railing = block("railing").asItem();
+        helper.setBlock(rails.below(), Blocks.STONE);
+        for (double[] at : new double[][]{{0.5, 0.1}, {0.9, 0.5}}) {
+            BlockPos floor = helper.absolutePos(rails.below());
+            ItemStack stack = new ItemStack(railing);
+            BlockHitResult hit = new BlockHitResult(Vec3.atLowerCornerOf(floor).add(at[0], 1, at[1]), Direction.UP, floor, false);
+            ((BlockItem) railing).place(new BlockPlaceContext(helper.getLevel(), null, InteractionHand.MAIN_HAND, stack, hit));
+        }
+        BlockState both = helper.getBlockState(rails);
+        helper.assertTrue(both.is(block("railing")) && both.getValue(BlockStateProperties.NORTH) && both.getValue(BlockStateProperties.EAST) && RailingBlock.count(both) == 2, "placed " + both);
+        int dropped = Block.getDrops(both, helper.getLevel(), helper.absolutePos(rails), null).stream().mapToInt(ItemStack::getCount).sum();
+        helper.assertTrue(dropped == 2, "dropped " + dropped);
+        Blueprint saved = Blueprint.scan(helper.getLevel(), BoundingBox.fromCorners(helper.absolutePos(rails), helper.absolutePos(rails)), Direction.NORTH).blueprint();
+        helper.assertTrue(saved.parts().get(railing) == 2, "a blueprint takes " + saved.parts());
+        saved.forEachBlock(new Blueprint.Placement(BlockPos.ZERO, Rotation.CLOCKWISE_90), (pos, state) ->
+                helper.assertTrue(state.getValue(BlockStateProperties.EAST) && state.getValue(BlockStateProperties.SOUTH) && !state.getValue(BlockStateProperties.NORTH), "turned to " + state));
+        helper.succeed();
+    }
+
+    private static Block block(String name) { return BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath(SFactory.MODID, name)); }
+
+    /** A wall goes into a belt, also right before a ramp, and can be painted while something is on it. */
+    private static void beltsRunThroughWalls(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        BlockPos wall = new BlockPos(2, 2, 1);
+        for (int x = 1; x <= 4; x++) {
+            helper.setBlock(new BlockPos(x, x == 4 ? 1 : 2, 1), ModBlocks.CONVEYOR_MK3.get().defaultBlockState().setValue(ConveyorBlock.FACING, Direction.EAST));
+        }
+        helper.setBlock(new BlockPos(5, 1, 1), Blocks.CHEST);
+
+        Item item = block("orange_belt_wall").asItem();
+        BlockPos belt = helper.absolutePos(wall);
+        ItemStack stack = new ItemStack(item);
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(belt), Direction.UP, belt, false);
+        ((BlockItem) item).place(new BlockPlaceContext(player, InteractionHand.MAIN_HAND, stack, hit));
+        helper.assertTrue(helper.getBlockState(wall).is(block("orange_belt_wall")) && helper.getBlockState(wall).getValue(ConveyorBlock.FACING) == Direction.EAST,
+                "placed " + helper.getBlockState(wall));
+        helper.assertTrue(player.getInventory().countItem(ModItems.CONVEYOR_MK3.get()) == 1, "the belt was not given back");
+        for (BlockPos pos : List.of(wall.west(), wall)) {
+            helper.getBlockEntity(pos, ConveyorBlockEntity.class).items.add(new ConveyorBlockEntity.BeltItem(new ItemStack(Items.COAL), 0));
+        }
+        Painting.tryPaint(player, new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse("minecraft:red_dye"))), helper.getLevel(), belt);
+        helper.assertTrue(helper.getBlockState(wall).is(block("red_belt_wall")), "not painted");
+        helper.succeedWhen(() -> helper.assertTrue(helper.getBlockEntity(new BlockPos(5, 1, 1), ChestBlockEntity.class).countItem(Items.COAL) == 2, "coal did not arrive"));
+    }
+
     /** A drive takes time and power, and teaches one of three recipes. Only then can the player pick it, and the menu hides it until then. */
     private static void researchTeachesRecipes(GameTestHelper helper) {
         ServerPlayer connected = helper.makeMockServerPlayerInLevel(); // has the connection that messages need
@@ -988,11 +1089,13 @@ public class ModGameTests {
             helper.assertTrue(shown.locked.get(place) != knows && constructor.getSelectedRecipe().equals(castScrew.id().identifier()) == knows, "picking it while knowing it: " + knows);
         }
         helper.getLevel().getServer().getPlayerList().remove(connected);
+        helper.setBlock(pos, Blocks.AIR); // or the villager of another test wants to work at it
         helper.succeed();
     }
 
     /** A villager without a job takes the one at the bench. It has trades at every level and never sells Power Shards, because nobody should be able to make them. */
     private static void engineerWorksAndTrades(GameTestHelper helper) {
+        tickEntities(helper);
         var level = helper.getLevel();
         for (int rank = 1; rank <= 5; rank++) {
             Villager trader = new Villager(EntityTypes.VILLAGER, level);
@@ -1040,6 +1143,7 @@ public class ModGameTests {
 
     /** Uses up a rod, hurts as much as it says, and explosive rebar leaves the blocks alone. */
     private static void rebarGunShoots(GameTestHelper helper) {
+        tickEntities(helper);
         for (BlockPos pos : BlockPos.betweenClosed(0, 1, 0, 2, 1, 8)) helper.setBlock(pos, Blocks.DIRT);
         for (BlockPos pos : BlockPos.betweenClosed(0, 2, 8, 2, 4, 8)) helper.setBlock(pos, Blocks.DIRT);
         var golem = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.IRON_GOLEM, new BlockPos(1, 2, 6));
@@ -1058,13 +1162,13 @@ public class ModGameTests {
         helper.startSequence()
                 .thenIdle(20) // the golem can't be hit right away
                 .thenExecute(() -> shoot.accept(ModItems.IRON_ROD.get()))
-                .thenIdle(20)
+                .thenIdle(40)
                 .thenExecute(() -> helper.assertTrue(before[0] - golem.getHealth() == 8, "iron rod did " + (before[0] - golem.getHealth())))
                 .thenExecute(() -> shoot.accept(ModItems.STEEL_REBAR.get()))
-                .thenIdle(20)
+                .thenIdle(40)
                 .thenExecute(() -> helper.assertTrue(before[0] - golem.getHealth() == 14, "steel rebar did " + (before[0] - golem.getHealth())))
                 .thenExecute(() -> shoot.accept(ModItems.EXPLOSIVE_REBAR.get()))
-                .thenIdle(20)
+                .thenIdle(40)
                 .thenExecute(() -> {
                     helper.assertTrue(before[0] - golem.getHealth() > 14, "explosive rebar did " + (before[0] - golem.getHealth()));
                     for (BlockPos pos : BlockPos.betweenClosed(0, 1, 0, 2, 1, 8)) helper.assertBlockPresent(Blocks.DIRT, pos);

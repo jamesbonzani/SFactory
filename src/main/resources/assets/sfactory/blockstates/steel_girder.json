@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "sfactory:block/building/steel_girder"
+    },
+    "axis=z": {
+      "model": "sfactory:block/building/steel_girder",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "sfactory:block/building/steel_girder",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

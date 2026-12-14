@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "sfactory:block/building/girder_brace"
+    },
+    "facing=east": {
+      "model": "sfactory:block/building/girder_brace",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "sfactory:block/building/girder_brace",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "sfactory:block/building/girder_brace",
+      "y": 270
+    }
+  }
+}

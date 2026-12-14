@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "particle": "sfactory:block/building/scorched_hull",
+    "side": "sfactory:block/building/scorched_hull",
+    "top": "sfactory:block/building/scorched_hull",
+    "bottom": "sfactory:block/building/scorched_hull"
+  }
+}

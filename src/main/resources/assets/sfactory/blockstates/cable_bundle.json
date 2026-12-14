@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "sfactory:block/building/cable_bundle"
+    },
+    "axis=z": {
+      "model": "sfactory:block/building/cable_bundle",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "sfactory:block/building/cable_bundle",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

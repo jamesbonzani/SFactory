@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "particle": "sfactory:block/building/polished_concrete",
+    "side": "sfactory:block/building/polished_concrete",
+    "top": "sfactory:block/building/polished_concrete",
+    "bottom": "sfactory:block/building/polished_concrete"
+  }
+}

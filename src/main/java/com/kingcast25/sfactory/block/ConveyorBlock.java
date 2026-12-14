@@ -96,7 +96,7 @@ public class ConveyorBlock extends BaseEntityBlock {
         return fitted(ctx.getLevel(), ctx.getClickedPos(), this.defaultBlockState().setValue(FACING, facing));
     }
 
-    /** A splitter or merger can be placed right into a flat belt. Sneak to place it beside the belt instead. */
+    /** A splitter, merger or belt wall can be placed right into a flat belt. Sneak to place it beside the belt instead. */
     @Override
     protected boolean canBeReplaced(BlockState state, BlockPlaceContext ctx) {
         ConveyorShape shape = state.getValue(SHAPE);
@@ -151,6 +151,7 @@ public class ConveyorBlock extends BaseEntityBlock {
 
     /** This belt with the shape that suits its neighbours, and feet if it is a slope with ground right under it. */
     public static BlockState fitted(LevelReader level, BlockPos pos, BlockState belt) {
+        if (belt.getBlock() instanceof BeltWallBlock) return belt;
         ConveyorShape shape = determineShape(level, pos, belt.getValue(FACING));
         boolean slope = shape == ConveyorShape.ASCENDING || shape == ConveyorShape.DESCENDING;
         return belt.setValue(SHAPE, shape).setValue(FEET,

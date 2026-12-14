@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "particle": "sfactory:block/building/rusted_hull",
+    "side": "sfactory:block/building/rusted_hull",
+    "top": "sfactory:block/building/rusted_hull",
+    "bottom": "sfactory:block/building/rusted_hull"
+  }
+}

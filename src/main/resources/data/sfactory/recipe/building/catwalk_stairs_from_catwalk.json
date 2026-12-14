@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "sfactory:catwalk",
+  "result": {
+    "id": "sfactory:catwalk_stairs",
+    "count": 1
+  }
+}

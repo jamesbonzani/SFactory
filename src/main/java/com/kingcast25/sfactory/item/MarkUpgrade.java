@@ -53,19 +53,7 @@ public final class MarkUpgrade {
         if (!(level instanceof ServerLevel server)) return true;
         if (!player.mayInteract(server, pos)) return false;
 
-        BlockEntity before = level.getBlockEntity(pos);
-        CompoundTag contents = before == null ? new CompoundTag() : before.saveWithoutMetadata(level.registryAccess());
-        BlockState upgraded = item.getBlock().withPropertiesOf(old);
-        level.setBlock(pos, upgraded, Block.UPDATE_ALL | Block.UPDATE_SKIP_BLOCK_ENTITY_SIDEEFFECTS); // the contents stay, so don't drop them
-        if (upgraded.getBlock() instanceof PowerPoleBlock) { // three blocks high
-            level.setBlock(pos.above(), upgraded.setValue(PowerPoleBlock.PART, PowerPoleBlock.Part.MIDDLE), Block.UPDATE_ALL);
-            level.setBlock(pos.above(2), upgraded.setValue(PowerPoleBlock.PART, PowerPoleBlock.Part.TOP), Block.UPDATE_ALL);
-        }
-        if (level.getBlockEntity(pos) instanceof BlockEntity after) {
-            after.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), contents));
-            after.setChanged();
-            level.sendBlockUpdated(pos, upgraded, upgraded, Block.UPDATE_CLIENTS);
-        }
+        BlockState upgraded = swap(level, pos, item.getBlock());
         SoundType sound = upgraded.getSoundType();
         level.playSound(null, pos, sound.getPlaceSound(), SoundSource.BLOCKS, sound.getVolume(), sound.getPitch());
         if (player instanceof ServerPlayer serverPlayer) CriteriaTriggers.PLACED_BLOCK.trigger(serverPlayer, pos, stack);
@@ -74,6 +62,24 @@ public final class MarkUpgrade {
             player.getInventory().placeItemBackInInventory(new ItemStack(old.getBlock()), Prediction.SERVER_ONLY);
         }
         return true;
+    }
+
+    /** Puts another block of the same kind in the place of one, with its direction and contents. */
+    static BlockState swap(Level level, BlockPos pos, Block block) {
+        BlockEntity before = level.getBlockEntity(pos);
+        CompoundTag contents = before == null ? new CompoundTag() : before.saveWithoutMetadata(level.registryAccess());
+        BlockState swapped = block.withPropertiesOf(level.getBlockState(pos));
+        level.setBlock(pos, swapped, Block.UPDATE_ALL | Block.UPDATE_SKIP_BLOCK_ENTITY_SIDEEFFECTS); // the contents stay, so don't drop them
+        if (block instanceof PowerPoleBlock) { // three blocks high
+            level.setBlock(pos.above(), swapped.setValue(PowerPoleBlock.PART, PowerPoleBlock.Part.MIDDLE), Block.UPDATE_ALL);
+            level.setBlock(pos.above(2), swapped.setValue(PowerPoleBlock.PART, PowerPoleBlock.Part.TOP), Block.UPDATE_ALL);
+        }
+        if (level.getBlockEntity(pos) instanceof BlockEntity after) {
+            after.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), contents));
+            after.setChanged();
+            level.sendBlockUpdated(pos, swapped, swapped, Block.UPDATE_CLIENTS);
+        }
+        return swapped;
     }
 
     private MarkUpgrade() {}

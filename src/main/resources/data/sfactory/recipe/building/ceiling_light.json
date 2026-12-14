@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PPP",
+    "WGW"
+  ],
+  "key": {
+    "P": "sfactory:iron_plate",
+    "W": "sfactory:wire",
+    "G": "#c:glass_blocks"
+  },
+  "result": {
+    "id": "sfactory:ceiling_light",
+    "count": 8
+  }
+}

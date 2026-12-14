@@ -1,0 +1,23 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sfactory:steel_beam"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "minecraft:recipes/root",
+  "rewards": {
+    "recipes": [
+      "sfactory:building/girder_brace_from_steel_girder",
+      "sfactory:building/steel_girder",
+      "sfactory:building/steel_pillar_from_steel_girder",
+      "sfactory:building/steel_scaffold_from_steel_girder"
+    ]
+  }
+}

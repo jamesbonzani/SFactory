@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "particle": "sfactory:block/building/lime_wall_panel",
+    "side": "sfactory:block/building/lime_wall_panel",
+    "top": "sfactory:block/building/lime_wall_panel",
+    "bottom": "sfactory:block/building/lime_wall_panel"
+  }
+}

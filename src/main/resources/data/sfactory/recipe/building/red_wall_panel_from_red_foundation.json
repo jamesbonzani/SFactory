@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "sfactory:red_foundation",
+  "result": {
+    "id": "sfactory:red_wall_panel",
+    "count": 1
+  }
+}

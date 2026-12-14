@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "sfactory:grip_metal",
+  "result": {
+    "id": "sfactory:grip_metal_slab",
+    "count": 2
+  }
+}

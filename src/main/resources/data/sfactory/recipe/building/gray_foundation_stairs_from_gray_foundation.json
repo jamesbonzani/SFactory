@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "sfactory:gray_foundation",
+  "result": {
+    "id": "sfactory:gray_foundation_stairs",
+    "count": 1
+  }
+}

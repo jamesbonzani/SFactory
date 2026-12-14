@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "particle": "sfactory:block/building/grip_metal_side",
+    "side": "sfactory:block/building/grip_metal_side",
+    "top": "sfactory:block/building/grip_metal",
+    "bottom": "sfactory:block/building/foundation_bottom"
+  }
+}

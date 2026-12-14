@@ -1,0 +1,56 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sfactory:iron_plate"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "minecraft:recipes/root",
+  "rewards": {
+    "recipes": [
+      "sfactory:building/broken_window_from_factory_window",
+      "sfactory:building/broken_window_pane_from_broken_window",
+      "sfactory:building/cable_bundle",
+      "sfactory:building/cargo_crate_from_grip_metal",
+      "sfactory:building/catwalk",
+      "sfactory:building/catwalk_stairs_from_catwalk",
+      "sfactory:building/ceiling_light",
+      "sfactory:building/danger_sign_from_iron_plate",
+      "sfactory:building/dented_hull_from_grip_metal",
+      "sfactory:building/dented_hull_slab_from_dented_hull",
+      "sfactory:building/dented_hull_stairs_from_dented_hull",
+      "sfactory:building/factory_door",
+      "sfactory:building/factory_hatch",
+      "sfactory:building/factory_window",
+      "sfactory:building/factory_window_pane_from_factory_window",
+      "sfactory:building/floodlight_from_ceiling_light",
+      "sfactory:building/fluid_sign_from_iron_plate",
+      "sfactory:building/grip_metal",
+      "sfactory:building/grip_metal_ramp_from_grip_metal",
+      "sfactory:building/grip_metal_slab_from_grip_metal",
+      "sfactory:building/grip_metal_stairs_from_grip_metal",
+      "sfactory:building/industrial_ladder_from_catwalk",
+      "sfactory:building/industrial_vent_from_grip_metal",
+      "sfactory:building/items_sign_from_iron_plate",
+      "sfactory:building/pipe_bundle_from_grip_metal",
+      "sfactory:building/power_sign_from_iron_plate",
+      "sfactory:building/railing_from_catwalk",
+      "sfactory:building/reinforced_glass",
+      "sfactory:building/reinforced_glass_pane_from_reinforced_glass",
+      "sfactory:building/rusted_hull_from_grip_metal",
+      "sfactory:building/rusted_hull_slab_from_rusted_hull",
+      "sfactory:building/rusted_hull_stairs_from_rusted_hull",
+      "sfactory:building/scorched_hull",
+      "sfactory:building/scorched_hull_slab_from_scorched_hull",
+      "sfactory:building/scorched_hull_stairs_from_scorched_hull",
+      "sfactory:building/torn_cables_from_cable_bundle",
+      "sfactory:building/wall_light_from_ceiling_light"
+    ]
+  }
+}

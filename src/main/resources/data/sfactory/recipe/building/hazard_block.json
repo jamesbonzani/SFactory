@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "Y#B",
+    "###"
+  ],
+  "key": {
+    "#": "sfactory:concrete_foundation",
+    "Y": "#c:dyes/yellow",
+    "B": "#c:dyes/black"
+  },
+  "result": {
+    "id": "sfactory:hazard_block",
+    "count": 8
+  }
+}

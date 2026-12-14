@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "sfactory:dented_hull",
+  "result": {
+    "id": "sfactory:dented_hull_slab",
+    "count": 2
+  }
+}

@@ -1,6 +1,5 @@
 package com.kingcast25.sfactory.item;
 
-import com.kingcast25.sfactory.block.BeltJunctionBlock;
 import com.kingcast25.sfactory.block.ConveyorBlock;
 import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionResult;
@@ -8,12 +7,13 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Splitter or Merger. It can be placed into an existing belt, which gives the replaced belt back. */
+/** Splitter, Merger or belt wall. It can be placed into an existing belt, which gives the replaced belt back. */
 public class BeltJunctionItem extends BlockItem {
 
-    public BeltJunctionItem(BeltJunctionBlock block, Properties props) {
+    public BeltJunctionItem(Block block, Properties props) {
         super(block, props);
     }
 

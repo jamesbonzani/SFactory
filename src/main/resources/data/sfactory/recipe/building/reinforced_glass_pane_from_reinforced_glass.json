@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "sfactory:reinforced_glass",
+  "result": {
+    "id": "sfactory:reinforced_glass_pane",
+    "count": 2
+  }
+}

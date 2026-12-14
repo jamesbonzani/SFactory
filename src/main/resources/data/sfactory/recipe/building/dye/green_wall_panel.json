@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "dyed_wall_panel",
+  "pattern": [
+    "###",
+    "#d#",
+    "###"
+  ],
+  "key": {
+    "#": "#sfactory:painted/wall_panel",
+    "d": "#c:dyes/green"
+  },
+  "result": {
+    "id": "sfactory:green_wall_panel",
+    "count": 8
+  }
+}

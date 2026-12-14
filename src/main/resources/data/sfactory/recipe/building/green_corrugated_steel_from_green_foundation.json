@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "sfactory:green_foundation",
+  "result": {
+    "id": "sfactory:green_corrugated_steel",
+    "count": 1
+  }
+}

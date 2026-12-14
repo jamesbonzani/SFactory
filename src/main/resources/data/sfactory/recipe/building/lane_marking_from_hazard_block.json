@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "sfactory:hazard_block",
+  "result": {
+    "id": "sfactory:lane_marking",
+    "count": 4
+  }
+}

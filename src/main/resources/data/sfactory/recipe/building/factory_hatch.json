@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PPP",
+    "PPP"
+  ],
+  "key": {
+    "P": "sfactory:iron_plate"
+  },
+  "result": {
+    "id": "sfactory:factory_hatch",
+    "count": 2
+  }
+}

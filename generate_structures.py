@@ -58,6 +58,9 @@ def chest(loot, facing):
 
 # ---------------------------------------------------------------- wrecks
 
+HULL = ('sfactory:dented_hull',) * 4 + ('sfactory:rusted_hull',)
+
+
 def wreck(name, seed, size, nose, tail, radius, gap=None, fins=True, hatch=1):
     """A round hull between two points, half of it torn away, in a scorched crater with debris around it.
 
@@ -96,16 +99,16 @@ def wreck(name, seed, size, nose, tail, radius, gap=None, fins=True, hatch=1):
                     open_side = hatch * across[2] > radius * 0.35 and 0.3 < part < 0.72 and y < 4
                     if open_side or rnd.random() < 0.10:
                         blocks[x, y, z] = AIR
-                    elif part > 0.9:
-                        blocks[x, y, z] = b('polished_deepslate')
-                    elif 0.74 < part <= 0.9 or 0.14 < part < 0.26:
-                        blocks[x, y, z] = b('orange_concrete')
                     elif along < 0.6:
-                        blocks[x, y, z] = b('tinted_glass')
-                    elif rnd.random() < 0.12:
-                        blocks[x, y, z] = b('iron_bars', east='false', north='false', south='false', west='false', waterlogged='false')
+                        blocks[x, y, z] = b('sfactory:broken_window')
+                    elif 0.74 < part <= 0.9 or 0.14 < part < 0.26:
+                        blocks[x, y, z] = b('sfactory:orange_corrugated_steel')
+                    elif rnd.random() < 0.08:
+                        blocks[x, y, z] = b('sfactory:steel_scaffold')
                     else:
-                        blocks[x, y, z] = b('light_gray_concrete' if rnd.random() < 0.8 else 'gray_concrete')
+                        # burnt at the tail and where it broke, dented elsewhere
+                        burnt = part > 0.9 or gap and min(abs(part - g) for g in gap) < 0.1
+                        blocks[x, y, z] = b('sfactory:scorched_hull' if burnt or rnd.random() < 0.15 else rnd.choice(HULL))
 
     def on_ground(x, z):
         """The lowest free spot in a column, so that nothing hangs in the air."""
@@ -120,9 +123,12 @@ def wreck(name, seed, size, nose, tail, radius, gap=None, fins=True, hatch=1):
     cx, cz = inside[0]
     blocks[cx, 1, cz] = chest('crash_site', 'south' if hatch > 0 else 'north')
     blocks[cx, 2, cz] = AIR
-    frame = b('sfactory:machine_frame')
     for x, z in inside[3:6:2]:
-        blocks[x, 1, z] = frame
+        blocks[x, 1, z] = b('sfactory:cargo_crate')
+    for x, z in inside[1:9:3]:
+        y = next((y for y in range(2, sy) if blocks.get((x, y, z), AIR) != AIR), 0)
+        if y > 3:
+            blocks[x, y - 1, z] = b('sfactory:torn_cables', facing='down')
 
     # fins at the tail
     if fins:
@@ -133,7 +139,7 @@ def wreck(name, seed, size, nose, tail, radius, gap=None, fins=True, hatch=1):
                 if 0 <= z < sz and 1 <= y < sy:
                     for dx in range(0, 3 - i):
                         if x - dx >= 0:
-                            blocks[x - dx, y, z] = b('orange_concrete' if i == 2 else 'gray_concrete')
+                            blocks[x - dx, y, z] = b('sfactory:orange_corrugated_steel' if i == 2 else 'sfactory:scorched_hull')
 
     # debris and a fire whose smoke can be seen from far: hay below a campfire makes it rise higher
     rim = [(x, z) for x in range(sx) for z in range(sz) if (x, 0, z) in blocks and not any((x, y, z) in blocks for y in range(1, sy))]
@@ -141,8 +147,9 @@ def wreck(name, seed, size, nose, tail, radius, gap=None, fins=True, hatch=1):
     x, z = rim.pop()
     blocks[x, 0, z] = b('hay_block', axis='y')
     blocks[x, 1, z] = b('campfire', {'id': 'minecraft:campfire'}, facing='north', lit='true', signal_fire='true', waterlogged='false')
-    debris = [b('gray_concrete'), b('light_gray_concrete'), b('polished_deepslate_slab', type='bottom', waterlogged='false'), frame,
-              b('smooth_stone_slab', type='bottom', waterlogged='false'), b('iron_trapdoor', facing='east', half='bottom', open='false', powered='false', waterlogged='false')]
+    debris = [b('sfactory:scorched_hull'), b('sfactory:dented_hull_stairs', facing='west'), b('sfactory:scorched_hull_slab', type='bottom'), b('sfactory:cargo_crate'),
+              b('sfactory:rusted_hull_slab', type='bottom'), b('sfactory:factory_hatch', facing='east', half='bottom', open='false'), b('sfactory:steel_girder', axis='x'),
+              b('sfactory:torn_cables', facing='up')]
     for (x, z), block in zip(rim, debris):
         blocks[on_ground(x, z)] = block
     save('crash_site/' + name, blocks)
@@ -158,6 +165,10 @@ HOUSES = {  # post, wall, floor, roof, door, foundation
     'desert': ('cut_sandstone', 'smooth_sandstone', 'smooth_sandstone', None, 'jungle', 'sandstone'),
 }
 W, D = 9, 8  # with the eaves; the walls stand one block further in
+
+
+def railing(**sides):
+    return b('sfactory:railing', **{side: str(sides.get(side, False)).lower() for side in ('north', 'east', 'south', 'west')})
 
 
 def house(village):
@@ -177,12 +188,11 @@ def house(village):
                     blocks[x, y, z] = b(foundation if y == 1 else wall)
             if not roof or edge:
                 blocks[x, 4, z] = b(wall)
-    pane = dict(waterlogged='false')
     for x in (3, 5):
-        blocks[x, 2, D - 2] = b('glass_pane', east='true', west='true', north='false', south='false', **pane)
+        blocks[x, 2, D - 2] = b('sfactory:factory_window_pane', east='true', west='true', north='false', south='false')
     for x in (1, W - 2):
         for z in (3, 4):
-            blocks[x, 2, z] = b('glass_pane', east='false', west='false', north='true', south='true', **pane)
+            blocks[x, 2, z] = b('sfactory:factory_window_pane', east='false', west='false', north='true', south='true', up='false', down='false')
     for y, half in ((1, 'lower'), (2, 'upper')):
         blocks[4, y, 1] = b(f'{door}_door', facing='south', half=half, hinge='left', open='false', powered='false')
 
@@ -191,7 +201,7 @@ def house(village):
         for i in range(D // 2):
             for x in range(W):
                 for z, facing in ((i, 'south'), (D - 1 - i, 'north')):
-                    blocks[x, 4 + i, z] = b(f'{roof}_stairs', facing=facing, half='bottom', shape='straight', waterlogged='false')
+                    blocks[x, 4 + i, z] = b('sfactory:grip_metal_stairs' if i == 0 else f'{roof}_stairs', facing=facing, half='bottom', shape='straight', waterlogged='false')
             for x in (1, W - 2):
                 for z in range(i + 1, D - 1 - i):
                     blocks[x, 4 + i, z] = b(wall)
@@ -199,22 +209,38 @@ def house(village):
         for x in range(1, W - 1):
             for z in range(1, D - 1):
                 if x in (1, W - 2) or z in (1, D - 2):
-                    blocks[x, 5, z] = b('cut_sandstone_slab', type='bottom', waterlogged='false')
+                    blocks[x, 5, z] = railing(west=x == 1, east=x == W - 2, north=z == 1, south=z == D - 2)
+        # up to the roof on the outside
+        for y in range(1, 5):
+            blocks[W - 1, y, 5] = b('sfactory:industrial_ladder', facing='east')
+        blocks[W - 2, 5, 5] = AIR
+        blocks[2, 5, 4] = b('sfactory:industrial_vent', facing='east')
+        for x in (3, 4, 5):
+            blocks[x, 3, 0] = b('sfactory:catwalk')
 
     # an orange sign of the trade, and what the Engineer works with
-    blocks[4, 3, 1] = b('orange_terracotta')
-    blocks[3, 3, 0] = b('wall_torch', facing='north')
-    blocks[5, 3, 0] = b('wall_torch', facing='north')
+    blocks[4, 3, 1] = b('sfactory:orange_wall_panel')
+    for x in (3, 5):
+        blocks[x, 2, 0] = b('sfactory:wall_light', facing='north')
     blocks[4, 1, D - 3] = b('sfactory:research_bench', facing='north')
     blocks[2, 1, D - 3] = chest('engineer_house', 'north')
     blocks[6, 1, D - 3] = b('crafting_table')
-    blocks[6, 1, D - 4] = b('sfactory:machine_frame')
+    blocks[6, 1, D - 4] = b('sfactory:cargo_crate')
     blocks[6, 1, 2] = b('barrel', {'id': 'minecraft:barrel'}, facing='up', open='false')
-    blocks[4, 4 if roof else 3, 4] = b('lantern', hanging='true', waterlogged='false')
+    blocks[4, 4 if roof else 3, 4] = b('sfactory:ceiling_light', facing='down')
     if roof:
         for z in (3, 4):
             blocks[4, 5, z] = b(wall)
         blocks[4, 5, 3] = AIR
+        # a loft under the roof to keep things on
+        for x in (2, 3):
+            for z in range(2, D - 2):
+                blocks[x, 4, z] = b('sfactory:catwalk')
+        for y in range(1, 5):
+            blocks[2, y, 2] = b('sfactory:industrial_ladder', facing='east')
+        for z in range(2, D - 2):
+            blocks[3, 5, z] = railing(east=True)
+        blocks[2, 5, D - 3] = b('sfactory:cargo_crate')
     blocks[4, 1, 0] = ('minecraft:jigsaw', {'orientation': 'north_up'}, {
         'id': 'minecraft:jigsaw', 'name': 'minecraft:building_entrance', 'target': 'minecraft:building_entrance',
         'pool': 'minecraft:empty', 'joint': 'aligned', 'final_state': 'minecraft:air'})

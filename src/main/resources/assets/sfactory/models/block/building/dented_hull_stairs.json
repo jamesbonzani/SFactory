@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "particle": "sfactory:block/building/dented_hull",
+    "side": "sfactory:block/building/dented_hull",
+    "top": "sfactory:block/building/dented_hull",
+    "bottom": "sfactory:block/building/dented_hull"
+  }
+}

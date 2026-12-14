@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "sfactory:block/building/polished_concrete"
+    }
+  }
+}

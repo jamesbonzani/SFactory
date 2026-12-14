@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "sfactory:asphalt",
+  "result": {
+    "id": "sfactory:asphalt_ramp",
+    "count": 1
+  }
+}

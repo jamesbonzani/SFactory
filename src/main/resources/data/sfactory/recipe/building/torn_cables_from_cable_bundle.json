@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "sfactory:cable_bundle",
+  "result": {
+    "id": "sfactory:torn_cables",
+    "count": 2
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "sfactory:grip_metal",
+  "result": {
+    "id": "sfactory:cargo_crate",
+    "count": 1
+  }
+}

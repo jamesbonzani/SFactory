@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "particle": "sfactory:block/building/hazard_marking",
+    "layer0": "sfactory:block/building/hazard_marking"
+  }
+}

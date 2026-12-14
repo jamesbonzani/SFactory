@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "dyed_foundation_slab",
+  "pattern": [
+    "###",
+    "#d#",
+    "###"
+  ],
+  "key": {
+    "#": "#sfactory:painted/foundation_slab",
+    "d": "#c:dyes/orange"
+  },
+  "result": {
+    "id": "sfactory:orange_foundation_slab",
+    "count": 8
+  }
+}

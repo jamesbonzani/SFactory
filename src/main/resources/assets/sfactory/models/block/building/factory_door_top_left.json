@@ -1,0 +1,80 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "sfactory:block/building/factory_door_top",
+    "door": "sfactory:block/building/factory_door_top",
+    "s": "sfactory:block/building/window_frame"
+  },
+  "elements": [
+    {
+      "from": [
+        -14,
+        0,
+        13.4
+      ],
+      "to": [
+        2,
+        16,
+        15.6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#door",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#door",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#s",
+          "uv": [
+            0,
+            0,
+            2,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#s",
+          "uv": [
+            0,
+            0,
+            2,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#s",
+          "uv": [
+            0,
+            0,
+            2,
+            16
+          ],
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#s",
+          "uv": [
+            0,
+            0,
+            2,
+            16
+          ],
+          "cullface": "down"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "sfactory:broken_window",
+  "result": {
+    "id": "sfactory:broken_window_pane",
+    "count": 2
+  }
+}

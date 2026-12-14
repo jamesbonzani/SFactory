@@ -1,0 +1,61 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "sfactory:block/building/window_frame",
+    "s": "sfactory:block/building/window_frame",
+    "lamp": "sfactory:block/building/lamp"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        1,
+        14
+      ],
+      "to": [
+        15,
+        15,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#s"
+        },
+        "south": {
+          "texture": "#s",
+          "cullface": "south"
+        },
+        "east": {
+          "texture": "#s"
+        },
+        "west": {
+          "texture": "#s"
+        },
+        "up": {
+          "texture": "#s"
+        },
+        "down": {
+          "texture": "#s"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        2,
+        13.7
+      ],
+      "to": [
+        14,
+        14,
+        14
+      ],
+      "light_emission": 15,
+      "faces": {
+        "north": {
+          "texture": "#lamp"
+        }
+      }
+    }
+  ]
+}

@@ -62,6 +62,7 @@
     "sfactory:oil_resource_node",
     "sfactory:limestone_block",
     "sfactory:packager",
-    "sfactory:research_bench"
+    "sfactory:research_bench",
+    "#sfactory:building"
   ]
 }

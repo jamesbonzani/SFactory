@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "sfactory:block/building/wall_light"
+    },
+    "facing=east": {
+      "model": "sfactory:block/building/wall_light",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "sfactory:block/building/wall_light",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "sfactory:block/building/wall_light",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "sfactory:block/building/wall_light",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "sfactory:block/building/wall_light",
+      "x": 90
+    }
+  }
+}

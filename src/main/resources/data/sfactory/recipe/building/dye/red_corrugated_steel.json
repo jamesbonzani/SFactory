@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "dyed_corrugated_steel",
+  "pattern": [
+    "###",
+    "#d#",
+    "###"
+  ],
+  "key": {
+    "#": "#sfactory:painted/corrugated_steel",
+    "d": "#c:dyes/red"
+  },
+  "result": {
+    "id": "sfactory:red_corrugated_steel",
+    "count": 8
+  }
+}

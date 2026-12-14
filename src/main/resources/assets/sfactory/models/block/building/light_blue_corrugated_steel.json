@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "particle": "sfactory:block/building/light_blue_corrugated_steel",
+    "side": "sfactory:block/building/light_blue_corrugated_steel",
+    "top": "sfactory:block/building/light_blue_corrugated_steel",
+    "bottom": "sfactory:block/building/light_blue_corrugated_steel"
+  }
+}

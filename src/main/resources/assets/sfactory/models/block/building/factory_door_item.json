@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "particle": "sfactory:item/factory_door",
+    "layer0": "sfactory:item/factory_door"
+  }
+}

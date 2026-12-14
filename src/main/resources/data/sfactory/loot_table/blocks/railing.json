@@ -1,0 +1,69 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "sfactory:railing"
+        }
+      ],
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "sfactory:railing",
+        "state": {
+          "north": "true"
+        }
+      }
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "sfactory:railing"
+        }
+      ],
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "sfactory:railing",
+        "state": {
+          "east": "true"
+        }
+      }
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "sfactory:railing"
+        }
+      ],
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "sfactory:railing",
+        "state": {
+          "south": "true"
+        }
+      }
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "sfactory:railing"
+        }
+      ],
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "sfactory:railing",
+        "state": {
+          "west": "true"
+        }
+      }
+    }
+  ]
+}

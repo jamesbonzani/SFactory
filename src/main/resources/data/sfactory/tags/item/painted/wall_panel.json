@@ -1,0 +1,20 @@
+{
+  "values": [
+    "sfactory:orange_wall_panel",
+    "sfactory:white_wall_panel",
+    "sfactory:magenta_wall_panel",
+    "sfactory:light_blue_wall_panel",
+    "sfactory:yellow_wall_panel",
+    "sfactory:lime_wall_panel",
+    "sfactory:pink_wall_panel",
+    "sfactory:gray_wall_panel",
+    "sfactory:light_gray_wall_panel",
+    "sfactory:cyan_wall_panel",
+    "sfactory:purple_wall_panel",
+    "sfactory:blue_wall_panel",
+    "sfactory:brown_wall_panel",
+    "sfactory:green_wall_panel",
+    "sfactory:red_wall_panel",
+    "sfactory:black_wall_panel"
+  ]
+}

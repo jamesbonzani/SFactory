@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "sfactory:brown_foundation",
+  "result": {
+    "id": "sfactory:brown_foundation_ramp",
+    "count": 1
+  }
+}
