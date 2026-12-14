@@ -86,8 +86,8 @@ public class OverviewScreen extends Screen {
         bar(g, 2, "Stored", power.stored(), " FE", power.capacity(), " at most", Theme.POWER);
         int column = Math.floorDiv(mx - left - PAD, COLUMN);
         if (my >= top + POWER_Y && my < top + TAB_Y - 6 && column >= 0 && column < 3) {
-            g.setTooltipForNextFrame(Component.literal(column == 0 ? "What comes into this line, also from Power Links"
-                    : column == 1 ? "What leaves this line. Pumps, links and other mods are missing from \"if all run\"" : "In all poles of this line"), mx, my);
+            g.setTooltipForNextFrame(Component.literal(column == 0 ? "What comes into this line, also from Power Links and other mods"
+                    : column == 1 ? "What leaves this line. For other mods, \"if all run\" is the most they used lately" : "In all poles of this line"), mx, my);
         }
 
         scroll = Math.clamp(scroll, 0, maxScroll());
@@ -141,6 +141,12 @@ public class OverviewScreen extends Screen {
     private void group(GuiGraphicsExtractor g, Overview.Group group, int y) {
         g.item(group.icon(), left + PAD + 3, top + y + 3);
         name(g, group.positions().size() + "x " + group.name().getString(), y + 2, 205);
+        if (group.power().isPresent()) {
+            int power = group.power().get();
+            g.text(font, power > 0 ? "Makes power" : power < 0 ? "Uses power" : "Makes and uses no power", left + NAME_X, top + y + 12, power > 0 ? Theme.GOOD : Theme.DIM);
+            if (power != 0) right(g, MarketScreen.shortNumber(Math.abs(power)) + " FE/t", REST_X, y + 7, Theme.TEXT);
+            return;
+        }
         g.text(font, group.stop().map(stop -> stop.text).orElse("Always busy"), left + NAME_X, top + y + 12,
                 group.isBad() ? Theme.BAD : group.stop().isPresent() ? Theme.DIM : Theme.GOOD);
         group.product().ifPresent(product -> g.item(product.icon(), left + WIDTH - 72, top + y + 3));

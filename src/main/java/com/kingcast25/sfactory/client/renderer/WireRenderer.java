@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.client.renderer;
 
+import com.kingcast25.sfactory.block.PowerInterfaceBlock;
 import com.kingcast25.sfactory.block.PowerPoleBlock;
 import com.kingcast25.sfactory.block.entity.MachineFrameBlockEntity;
 import com.kingcast25.sfactory.block.entity.PowerPoleBlockEntity;
@@ -125,6 +126,9 @@ public class WireRenderer {
     /** Where a wire touches a block: the top of a pole, or the top centre of anything else. */
     private static Vec3 anchor(ClientLevel level, BlockPos pos) {
         if (level.getBlockState(pos).getBlock() instanceof PowerPoleBlock) return Vec3.atLowerCornerWithOffset(pos, 0.5, 3, 0.5);
+        if (level.getBlockState(pos).getBlock() instanceof PowerInterfaceBlock) {
+            return Vec3.atCenterOf(pos).relative(level.getBlockState(pos).getValue(PowerInterfaceBlock.FACING), -3.5 / 16);
+        }
         VoxelShape shape = level.getBlockState(pos).getShape(level, pos);
         return Vec3.atLowerCornerWithOffset(pos, 0.5, shape.isEmpty() ? 1 : shape.max(Direction.Axis.Y), 0.5);
     }

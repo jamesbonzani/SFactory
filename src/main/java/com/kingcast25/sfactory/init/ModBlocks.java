@@ -34,6 +34,7 @@ import com.kingcast25.sfactory.block.MachineFrameBlock;
 import com.kingcast25.sfactory.block.MergerBlock;
 import com.kingcast25.sfactory.block.MinerBlock;
 import com.kingcast25.sfactory.block.PipeBlock;
+import com.kingcast25.sfactory.block.PowerInterfaceBlock;
 import com.kingcast25.sfactory.block.PowerPoleBlock;
 import com.kingcast25.sfactory.block.PumpBlock;
 import com.kingcast25.sfactory.block.ResourceNodeBlock;
@@ -767,6 +768,16 @@ public class ModBlocks {
                             .mapColor(MapColor.METAL)
                             .requiresCorrectToolForDrops()
                             .strength(3f)
+                            .sound(SoundType.METAL)
+                            .noOcclusion()
+            );
+
+    public static final DeferredBlock<PowerInterfaceBlock> POWER_INTERFACE =
+            BLOCKS.registerBlock("power_interface", PowerInterfaceBlock::new, () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .requiresCorrectToolForDrops()
+                            .strength(1f)
                             .sound(SoundType.METAL)
                             .noOcclusion()
             );

@@ -343,6 +343,7 @@
   "block.sfactory.belt_link": "Belt Link",
   "block.sfactory.pipe_link": "Pipe Link",
   "block.sfactory.power_link": "Power Link",
+  "block.sfactory.power_interface": "Power Interface",
   "block.sfactory.hypertube_gate": "Hypertube Gate",
   "item.sfactory.blade_runners": "Blade Runners",
   "item.sfactory.hover_pack": "Hover Pack",

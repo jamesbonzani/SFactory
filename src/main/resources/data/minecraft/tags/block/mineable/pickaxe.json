@@ -69,6 +69,7 @@
     "sfactory:belt_link",
     "sfactory:pipe_link",
     "sfactory:power_link",
+    "sfactory:power_interface",
     "sfactory:hypertube_gate",
     "#sfactory:building"
   ]

@@ -218,6 +218,7 @@ public class SFactory {
                         // --- Power ---
                         output.accept(ModItems.POWER_POLE.get());
                         output.accept(ModItems.POWER_POLE_MK2.get());
+                        output.accept(ModItems.POWER_INTERFACE.get());
                         output.accept(ModItems.BIOMASS_BURNER.get());
                         output.accept(ModItems.SOLAR_PANEL.get());
                         output.accept(ModItems.POWER_WIRE.get());
@@ -337,6 +338,7 @@ public class SFactory {
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.BELT_LINK.get(), (be, side) -> be.energyCap);
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.PIPE_LINK.get(), (be, side) -> be.energyCap);
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.POWER_LINK.get(), (be, side) -> be.energyCap);
+        event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.POWER_INTERFACE.get(), (be, side) -> be.energy(side));
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.HYPERTUBE_GATE.get(), (be, side) -> be.energyCap);
         event.registerBlockEntity(Capabilities.Fluid.BLOCK, ModBlockEntities.PIPE_LINK.get(), (be, side) -> be.tank(side));
         event.registerItem(Capabilities.Energy.ITEM, (stack, access) -> new ItemAccessEnergyHandler(access, ModDataComponents.ENERGY.get(), PoweredArmorItem.CAPACITY),

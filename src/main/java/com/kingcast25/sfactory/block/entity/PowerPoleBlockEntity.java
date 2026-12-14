@@ -26,7 +26,9 @@ import net.neoforged.neoforge.transfer.energy.EnergyHandler;
 import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class PowerPoleBlockEntity extends BlockEntity {
 
@@ -40,13 +42,44 @@ public class PowerPoleBlockEntity extends BlockEntity {
     public final SimpleEnergyHandler energyCap = new SimpleEnergyHandler(MAX_ENERGY, MAX_ENERGY, MAX_ENERGY) {
         @Override protected void onEnergyChanged(int previousAmount) {
             setChanged();
-            if (counting) count(getAmountAsInt() - previousAmount);
+            if (!counting) return;
+            count(getAmountAsInt() - previousAmount);
+            pushed += getAmountAsInt() - previousAmount;
         }
     };
 
     /** What came into the line and left it at this pole, for {@link com.kingcast25.sfactory.world.Overview}. Not what poles give each other. */
     public final Average madePower = new Average(), usedPower = new Average();
     private int madeNow, usedNow;
+    /** What others put in or took out by themselves since the last tick. */
+    protected int pushed;
+
+    /** For everything this pole gives power to or takes it from, except other poles. */
+    public final Map<BlockPos, Meter> meters = new HashMap<>();
+
+    public static class Meter {
+        /** What the machine gave per tick, negative for what it took. */
+        public final Average power = new Average();
+        private int now;
+        private boolean inUse;
+    }
+
+    protected void measure(BlockPos machine, int change) {
+        Meter meter = meters.computeIfAbsent(machine, m -> new Meter());
+        meter.now += change;
+        meter.inUse = true;
+    }
+
+    protected int averagePower(BlockPos machine) { return meters.containsKey(machine) ? (int) Math.round(meters.get(machine).power.get()) : 0; }
+
+    private void readMeters() {
+        meters.values().removeIf(meter -> {
+            if (!meter.inUse) return true;
+            meter.power.add(meter.now);
+            meter.now = 0;
+            return meter.inUse = false;
+        });
+    }
     private boolean counting = true;
 
     private void count(int change) {
@@ -142,6 +175,7 @@ public class PowerPoleBlockEntity extends BlockEntity {
         be.madePower.add(be.madeNow);
         be.usedPower.add(be.usedNow);
         be.madeNow = be.usedNow = 0;
+        be.readMeters();
 
         // 1. Take power from wired generators and give it to wired machines
         for (BlockPos connPos : List.copyOf(be.connections)) {
@@ -152,24 +186,35 @@ public class PowerPoleBlockEntity extends BlockEntity {
                 be.removeConnection(connPos); // whatever was wired here is gone
                 if (pole == null) Block.popResource(level, connPos, new ItemStack(ModItems.POWER_WIRE.get()));
             } else if (pole == null) {
-                // generators only give and machines only take, so one of these does nothing
-                int before = be.energyCap.getAmountAsInt();
-                be.counting = false; // a battery would give and take the same power every tick
-                Transfer.moveEnergy(other, be.energyCap);
-                Transfer.moveEnergy(be.energyCap, other);
-                be.counting = true;
-                be.count(be.energyCap.getAmountAsInt() - before);
+                be.exchange(connPos, other);
             }
         }
 
-        // 2. Push FE to adjacent non-pole machines
+        be.serveNeighbours();
+        be.pushed = 0;
+    }
+
+    /** Generators only give and machines only take, so one of the two ways does nothing. */
+    protected void exchange(BlockPos machine, EnergyHandler power) {
+        int before = energyCap.getAmountAsInt();
+        counting = false; // a battery would give and take the same power every tick
+        Transfer.moveEnergy(power, energyCap);
+        Transfer.moveEnergy(energyCap, power);
+        counting = true;
+        count(energyCap.getAmountAsInt() - before);
+        measure(machine, energyCap.getAmountAsInt() - before);
+    }
+
+    /** Gives power to machines beside the pole. */
+    protected void serveNeighbours() {
         for (Direction dir : Direction.values()) {
-            if (be.energyCap.getAmountAsInt() <= 0) break;
-            if (!level.isLoaded(pos.relative(dir))) continue;
-            BlockEntity neighbor = level.getBlockEntity(pos.relative(dir));
-            if (neighbor instanceof PowerPoleBlockEntity) continue; // poles handle themselves
-            Transfer.moveEnergy(be.energyCap,
-                    level.getCapability(Capabilities.Energy.BLOCK, pos.relative(dir), dir.getOpposite()));
+            BlockPos at = worldPosition.relative(dir);
+            if (!level.isLoaded(at) || level.getBlockEntity(at) instanceof PowerPoleBlockEntity) continue; // poles handle themselves
+            EnergyHandler power = level.getCapability(Capabilities.Energy.BLOCK, at, dir.getOpposite());
+            if (power == null) continue;
+            int before = energyCap.getAmountAsInt();
+            Transfer.moveEnergy(energyCap, power);
+            measure(at, energyCap.getAmountAsInt() - before);
         }
     }
 

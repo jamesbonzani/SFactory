@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CRC",
+    " P "
+  ],
+  "key": {
+    "C": "sfactory:cable",
+    "P": "sfactory:iron_plate",
+    "R": "sfactory:iron_rod"
+  },
+  "result": {
+    "id": "sfactory:power_interface",
+    "count": 1
+  }
+}

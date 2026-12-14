@@ -27,6 +27,7 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 /**
  * Click two things to wire them together, or a wired pair to remove the wire. Sneak-click removes every wire.
@@ -95,6 +96,10 @@ public class WireItem extends Item {
         Level level = ctx.getLevel();
         Player player = ctx.getPlayer();
         BlockPos point = connectionPoint(level, ctx.getClickedPos());
+        if (player != null && point == null && Stream.of(Direction.values()).anyMatch(side -> level.getCapability(Capabilities.Energy.BLOCK, ctx.getClickedPos(), side) != null)) {
+            if (!level.isClientSide()) player.sendOverlayMessage(Component.literal("Only some sides of this take a wire, put a Power Interface on one"));
+            return InteractionResult.SUCCESS;
+        }
         if (player == null || point == null) return InteractionResult.PASS;
         if (level.isClientSide()) return InteractionResult.SUCCESS;
 
@@ -145,7 +150,8 @@ public class WireItem extends Item {
     }
 
     private static String full(PowerPoleBlockEntity pole) {
-        return "This pole holds " + pole.maxWires() + " wires at most" + (pole.maxWires() < 8 ? ", click it with a Power Pole Mk.2 to upgrade it" : "");
+        return "This " + (pole.getBlockState().getBlock() instanceof PowerPoleBlock ? "pole" : "block") + " holds " + pole.maxWires() + " wires at most"
+                + (pole.getBlockState().getBlock() instanceof PowerPoleBlock && pole.maxWires() < 8 ? ", click it with a Power Pole Mk.2 to upgrade it" : "");
     }
 
     private static Component removeAll(Level level, Player player, ItemStack stack, BlockPos point) {

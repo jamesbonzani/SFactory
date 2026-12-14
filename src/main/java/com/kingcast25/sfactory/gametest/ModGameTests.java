@@ -1,5 +1,12 @@
 package com.kingcast25.sfactory.gametest;
 
+import net.neoforged.neoforge.transfer.energy.EnergyHandler;
+import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
+import net.neoforged.neoforge.gametest.GameTestHooks;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import java.util.HashMap;
+import com.kingcast25.sfactory.block.entity.PowerInterfaceBlockEntity;
+import com.kingcast25.sfactory.block.PowerInterfaceBlock;
 import com.kingcast25.sfactory.block.entity.Monitored;
 import com.kingcast25.sfactory.block.entity.Average;
 import com.kingcast25.sfactory.world.Overview;
@@ -297,11 +304,13 @@ public class ModGameTests {
         FUNCTIONS.register("averages_forget", () -> ModGameTests::averagesForget);
         FUNCTIONS.register("overview_adds_up", () -> ModGameTests::overviewAddsUp);
         FUNCTIONS.register("buildings_say_why_they_stop", () -> ModGameTests::buildingsSayWhyTheyStop);
+        FUNCTIONS.register("other_mods_join_the_line", () -> ModGameTests::otherModsJoinTheLine);
     }
 
     public static void register(IEventBus modBus) {
         FUNCTIONS.register(modBus);
         modBus.addListener(ModGameTests::registerTests);
+        if (GameTestHooks.isGametestEnabled()) modBus.addListener(ModGameTests::registerOtherMod);
     }
 
     private static void registerTests(RegisterGameTestsEvent event) {
@@ -2906,6 +2915,65 @@ public class ModGameTests {
                 helper.assertTrue(said == stop, helper.getBlockState(pos).getBlock() + " says " + said + " instead of " + stop);
             });
             helper.succeed();
+        });
+    }
+
+    /** Stands for machines of other mods, which are by position: one that takes 40 FE at a time from the south only. */
+    private static final Map<BlockPos, SimpleEnergyHandler> OTHER_MOD = new HashMap<>();
+
+    private static void registerOtherMod(RegisterCapabilitiesEvent event) {
+        event.registerBlock(Capabilities.Energy.BLOCK, (level, pos, state, be, side) -> side == Direction.SOUTH ? OTHER_MOD.computeIfAbsent(pos, p -> new SimpleEnergyHandler(100_000, 40, 0)) : null,
+                Blocks.LODESTONE);
+    }
+
+    /** A generator that only pushes → interface → pole → interface → machine with power on one side, and a Pump wired to the pole. */
+    private static void otherModsJoinTheLine(GameTestHelper helper) {
+        BlockPos generator = new BlockPos(0, 1, 0), in = generator.south(), pole = new BlockPos(3, 1, 3), machine = new BlockPos(6, 1, 0), out = machine.south(), pump = new BlockPos(6, 1, 5);
+        for (BlockPos pos : BlockPos.betweenClosed(0, 1, 0, 7, 3, 6)) helper.setBlock(pos, Blocks.AIR);
+        helper.setBlock(generator, Blocks.IRON_BLOCK);
+        helper.setBlock(machine, Blocks.LODESTONE);
+        helper.setBlock(pump, ModBlocks.PUMP.get());
+        helper.setBlock(pole, ModBlocks.POWER_POLE.get());
+        Player player = helper.makeMockPlayer(GameType.CREATIVE);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.POWER_INTERFACE.get(), 2));
+        for (BlockPos at : List.of(generator, machine)) place(helper, player, player.getMainHandItem(), at, Direction.SOUTH);
+        helper.assertTrue(helper.getBlockState(in).getValue(PowerInterfaceBlock.FACING) == Direction.NORTH, "does not face the machine");
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.POWER_WIRE.get(), 16));
+        wire(helper, player, machine, pole); // the machine has no power without a side, so this only starts at the pole
+        wire(helper, player, in, pole, out, pole, pump);
+        PowerPoleBlockEntity middle = helper.getBlockEntity(pole, PowerPoleBlockEntity.class);
+        helper.assertTrue(middle.connections.size() == 3, "not wired: " + middle.connections);
+        helper.assertTrue(helper.getLevel().getCapability(Capabilities.Energy.BLOCK, helper.absolutePos(in), Direction.EAST) == null, "others can use the interface");
+
+        for (int tick = 0; tick < 300; tick++) {
+            boolean pushes = tick % 5 == 0;
+            helper.runAfterDelay(tick, () -> {
+                if (!pushes) return;
+                EnergyHandler power = helper.getLevel().getCapability(Capabilities.Energy.BLOCK, helper.absolutePos(in), Direction.NORTH);
+                try (Transaction tx = Transaction.openRoot()) {
+                    power.insert(500, tx);
+                    tx.commit();
+                }
+            });
+        }
+        helper.runAfterDelay(299, () -> {
+            Overview overview = Overview.of(middle);
+            int made = group(helper, overview, Blocks.IRON_BLOCK).power().orElseThrow(), used = group(helper, overview, Blocks.LODESTONE).power().orElseThrow();
+            helper.assertTrue(Math.abs(made - 100) <= 2 && Math.abs(used + 40) <= 1, "expected 100 and -40 FE/t: " + overview.groups());
+            helper.assertTrue(OTHER_MOD.get(helper.absolutePos(machine)).getAmountAsInt() > 11_000, "the machine got too little");
+            helper.assertTrue(overview.groups().size() == 3 && group(helper, overview, ModBlocks.PUMP.get()).power().isPresent(), "wrong machines: " + overview.groups());
+            helper.assertTrue(Math.abs(overview.power().made() - made) <= 1 && overview.power().mostMade() >= made - 1 && overview.power().mostUsed() >= 40, "wrong totals: " + overview.power());
+            String said = helper.getBlockEntity(in, PowerInterfaceBlockEntity.class).describe().getString();
+            helper.assertTrue(said.endsWith(" makes " + made + " FE/t"), said);
+
+            RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), helper.getLevel().registryAccess(), ConnectionType.NEOFORGE);
+            Overview.STREAM_CODEC.encode(buf, overview);
+            helper.assertTrue(Overview.STREAM_CODEC.decode(buf).groups().stream().map(Overview.Group::power).toList().equals(overview.groups().stream().map(Overview.Group::power).toList()), "arrives differently");
+            helper.setBlock(machine, Blocks.AIR);
+            helper.runAfterDelay(3, () -> {
+                helper.assertTrue(Overview.of(middle).groups().size() == 2, "a removed machine is still there");
+                helper.succeed();
+            });
         });
     }
 }

@@ -464,6 +464,9 @@ public class ModItems {
     public static final DeferredItem<BlockItem> PIPE_LINK =
             ITEMS.registerSimpleBlockItem("pipe_link", ModBlocks.PIPE_LINK);
 
+    public static final DeferredItem<BlockItem> POWER_INTERFACE =
+            ITEMS.registerSimpleBlockItem("power_interface", ModBlocks.POWER_INTERFACE);
+
     public static final DeferredItem<BlockItem> POWER_LINK =
             ITEMS.registerSimpleBlockItem("power_link", ModBlocks.POWER_LINK);
 

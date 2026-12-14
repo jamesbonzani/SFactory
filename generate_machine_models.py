@@ -991,6 +991,18 @@ def power_pole(name, paint, arm):
 TURNS = {'north': {}, 'east': {'y': 90}, 'south': {'y': 180}, 'west': {'y': 270}, 'up': {'x': 270}, 'down': {'x': 90}}
 
 
+def power_interface():
+    """A plug on the side of a machine, which is to the north. Wires end at its tip."""
+    tex = {k: f'{NS}block/machine_{k}' for k in ('metal', 'ceramic', 'power')}
+    tex |= {'paint': f'{NS}block/machine_paint_basic', 'particle': '#metal'}
+    write('models/block/power_interface.json', {'parent': 'minecraft:block/block', 'textures': tex, 'elements': [
+        box(2, 2, 0, 14, 14, 1.5, 'metal'), box(3, 3, 1.5, 13, 13, 2.5, 'power', north=None), box(4, 4, 2.5, 12, 12, 6, 'paint', north=None),
+        *[box(x, y, 1.5, x + 2, y + 2, 4, 'metal', north=None) for x in (2, 12) for y in (2, 12)],
+        box(5.5, 5.5, 6, 10.5, 10.5, 7, 'ceramic', north=None), box(6.5, 6.5, 7, 9.5, 9.5, 8, 'ceramic', north=None), box(6, 6, 8, 10, 10, 9, 'ceramic'),
+        box(6.5, 6.5, 9, 9.5, 9.5, 10, 'ceramic', north=None), box(7, 7, 10, 9, 9, 12, 'metal', north=None)]})
+    write('blockstates/power_interface.json', {'variants': {f'facing={f}': {'model': f'{NS}block/power_interface'} | turn for f, turn in TURNS.items()}})
+
+
 def pipe_arm():
     """From the block's north side to the middle part: fluid behind four rails, so two joined pipes have a window between them."""
     return [box(4.75, 4.75, 0, 11.25, 11.25, 4, 'fluid', tint=True, north=None, south=None),
@@ -1243,6 +1255,7 @@ if __name__ == '__main__':
     write('blockstates/limestone_block.json', {'variants': {'': {'model': f'{NS}block/limestone_block'}}})
     write('models/block/limestone_block.json', {'parent': 'minecraft:block/cube_all', 'textures': {'all': f'{NS}block/limestone_block'}})
     power_pole('power_pole', 'basic', [])
+    power_interface()
     # a second arm, across the first
     power_pole('power_pole_mk2', 'steel', [box(7, 6, 1, 9, 8, 15, 'metal')] + [b for z in (1, 12) for b in (
         box(6.5, 8, z, 9.5, 9, z + 3, 'ceramic'), box(7, 9, z + 0.5, 9, 10, z + 2.5, 'ceramic'), box(6.5, 10, z, 9.5, 11, z + 3, 'ceramic'))])

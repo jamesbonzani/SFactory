@@ -2,6 +2,8 @@ package com.kingcast25.sfactory.compat;
 
 import net.minecraft.world.item.ItemStack;
 import com.kingcast25.sfactory.block.MarketBlock;
+import com.kingcast25.sfactory.block.PowerInterfaceBlock;
+import com.kingcast25.sfactory.block.entity.PowerInterfaceBlockEntity;
 import com.kingcast25.sfactory.block.FactoryBeaconBlock;
 import com.kingcast25.sfactory.block.entity.MarketBlockEntity;
 import com.kingcast25.sfactory.block.entity.FactoryBeaconBlockEntity;
@@ -59,7 +61,7 @@ public class JadeCompat implements IWailaPlugin {
     @Override
     public void register(IWailaCommonRegistration registration) {
         for (Class<?> type : List.of(MultiblockBE.class, MachineFrameBlockEntity.class, MinerBlockEntity.class, PipeBlockEntity.class,
-                LinkBlockEntity.class, PowerLinkBlockEntity.class, HypertubeGateBlockEntity.class, DimensionalStorageBlockEntity.class,
+                LinkBlockEntity.class, PowerLinkBlockEntity.class, PowerInterfaceBlockEntity.class, HypertubeGateBlockEntity.class, DimensionalStorageBlockEntity.class,
                 FactoryBeaconBlockEntity.class, MarketBlockEntity.class)) {
             registration.registerBlockDataProvider(STATUS, type);
         }
@@ -68,7 +70,7 @@ public class JadeCompat implements IWailaPlugin {
     @Override
     public void registerClient(IWailaClientRegistration registration) {
         for (var type : List.of(AbstractMultiblockControllerBlock.class, MachineFrameBlock.class, MinerBlock.class, AbstractPipeBlock.class, LinkBlock.class, DimensionalStorageBlock.class,
-                FactoryBeaconBlock.class, MarketBlock.class)) {
+                FactoryBeaconBlock.class, MarketBlock.class, PowerInterfaceBlock.class)) {
             registration.registerBlockComponent(TOOLTIP, type);
         }
     }
@@ -93,6 +95,7 @@ public class JadeCompat implements IWailaPlugin {
                 if (market.buying() != null) lines.add(Component.literal("Buys ").append(new ItemStack(market.buying()).getHoverName()));
                 if (market.problem() != MarketBlockEntity.Problem.NONE) lines.add(Component.literal(market.problem().text).withStyle(ChatFormatting.RED));
             }
+            if (be instanceof PowerInterfaceBlockEntity power) lines.add(power.describe());
             if (be instanceof PipeBlockEntity pipe) lines.add(PipeNetworks.describe(pipe));
             if (be instanceof MinerBlockEntity miner) lines.add(Component.literal(RecipeInfo.perMinute(1, (double) miner.containerData.get(1) * Clock.NORMAL / miner.clock().speed()) + "/min"));
             if (be instanceof AbstractMultiblockControllerBE machine) {

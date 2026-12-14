@@ -13,7 +13,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
@@ -21,6 +20,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
@@ -54,7 +54,7 @@ public record Overview(Power power, List<Rate> rates, List<Group> groups) {
         public static Flow of(FluidStack fluid, double perMinute) { return new Flow(new Thing(ItemResource.EMPTY, FluidResource.of(fluid)), perMinute); }
     }
 
-    /** In FE per tick, and FE for what is stored. The most that buildings use leaves out those that aren't {@link Monitored}. */
+    /** In FE per tick, and FE for what is stored. The most that others than {@link Monitored} ones make or use is what they did in their best second. */
     public record Power(int made, int mostMade, int used, int mostUsed, long stored, long capacity, int poles, int wires, int maxWires) {
 
         static final StreamCodec<RegistryFriendlyByteBuf, Power> STREAM_CODEC = StreamCodec.composite(
@@ -80,12 +80,16 @@ public record Overview(Power power, List<Rate> rates, List<Group> groups) {
         private static Rate add(Rate a, Rate b) { return new Rate(a.thing, a.made + b.made, a.used + b.used, a.wanted + b.wanted); }
     }
 
-    /** Buildings of the same kind that make the same and stand still for the same reason, if they do. */
-    public record Group(ItemStack icon, Component name, Optional<Thing> product, double busy, Optional<Stop> stop, List<BlockPos> positions) {
+    /**
+     * Buildings of the same kind that make the same and stand still for the same reason, if they do.
+     * Of those that aren't {@link Monitored}, such as all of other mods, only {@code power} is known: what they make per tick, or use if it is negative.
+     */
+    public record Group(ItemStack icon, Component name, Optional<Thing> product, double busy, Optional<Stop> stop, Optional<Integer> power, List<BlockPos> positions) {
 
         static final StreamCodec<RegistryFriendlyByteBuf, Group> STREAM_CODEC = StreamCodec.composite(
                 ItemStack.STREAM_CODEC, Group::icon, ComponentSerialization.STREAM_CODEC, Group::name, ByteBufCodecs.optional(Thing.STREAM_CODEC), Group::product,
                 ByteBufCodecs.DOUBLE, Group::busy, ByteBufCodecs.optional(ByteBufCodecs.idMapper(i -> Stop.values()[i], Stop::ordinal)), Group::stop,
+                ByteBufCodecs.optional(ByteBufCodecs.VAR_INT), Group::power,
                 BlockPos.STREAM_CODEC.apply(ByteBufCodecs.list()), Group::positions, Group::new);
 
         public boolean isBad() { return stop.isPresent() && stop.get().isBad(); }
@@ -94,7 +98,7 @@ public record Overview(Power power, List<Rate> rates, List<Group> groups) {
         private static Group add(Group a, Group b) {
             int count = a.positions.size();
             a.positions.addAll(b.positions);
-            return new Group(a.icon, a.name, a.product, (a.busy * count + b.busy) / (count + 1), a.stop, a.positions);
+            return new Group(a.icon, a.name, a.product, (a.busy * count + b.busy) / (count + 1), a.stop, a.power.map(power -> power + b.power.orElse(0)), a.positions);
         }
     }
 
@@ -102,12 +106,13 @@ public record Overview(Power power, List<Rate> rates, List<Group> groups) {
             Power.STREAM_CODEC, Overview::power, Rate.STREAM_CODEC.apply(ByteBufCodecs.list()), Overview::rates,
             Group.STREAM_CODEC.apply(ByteBufCodecs.list()), Overview::groups, Overview::new);
 
-    /** Looks at everything that is loaded and wired to this pole, directly or through other poles, or stands beside one of them. */
+    /** Looks at everything that is loaded and wired to this pole, directly or through other poles, or gets power beside one of them. */
     public static Overview of(PowerPoleBlockEntity start) {
         Level level = start.getLevel();
         Set<PowerPoleBlockEntity> seen = new LinkedHashSet<>(List.of(start));
         List<PowerPoleBlockEntity> poles = new ArrayList<>(seen);
         Set<Monitored> buildings = new LinkedHashSet<>();
+        Map<BlockPos, double[]> others = new LinkedHashMap<>(); // average, highest and lowest power
         double made = 0, used = 0;
         long stored = 0, capacity = 0;
         for (int i = 0; i < poles.size(); i++) {
@@ -117,16 +122,14 @@ public record Overview(Power power, List<Rate> rates, List<Group> groups) {
             stored += pole.energyCap.getAmountAsInt();
             capacity += pole.energyCap.getCapacityAsInt();
             for (BlockPos pos : pole.connections) {
-                BlockEntity other = building(level, pos);
-                if (other instanceof PowerPoleBlockEntity next) {
-                    if (seen.add(next)) poles.add(next);
-                } else if (other instanceof Monitored building) {
-                    buildings.add(building);
+                if (building(level, pos) instanceof PowerPoleBlockEntity next && seen.add(next)) poles.add(next);
+            }
+            pole.meters.forEach((pos, meter) -> {
+                if (building(level, pos) instanceof Monitored building) buildings.add(building);
+                else if (level.isLoaded(pos) && !level.getBlockState(pos).isAir()) {
+                    others.merge(pos, new double[]{meter.power.get(), meter.power.peak(), meter.power.low()}, (a, b) -> new double[]{a[0] + b[0], a[1] + b[1], a[2] + b[2]});
                 }
-            }
-            for (Direction side : Direction.values()) {
-                if (building(level, pole.getBlockPos().relative(side)) instanceof Monitored building) buildings.add(building);
-            }
+            });
         }
 
         int mostMade = 0, mostUsed = 0;
@@ -149,7 +152,16 @@ public record Overview(Power power, List<Rate> rates, List<Group> groups) {
             Component name = building.getDisplayName();
             Optional<Thing> product = flows.stream().limit(1).filter(f -> f.perMinute > 0).map(Flow::thing).findFirst();
             groups.merge(List.of(name, product, Optional.ofNullable(stop)),
-                    new Group(new ItemStack(be.getBlockState().getBlock()), name, product, busy, Optional.ofNullable(stop), new ArrayList<>(List.of(be.getBlockPos()))),
+                    new Group(new ItemStack(be.getBlockState().getBlock()), name, product, busy, Optional.ofNullable(stop), Optional.empty(), new ArrayList<>(List.of(be.getBlockPos()))),
+                    Group::add);
+        }
+        for (var other : others.entrySet()) {
+            mostMade += Math.max(0, (int) Math.round(other.getValue()[1]));
+            mostUsed -= Math.min(0, (int) Math.round(other.getValue()[2]));
+            int power = (int) Math.round(other.getValue()[0]);
+            Block block = level.getBlockState(other.getKey()).getBlock();
+            groups.merge(List.of(block, Integer.signum(power)),
+                    new Group(new ItemStack(block), block.getName(), Optional.empty(), power == 0 ? 0 : 1, Optional.empty(), Optional.of(power), new ArrayList<>(List.of(other.getKey()))),
                     Group::add);
         }
         return new Overview(

@@ -3,6 +3,7 @@ package com.kingcast25.sfactory.init;
 import com.kingcast25.sfactory.block.entity.MarketBlockEntity;
 import com.kingcast25.sfactory.block.entity.FactoryBeaconBlockEntity;
 import com.kingcast25.sfactory.block.entity.HypertubeGateBlockEntity;
+import com.kingcast25.sfactory.block.entity.PowerInterfaceBlockEntity;
 import com.kingcast25.sfactory.block.entity.PowerLinkBlockEntity;
 import com.kingcast25.sfactory.block.entity.PipeLinkBlockEntity;
 import com.kingcast25.sfactory.block.entity.BeltLinkBlockEntity;
@@ -178,6 +179,10 @@ public class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PipeLinkBlockEntity>> PIPE_LINK =
             BLOCK_ENTITY_TYPES.register("pipe_link", () ->
                     new BlockEntityType<>(PipeLinkBlockEntity::new, Set.of(ModBlocks.PIPE_LINK.get())));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PowerInterfaceBlockEntity>> POWER_INTERFACE =
+            BLOCK_ENTITY_TYPES.register("power_interface", () ->
+                    new BlockEntityType<>(PowerInterfaceBlockEntity::new, Set.of(ModBlocks.POWER_INTERFACE.get())));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PowerLinkBlockEntity>> POWER_LINK =
             BLOCK_ENTITY_TYPES.register("power_link", () ->

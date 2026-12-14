@@ -1,6 +1,7 @@
 package com.kingcast25.sfactory.item;
 
 import com.kingcast25.sfactory.block.entity.PowerPoleBlockEntity;
+import com.kingcast25.sfactory.block.entity.PowerInterfaceBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerPlayer;
@@ -52,7 +53,7 @@ public final class PoleCharging {
                 LevelChunk chunk = player.level().getChunkSource().getChunkNow(x, z);
                 if (chunk == null) continue;
                 for (BlockEntity be : chunk.getBlockEntities().values()) {
-                    if (be instanceof PowerPoleBlockEntity pole && pole.energyCap.getAmountAsInt() > 0 && pole.getBlockPos().closerThan(at, range)) return pole;
+                    if (be instanceof PowerPoleBlockEntity pole && !(be instanceof PowerInterfaceBlockEntity) && pole.energyCap.getAmountAsInt() > 0 && pole.getBlockPos().closerThan(at, range)) return pole;
                 }
             }
         }

@@ -1,5 +1,7 @@
 package com.kingcast25.sfactory.block.entity;
 
+import java.util.Arrays;
+
 /** The average of something over the last minute, or over the time since it was loaded. */
 public class Average {
 
@@ -19,6 +21,12 @@ public class Average {
         sum += amount;
         ticks++;
     }
+
+    /** Per tick, in the second with the highest amount. */
+    public double peak() { return (double) Arrays.stream(seconds).max().orElse(0) / SECOND; }
+
+    /** Per tick, in the second with the lowest amount. */
+    public double low() { return (double) Arrays.stream(seconds).min().orElse(0) / SECOND; }
 
     /** Per tick. */
     public double get() {
