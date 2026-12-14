@@ -19,54 +19,61 @@ public class Clock {
         Clock clock();
     }
 
-    private static final int MIN = 10, MAX_SHARDS = 2, PER_SHARD = 50;
+    /** Normal speed. Speeds are in hundredths of a percent, so that a typed rate comes out right. */
+    public static final int NORMAL = 100_00;
+    private static final int MIN = 10_00, MAX_SHARDS = 2, PER_SHARD = 50_00;
 
     public final SimpleContainer shards = new SimpleContainer(1) {
         @Override public int getMaxStackSize() { return MAX_SHARDS; }
         @Override public boolean canPlaceItem(int slot, ItemStack stack) { return stack.is(ModItems.POWER_SHARD.get()); }
         @Override public void setChanged() {
             super.setChanged();
-            set(percent);
+            set(speed);
         }
     };
     private final Runnable onChange;
-    private int percent = 100;
+    private int speed = NORMAL;
+    /** Work left over from earlier ticks, in parts of {@link #NORMAL}. */
+    private int rest;
 
     public Clock(Runnable onChange) { this.onChange = onChange; }
 
-    public int percent() { return percent; }
+    public int speed() { return speed; }
 
-    public int max() { return 100 + PER_SHARD * Math.min(MAX_SHARDS, shards.getItem(0).getCount()); }
+    public int max() { return NORMAL + PER_SHARD * Math.min(MAX_SHARDS, shards.getItem(0).getCount()); }
 
     public void set(int wanted) {
-        percent = Mth.clamp(wanted, MIN, max());
+        speed = Mth.clamp(wanted, MIN, max());
         onChange.run();
     }
 
     /** What the menu of a client got from the server, which may be before it hears about the shards. */
-    public void receive(int percent) { this.percent = percent; }
+    public void receive(int speed) { this.speed = speed; }
 
-    /** How long something takes that normally takes this many ticks. */
-    public int ticks(int normal) { return ticks(normal, percent); }
-
-    public static int ticks(int normal, int percent) { return Math.max(1, normal * 100 / percent); }
+    /** How much gets done in this tick, if it is normally this much. Exact over time: what doesn't make a whole one is kept. */
+    public int work(int normal) {
+        rest += normal * speed;
+        int done = rest / NORMAL;
+        rest %= NORMAL;
+        return done;
+    }
 
     /** As in Satisfactory, twice as fast takes 2.5 times the power. */
-    public static double powerFactor(int percent) { return Math.pow(percent / 100.0, 1.321928); }
+    public static double powerFactor(int speed) { return Math.pow((double) speed / NORMAL, 1.321928); }
 
     /** FE per tick, for something that normally takes {@code fe}. */
-    public int power(double fe) { return Config.powerUse(fe * powerFactor(percent)); }
+    public int power(double fe) { return Config.powerUse(fe * powerFactor(speed)); }
 
     public void drop(Level level, BlockPos pos) { Containers.dropContents(level, pos, shards); }
 
     public void save(ValueOutput output) {
-        output.putInt("clock", percent);
+        output.putInt("speed", speed);
         output.putInt("shards", shards.getItem(0).getCount());
     }
 
     public void load(ValueInput input) {
         int count = input.getIntOr("shards", 0);
         shards.getItems().set(0, count == 0 ? ItemStack.EMPTY : new ItemStack(ModItems.POWER_SHARD.get(), count));
-        percent = Mth.clamp(input.getIntOr("clock", 100), MIN, max());
+        speed = Mth.clamp(input.getIntOr("speed", NORMAL), MIN, max());
     }
 }

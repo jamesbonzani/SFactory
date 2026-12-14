@@ -190,7 +190,7 @@ Iron, copper, limestone and coal nodes lie on the surface; aurite, quartz, bauxi
 - `JetpackItem.tick()` runs on both sides; fuel and how long it lasts come from the `generator_fuel` data map
 
 ### Clock (overclocking)
-`Clock` holds the speed and Power Shards of a machine, miner, extractor or Packager: implement `Clock.Owner`, use `ticks()` and `power()`, and save, load and drop it. A menu that extends `ClockedMenu` and calls `addClock()` last gets the panel on the left. Shards come from umbrite ore.
+`Clock` holds the speed and Power Shards of a machine, miner, extractor or Packager: implement `Clock.Owner`, count progress with `work()` (exact over time) and use `power()`, and save, load and drop it. Speeds are in hundredths of a percent. The screen's `rate()` is what the player can type. A menu that extends `ClockedMenu` and calls `addClock()` last gets the panel on the left. Shards come from umbrite ore.
 
 ### Build Gun tiers
 `MachineTier` names the advancement that unlocks it. `BuildGunItem.isUnlocked()` checks on the server, `SFactoryClient.isUnlocked()` on the client. Aluminum names one that doesn't exist yet.

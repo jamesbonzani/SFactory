@@ -70,7 +70,7 @@ public class JadeCompat implements IWailaPlugin {
                 be = machine;
             }
             if (be instanceof PipeBlockEntity pipe) lines.add(PipeNetworks.describe(pipe));
-            if (be instanceof MinerBlockEntity miner) lines.add(Component.literal(RecipeInfo.perMinute(1, miner.containerData.get(1)) + "/min"));
+            if (be instanceof MinerBlockEntity miner) lines.add(Component.literal(RecipeInfo.perMinute(1, (double) miner.containerData.get(1) * Clock.NORMAL / miner.clock().speed()) + "/min"));
             if (be instanceof AbstractMultiblockControllerBE machine) {
                 RecipeInfo making = machine.making();
                 if (making != null) {
@@ -82,7 +82,7 @@ public class JadeCompat implements IWailaPlugin {
                 String problem = machine.problem();
                 if (problem != null) lines.add(Component.literal(problem).withStyle(ChatFormatting.RED));
             }
-            if (be instanceof Clock.Owner owner && owner.clock().percent() != 100) lines.add(Component.literal("Runs at " + owner.clock().percent() + "%"));
+            if (be instanceof Clock.Owner owner && owner.clock().speed() != Clock.NORMAL) lines.add(Component.literal("Runs at " + RecipeInfo.rounded(owner.clock().speed() / 100.0, 100) + "%"));
             return lines;
         }
 

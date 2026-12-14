@@ -56,6 +56,7 @@ import com.kingcast25.sfactory.block.ResourceNodeBlock;
 import com.kingcast25.sfactory.block.entity.AssemblerBlockEntity;
 import com.kingcast25.sfactory.block.entity.BiomassBurnerBlockEntity;
 import com.kingcast25.sfactory.block.entity.ConstructorBlockEntity;
+import com.kingcast25.sfactory.block.entity.Clock;
 import com.kingcast25.sfactory.block.entity.MinerBlockEntity;
 import com.kingcast25.sfactory.block.entity.PowerPoleBlockEntity;
 import com.kingcast25.sfactory.block.entity.SmelterBlockEntity;
@@ -742,8 +743,8 @@ public class ModGameTests {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         player.getInventory().setItem(0, new ItemStack(ModItems.POWER_SHARD.get(), 5));
         AbstractContainerMenu menu = miner.createMenu(1, player.getInventory(), player);
-        menu.clickMenuButton(player, 200);
-        helper.assertTrue(miner.clock().percent() == 100, "faster without shards");
+        menu.clickMenuButton(player, 2 * Clock.NORMAL);
+        helper.assertTrue(miner.clock().speed() == Clock.NORMAL, "faster without shards");
         menu.quickMoveStack(player, MinerBlockEntity.OUTPUT_SLOTS + 27); // first slot of the hotbar
         helper.assertTrue(player.getInventory().countItem(ModItems.POWER_SHARD.get()) == 3, "should take 2 shards");
         Runnable tick = () -> {
@@ -751,15 +752,20 @@ public class ModGameTests {
             MinerBlockEntity.serverTick(helper.getLevel(), miner.getBlockPos(), miner.getBlockState(), miner);
         };
         tick.run();
-        int ticks = miner.containerData.get(1), power = 2000 - miner.energyCap.getAmountAsInt();
-        menu.clickMenuButton(player, 200);
+        int power = 2000 - miner.energyCap.getAmountAsInt();
+        menu.clickMenuButton(player, 2 * Clock.NORMAL);
         tick.run();
-        helper.assertTrue(miner.containerData.get(1) == ticks / 2, "not twice as fast");
+        helper.assertTrue(miner.clock().work(1) == 2, "not twice as fast");
         helper.assertTrue(2000 - miner.energyCap.getAmountAsInt() == (int) Math.ceil(power * 2.5), "wrong power: " + (2000 - miner.energyCap.getAmountAsInt()));
+        Clock exact = new Clock(() -> {});
+        exact.set(6667); // 10 per minute of something that makes 15
+        int done = 0;
+        for (int i = 0; i < 12_000; i++) done += exact.work(1);
+        helper.assertTrue(done / 80 == 100, "a typed rate is not exact: " + done);
 
         ItemStack mk2 = new ItemStack(ModBlocks.MINER_MK2.get());
         helper.assertTrue(MarkUpgrade.tryUpgrade(player, mk2, helper.getLevel(), miner.getBlockPos()), "not upgraded");
-        helper.assertTrue(helper.getBlockEntity(node.above(), MinerBlockEntity.class).clock().percent() == 200, "lost its speed");
+        helper.assertTrue(helper.getBlockEntity(node.above(), MinerBlockEntity.class).clock().speed() == 2 * Clock.NORMAL, "lost its speed");
         helper.setBlock(node.above(), Blocks.AIR);
         helper.assertItemEntityCountIs(ModItems.POWER_SHARD.get(), node.above(), 2, 2);
         helper.succeed();

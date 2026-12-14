@@ -97,13 +97,13 @@ public class MinerBlockEntity extends BlockEntity implements MenuProvider, World
         be.energyCap.set(be.energyCap.getAmountAsInt() - power);
 
         float multiplier = nodeState.getBlock() instanceof ResourceNodeBlock node ? node.getExtractionMultiplier(nodeState) : 1;
-        be.maxProgress = be.clock.ticks(Math.round(recipe.duration() / (multiplier * miner.speed)));
+        be.maxProgress = Math.round(recipe.duration() / (multiplier * miner.speed));
 
         ItemStack toOutput = recipe.result().create();
         if (canInsert(be.inventory, toOutput)) {
-            be.progress++;
+            be.progress += be.clock.work(1);
             if (be.progress >= be.maxProgress) {
-                be.progress = 0;
+                be.progress -= be.maxProgress;
                 be.inventory.addItem(toOutput); // SimpleContainer handles slot selection
                 be.setChanged();
             }

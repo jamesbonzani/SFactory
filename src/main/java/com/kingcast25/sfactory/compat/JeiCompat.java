@@ -197,7 +197,7 @@ public class JeiCompat implements IModPlugin {
             int slot = 0;
             for (SizedIngredient ingredient : info.ingredients()) rate(builder, x(slot++), info.perMinute(ingredient.count()));
             if (info.fluidIngredient().isPresent()) rate(builder, x(slot++), buckets(info, info.fluidIngredient().get().amount()));
-            builder.addAnimatedRecipeArrow(Math.max(1, info.ticks())).setPosition(x(slot) - 8, TOP);
+            builder.addAnimatedRecipeArrow(Math.max(1, (int) info.ticks())).setPosition(x(slot) - 8, TOP);
             rate(builder, x(slot) - 4, "/min");
             int x = x(slot) + ARROW;
             if (info.result().isPresent()) {

@@ -3,7 +3,11 @@ package com.kingcast25.sfactory.screen;
 import net.minecraft.client.renderer.Rect2i;
 import java.util.List;
 import com.kingcast25.sfactory.block.entity.Clock;
+import com.kingcast25.sfactory.recipe.RecipeInfo;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
@@ -11,11 +15,13 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 
+import org.jetbrains.annotations.Nullable;
+
 /** Base of every screen with slots: draws the panel, the title and all the menu's slots. */
 public abstract class ThemedContainerScreen<M extends AbstractContainerMenu> extends AbstractContainerScreen<M> {
 
     protected static final int WIDTH = 176, HEIGHT = 166;
-    private static final int CLOCK_X = -56, CLOCK_WIDTH = 52, CLOCK_HEIGHT = 110;
+    private static final int CLOCK_X = -56, CLOCK_WIDTH = 52, CLOCK_HEIGHT = 134, RATE_Y = 65;
     private static final int GAUGE_Y = 20, GAUGE_W = 8, GAUGE_H = 42;
 
     protected ThemedContainerScreen(M menu, Inventory playerInv, Component title) {
@@ -27,6 +33,9 @@ public abstract class ThemedContainerScreen<M extends AbstractContainerMenu> ext
         super(menu, playerInv, title, WIDTH + sideWidth, HEIGHT);
     }
 
+    /** Where the player types how much the machine should make. */
+    private @Nullable EditBox rateBox;
+
     @Override
     protected void init() {
         super.init();
@@ -35,11 +44,52 @@ public abstract class ThemedContainerScreen<M extends AbstractContainerMenu> ext
         for (int sign : new int[]{-1, 1}) {
             ThemeButton button = addRenderableWidget(new ThemeButton(leftPos + CLOCK_X + (sign < 0 ? 5 : 27), topPos + 32, 20, 16,
                     Component.literal(sign < 0 ? "-" : "+"), () -> false, () -> {
-                int speed = Math.clamp(clocked.speed() + sign * (minecraft.hasShiftDown() ? 1 : 10), 1, clocked.maxSpeed());
-                minecraft.gameMode.handleInventoryButtonClick(menu.containerId, speed);
+                // to the next whole step, so that the speed of a typed rate gets round again
+                int step = minecraft.hasShiftDown() ? 1_00 : 10_00;
+                setSpeed((sign > 0 ? clocked.speed() / step + 1 : (clocked.speed() - 1) / step) * step);
             }));
             button.setTooltip(Tooltip.create(Component.literal("10%, or 1% with Shift")));
         }
+        rateBox = addRenderableWidget(new EditBox(font, leftPos + CLOCK_X + 8, topPos + RATE_Y + 3, CLOCK_WIDTH - 16, 10, Component.literal("Made per minute")) {
+            @Override public void setFocused(boolean focused) {
+                boolean done = isFocused() && !focused;
+                super.setFocused(focused);
+                if (done) applyRate(getValue());
+                // all of it selected, so that typing replaces it
+                if (focused) { moveCursorToEnd(false); setHighlightPos(0); }
+            }
+        });
+        rateBox.setBordered(false);
+        rateBox.setMaxLength(6);
+        rateBox.setTooltip(Tooltip.create(Component.literal("Type how many to make per minute. More than the normal speed needs Power Shards")));
+    }
+
+    /** What the machine makes per minute at its speed now, in items or buckets. 0 if it has nothing to make. */
+    protected double rate() { return 0; }
+
+    private void setSpeed(int speed) { minecraft.gameMode.handleInventoryButtonClick(menu.containerId, Math.max(1, speed)); }
+
+    private void applyRate(String typed) {
+        try {
+            double wanted = Double.parseDouble(typed.replace(',', '.'));
+            if (rate() > 0 && menu instanceof ClockedMenu clocked) setSpeed((int) Math.round(Math.min(clocked.maxSpeed(), clocked.speed() * wanted / rate())));
+        } catch (NumberFormatException e) {
+            // not a number: the box goes back to what it was
+        }
+    }
+
+    @Override
+    public boolean keyPressed(KeyEvent event) {
+        if (rateBox == null || !rateBox.isFocused() || event.isEscape()) return super.keyPressed(event);
+        if (event.isConfirmation()) setFocused(null);
+        else rateBox.keyPressed(event);
+        return true; // the inventory key must not close the screen
+    }
+
+    @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (rateBox != null && rateBox.isFocused() && !rateBox.isMouseOver(event.x(), event.y())) setFocused(null);
+        return super.mouseClicked(event, doubleClick);
     }
 
     /** What is drawn outside the panel, so that JEI stays clear of it. */
@@ -52,10 +102,19 @@ public abstract class ThemedContainerScreen<M extends AbstractContainerMenu> ext
         int x = leftPos + CLOCK_X, middle = x + CLOCK_WIDTH / 2, speed = clocked.speed();
         Theme.panel(g, x, topPos, CLOCK_WIDTH, CLOCK_HEIGHT);
         g.centeredText(font, "Speed", middle, topPos + titleLabelY, Theme.DIM);
-        g.centeredText(font, speed + "%", middle, topPos + 19, speed > 100 ? Theme.ACCENT : Theme.TEXT);
-        g.centeredText(font, "Power", middle, topPos + 54, Theme.DIM);
-        g.centeredText(font, Math.round(100 * Clock.powerFactor(speed)) + "%", middle, topPos + 66, Theme.POWER);
-        if (isHovering(ClockedMenu.SHARD_X, ClockedMenu.SHARD_Y, 16, 16, mouseX, mouseY) && clocked.maxSpeed() == 100) {
+        g.centeredText(font, RecipeInfo.rounded(speed / 100.0, 100) + "%", middle, topPos + 19, speed > Clock.NORMAL ? Theme.ACCENT : Theme.TEXT);
+        g.centeredText(font, "Per min", middle, topPos + 54, Theme.DIM);
+        g.fill(x + 5, topPos + RATE_Y, x + CLOCK_WIDTH - 5, topPos + RATE_Y + 14, rateBox.isFocused() ? Theme.ACCENT : Theme.EDGE);
+        g.fill(x + 6, topPos + RATE_Y + 1, x + CLOCK_WIDTH - 6, topPos + RATE_Y + 13, Theme.WELL);
+        double rate = rate();
+        rateBox.active = rate > 0;
+        if (!rateBox.isFocused()) {
+            String text = rate > 0 ? RecipeInfo.rounded(rate, rate < 10 ? 100 : 10) : "";
+            if (!text.equals(rateBox.getValue())) rateBox.setValue(text);
+        }
+        g.centeredText(font, "Power", middle, topPos + 84, Theme.DIM);
+        g.centeredText(font, Math.round(100 * Clock.powerFactor(speed)) + "%", middle, topPos + 96, Theme.POWER);
+        if (isHovering(ClockedMenu.SHARD_X, ClockedMenu.SHARD_Y, 16, 16, mouseX, mouseY) && clocked.maxSpeed() == Clock.NORMAL) {
             g.setTooltipForNextFrame(Component.literal("Each Power Shard allows 50% more speed"), mouseX, mouseY);
         }
     }

@@ -205,14 +205,15 @@ public abstract class AbstractMultiblockControllerBE extends BlockEntity impleme
             if (be.progress != 0) { be.progress = 0; be.setChanged(); }
             return;
         }
-        be.maxProgress = be.clock.ticks(be.craftTicks(recipe));
+        be.maxProgress = be.craftTicks(recipe);
 
         int power = be.clock.power(be.powerPerTick * be.tier.power());
         if (!be.fits(recipe) || be.energyCap.getAmountAsInt() < power) return;
 
         be.energyCap.set(be.energyCap.getAmountAsInt() - power);
-        if (++be.progress >= be.maxProgress) {
-            be.progress = 0;
+        be.progress += be.clock.work(1);
+        if (be.progress >= be.maxProgress) {
+            be.progress -= be.maxProgress;
             be.craft(recipe);
         }
         be.setChanged();
@@ -226,7 +227,7 @@ public abstract class AbstractMultiblockControllerBE extends BlockEntity impleme
     /** What it makes now, at the speed it has now. */
     public @Nullable RecipeInfo making() {
         MachineRecipe recipe = currentRecipe();
-        return recipe == null ? null : RecipeInfo.of(recipe, clock.ticks(craftTicks(recipe)));
+        return recipe == null ? null : RecipeInfo.of(recipe, craftTicks(recipe)).atSpeed(clock.speed());
     }
 
     /** Why it stands still, or null if it runs. */

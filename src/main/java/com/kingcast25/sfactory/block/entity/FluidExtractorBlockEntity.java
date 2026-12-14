@@ -136,7 +136,7 @@ public class FluidExtractorBlockEntity extends BlockEntity implements MenuProvid
                 && be.fluidCap.getAmountAsInt(0) < MAX_FLUID) {
             be.energyCap.set(be.energyCap.getAmountAsInt() - power);
             int current = be.fluidCap.getAmountAsInt(0);
-            int filled = Math.min(current + be.perTick() * be.clock.percent() / 100, MAX_FLUID);
+            int filled = Math.min(current + be.clock.work(be.perTick()), MAX_FLUID);
             if (filled == 0) be.fluidCap.set(0, FluidResource.EMPTY, 0);
             else be.fluidCap.set(0, FluidResource.of(be.fluid()), filled);
             changed = true;

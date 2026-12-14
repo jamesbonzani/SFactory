@@ -15,7 +15,7 @@ import org.jetbrains.annotations.Nullable;
 /** Menu of a machine whose speed can be set, in a small panel to the left that {@link ThemedContainerScreen} draws. */
 public abstract class ClockedMenu extends AbstractContainerMenu {
 
-    public static final int SHARD_X = -38, SHARD_Y = 84;
+    public static final int SHARD_X = -38, SHARD_Y = 112;
 
     private @Nullable Clock clock;
     private int shardSlot = -1;
@@ -31,23 +31,26 @@ public abstract class ClockedMenu extends AbstractContainerMenu {
             @Override public boolean mayPlace(ItemStack stack) { return clock.shards.canPlaceItem(0, stack); }
         });
         addDataSlot(new DataSlot() {
-            @Override public int get() { return clock.percent(); }
-            @Override public void set(int percent) { clock.receive(percent); }
+            @Override public int get() { return clock.speed(); }
+            @Override public void set(int speed) { clock.receive(speed); }
         });
     }
 
     public boolean hasClock() { return clock != null; }
 
-    /** Percent. */
-    public int speed() { return clock == null ? 100 : clock.percent(); }
+    /** See {@link Clock#NORMAL}. */
+    public int speed() { return clock == null ? Clock.NORMAL : clock.speed(); }
 
-    public int maxSpeed() { return clock == null ? 100 : clock.max(); }
+    /** How often per minute something happens that normally takes this many ticks. */
+    public double perMinute(int ticks) { return ticks <= 0 ? 0 : 1200.0 / ticks * speed() / Clock.NORMAL; }
+
+    public int maxSpeed() { return clock == null ? Clock.NORMAL : clock.max(); }
 
     /** The button's number is the new speed. */
     @Override
-    public boolean clickMenuButton(Player player, int percent) {
+    public boolean clickMenuButton(Player player, int speed) {
         if (clock == null) return false;
-        clock.set(percent);
+        clock.set(speed);
         return true;
     }
 

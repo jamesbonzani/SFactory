@@ -15,13 +15,13 @@ import java.util.List;
 import java.util.Optional;
 
 /** What a machine's screen shows about a recipe; the client has no recipes of its own. Ticks are at the machine's tier. */
-public record RecipeInfo(List<SizedIngredient> ingredients, Optional<ItemStackTemplate> result, int ticks,
+public record RecipeInfo(List<SizedIngredient> ingredients, Optional<ItemStackTemplate> result, double ticks,
                          Optional<SizedFluidIngredient> fluidIngredient, Optional<FluidStackTemplate> fluidResult, boolean fluidIsMain) {
 
     public static final StreamCodec<RegistryFriendlyByteBuf, RecipeInfo> STREAM_CODEC = StreamCodec.composite(
             SizedIngredient.STREAM_CODEC.apply(ByteBufCodecs.list()), RecipeInfo::ingredients,
             ByteBufCodecs.optional(ItemStackTemplate.STREAM_CODEC), RecipeInfo::result,
-            ByteBufCodecs.VAR_INT, RecipeInfo::ticks,
+            ByteBufCodecs.DOUBLE, RecipeInfo::ticks,
             ByteBufCodecs.optional(SizedFluidIngredient.STREAM_CODEC), RecipeInfo::fluidIngredient,
             ByteBufCodecs.optional(FluidStackTemplate.STREAM_CODEC), RecipeInfo::fluidResult,
             ByteBufCodecs.BOOL, RecipeInfo::fluidIsMain,
@@ -34,9 +34,9 @@ public record RecipeInfo(List<SizedIngredient> ingredients, Optional<ItemStackTe
                 : new RecipeInfo(recipe.ingredients(), result, ticks, Optional.empty(), Optional.empty(), false);
     }
 
-    /** The same recipe in a machine that runs at this percentage. */
-    public RecipeInfo atSpeed(int percent) {
-        return new RecipeInfo(ingredients, result, Clock.ticks(ticks, percent), fluidIngredient, fluidResult, fluidIsMain);
+    /** The same recipe in a machine that runs at this speed, see {@link Clock#NORMAL}. */
+    public RecipeInfo atSpeed(int speed) {
+        return new RecipeInfo(ingredients, result, ticks * Clock.NORMAL / speed, fluidIngredient, fluidResult, fluidIsMain);
     }
 
     /** Items per minute for something used or made {@code count} at a time, e.g. "30" or "7.5". */
@@ -44,9 +44,17 @@ public record RecipeInfo(List<SizedIngredient> ingredients, Optional<ItemStackTe
         return perMinute(count, ticks);
     }
 
-    public static String perMinute(int count, int ticks) {
-        long tenths = Math.round(12000.0 * count / ticks);
-        return tenths % 10 == 0 ? String.valueOf(tenths / 10) : tenths / 10 + "." + tenths % 10;
+    public static String perMinute(int count, double ticks) { return rounded(1200 * count / ticks, 10); }
+
+    /** Without needless decimals; {@code precision} is 10 for one decimal, 100 for two. */
+    public static String rounded(double value, int precision) {
+        double result = (double) Math.round(value * precision) / precision;
+        return result == (long) result ? String.valueOf((long) result) : String.valueOf(result);
+    }
+
+    /** How much of its main product one craft makes, in items or buckets. */
+    public double mainAmount() {
+        return fluidResult.isPresent() && (fluidIsMain || result.isEmpty()) ? fluidOut().getAmount() / 1000.0 : resultStack().getCount();
     }
 
     /** The first item that fits ingredient {@code i}, as many as one craft takes. Empty if the recipe has fewer ingredients. */

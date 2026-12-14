@@ -1,6 +1,8 @@
 package com.kingcast25.sfactory.screen;
 
 import com.kingcast25.sfactory.init.ModBlocks;
+import com.kingcast25.sfactory.recipe.RecipeInfo;
+import com.kingcast25.sfactory.block.entity.Clock;
 import com.kingcast25.sfactory.block.entity.FluidExtractorBlockEntity;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
@@ -13,10 +15,16 @@ public class FluidExtractorScreen extends ThemedContainerScreen<FluidExtractorMe
     }
 
     @Override
+    protected double rate() {
+        int percent = menu.block == ModBlocks.OIL_EXTRACTOR.get() ? menu.getInfo() : menu.getInfo() >= FluidExtractorBlockEntity.SOURCES_NEEDED ? 100 : 0;
+        return 1.2 * percent * menu.speed() / Clock.NORMAL;
+    }
+
+    @Override
     protected void drawMachine(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         int info = menu.getInfo();
         if (menu.block == ModBlocks.OIL_EXTRACTOR.get()) {
-            text(g, info > 0 ? "Pumping " + 120 * info / 100 * menu.speed() / 100 + " buckets/min" : "No oil node below", info > 0, "Place it on an oil node");
+            text(g, info > 0 ? "Pumping " + RecipeInfo.rounded(rate(), 10) + " buckets/min" : "No oil node below", info > 0, "Place it on an oil node");
             drawFluid(g, "Oil", 0xFF6A4C5E, mouseX, mouseY, menu.getFluidStored(), menu.getFluidCapacity());
         } else if (menu.block == ModBlocks.FUEL_GENERATOR.get()) {
             String rate = info % 10 == 0 ? "" + info / 10 : "" + info / 10f;

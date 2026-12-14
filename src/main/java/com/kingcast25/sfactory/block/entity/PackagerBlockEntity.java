@@ -110,12 +110,13 @@ public class PackagerBlockEntity extends BaseContainerBlockEntity implements Wor
     public static void serverTick(Level level, BlockPos pos, BlockState state, PackagerBlockEntity be) {
         Transfer.pullEnergy(level, pos, be.energyCap, MAX_ENERGY);
         be.chooseDirection();
-        be.maxProgress = be.clock.ticks(TICKS);
+        be.maxProgress = TICKS;
         int power = be.clock.power(POWER);
         if (be.convert(false)) {
             if (be.energyCap.getAmountAsInt() >= power) {
                 be.energyCap.set(be.energyCap.getAmountAsInt() - power);
-                if (++be.progress >= be.maxProgress && be.convert(true)) be.progress = 0;
+                be.progress += be.clock.work(1);
+                if (be.progress >= be.maxProgress && be.convert(true)) be.progress -= be.maxProgress;
             }
         } else {
             be.progress = 0;

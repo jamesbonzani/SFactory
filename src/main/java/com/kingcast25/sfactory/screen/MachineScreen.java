@@ -83,6 +83,12 @@ public class MachineScreen<M extends AbstractMachineMenu> extends ThemedContaine
     public int arrowX() { return 76; }
 
     @Override
+    protected double rate() {
+        RecipeInfo recipe = menu.currentRecipe();
+        return recipe == null ? 0 : 1200 * recipe.mainAmount() / recipe.ticks();
+    }
+
+    @Override
     protected void drawMachine(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         Theme.arrow(g, leftPos + arrowX(), topPos + 36, menu.getProgress(), menu.getMaxProgress());
         drawPower(g, mouseX, mouseY, menu.getEnergyStored(), menu.getEnergyCapacity());
