@@ -1,5 +1,8 @@
 package com.kingcast25.sfactory.block.entity;
 
+import net.minecraft.network.chat.Component;
+import java.util.List;
+import com.kingcast25.sfactory.world.Overview;
 import com.kingcast25.sfactory.Config;
 import com.kingcast25.sfactory.SFactory;
 import com.kingcast25.sfactory.init.ModBlockEntities;
@@ -22,7 +25,7 @@ import net.neoforged.neoforge.common.world.chunk.TicketController;
 import org.jetbrains.annotations.Nullable;
 
 /** The game saves which chunks it holds, so after a restart it is loaded again, and then goes on by itself. */
-public class FactoryBeaconBlockEntity extends BlockEntity {
+public class FactoryBeaconBlockEntity extends BlockEntity implements Monitored {
 
     public static final TicketController TICKETS = new TicketController(Identifier.fromNamespaceAndPath(SFactory.MODID, "factory_beacon"));
     /** In chunks, to each side. */
@@ -43,6 +46,20 @@ public class FactoryBeaconBlockEntity extends BlockEntity {
 
     public FactoryBeaconBlockEntity(BlockPos pos, BlockState state) { super(ModBlockEntities.FACTORY_BEACON.get(), pos, state); }
 
+    private final Running running = new Running();
+
+    @Override
+    public Running running() { return running; }
+
+    @Override
+    public int mostPower() { return Config.powerUse(POWER); }
+
+    @Override
+    public List<Overview.Flow> flows() { return List.of(); }
+
+    @Override
+    public Component getDisplayName() { return getBlockState().getBlock().getName(); }
+
     public void setOwner(UUID owner) {
         this.owner = owner;
         setChanged();
@@ -60,6 +77,7 @@ public class FactoryBeaconBlockEntity extends BlockEntity {
             be.left--;
         }
         boolean works = allowed && be.left > 0;
+        be.running.count(works ? 100 : 0, works ? null : allowed ? Running.Stop.NO_POWER : Running.Stop.TOO_MANY);
         if (Objects.equals(be.holding, works)) return;
         be.hold((ServerLevel) level, works);
         level.setBlock(pos, state.setValue(Running.LIT, works), Block.UPDATE_CLIENTS);

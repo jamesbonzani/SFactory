@@ -53,6 +53,8 @@ public abstract class MultiblockBE extends BlockEntity implements MenuProvider {
         };
     }
 
+    public Running running() { return running; }
+
     public boolean isFormed() { return formed; }
 
     /** Whether belts may put this item into this slot. */

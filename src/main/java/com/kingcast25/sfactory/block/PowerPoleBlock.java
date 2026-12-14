@@ -1,10 +1,10 @@
 package com.kingcast25.sfactory.block;
 
+import net.minecraft.server.level.ServerPlayer;
 import com.kingcast25.sfactory.block.entity.PowerPoleBlockEntity;
 import com.kingcast25.sfactory.init.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Component;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionResult;
@@ -176,16 +176,14 @@ public class PowerPoleBlock extends BaseEntityBlock {
     }
 
     // -------------------------------------------------------------------------
-    // Empty-handed click: show stored power and wires
+    // Empty-handed click: show how everything on the power line is doing
     // -------------------------------------------------------------------------
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!player.getMainHandItem().isEmpty()) return InteractionResult.PASS;
-        if (!level.isClientSide() && level.getBlockEntity(bottomPosOf(pos, state.getValue(PART))) instanceof PowerPoleBlockEntity pole) {
-            player.sendOverlayMessage(Component.literal("Power: " + pole.energyCap.getAmountAsInt() + " / "
-                    + pole.energyCap.getCapacityAsInt() + " FE, wires: " + pole.connections.size() + " / "
-                    + maxWires));
+        if (player instanceof ServerPlayer server && level.getBlockEntity(bottomPosOf(pos, state.getValue(PART))) instanceof PowerPoleBlockEntity pole) {
+            pole.sendOverview(server, true);
         }
         return InteractionResult.SUCCESS;
     }

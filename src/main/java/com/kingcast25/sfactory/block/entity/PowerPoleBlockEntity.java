@@ -1,5 +1,10 @@
 package com.kingcast25.sfactory.block.entity;
 
+import org.jetbrains.annotations.Nullable;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.minecraft.server.level.ServerPlayer;
+import com.kingcast25.sfactory.network.OverviewPayload;
+import com.kingcast25.sfactory.world.Overview;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import com.kingcast25.sfactory.block.PowerPoleBlock;
 import com.kingcast25.sfactory.init.ModBlockEntities;
@@ -33,8 +38,21 @@ public class PowerPoleBlockEntity extends BlockEntity {
     public final List<BlockPos> connections = new ArrayList<>();
 
     public final SimpleEnergyHandler energyCap = new SimpleEnergyHandler(MAX_ENERGY, MAX_ENERGY, MAX_ENERGY) {
-        @Override protected void onEnergyChanged(int previousAmount) { setChanged(); }
+        @Override protected void onEnergyChanged(int previousAmount) {
+            setChanged();
+            if (counting) count(getAmountAsInt() - previousAmount);
+        }
     };
+
+    /** What came into the line and left it at this pole, for {@link com.kingcast25.sfactory.world.Overview}. Not what poles give each other. */
+    public final Average madePower = new Average(), usedPower = new Average();
+    private int madeNow, usedNow;
+    private boolean counting = true;
+
+    private void count(int change) {
+        if (change > 0) madeNow += change;
+        else usedNow -= change;
+    }
 
     public PowerPoleBlockEntity(BlockPos pos, BlockState state) {
         this(ModBlockEntities.POWER_POLE.get(), pos, state);
@@ -99,12 +117,31 @@ public class PowerPoleBlockEntity extends BlockEntity {
             }
         }
         for (int i = 0; i < poles.size(); i++) {
-            poles.get(i).energyCap.set((int) (total / poles.size()) + (i < total % poles.size() ? 1 : 0));
+            PowerPoleBlockEntity pole = poles.get(i);
+            pole.counting = false;
+            pole.energyCap.set((int) (total / poles.size()) + (i < total % poles.size() ? 1 : 0));
+            pole.counting = true;
         }
+    }
+
+    private @Nullable Overview overview;
+    private long overviewAt;
+
+    /** Made at most twice a second, no matter how many players look at it or how often they ask. */
+    public void sendOverview(ServerPlayer player, boolean open) {
+        long now = level.getGameTime();
+        if (overview == null || now - overviewAt >= 10) {
+            overview = Overview.of(this);
+            overviewAt = now;
+        }
+        PacketDistributor.sendToPlayer(player, new OverviewPayload(worldPosition, open, overview));
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, PowerPoleBlockEntity be) {
         be.share();
+        be.madePower.add(be.madeNow);
+        be.usedPower.add(be.usedNow);
+        be.madeNow = be.usedNow = 0;
 
         // 1. Take power from wired generators and give it to wired machines
         for (BlockPos connPos : List.copyOf(be.connections)) {
@@ -116,8 +153,12 @@ public class PowerPoleBlockEntity extends BlockEntity {
                 if (pole == null) Block.popResource(level, connPos, new ItemStack(ModItems.POWER_WIRE.get()));
             } else if (pole == null) {
                 // generators only give and machines only take, so one of these does nothing
+                int before = be.energyCap.getAmountAsInt();
+                be.counting = false; // a battery would give and take the same power every tick
                 Transfer.moveEnergy(other, be.energyCap);
                 Transfer.moveEnergy(be.energyCap, other);
+                be.counting = true;
+                be.count(be.energyCap.getAmountAsInt() - before);
             }
         }
 

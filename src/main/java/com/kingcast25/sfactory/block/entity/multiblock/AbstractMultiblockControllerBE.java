@@ -1,5 +1,9 @@
 package com.kingcast25.sfactory.block.entity.multiblock;
 
+import net.neoforged.neoforge.fluids.FluidStack;
+import com.kingcast25.sfactory.block.entity.Monitored;
+import com.kingcast25.sfactory.block.entity.Running;
+import com.kingcast25.sfactory.world.Overview;
 import com.kingcast25.sfactory.block.entity.Clock;
 import com.kingcast25.sfactory.block.entity.PowerBuffer;
 import com.kingcast25.sfactory.block.entity.Transfer;
@@ -40,7 +44,7 @@ import java.util.List;
  * Slots: 0..inputs-1 are ingredients, the last slot is the output.
  * Subclasses supply the recipe type, input count, power draw and menu.
  */
-public abstract class AbstractMultiblockControllerBE extends MultiblockBE implements Clock.Owner {
+public abstract class AbstractMultiblockControllerBE extends MultiblockBE implements Clock.Owner, Monitored {
 
     /** Synced menu values. Energy and capacity stay last; the screens read them from the end. */
     public static final int DATA_COUNT = 7;
@@ -176,20 +180,21 @@ public abstract class AbstractMultiblockControllerBE extends MultiblockBE implem
         if (formed) running.tick(level, worldPosition, state, work());
     }
 
-    /** Crafts for a tick if it can, and returns whether it did. */
-    private boolean work() {
+    /** Crafts for a tick if it can, and returns what stops it if it can't. */
+    private Running.@Nullable Stop work() {
         int power = clock.power(powerPerTick * tier.power());
         energyCap.fit(power);
         Transfer.pullEnergy(level, worldPosition, energyCap);
 
         MachineRecipe recipe = currentRecipe();
-        if (recipe == null || !hasIngredients(recipe)) {
+        Running.Stop stop = stop(recipe, power);
+        if (recipe == null || stop == Running.Stop.INGREDIENTS) {
             if (progress != 0) { progress = 0; setChanged(); }
-            return false;
+            return stop;
         }
         maxProgress = craftTicks(recipe);
 
-        if (!fits(recipe) || energyCap.getAmountAsInt() < power) return false;
+        if (stop != null) return stop;
 
         energyCap.set(energyCap.getAmountAsInt() - power);
         progress += clock.work(1);
@@ -198,7 +203,14 @@ public abstract class AbstractMultiblockControllerBE extends MultiblockBE implem
             craft(recipe);
         }
         setChanged();
-        return true;
+        return null;
+    }
+
+    private Running.@Nullable Stop stop(@Nullable MachineRecipe recipe, int power) {
+        if (recipe == null) return Running.Stop.NOTHING_TO_DO;
+        if (!hasIngredients(recipe)) return Running.Stop.INGREDIENTS;
+        if (!fits(recipe)) return Running.Stop.NO_ROOM;
+        return energyCap.getAmountAsInt() < power ? Running.Stop.NO_POWER : null;
     }
 
     /** At normal speed. */
@@ -214,11 +226,31 @@ public abstract class AbstractMultiblockControllerBE extends MultiblockBE implem
 
     /** Why it stands still, or null if it runs. */
     public @Nullable String problem() {
-        MachineRecipe recipe = currentRecipe();
-        if (recipe == null) return null;
-        if (!hasIngredients(recipe)) return "Waiting for ingredients";
-        if (!fits(recipe)) return "No room for what it makes";
-        return energyCap.getAmountAsInt() < clock.power(powerPerTick * tier.power()) ? "Not enough power" : null;
+        Running.Stop stop = stop(currentRecipe(), mostPower());
+        return stop == null ? null : stop.text;
+    }
+
+    @Override
+    public int mostPower() { return clock.power(powerPerTick * tier.power()); }
+
+    @Override
+    public List<Overview.Flow> flows() {
+        RecipeInfo making = making();
+        if (making == null) return List.of();
+        double crafts = 1200 / making.ticks(); // per minute
+        List<Overview.Flow> flows = new ArrayList<>();
+        if (making.result().isPresent()) flows.add(Overview.Flow.of(making.resultStack(), crafts * making.resultStack().getCount()));
+        if (making.fluidResult().isPresent()) flows.add(making.fluidIsMain() ? 0 : flows.size(), Overview.Flow.of(making.fluidOut(), crafts * making.fluidOut().getAmount()));
+        for (int slot = 0; slot < making.ingredients().size(); slot++) {
+            var needed = making.ingredients().get(slot);
+            ItemStack here = inventory.getItem(slot);
+            flows.add(Overview.Flow.of(needed.ingredient().test(here) ? here : making.ingredientIcon(slot), -crafts * needed.count()));
+        }
+        if (making.fluidIngredient().isPresent()) {
+            FluidStack here = tank(false).getResource(0).toStack(1);
+            flows.add(Overview.Flow.of(making.fluidIngredient().get().ingredient().test(here) ? here : making.fluidIn(), -crafts * making.fluidIn().getAmount()));
+        }
+        return flows;
     }
 
     /** Whether there is room for what one craft makes. */
@@ -250,7 +282,7 @@ public abstract class AbstractMultiblockControllerBE extends MultiblockBE implem
     // Menu
     // -------------------------------------------------------------------------
 
-    /** Block name plus tier, e.g. "Smelter Mk.1 - Steel". */
+    /** Block name plus tier, e.g. "Smelter - Steel". */
     @Override
     public Component getDisplayName() {
         return Component.empty().append(getBlockState().getBlock().getName()).append(" - " + tier.displayName());

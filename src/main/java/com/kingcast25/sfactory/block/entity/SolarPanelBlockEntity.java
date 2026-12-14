@@ -1,5 +1,8 @@
 package com.kingcast25.sfactory.block.entity;
 
+import net.minecraft.network.chat.Component;
+import java.util.List;
+import com.kingcast25.sfactory.world.Overview;
 import com.kingcast25.sfactory.Config;
 import com.kingcast25.sfactory.init.ModBlockEntities;
 import net.minecraft.core.BlockPos;
@@ -11,7 +14,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
 
-public class SolarPanelBlockEntity extends BlockEntity {
+public class SolarPanelBlockEntity extends BlockEntity implements Monitored {
 
     public static final int FE_PER_TICK  = 40;
     private static final int MAX_ENERGY  = 5_000;
@@ -25,6 +28,20 @@ public class SolarPanelBlockEntity extends BlockEntity {
     public SolarPanelBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.SOLAR_PANEL.get(), pos, state);
     }
+
+    private final Running running = new Running();
+
+    @Override
+    public Running running() { return running; }
+
+    @Override
+    public int mostPower() { return -Config.powerMade(FE_PER_TICK); }
+
+    @Override
+    public List<Overview.Flow> flows() { return List.of(); }
+
+    @Override
+    public Component getDisplayName() { return getBlockState().getBlock().getName(); }
 
     public static boolean hasSun(Level level, BlockPos pos) {
         return level.canSeeSky(pos.above())
@@ -46,6 +63,7 @@ public class SolarPanelBlockEntity extends BlockEntity {
                 changed = true;
             }
         }
+        be.running.count(changed ? 100 : 0, changed ? null : be.energyCap.getAmountAsInt() < MAX_ENERGY ? Running.Stop.NO_SUN : Running.Stop.NOT_NEEDED);
 
         // Push FE to adjacent handlers (poles or machines)
         Transfer.pushEnergy(level, pos, be.energyCap);

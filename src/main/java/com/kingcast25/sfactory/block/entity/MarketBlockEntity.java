@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.block.entity;
 
+import com.kingcast25.sfactory.world.Overview;
 import com.kingcast25.sfactory.Config;
 import com.kingcast25.sfactory.block.MarketBlock;
 import com.kingcast25.sfactory.init.ModBlockEntities;
@@ -31,7 +32,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import org.jetbrains.annotations.Nullable;
 
 /** Sells what comes in for the credits of its owner, and buys one kind of part with them. See {@link Market} for the prices. */
-public class MarketBlockEntity extends BaseContainerBlockEntity implements WorldlyContainer {
+public class MarketBlockEntity extends BaseContainerBlockEntity implements WorldlyContainer, Monitored {
 
     public static final int IN = 0, OUT = 1;
     private static final int POWER = 150, TICKS_PER_MINUTE = 1_200;
@@ -86,16 +87,17 @@ public class MarketBlockEntity extends BaseContainerBlockEntity implements World
     public static void serverTick(Level level, BlockPos pos, BlockState state, MarketBlockEntity be) {
         be.energyCap.tick(level, pos);
         DimensionalStorage.Store store = be.store();
-        boolean works = false;
+        boolean works = false, bought = false;
         if (store != null) {
             works = be.sell((ServerLevel) level, store);
-            works |= be.buy(store);
+            works |= bought = be.buy(store);
         }
         if (works) {
             be.energyCap.work();
             be.setChanged();
         }
-        be.running.tick(level, pos, state, works);
+        boolean done = be.buying == null ? works : bought; // what it buys is what counts, if anything
+        be.running.tick(level, pos, state, works, done ? 100 : 0, done ? null : be.stop());
         Direction front = state.getValue(MarketBlock.FACING);
         if (Transfer.pushItem(level, pos.relative(front), front, be.getItem(OUT))) be.removeItem(OUT, 1);
     }
@@ -118,6 +120,25 @@ public class MarketBlockEntity extends BaseContainerBlockEntity implements World
         setItem(OUT, new ItemStack(buying, getItem(OUT).getCount() + 1));
         return true;
     }
+
+    private Running.Stop stop() {
+        return switch (problem()) {
+            case NONE -> Running.Stop.NOTHING_TO_DO;
+            case POWER -> Running.Stop.NO_POWER;
+            case UNKNOWN -> Running.Stop.UNKNOWN_PART;
+            case CREDITS -> Running.Stop.CREDITS;
+            case FULL -> Running.Stop.NO_ROOM;
+        };
+    }
+
+    @Override
+    public Running running() { return running; }
+
+    @Override
+    public int mostPower() { return Config.powerUse(POWER); }
+
+    @Override
+    public List<Overview.Flow> flows() { return buying == null ? List.of() : List.of(Overview.Flow.of(new ItemStack(buying), 1200.0 / ticks())); }
 
     public Problem problem() {
         Market.Offer offer = offer();

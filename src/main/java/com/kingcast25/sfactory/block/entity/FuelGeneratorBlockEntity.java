@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.block.entity;
 
+import com.kingcast25.sfactory.world.Overview;
 import com.kingcast25.sfactory.init.ModBlockEntities;
 import com.kingcast25.sfactory.init.ModDataMaps;
 import com.kingcast25.sfactory.screen.FluidExtractorMenu;
@@ -66,6 +67,9 @@ public class FuelGeneratorBlockEntity extends AbstractGeneratorBE {
     public FluidStacksResourceHandler tank(boolean output) { return output ? null : fluidCap; }
 
     @Override
+    protected Running.Stop lacking() { return Running.Stop.FUEL; }
+
+    @Override
     protected boolean burn() {
         FluidResource fluid = fluidCap.getResource(0);
         Float rate = bucketsPerMinute(fluid);
@@ -74,6 +78,7 @@ public class FuelGeneratorBlockEntity extends AbstractGeneratorBE {
         int take = (int) needed, left = fluidCap.getAmountAsInt(0) - take;
         if (left < 0) return false;
         owed = needed - take;
+        fuel = Overview.Flow.of(fluid.toStack(1), -rate * 1000);
         fluidCap.set(0, left == 0 ? FluidResource.EMPTY : fluid, left);
         makePower();
         return true;

@@ -1,5 +1,7 @@
 package com.kingcast25.sfactory.block.entity;
 
+import org.jetbrains.annotations.Nullable;
+import com.kingcast25.sfactory.world.Overview;
 import com.kingcast25.sfactory.init.ModBlockEntities;
 import com.kingcast25.sfactory.screen.BiomassBurnerMenu;
 import com.kingcast25.sfactory.block.entity.multiblock.AbstractGeneratorBE;
@@ -58,6 +60,9 @@ public class BiomassBurnerBlockEntity extends AbstractGeneratorBE {
     protected boolean accepts(int slot, ItemStack stack) { return level instanceof ServerLevel server && FuelBurnTime.of(server, this, inventory, stack) > 0; }
 
     @Override
+    protected Running.@Nullable Stop lacking() { return burnTime > 0 ? null : Running.Stop.FUEL; }
+
+    @Override
     protected boolean burn() {
         if (!hasRoom()) return burnTime > 0; // the fire waits while nothing uses the power
         if (burnTime > 0) {
@@ -67,8 +72,9 @@ public class BiomassBurnerBlockEntity extends AbstractGeneratorBE {
             ItemStack fuel = inventory.getItem(0);
             int duration = FuelBurnTime.of((ServerLevel) level, this, inventory, fuel);
             if (duration <= 0) return false;
-            fuel.shrink(1);
             burnTime = maxBurnTime = Math.max(1, duration / BURN_SPEED);
+            this.fuel = Overview.Flow.of(fuel, -1200.0 / maxBurnTime);
+            fuel.shrink(1);
             setChanged();
         }
         return burnTime > 0;

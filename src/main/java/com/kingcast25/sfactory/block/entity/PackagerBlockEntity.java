@@ -1,5 +1,7 @@
 package com.kingcast25.sfactory.block.entity;
 
+import java.util.List;
+import com.kingcast25.sfactory.world.Overview;
 import com.kingcast25.sfactory.block.PackagerBlock;
 import com.kingcast25.sfactory.init.ModBlockEntities;
 import com.kingcast25.sfactory.screen.PackagerMenu;
@@ -37,7 +39,7 @@ import org.jetbrains.annotations.Nullable;
  * Fills empty canisters from its tank and empties full ones into it; what comes in decides which.
  * Any item that holds exactly one bucket works, so buckets do too.
  */
-public class PackagerBlockEntity extends BaseContainerBlockEntity implements WorldlyContainer, Clock.Owner {
+public class PackagerBlockEntity extends BaseContainerBlockEntity implements WorldlyContainer, Clock.Owner, Monitored {
 
     public static final int IN = 0, OUT = 1, TANK = 4_000, DATA_COUNT = 7;
     private static final int BUCKET = 1_000, TICKS = 20, POWER = 50;
@@ -49,6 +51,8 @@ public class PackagerBlockEntity extends BaseContainerBlockEntity implements Wor
     /** Whether fluid leaves the items now. Pipes can only put in while filling, and only take out while emptying. */
     private boolean emptying;
     private boolean converting;
+    /** What it did last, at normal speed. */
+    private List<Overview.Flow> lastFlows = List.of();
 
     public final PowerBuffer energyCap = new PowerBuffer(this::setChanged);
 
@@ -87,6 +91,17 @@ public class PackagerBlockEntity extends BaseContainerBlockEntity implements Wor
     public Clock clock() { return clock; }
 
     @Override
+    public Running running() { return running; }
+
+    @Override
+    public int mostPower() { return clock.power(POWER); }
+
+    @Override
+    public List<Overview.Flow> flows() {
+        return lastFlows.stream().map(f -> new Overview.Flow(f.thing(), f.perMinute() * clock.speed() / Clock.NORMAL)).toList();
+    }
+
+    @Override
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
         super.preRemoveSideEffects(pos, state);
         clock.drop(level, pos);
@@ -111,18 +126,19 @@ public class PackagerBlockEntity extends BaseContainerBlockEntity implements Wor
         Transfer.pullEnergy(level, pos, be.energyCap);
         be.chooseDirection();
         be.maxProgress = TICKS;
-        boolean works = false;
-        if (be.convert(false)) {
-            works = be.energyCap.getAmountAsInt() >= power;
-            if (works) {
+        Running.Stop stop = be.convert(false);
+        if (stop == null) {
+            if (be.energyCap.getAmountAsInt() < power) {
+                stop = Running.Stop.NO_POWER;
+            } else {
                 be.energyCap.set(be.energyCap.getAmountAsInt() - power);
                 be.progress += be.clock.work(1);
-                if (be.progress >= be.maxProgress && be.convert(true)) be.progress -= be.maxProgress;
+                if (be.progress >= be.maxProgress && be.convert(true) == null) be.progress -= be.maxProgress;
             }
         } else {
             be.progress = 0;
         }
-        be.running.tick(level, pos, state, works);
+        be.running.tick(level, pos, state, stop);
         Direction front = state.getValue(PackagerBlock.FACING);
         if (Transfer.pushItem(level, pos.relative(front), front, be.getItem(OUT))) be.removeItem(OUT, 1);
     }
@@ -136,24 +152,28 @@ public class PackagerBlockEntity extends BaseContainerBlockEntity implements Wor
         setChanged();
     }
 
-    /** Fills or empties one item, or only says if that is possible. */
-    private boolean convert(boolean really) {
-        if (getItem(IN).isEmpty()) return false;
+    /** Fills or empties one item, or only looks if that is possible. Returns what stops it, or null. */
+    private Running.@Nullable Stop convert(boolean really) {
+        if (getItem(IN).isEmpty()) return Running.Stop.INGREDIENTS;
         ItemAccess access = one(getItem(IN));
         ResourceHandler<FluidResource> inside = fluidIn(access);
-        if (inside == null) return false;
+        if (inside == null) return Running.Stop.INGREDIENTS;
         converting = true;
         try (Transaction tx = Transaction.openRoot()) {
-            int moved = ResourceHandlerUtil.move(emptying ? inside : tank, emptying ? tank : inside, fluid -> true, BUCKET, tx);
-            if (moved != BUCKET) return false;
+            FluidStack fluid = (emptying ? inside : tank).getResource(0).toStack(1);
+            int moved = ResourceHandlerUtil.move(emptying ? inside : tank, emptying ? tank : inside, any -> true, BUCKET, tx);
+            if (moved != BUCKET) return emptying ? Running.Stop.NO_ROOM : Running.Stop.FLUID;
             ItemStack made = access.getResource().toStack(), out = getItem(OUT);
-            if (!out.isEmpty() && !(ItemStack.isSameItemSameComponents(out, made) && out.getCount() < out.getMaxStackSize())) return false;
+            if (!out.isEmpty() && !(ItemStack.isSameItemSameComponents(out, made) && out.getCount() < out.getMaxStackSize())) return Running.Stop.NO_ROOM;
             if (really) {
                 tx.commit();
+                double perMinute = 1200.0 / TICKS;
+                lastFlows = List.of(Overview.Flow.of(made, perMinute), Overview.Flow.of(getItem(IN), -perMinute),
+                        Overview.Flow.of(fluid, (emptying ? BUCKET : -BUCKET) * perMinute));
                 removeItem(IN, 1);
                 setItem(OUT, made.copyWithCount(out.getCount() + 1));
             }
-            return true;
+            return null;
         } finally {
             converting = false;
         }

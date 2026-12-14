@@ -1,0 +1,167 @@
+package com.kingcast25.sfactory.world;
+
+import com.kingcast25.sfactory.block.entity.MachineFrameBlockEntity;
+import com.kingcast25.sfactory.block.entity.Monitored;
+import com.kingcast25.sfactory.block.entity.PowerPoleBlockEntity;
+import com.kingcast25.sfactory.block.entity.Running.Stop;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import org.jetbrains.annotations.Nullable;
+
+/** How everything on one power line is doing: its power, items and buildings. All amounts are averages over the last minute. */
+public record Overview(Power power, List<Rate> rates, List<Group> groups) {
+
+    /** An item or a fluid; the other one is empty. */
+    public record Thing(ItemResource item, FluidResource fluid) {
+
+        static final StreamCodec<RegistryFriendlyByteBuf, Thing> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.optional(ItemResource.STREAM_CODEC), t -> Optional.of(t.item).filter(i -> !i.isEmpty()),
+                ByteBufCodecs.optional(FluidResource.STREAM_CODEC), t -> Optional.of(t.fluid).filter(f -> !f.isEmpty()),
+                (item, fluid) -> new Thing(item.orElse(ItemResource.EMPTY), fluid.orElse(FluidResource.EMPTY)));
+
+        public boolean isFluid() { return !fluid.isEmpty(); }
+
+        public Component name() { return isFluid() ? fluid.toStack(1).getHoverName() : item.toStack().getHoverName(); }
+
+        /** The item, or the bucket of the fluid. */
+        public ItemStack icon() { return isFluid() ? new ItemStack(fluid.getFluid().getBucket()) : item.toStack(); }
+    }
+
+    /** Something that a building makes, or uses if it is negative. In items or millibuckets. */
+    public record Flow(Thing thing, double perMinute) {
+
+        public static Flow of(ItemStack item, double perMinute) { return new Flow(new Thing(ItemResource.of(item), FluidResource.EMPTY), perMinute); }
+
+        public static Flow of(FluidStack fluid, double perMinute) { return new Flow(new Thing(ItemResource.EMPTY, FluidResource.of(fluid)), perMinute); }
+    }
+
+    /** In FE per tick, and FE for what is stored. The most that buildings use leaves out those that aren't {@link Monitored}. */
+    public record Power(int made, int mostMade, int used, int mostUsed, long stored, long capacity, int poles, int wires, int maxWires) {
+
+        static final StreamCodec<RegistryFriendlyByteBuf, Power> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, Power::made, ByteBufCodecs.VAR_INT, Power::mostMade, ByteBufCodecs.VAR_INT, Power::used, ByteBufCodecs.VAR_INT, Power::mostUsed,
+                ByteBufCodecs.VAR_LONG, Power::stored, ByteBufCodecs.VAR_LONG, Power::capacity,
+                ByteBufCodecs.VAR_INT, Power::poles, ByteBufCodecs.VAR_INT, Power::wires, ByteBufCodecs.VAR_INT, Power::maxWires, Power::new);
+    }
+
+    /** Per minute. {@code wanted} is what would be used if those that wait for something got all they can use. */
+    public record Rate(Thing thing, double made, double used, double wanted) {
+
+        static final StreamCodec<RegistryFriendlyByteBuf, Rate> STREAM_CODEC = StreamCodec.composite(
+                Thing.STREAM_CODEC, Rate::thing, ByteBufCodecs.DOUBLE, Rate::made, ByteBufCodecs.DOUBLE, Rate::used, ByteBufCodecs.DOUBLE, Rate::wanted, Rate::new);
+
+        /** How much more is needed, or 0. Something that is made faster than it is used isn't what they wait for. */
+        public double missing() { return relevant(wanted - Math.max(used, made)); }
+
+        public double left() { return relevant(made - used); }
+
+        /** Averages are never exact, so small differences don't count. */
+        private double relevant(double difference) { return difference > 0.03 * Math.max(made, wanted) ? difference : 0; }
+
+        private static Rate add(Rate a, Rate b) { return new Rate(a.thing, a.made + b.made, a.used + b.used, a.wanted + b.wanted); }
+    }
+
+    /** Buildings of the same kind that make the same and stand still for the same reason, if they do. */
+    public record Group(ItemStack icon, Component name, Optional<Thing> product, double busy, Optional<Stop> stop, List<BlockPos> positions) {
+
+        static final StreamCodec<RegistryFriendlyByteBuf, Group> STREAM_CODEC = StreamCodec.composite(
+                ItemStack.STREAM_CODEC, Group::icon, ComponentSerialization.STREAM_CODEC, Group::name, ByteBufCodecs.optional(Thing.STREAM_CODEC), Group::product,
+                ByteBufCodecs.DOUBLE, Group::busy, ByteBufCodecs.optional(ByteBufCodecs.idMapper(i -> Stop.values()[i], Stop::ordinal)), Group::stop,
+                BlockPos.STREAM_CODEC.apply(ByteBufCodecs.list()), Group::positions, Group::new);
+
+        public boolean isBad() { return stop.isPresent() && stop.get().isBad(); }
+
+        /** {@code b} is always a single building. */
+        private static Group add(Group a, Group b) {
+            int count = a.positions.size();
+            a.positions.addAll(b.positions);
+            return new Group(a.icon, a.name, a.product, (a.busy * count + b.busy) / (count + 1), a.stop, a.positions);
+        }
+    }
+
+    public static final StreamCodec<RegistryFriendlyByteBuf, Overview> STREAM_CODEC = StreamCodec.composite(
+            Power.STREAM_CODEC, Overview::power, Rate.STREAM_CODEC.apply(ByteBufCodecs.list()), Overview::rates,
+            Group.STREAM_CODEC.apply(ByteBufCodecs.list()), Overview::groups, Overview::new);
+
+    /** Looks at everything that is loaded and wired to this pole, directly or through other poles, or stands beside one of them. */
+    public static Overview of(PowerPoleBlockEntity start) {
+        Level level = start.getLevel();
+        Set<PowerPoleBlockEntity> seen = new LinkedHashSet<>(List.of(start));
+        List<PowerPoleBlockEntity> poles = new ArrayList<>(seen);
+        Set<Monitored> buildings = new LinkedHashSet<>();
+        double made = 0, used = 0;
+        long stored = 0, capacity = 0;
+        for (int i = 0; i < poles.size(); i++) {
+            PowerPoleBlockEntity pole = poles.get(i);
+            made += pole.madePower.get();
+            used += pole.usedPower.get();
+            stored += pole.energyCap.getAmountAsInt();
+            capacity += pole.energyCap.getCapacityAsInt();
+            for (BlockPos pos : pole.connections) {
+                BlockEntity other = building(level, pos);
+                if (other instanceof PowerPoleBlockEntity next) {
+                    if (seen.add(next)) poles.add(next);
+                } else if (other instanceof Monitored building) {
+                    buildings.add(building);
+                }
+            }
+            for (Direction side : Direction.values()) {
+                if (building(level, pole.getBlockPos().relative(side)) instanceof Monitored building) buildings.add(building);
+            }
+        }
+
+        int mostMade = 0, mostUsed = 0;
+        Map<Thing, Rate> rates = new LinkedHashMap<>();
+        Map<List<Object>, Group> groups = new LinkedHashMap<>();
+        for (Monitored building : buildings) {
+            int most = building.mostPower();
+            if (most < 0) mostMade -= most;
+            else mostUsed += most;
+            double busy = building.running().busy();
+            Stop stop = building.running().stop();
+            List<Flow> flows = building.flows();
+            for (Flow flow : flows) {
+                double full = Math.abs(flow.perMinute), now = full * busy;
+                Rate rate = flow.perMinute > 0 ? new Rate(flow.thing, now, 0, 0)
+                        : new Rate(flow.thing, 0, now, stop == null || stop.hungry ? full : now);
+                rates.merge(flow.thing, rate, Rate::add);
+            }
+            BlockEntity be = (BlockEntity) building;
+            Component name = building.getDisplayName();
+            Optional<Thing> product = flows.stream().limit(1).filter(f -> f.perMinute > 0).map(Flow::thing).findFirst();
+            groups.merge(List.of(name, product, Optional.ofNullable(stop)),
+                    new Group(new ItemStack(be.getBlockState().getBlock()), name, product, busy, Optional.ofNullable(stop), new ArrayList<>(List.of(be.getBlockPos()))),
+                    Group::add);
+        }
+        return new Overview(
+                new Power((int) Math.round(made), mostMade, (int) Math.round(used), mostUsed, stored, capacity, poles.size(), start.connections.size(), start.maxWires()),
+                rates.values().stream().filter(r -> r.made > 0 || r.wanted > 0).sorted(Comparator.comparing((Rate r) -> r.missing() == 0).thenComparing(r -> r.thing.name().getString())).toList(),
+                groups.values().stream().sorted(Comparator.comparing((Group g) -> !g.isBad()).thenComparing(Group::busy).thenComparing(g -> g.name.getString())).toList());
+    }
+
+    /** A machine's frame stands for the machine. */
+    private static @Nullable BlockEntity building(Level level, BlockPos pos) {
+        if (!level.isLoaded(pos)) return null;
+        BlockEntity be = level.getBlockEntity(pos);
+        return be instanceof MachineFrameBlockEntity frame && level.isLoaded(frame.controllerPos) ? level.getBlockEntity(frame.controllerPos) : be;
+    }
+}

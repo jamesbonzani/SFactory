@@ -51,10 +51,10 @@ public class MarketScreen extends GridScreen<MarketMenu, Market.Offer> {
         minecraft.gameMode.handleInventoryButtonClick(menu.containerId, offer == menu.buying() ? 0 : menu.offers.indexOf(offer) + 1);
     }
 
-    private static String number(int n) { return String.format("%,d", n); }
+    private static String number(long n) { return String.format("%,d", n); }
 
     /** 12.3k or 4.5M for large numbers, rounded down so that it never shows more than there is. */
-    private static String shortNumber(int n) {
+    static String shortNumber(long n) {
         return n < 10_000 ? number(n) : n < 1_000_000 ? String.format("%.1fk", n / 100 / 10.0) : String.format("%,.1fM", n / 100_000 / 10.0);
     }
 

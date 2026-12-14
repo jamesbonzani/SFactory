@@ -1,5 +1,15 @@
 package com.kingcast25.sfactory;
 
+import java.util.Comparator;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.network.chat.Component;
+import net.minecraft.gizmos.GizmoStyle;
+import net.minecraft.gizmos.Gizmos;
+import com.kingcast25.sfactory.item.NodeScannerItem;
+import com.kingcast25.sfactory.screen.Theme;
+import com.kingcast25.sfactory.screen.OverviewScreen;
+import com.kingcast25.sfactory.network.OverviewPayload;
 import com.kingcast25.sfactory.screen.MarketScreen;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
@@ -173,6 +183,35 @@ public class SFactoryClient {
         mc.gui.setScreen(new BlueprintScreen(stack, scan.blueprint(), scan.leftOut().size()));
     }
 
+    public static void showOverview(OverviewPayload payload) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.gui.screen() instanceof OverviewScreen screen && screen.pole.equals(payload.pole())) screen.update(payload.overview());
+        else if (payload.open()) mc.gui.setScreen(new OverviewScreen(payload));
+    }
+
+    /** Buildings to point out, and for how many ticks. */
+    private static List<BlockPos> marked = List.of();
+    private static int markTicks;
+
+    /** Outlines these buildings for a while, also through walls, and says where the nearest one is. */
+    public static void mark(Component name, List<BlockPos> buildings) {
+        Player player = Minecraft.getInstance().player;
+        marked = buildings;
+        markTicks = 200;
+        buildings.stream().min(Comparator.comparingDouble(player.blockPosition()::distSqr))
+                .ifPresent(nearest -> player.sendOverlayMessage(NodeScannerItem.directions(player, nearest, name)));
+    }
+
+    private static void tickMarks(Minecraft mc) {
+        if (markTicks <= 0) return;
+        markTicks--;
+        for (BlockPos pos : marked) {
+            BlockState state = mc.level.getBlockState(pos);
+            if (state.getShape(mc.level, pos).isEmpty()) continue; // gone or too far away
+            Gizmos.cuboid(ClientEvents.bounds(mc.level, pos, state).move(pos).inflate(0.02), GizmoStyle.stroke(Theme.ACCENT, 4)).setAlwaysOnTop();
+        }
+    }
+
     /** The next unlocked tier that can build the selected machine. */
     private static int nextTier(ItemStack gun) {
         int now = BuildGunItem.getTierIndex(gun), count = MachineTier.values().length;
@@ -204,6 +243,7 @@ public class SFactoryClient {
         }
 
         tickDismantling(mc, gun);
+        tickMarks(mc);
         tickRotation(mc, main);
 
         // Conveyor Planner keybinds

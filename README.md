@@ -8,7 +8,7 @@ It is a fan project and has nothing to do with Coffee Stain Studios.
 
 1. Find a **resource node** on the surface (iron, copper, limestone or coal) and put a **Miner** on it. A **Node Scanner** shows the way to nodes nearby, also to those in caves.
 2. Craft a **Build Gun**. Press **N** to pick a machine, then click the ground. It uses the frames and parts you carry. Machines can only be built this way.
-3. A **Biomass Burner** makes the first power. Join machines with **Power Poles** and wire.
+3. A **Biomass Burner** makes the first power. Join machines with **Power Poles** and wire. Click a pole with an empty hand to see how everything on its line is doing: power, items per minute, and which machines stand still and why.
 4. Join machines with **belts**, or let the **Conveyor Planner** find the way between two clicks. Blue ports take items in, orange ones give them out.
 5. Too much of something, or a part that is a bother to make? A **Market** pays credits for parts and sells those you have delivered before. A **Factory Beacon** keeps a factory running while you are away.
 6. The advancements show what comes next and unlock better tiers of machines.

@@ -1,5 +1,8 @@
 package com.kingcast25.sfactory.gametest;
 
+import com.kingcast25.sfactory.block.entity.Monitored;
+import com.kingcast25.sfactory.block.entity.Average;
+import com.kingcast25.sfactory.world.Overview;
 import net.minecraft.world.level.ChunkPos;
 import java.util.OptionalInt;
 import com.kingcast25.sfactory.screen.MarketMenu;
@@ -291,6 +294,9 @@ public class ModGameTests {
         FUNCTIONS.register("beacons_hold_chunks", () -> ModGameTests::beaconsHoldChunks);
         FUNCTIONS.register("market_trades", () -> ModGameTests::marketTrades);
         FUNCTIONS.register("market_prices_add_up", () -> ModGameTests::marketPricesAddUp);
+        FUNCTIONS.register("averages_forget", () -> ModGameTests::averagesForget);
+        FUNCTIONS.register("overview_adds_up", () -> ModGameTests::overviewAddsUp);
+        FUNCTIONS.register("buildings_say_why_they_stop", () -> ModGameTests::buildingsSayWhyTheyStop);
     }
 
     public static void register(IEventBus modBus) {
@@ -2790,5 +2796,116 @@ public class ModGameTests {
             helper.assertTrue(!buyable || pays * 2 < cost, holder.id().identifier() + " makes credits: " + cost + " for " + pays);
         }
         helper.succeed();
+    }
+
+    private static void averagesForget(GameTestHelper helper) {
+        Running running = new Running();
+        for (int i = 0; i < 600; i++) running.count(i % 2 * 100, i % 2 == 0 ? Running.Stop.NO_ROOM : null);
+        helper.assertTrue(running.busy() == 0.5 && running.stop() == Running.Stop.NO_ROOM, "half the time is " + running.busy());
+        for (int i = 0; i < 1_190; i++) running.count(100, null);
+        helper.assertTrue(running.busy() > 0.99 && running.busy() <= 1 && running.stop() == null, "still remembers the stop: " + running.busy());
+        for (int i = 0; i < 5_003; i++) running.count(0, Running.Stop.NO_POWER);
+        helper.assertTrue(running.busy() == 0 && running.stop() == Running.Stop.NO_POWER, "still remembers the work: " + running.busy());
+        Average average = new Average();
+        for (int i = 0; i < 3_007; i++) average.add(250);
+        helper.assertTrue(average.get() == 250, "a steady 250 is " + average.get());
+        helper.succeed();
+    }
+
+    private static Overview.Rate rate(GameTestHelper helper, Overview overview, Item item) {
+        return overview.rates().stream().filter(r -> r.thing().item().is(item)).findFirst().orElseThrow(() -> helper.assertionException("nothing about " + item));
+    }
+
+    private static Overview.Group group(GameTestHelper helper, Overview overview, Block block) {
+        return overview.groups().stream().filter(g -> g.icon().is(block.asItem())).findFirst().orElseThrow(() -> helper.assertionException("nothing about " + block));
+    }
+
+    /** Burner → pole → pole → Smelter and two Constructors, and a pole with a Smelter that isn't wired to them. */
+    private static void overviewAddsUp(GameTestHelper helper) {
+        BlockPos source = new BlockPos(0, 1, 0), poleA = new BlockPos(2, 1, 0), poleB = new BlockPos(6, 1, 2), other = new BlockPos(13, 1, 8);
+        BiomassBurnerBlockEntity burner = burner(helper, source);
+        for (BlockPos pole : List.of(poleA, poleB, other)) helper.setBlock(pole, ModBlocks.POWER_POLE.get());
+        SmelterBlockEntity smelter = build(helper, ModBlocks.SMELTER_MK1.get(), MachineTier.BASIC, new BlockPos(5, 1, 5), SmelterBlockEntity.class);
+        ConstructorBlockEntity hungry = build(helper, ModBlocks.CONSTRUCTOR_MK1.get(), MachineTier.BASIC, new BlockPos(9, 1, 5), ConstructorBlockEntity.class);
+        ConstructorBlockEntity full = build(helper, ModBlocks.CONSTRUCTOR_MK1.get(), MachineTier.BASIC, new BlockPos(10, 1, 1), ConstructorBlockEntity.class);
+        SmelterBlockEntity separate = build(helper, ModBlocks.SMELTER_MK1.get(), MachineTier.BASIC, new BlockPos(13, 1, 11), SmelterBlockEntity.class);
+        Identifier rod = Identifier.fromNamespaceAndPath(SFactory.MODID, "construct_iron_rod");
+        hungry.selectRecipe(rod);
+        full.selectRecipe(rod);
+        full.inventory.setItem(0, new ItemStack(Items.IRON_INGOT, 64));
+        full.inventory.setItem(full.outputSlot(), new ItemStack(ModItems.IRON_ROD.get(), 64));
+        smelter.inventory.setItem(0, new ItemStack(Items.RAW_IRON, 64));
+        burner.inventory.setItem(0, new ItemStack(Items.COAL, 64));
+
+        Player player = helper.makeMockPlayer(GameType.CREATIVE);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.POWER_WIRE.get(), 16));
+        wire(helper, player, source, poleA, poleA, poleB, poleB, clickAt(helper, smelter), poleB, clickAt(helper, hungry), poleB, clickAt(helper, full));
+        wire(helper, player, other, clickAt(helper, separate));
+        PowerPoleBlockEntity pole = helper.getBlockEntity(poleA, PowerPoleBlockEntity.class);
+        for (var machine : List.of(smelter, hungry, full)) machine.energyCap.set(2_000); // so that only work uses power
+        for (BlockPos at : List.of(poleA, poleB)) helper.getBlockEntity(at, PowerPoleBlockEntity.class).energyCap.set(40_000);
+        helper.runAfterDelay(1_100, () -> {
+            Overview overview = Overview.of(pole);
+            helper.assertTrue(overview.power().poles() == 2 && overview.groups().stream().mapToInt(g -> g.positions().size()).sum() == 4,
+                    "wrong buildings: " + overview.groups());
+            double ingots = smelter.making().resultStack().getCount() * 1200 / smelter.making().ticks();
+            double needed = hungry.making().ingredients().getFirst().count() * 1200 / hungry.making().ticks();
+            Overview.Rate ingot = rate(helper, overview, Items.IRON_INGOT);
+            helper.assertTrue(Math.abs(ingot.made() - ingots) < 0.5 && ingot.used() == 0 && Math.abs(ingot.wanted() - needed) < 0.01,
+                    "ingots are wrong, expected " + ingots + " and " + needed + ": " + ingot);
+            helper.assertTrue(Math.abs(rate(helper, overview, Items.RAW_IRON).used() - ingots) < 0.5 && rate(helper, overview, Items.COAL).used() >= 0, "raw iron is wrong");
+            Overview.Group stopped = overview.groups().getFirst();
+            helper.assertTrue(stopped.isBad() && stopped.busy() == 0, "what stands still is not first: " + overview.groups());
+            for (ConstructorBlockEntity machine : List.of(hungry, full)) {
+                Running.Stop stop = machine == full ? Running.Stop.NO_ROOM : Running.Stop.INGREDIENTS;
+                helper.assertTrue(overview.groups().stream().anyMatch(g -> g.positions().equals(List.of(machine.getBlockPos())) && g.stop().equals(Optional.of(stop))),
+                        "no " + stop + " in " + overview.groups());
+            }
+            Overview.Group fire = group(helper, overview, ModBlocks.BIOMASS_BURNER.get());
+            helper.assertTrue(fire.stop().equals(Optional.of(Running.Stop.NOT_NEEDED)) && !fire.isBad() && fire.busy() > 0 && fire.busy() < 0.5, "the burner: " + fire);
+            int power = smelter.mostPower(); // and filling the poles above counts as power made
+            helper.assertTrue(overview.power().mostUsed() == power + hungry.mostPower() + full.mostPower() && overview.power().mostMade() == -burner.mostPower(), "wrong limits: " + overview.power());
+            helper.assertTrue(Math.abs(overview.power().used() - power) <= 1 && Math.abs(overview.power().made() - power - 80_000 / 1_100) <= 2, "expected " + power + " FE/t: " + overview.power());
+            helper.assertTrue(Overview.of(helper.getBlockEntity(other, PowerPoleBlockEntity.class)).groups().size() == 1, "two lines are mixed");
+
+            RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), helper.getLevel().registryAccess(), ConnectionType.NEOFORGE);
+            Overview.STREAM_CODEC.encode(buf, overview);
+            Overview received = Overview.STREAM_CODEC.decode(buf);
+            helper.assertTrue(received.rates().equals(overview.rates()) && received.power().equals(overview.power()) && received.groups().size() == overview.groups().size(), "arrives differently");
+            helper.succeed();
+        });
+    }
+
+    /** Where to click a machine to wire it. */
+    private static BlockPos clickAt(GameTestHelper helper, MultiblockBE machine) { return helper.relativePos(machine.getBlockPos()); }
+
+    private static void buildingsSayWhyTheyStop(GameTestHelper helper) {
+        BlockPos noNode = new BlockPos(0, 1, 0), noPower = new BlockPos(2, 1, 0), dry = new BlockPos(4, 1, 0), packager = new BlockPos(6, 1, 0), dark = new BlockPos(8, 1, 0);
+        BlockPos noOil = new BlockPos(0, 1, 3), fullMiner = new BlockPos(2, 1, 3);
+        helper.setBlock(noNode, ModBlocks.MINER_MK1.get());
+        for (BlockPos pos : List.of(noPower, fullMiner)) {
+            helper.setBlock(pos.below(), ModBlocks.IRON_RESOURCE_NODE.get());
+            helper.setBlock(pos, ModBlocks.MINER_MK1.get());
+        }
+        MinerBlockEntity digger = helper.getBlockEntity(fullMiner, MinerBlockEntity.class);
+        for (int slot = 0; slot < MinerBlockEntity.OUTPUT_SLOTS; slot++) digger.inventory.setItem(slot, new ItemStack(Items.DIRT, 64));
+        helper.setBlock(dry, ModBlocks.FLUID_EXTRACTOR.get());
+        helper.setBlock(noOil, ModBlocks.OIL_EXTRACTOR.get());
+        helper.setBlock(packager, ModBlocks.PACKAGER.get());
+        helper.getBlockEntity(packager, PackagerBlockEntity.class).setItem(PackagerBlockEntity.IN, new ItemStack(Items.BUCKET));
+        helper.setBlock(dark, ModBlocks.SOLAR_PANEL.get());
+        helper.setBlock(dark.above(), Blocks.STONE);
+        BiomassBurnerBlockEntity burner = burner(helper, new BlockPos(6, 1, 4));
+        CoalGeneratorBlockEntity coal = build(helper, ModBlocks.COAL_GENERATOR.get(), MachineTier.REINFORCED, new BlockPos(11, 1, 4), CoalGeneratorBlockEntity.class);
+        helper.runAfterDelay(30, () -> {
+            Map<BlockPos, Running.Stop> expected = Map.of(noNode, Running.Stop.NO_NODE, noPower, Running.Stop.NO_POWER, fullMiner, Running.Stop.NO_ROOM,
+                    dry, Running.Stop.NO_SOURCES, noOil, Running.Stop.NO_NODE, packager, Running.Stop.FLUID, dark, Running.Stop.NO_SUN,
+                    helper.relativePos(burner.getBlockPos()), Running.Stop.FUEL, helper.relativePos(coal.getBlockPos()), Running.Stop.WATER);
+            expected.forEach((pos, stop) -> {
+                Running.Stop said = ((Monitored) helper.getLevel().getBlockEntity(helper.absolutePos(pos))).running().stop();
+                helper.assertTrue(said == stop, helper.getBlockState(pos).getBlock() + " says " + said + " instead of " + stop);
+            });
+            helper.succeed();
+        });
     }
 }

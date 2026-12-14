@@ -1,5 +1,9 @@
 package com.kingcast25.sfactory.block.entity;
 
+import java.util.ArrayList;
+import java.util.List;
+import org.jetbrains.annotations.Nullable;
+import com.kingcast25.sfactory.world.Overview;
 import com.kingcast25.sfactory.init.ModBlockEntities;
 import com.kingcast25.sfactory.screen.CoalGeneratorMenu;
 import com.kingcast25.sfactory.block.entity.multiblock.AbstractGeneratorBE;
@@ -93,6 +97,18 @@ public class CoalGeneratorBlockEntity extends AbstractGeneratorBE {
     public FluidStacksResourceHandler tank(boolean output) { return output ? null : fluidCap; }
 
     @Override
+    protected Running.@Nullable Stop lacking() {
+        return fluidCap.getAmountAsInt(0) < WATER_PER_2_TICKS ? Running.Stop.WATER : burnTime > 0 ? null : Running.Stop.FUEL;
+    }
+
+    @Override
+    public List<Overview.Flow> flows() {
+        List<Overview.Flow> flows = new ArrayList<>(super.flows());
+        flows.add(Overview.Flow.of(new FluidStack(Fluids.WATER, 1), -WATER_PER_2_TICKS * 600));
+        return flows;
+    }
+
+    @Override
     protected boolean burn() {
         // The fire waits while there is too little water or nothing uses the power
         int water = fluidCap.getAmountAsInt(0);
@@ -106,8 +122,9 @@ public class CoalGeneratorBlockEntity extends AbstractGeneratorBE {
             ItemStack fuel = inventory.getItem(0);
             int duration = FuelBurnTime.of((ServerLevel) level, this, inventory, fuel);
             if (duration <= 0) return false;
-            fuel.shrink(1);
             burnTime = maxBurnTime = Math.max(1, duration / BURN_SPEED);
+            this.fuel = Overview.Flow.of(fuel, -1200.0 / maxBurnTime);
+            fuel.shrink(1);
             setChanged();
         }
         return burnTime > 0;

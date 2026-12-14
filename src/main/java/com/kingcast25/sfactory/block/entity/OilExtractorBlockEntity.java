@@ -20,6 +20,9 @@ public class OilExtractorBlockEntity extends FluidExtractorBlockEntity {
     protected Fluid fluid() { return ModFluids.CRUDE_OIL.get(); }
 
     @Override
+    protected Running.Stop noSource() { return Running.Stop.NO_NODE; }
+
+    @Override
     protected int powerPerTick() { return 200; }
 
     /** Percent of the normal speed. */

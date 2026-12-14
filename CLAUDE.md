@@ -95,7 +95,7 @@ src/main/java/.../sfactory/
   block/entity/                   # BlockEntity classes + multiblock/ subpackage for abstract base
   screen/                         # Menus and screens, see "Screens"; multiblock/ has AbstractMachineMenu
   recipe/                         # Custom recipe types (SmelterRecipe, ConstructorRecipe, AssemblerRecipe, FoundryRecipe, ManufacturerRecipe, RefineryRecipe, MinerRecipe)
-  network/                        # Payload classes for packets, client→server except StoragePayload
+  network/                        # Payload classes for packets, client→server except StoragePayload and OverviewPayload
   item/                           # Special item classes (BuildGunItem, ConveyorPlannerItem, PipePlannerItem, WireItem, MarkUpgrade)
   routing/                        # ConveyorRouter and PipeRouter, which find routes for the planners
   fluid/                          # PipeNetwork (one line of pipes) and PipeNetworks (all of a level)
@@ -244,6 +244,13 @@ NeoForge `IEnergyStorage` capability. Machines expose `energyCap` directly. `Pow
 
 Balance: 5 FE/t is 1 MW in Satisfactory, for machines and generators alike, so a first machine takes 20 FE/t as in other mods. Faster `MachineTier`s need more power per item. `BURN_SPEED` says how much faster than a furnace a generator burns; a piece of coal gives about 50,000 FE in either. A generator stops burning while its buffer is full. `PowerBuffer` is the energy handler of a machine; call `fit()` with what it uses.
 
+### Factory overview
+Clicking a power pole with an empty hand sends an `OverviewPayload` and opens `OverviewScreen`, which asks for news once a second.
+- `Overview` (`world/`): collects everything wired to a line of poles. `PowerPoleBlockEntity` counts the power that comes into the line and leaves it
+- `Monitored`: what a building has to implement to be listed (what it makes and uses at full speed, and its power). Amounts shown are that times `Running.busy()`, the part of the last minute it worked
+- `Running.Stop`: every reason to stand still. `hungry` ones count as wanting more of what they use, which is where "missing" comes from. Pass it to `Running.tick()`
+- `SFactoryClient.mark()` outlines buildings through walls with the game's gizmos
+
 ### Screens
 - `Theme`: every colour plus the panel, slot, gauge and arrow drawing. Don't put colours in a screen
 - `ThemedContainerScreen`: base for screens with slots. It draws the panel, title and all the menu's slots; implement `drawMachine()`
@@ -252,10 +259,10 @@ Balance: 5 FE/t is 1 MW in Satisfactory, for machines and generators alike, so a
 - `MachineScreen`: every crafting machine, including the recipe grid. `RecipeInfo` carries the recipes to the client. The grid is grouped and ordered by the item tags `sfactory:recipe_tier/1` to `5`; a game test checks that every new product is in one (a fluid by its bucket)
 
 ### Networking
-Packets are client→server (`playToServer`), except `StoragePayload`. Payload classes in `network/` use `CustomPacketPayload` with a `TYPE` constant and `CODEC`. Registered in `SFactory.onRegisterPayloads`.
+Packets are client→server (`playToServer`), except `StoragePayload` and `OverviewPayload`. Payload classes in `network/` use `CustomPacketPayload` with a `TYPE` constant and `CODEC`. Registered in `SFactory.onRegisterPayloads`.
 
 ### Running buildings
-- `Running` sets the `LIT` state of every machine, generator, miner, extractor and Packager while it works (and 30 ticks longer). Call `tick()` once every server tick; a new building also needs `RunningEffects.ticker(state)` as its client ticker
+- `Running` sets the `LIT` state of every machine, generator, miner, extractor and Packager while it works (and 30 ticks longer). Call `tick()` once every server tick with what stops it, or null; a new building also needs `RunningEffects.ticker(state)` as its client ticker
 - `RunningEffects`: smoke, sparks and sounds per block, on the client. `ModSounds` are made of the game's own sounds in `sounds.json`, each with a subtitle. At most 10 play per 2 seconds; `Config.MACHINE_VOLUME` is a client setting
 - A machine has an `_idle` model (dark window) and a `_lit` one (animated window). `moving` parts in `generate_machine_models.py` are missing from `_lit`, because `MovingPartsRenderer` draws and moves them. Belt, fan, window and dimensional textures are animated; `BELT_SPEED` in the script has to match `ConveyorBlock.Tier`
 - `GearOverlay` shows the fuel or power of worn gear beside the hotbar

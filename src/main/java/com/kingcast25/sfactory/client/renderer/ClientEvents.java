@@ -209,6 +209,13 @@ public class ClientEvents {
         BlockPos pos = targets.getFirst();
         BlockState state = level.getBlockState(pos);
         if (state.isAir()) return;
+        AABB box = bounds(level, pos, state).inflate(0.01);
+        submitOutline(pose, collector, pos, Shapes.create(box), camera, Theme.BAD, 3.0f);
+        submitOutline(pose, collector, pos, Shapes.create(box.setMaxY(box.minY + Math.max(0.01, box.getYsize() * done))), camera, Theme.BAD, 5.0f);
+    }
+
+    /** Of a whole building, seen from {@code pos}. */
+    public static AABB bounds(Level level, BlockPos pos, BlockState state) {
         AABB box = state.getShape(level, pos).bounds();
         if (state.getBlock() instanceof PowerPoleBlock) box = box.setMaxY(3);
         if (state.getBlock() instanceof AbstractMultiblockControllerBlock machine && state.getValue(AbstractMultiblockControllerBlock.FORMED)) {
@@ -216,9 +223,7 @@ public class ClientEvents {
                 box = box.minmax(new AABB(entry.pos()));
             }
         }
-        box = box.inflate(0.01);
-        submitOutline(pose, collector, pos, Shapes.create(box), camera, Theme.BAD, 3.0f);
-        submitOutline(pose, collector, pos, Shapes.create(box.setMaxY(box.minY + Math.max(0.01, box.getYsize() * done))), camera, Theme.BAD, 5.0f);
+        return box;
     }
 
     private static @Nullable ConveyorRoute plannedRoute;

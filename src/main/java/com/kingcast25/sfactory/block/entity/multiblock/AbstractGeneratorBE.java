@@ -1,5 +1,10 @@
 package com.kingcast25.sfactory.block.entity.multiblock;
 
+import org.jetbrains.annotations.Nullable;
+import java.util.List;
+import com.kingcast25.sfactory.block.entity.Monitored;
+import com.kingcast25.sfactory.block.entity.Running;
+import com.kingcast25.sfactory.world.Overview;
 import com.kingcast25.sfactory.Config;
 import com.kingcast25.sfactory.block.multiblock.GeneratorBlock;
 import net.minecraft.core.BlockPos;
@@ -11,9 +16,13 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
 
 /** A building that burns something to make power. It stops while nothing uses the power. */
-public abstract class AbstractGeneratorBE extends MultiblockBE {
+public abstract class AbstractGeneratorBE extends MultiblockBE implements Monitored {
 
     private final int powerPerTick;
+    /** Whether it made power in this tick. The fire also burns while nothing needs any. */
+    private boolean made;
+    /** What it burned last. */
+    protected Overview.@Nullable Flow fuel;
 
     public final SimpleEnergyHandler energyCap;
 
@@ -33,7 +42,19 @@ public abstract class AbstractGeneratorBE extends MultiblockBE {
 
     protected boolean hasRoom() { return energyCap.getAmountAsInt() + Config.powerMade(powerPerTick) <= energyCap.getCapacityAsInt(); }
 
-    protected void makePower() { energyCap.set(energyCap.getAmountAsInt() + Config.powerMade(powerPerTick)); }
+    protected void makePower() {
+        made = true;
+        energyCap.set(energyCap.getAmountAsInt() + Config.powerMade(powerPerTick));
+    }
+
+    /** What it has too little of, or null. */
+    protected abstract Running.@Nullable Stop lacking();
+
+    @Override
+    public int mostPower() { return -Config.powerMade(powerPerTick); }
+
+    @Override
+    public List<Overview.Flow> flows() { return fuel == null ? List.of() : List.of(fuel); }
 
     /** Burns for a tick if it can, and returns whether the fire is on. */
     protected abstract boolean burn();
@@ -45,7 +66,10 @@ public abstract class AbstractGeneratorBE extends MultiblockBE {
             disassemble(level);
             return;
         }
-        running.tick(level, worldPosition, state, burn());
+        made = false;
+        boolean fire = burn();
+        Running.Stop stop = made ? null : !hasRoom() ? Running.Stop.NOT_NEEDED : lacking();
+        running.tick(level, worldPosition, state, fire, stop == null ? 100 : 0, stop);
     }
 
     @Override

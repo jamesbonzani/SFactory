@@ -1,5 +1,7 @@
 package com.kingcast25.sfactory;
 
+import com.kingcast25.sfactory.network.OverviewRequestPayload;
+import com.kingcast25.sfactory.network.OverviewPayload;
 import com.kingcast25.sfactory.block.entity.FactoryBeaconBlockEntity;
 import net.neoforged.neoforge.common.world.chunk.RegisterTicketControllersEvent;
 import com.kingcast25.sfactory.init.ModSounds;
@@ -354,6 +356,14 @@ public class SFactory {
                 StoragePayload.TYPE,
                 StoragePayload.CODEC,
                 StoragePayload::handle);
+        registrar.playToClient(
+                OverviewPayload.TYPE,
+                OverviewPayload.CODEC,
+                OverviewPayload::handle);
+        registrar.playToServer(
+                OverviewRequestPayload.TYPE,
+                OverviewRequestPayload.CODEC,
+                OverviewRequestPayload::handle);
         registrar.playToServer(
                 StorageClickPayload.TYPE,
                 StorageClickPayload.CODEC,

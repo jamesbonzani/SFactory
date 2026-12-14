@@ -1,5 +1,7 @@
 package com.kingcast25.sfactory.block.entity;
 
+import java.util.List;
+import com.kingcast25.sfactory.world.Overview;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import com.kingcast25.sfactory.init.ModBlockEntities;
@@ -31,7 +33,7 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 /** Pumps up 120 buckets of water per minute while it has power and enough water around it. */
-public class FluidExtractorBlockEntity extends BlockEntity implements MenuProvider, Clock.Owner {
+public class FluidExtractorBlockEntity extends BlockEntity implements MenuProvider, Clock.Owner, Monitored {
 
     public static final int FLUID_PER_TICK = 100;
     public static final int SOURCES_NEEDED = 2;
@@ -92,6 +94,18 @@ public class FluidExtractorBlockEntity extends BlockEntity implements MenuProvid
     public Clock clock() { return clock; }
 
     @Override
+    public Running running() { return running; }
+
+    @Override
+    public int mostPower() { return clock.power(powerPerTick()); }
+
+    @Override
+    public List<Overview.Flow> flows() { return List.of(Overview.Flow.of(new FluidStack(fluid(), 1), 1200.0 * perTick() * clock.speed() / Clock.NORMAL)); }
+
+    /** Why there is nothing to pump. */
+    protected Running.Stop noSource() { return Running.Stop.NO_SOURCES; }
+
+    @Override
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
         super.preRemoveSideEffects(pos, state);
         clock.drop(level, pos);
@@ -120,6 +134,7 @@ public class FluidExtractorBlockEntity extends BlockEntity implements MenuProvid
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, FluidExtractorBlockEntity be) {
         boolean changed = false;
+        int percent = 0;
 
         // Pull FE from adjacent energy sources (poles, generators)
         int power = be.clock.power(be.powerPerTick());
@@ -133,13 +148,16 @@ public class FluidExtractorBlockEntity extends BlockEntity implements MenuProvid
                 && be.fluidCap.getAmountAsInt(0) < MAX_FLUID) {
             be.energyCap.set(be.energyCap.getAmountAsInt() - power);
             int current = be.fluidCap.getAmountAsInt(0);
-            int filled = Math.min(current + be.clock.work(be.perTick()), MAX_FLUID);
+            int pumped = be.clock.work(be.perTick()), filled = Math.min(current + pumped, MAX_FLUID);
+            percent = pumped == 0 ? 100 : 100 * (filled - current) / pumped;
             if (filled == 0) be.fluidCap.set(0, FluidResource.EMPTY, 0);
             else be.fluidCap.set(0, FluidResource.of(be.fluid()), filled);
             changed = true;
         }
 
-        be.running.tick(level, pos, state, changed);
+        Running.Stop stop = percent == 100 ? null : be.perTick() == 0 ? be.noSource()
+                : changed || be.fluidCap.getAmountAsInt(0) >= MAX_FLUID ? Running.Stop.NO_ROOM : Running.Stop.NO_POWER;
+        be.running.tick(level, pos, state, changed, percent, stop);
         // Pipes come and take the fluid themselves; anything else beside it gets it directly
         for (Direction side : Direction.values()) {
             if (be.fluidCap.getAmountAsInt(0) == 0) break;

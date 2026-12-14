@@ -9,7 +9,7 @@ import java.util.List;
 public final class MultiblockTemplates {
 
     /**
-     * Smelter Mk.1 — 3 wide, 2 deep, 2 tall, drawn as one model (see generate_machine_models.py).
+     * Smelter — 3 wide, 2 deep, 2 tall, drawn as one model (see generate_machine_models.py).
      * Standing in front of it: ore goes in on the left (I), ingots come out on the right (O),
      * both at belt height. The wire connects on top at the back (P).
      */
@@ -19,7 +19,7 @@ public final class MultiblockTemplates {
             new String[]{"FFF", "FPF"}   // y=1
     );
 
-    /** Constructor Mk.1 — same footprint and ports as the Smelter. */
+    /** Constructor — same footprint and ports as the Smelter. */
     public static final MultiblockTemplate CONSTRUCTOR = MultiblockTemplate.fromLayers(
             "constructor",
             new String[]{"OCI", "FFF"},
@@ -27,7 +27,7 @@ public final class MultiblockTemplates {
     );
 
     /**
-     * Assembler Mk.1 — 3 wide, 3 deep, 2 tall. Two inputs on the left (I at the front, J at the back),
+     * Assembler — 3 wide, 3 deep, 2 tall. Two inputs on the left (I at the front, J at the back),
      * output in the middle of the right side. The controller is in the centre because a model
      * can only reach one block away from the block that draws it.
      */

@@ -68,7 +68,7 @@ public class NodeScannerItem extends Item {
             else tag.putLong(TAG_TARGET, found.asLong());
         });
         player.getCooldowns().addCooldown(stack, COOLDOWN_TICKS);
-        player.sendOverlayMessage(found != null ? directions(player, found, node(stack))
+        player.sendOverlayMessage(found != null ? directions(player, found, node(stack).getName())
                 : Component.literal("No free ").append(node(stack).getName()).append(" within " + RANGE * 16 + " blocks"));
         return InteractionResult.SUCCESS;
     }
@@ -83,7 +83,7 @@ public class NodeScannerItem extends Item {
             CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.remove(TAG_TARGET));
             return;
         }
-        player.sendOverlayMessage(directions(player, target, node(stack)));
+        player.sendOverlayMessage(directions(player, target, node(stack).getName()));
     }
 
     /** The position the last scan found, or null. */
@@ -122,7 +122,7 @@ public class NodeScannerItem extends Item {
     }
 
     /** For example "Aurite Resource Node: 64 blocks ahead, 30 below". */
-    private static Component directions(Player player, BlockPos target, ResourceNodeBlock node) {
+    public static Component directions(Player player, BlockPos target, Component name) {
         double dx = target.getX() + 0.5 - player.getX(), dz = target.getZ() + 0.5 - player.getZ();
         int distance = (int) Math.round(Math.sqrt(dx * dx + dz * dz)), up = target.getY() + 1 - player.getBlockY();
         double turn = Mth.wrapDegrees(Math.toDegrees(Math.atan2(-dx, dz)) - player.getYRot()); // 0 is straight ahead, 90 is right
@@ -131,7 +131,7 @@ public class NodeScannerItem extends Item {
         String height = up == 0 ? "" : Math.abs(up) + (up > 0 ? " above" : " below");
         String where = distance < 2 ? height.isEmpty() ? "right here" : "straight " + (up > 0 ? "up" : "down") + ", " + height
                 : distance + " blocks " + side + (height.isEmpty() ? "" : ", " + height);
-        return Component.empty().append(node.getName()).append(": " + where);
+        return Component.empty().append(name).append(": " + where);
     }
 
     @Override

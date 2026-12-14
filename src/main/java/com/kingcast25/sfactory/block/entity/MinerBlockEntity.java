@@ -1,5 +1,7 @@
 package com.kingcast25.sfactory.block.entity;
 
+import java.util.List;
+import com.kingcast25.sfactory.world.Overview;
 import com.kingcast25.sfactory.block.MinerBlock;
 import com.kingcast25.sfactory.block.ResourceNodeBlock;
 import com.kingcast25.sfactory.init.ModBlockEntities;
@@ -28,7 +30,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
-public class MinerBlockEntity extends BlockEntity implements MenuProvider, WorldlyContainer, Clock.Owner {
+public class MinerBlockEntity extends BlockEntity implements MenuProvider, WorldlyContainer, Clock.Owner, Monitored {
 
     public static final int OUTPUT_SLOTS = 8;
 
@@ -50,6 +52,8 @@ public class MinerBlockEntity extends BlockEntity implements MenuProvider, World
 
     private final Clock clock = new Clock(this::setChanged);
     private final Running running = new Running();
+    /** What one round of digging gives, empty without a node. */
+    private ItemStack mined = ItemStack.EMPTY;
 
     public final ContainerData containerData = new ContainerData() {
         @Override public int get(int i)         { return switch (i) { case 0 -> progress; case 1 -> maxProgress; case 2 -> energyCap.getAmountAsInt(); case 3 -> energyCap.getCapacityAsInt(); default -> 0; }; }
@@ -63,6 +67,17 @@ public class MinerBlockEntity extends BlockEntity implements MenuProvider, World
 
     @Override
     public Clock clock() { return clock; }
+
+    @Override
+    public Running running() { return running; }
+
+    @Override
+    public int mostPower() { return clock.power(((MinerBlock) getBlockState().getBlock()).powerPerTick); }
+
+    @Override
+    public List<Overview.Flow> flows() {
+        return mined.isEmpty() ? List.of() : List.of(Overview.Flow.of(mined, 1200.0 * mined.getCount() / maxProgress * clock.speed() / Clock.NORMAL));
+    }
 
     @Override
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
@@ -79,7 +94,8 @@ public class MinerBlockEntity extends BlockEntity implements MenuProvider, World
         MinerRecipe recipe = be.recipes.getRecipeFor(new MinerRecipe.Input(nodeState), (ServerLevel) level).map(RecipeHolder::value).orElse(null);
         if (recipe == null) {
             be.progress = 0;
-            be.running.tick(level, pos, state, false);
+            be.mined = ItemStack.EMPTY;
+            be.running.tick(level, pos, state, Running.Stop.NO_NODE);
             return;
         }
 
@@ -94,9 +110,10 @@ public class MinerBlockEntity extends BlockEntity implements MenuProvider, World
         be.maxProgress = Math.round(recipe.duration() / (multiplier * miner.speed));
 
         ItemStack toOutput = recipe.result().create();
-        boolean works = be.energyCap.getAmountAsInt() >= power && canInsert(be.inventory, toOutput);
-        be.running.tick(level, pos, state, works);
-        if (works) {
+        be.mined = toOutput;
+        Running.Stop stop = !canInsert(be.inventory, toOutput) ? Running.Stop.NO_ROOM : be.energyCap.getAmountAsInt() < power ? Running.Stop.NO_POWER : null;
+        be.running.tick(level, pos, state, stop);
+        if (stop == null) {
             be.energyCap.set(be.energyCap.getAmountAsInt() - power);
             be.progress += be.clock.work(1);
             if (be.progress >= be.maxProgress) {
