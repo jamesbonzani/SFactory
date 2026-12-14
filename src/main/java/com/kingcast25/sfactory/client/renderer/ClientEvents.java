@@ -8,6 +8,7 @@ import com.kingcast25.sfactory.block.MultiblockTemplate;
 import com.kingcast25.sfactory.block.MultiblockTemplates;
 import com.kingcast25.sfactory.block.PowerPoleBlock;
 import com.kingcast25.sfactory.block.multiblock.AbstractMultiblockControllerBlock;
+import com.kingcast25.sfactory.item.BlueprintItem;
 import com.kingcast25.sfactory.item.BuildGunItem;
 import com.kingcast25.sfactory.item.ConveyorPlannerItem;
 import com.kingcast25.sfactory.item.PipePlannerItem;
@@ -63,6 +64,11 @@ public class ClientEvents {
 
         if (SFactoryClient.DISMANTLE_KEY.isDown() && !BuildGunItem.heldBy(player).isEmpty()) {
             submitDismantling(pose, collector, player.level(), camPos);
+            return;
+        }
+
+        if (held.getItem() instanceof BlueprintItem) {
+            BlueprintPreview.submit(pose, collector, player, held, camPos);
             return;
         }
 

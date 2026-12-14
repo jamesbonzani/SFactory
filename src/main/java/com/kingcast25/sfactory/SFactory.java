@@ -19,6 +19,7 @@ import com.kingcast25.sfactory.block.entity.multiblock.MultiblockBE;
 import com.kingcast25.sfactory.gametest.ModGameTests;
 import com.kingcast25.sfactory.init.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import com.kingcast25.sfactory.network.BlueprintPayload;
 import com.kingcast25.sfactory.network.CopyMachinePayload;
 import com.kingcast25.sfactory.network.DismantlePayload;
 import com.kingcast25.sfactory.network.SelectRecipePayload;
@@ -149,6 +150,7 @@ public class SFactory {
                         output.accept(ModItems.MANUFACTURER.get());
                         output.accept(ModItems.REFINERY.get());
                         output.accept(ModItems.BUILD_GUN.get());
+                        output.accept(ModItems.BLUEPRINT.get());
                         output.accept(ModItems.NODE_SCANNER.get());
                         output.accept(ModItems.ITEM_MAGNET.get());
                         output.accept(ModItems.JETPACK.get());
@@ -271,6 +273,10 @@ public class SFactory {
 
     private static void onRegisterPayloads(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(MODID);
+        registrar.playToServer(
+                BlueprintPayload.TYPE,
+                BlueprintPayload.CODEC,
+                BlueprintPayload::handle);
         registrar.playToServer(
                 CopyMachinePayload.TYPE,
                 CopyMachinePayload.CODEC,

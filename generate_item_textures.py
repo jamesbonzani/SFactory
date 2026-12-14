@@ -842,7 +842,37 @@ def oil_seep():
     return grid(f)
 
 
+def blueprint(drawing):
+    """A sheet of blue paper, curled at one corner, with white lines on it."""
+    def f(x, y):
+        if not (1 <= x <= 14 and 1 <= y <= 14) or x + y > 26:
+            return None
+        if x in (1, 14) or y in (1, 14) or x + y == 26:
+            return 'a'
+        if x + y >= 24:
+            return 'W' if x + y == 24 else 'z'  # the curl
+        if drawing[y - 2][x - 2] == '#':
+            return 'W'
+        return 'i' if x in (2, 13) or y in (2, 13) else 'T'
+    return grid(f)
+
+
+# a machine with a belt on either side
+PLAN = ('............',
+        '............',
+        '...######...',
+        '...#....#...',
+        '...#.##.#...',
+        '####.##.####',
+        '...#....#...',
+        '####....####',
+        '...######...',
+        '............',
+        '............',
+        '............')
+
 TEXTURES = {
+    'blueprint': blueprint(['.' * 12] * 12), 'blueprint_saved': blueprint(PLAN),
     'screw': screw(), 'iron_plate': IRON_PLATE, 'reinforced_iron_plate': REINFORCED_IRON_PLATE,
     'iron_rod': bar('feedc'), 'rotor': rotor(), 'modular_frame': MODULAR_FRAME,
     'wire': WIRE, 'cable': CABLE, 'copper_sheet': COPPER_SHEET, 'power_wire': power_wire(),

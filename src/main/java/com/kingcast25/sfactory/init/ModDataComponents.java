@@ -2,6 +2,7 @@ package com.kingcast25.sfactory.init;
 
 import net.neoforged.neoforge.fluids.SimpleFluidContent;
 import com.kingcast25.sfactory.SFactory;
+import com.kingcast25.sfactory.item.Blueprint;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
@@ -18,6 +19,12 @@ public class ModDataComponents {
             DATA_COMPONENT_TYPES.register("build_gun_template", () -> DataComponentType.<Integer>builder()
                     .persistent(Codec.INT)
                     .networkSynchronized(ByteBufCodecs.INT)
+                    .build());
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Blueprint>> BLUEPRINT =
+            DATA_COMPONENT_TYPES.register("blueprint", () -> DataComponentType.<Blueprint>builder()
+                    .persistent(Blueprint.CODEC)
+                    .networkSynchronized(ByteBufCodecs.fromCodecWithRegistriesTrusted(Blueprint.CODEC))
                     .build());
 
     /** Ticks of flight left in a Jetpack. */

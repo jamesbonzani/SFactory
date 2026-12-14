@@ -53,7 +53,7 @@ public final class PlacementRotation {
 
     /** Whether the rotate key does anything for this item. */
     public static boolean applies(ItemStack stack) {
-        if (!(stack.getItem() instanceof BlockItem item)) return stack.getItem() instanceof BuildGunItem;
+        if (!(stack.getItem() instanceof BlockItem item)) return stack.getItem() instanceof BuildGunItem || BlueprintItem.saved(stack) != null;
         Block block = item.getBlock();
         return block instanceof ConveyorBlock || block instanceof BeltJunctionBlock || block instanceof MinerBlock || block instanceof PackagerBlock || block instanceof LiftBlock;
     }

@@ -264,8 +264,19 @@ public class BuildGunItem extends Item {
             consumeMaterials(player, template, tier, (int) frameCount);
         }
 
-        // Place blocks
-        for (MultiblockTemplate.WorldEntry entry : entries) {
+        assemble(level, machineBlock, controllerPos, facing, tier);
+        Identifier recipe = Identifier.tryParse(data(stack).getStringOr(TAG_RECIPE, ""));
+        if (recipe != null && level.getBlockEntity(controllerPos) instanceof AbstractMultiblockControllerBE machine) machine.selectRecipe(recipe);
+
+        if (player instanceof ServerPlayer server) CriteriaTriggers.PLACED_BLOCK.trigger(server, controllerPos, stack);
+        player.sendOverlayMessage(
+                Component.empty().append(describe(stack)).append(" built"));
+        return InteractionResult.SUCCESS;
+    }
+
+    /** Places the blocks of a machine and forms it. */
+    static void assemble(Level level, AbstractMultiblockControllerBlock machineBlock, BlockPos controllerPos, Direction facing, MachineTier tier) {
+        for (MultiblockTemplate.WorldEntry entry : machineBlock.getTemplate().getWorldEntries(controllerPos, facing)) {
             BlockPos wp = entry.pos();
             if (entry.role() == MultiblockTemplate.BlockRole.CONTROLLER) {
                 level.setBlock(wp, machineBlock.defaultBlockState()
@@ -274,18 +285,7 @@ public class BuildGunItem extends Item {
                 level.setBlock(wp, ModBlocks.frameBlockForTier(tier).defaultBlockState(), 3);
             }
         }
-
-        // Wire up block entities
-        if (level.getBlockEntity(controllerPos) instanceof MultiblockBE building) {
-            machineBlock.tryForm(level, controllerPos, facing, building);
-            Identifier recipe = Identifier.tryParse(data(stack).getStringOr(TAG_RECIPE, ""));
-            if (recipe != null && building instanceof AbstractMultiblockControllerBE machine) machine.selectRecipe(recipe);
-        }
-
-        if (player instanceof ServerPlayer server) CriteriaTriggers.PLACED_BLOCK.trigger(server, controllerPos, stack);
-        player.sendOverlayMessage(
-                Component.empty().append(describe(stack)).append(" built"));
-        return InteractionResult.SUCCESS;
+        if (level.getBlockEntity(controllerPos) instanceof MultiblockBE building) machineBlock.tryForm(level, controllerPos, facing, building);
     }
 
     // -------------------------------------------------------------------------

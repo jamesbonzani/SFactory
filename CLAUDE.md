@@ -198,6 +198,9 @@ Iron, copper, limestone and coal nodes lie on the surface; aurite, quartz, bauxi
 ### Build Gun tiers
 `MachineTier` names the advancement that unlocks it. `BuildGunItem.isUnlocked()` checks on the server, `SFactoryClient.isUnlocked()` on the client.
 
+### Blueprints
+`BlueprintItem` marks an area (stored on the item), saves it as a `Blueprint` (the `BLUEPRINT` component) and builds it. `Blueprint.scan()` reads the world, `build()` places everything at once and only then lets blocks react to each other. Nothing may come for free: `clean()` resets contents and growth in block states, and only the keys in `SETTINGS` are copied from block entities, so a new machine setting must be added there. A machine is stored as its controller only, and built with `BuildGunItem.assemble()`. Our own blocks are turned in `Blueprint.rotate()`. Blocks of other mods are saved unless they have a block entity. Sizes are in `Config`. `BlueprintPreview` draws the marked area and the ghost.
+
 ### Other mods
 `compat/JeiCompat` (recipes; a new machine needs a line in `registerCategories`) and `compat/JadeCompat` (status) are only loaded by those mods; don't use them elsewhere. `Config` scales flow, lift and power. Our items are in the `c:` tags.
 

@@ -14,6 +14,7 @@ import com.kingcast25.sfactory.SFactory;
 import com.kingcast25.sfactory.block.MachineTier;
 import com.kingcast25.sfactory.block.entity.SolarPanelBlockEntity;
 import com.kingcast25.sfactory.item.BeltJunctionItem;
+import com.kingcast25.sfactory.item.BlueprintItem;
 import com.kingcast25.sfactory.item.BuildGunItem;
 import com.kingcast25.sfactory.item.ConveyorPlannerItem;
 import com.kingcast25.sfactory.item.LiftItem;
@@ -283,6 +284,9 @@ public class ModItems {
 
     public static final DeferredItem<BuildGunItem> BUILD_GUN =
             ITEMS.registerItem("build_gun", BuildGunItem::new);
+
+    public static final DeferredItem<BlueprintItem> BLUEPRINT =
+            ITEMS.registerItem("blueprint", BlueprintItem::new);
 
     // =========================================================================
     // MACHINES

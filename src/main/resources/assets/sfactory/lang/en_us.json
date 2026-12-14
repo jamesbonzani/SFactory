@@ -99,6 +99,7 @@
   "key.sfactory.build_menu": "Build Gun Menu",
   "key.sfactory.cycle_machine_tier": "Cycle Tier (Build Gun, Planner)",
   "key.sfactory.dismantle": "Dismantle (hold, Build Gun)",
+  "item.sfactory.blueprint": "Blueprint",
   "item.sfactory.conveyor_planner": "Conveyor Planner",
   "item.sfactory.pipe_planner": "Pipe Planner",
   "key.sfactory.rotate": "Rotate Before Placing",

@@ -67,6 +67,8 @@ import com.kingcast25.sfactory.block.entity.multiblock.MultiblockBE;
 import com.kingcast25.sfactory.init.ModBlocks;
 import com.kingcast25.sfactory.init.ModItems;
 import com.kingcast25.sfactory.init.ModRecipeTypes;
+import com.kingcast25.sfactory.item.Blueprint;
+import com.kingcast25.sfactory.item.BlueprintItem;
 import com.kingcast25.sfactory.item.BuildGunItem;
 import com.kingcast25.sfactory.item.ConveyorPlannerItem;
 import com.kingcast25.sfactory.item.MarkUpgrade;
@@ -119,6 +121,13 @@ import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.block.entity.SignTextSlot;
+import net.minecraft.world.level.block.entity.SignBlockEntity;
+import net.minecraft.network.chat.Component;
+import net.minecraft.core.Vec3i;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.block.state.properties.SlabType;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -132,6 +141,8 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -208,6 +219,8 @@ public class ModGameTests {
         FUNCTIONS.register("broken_burner_drops_fuel", () -> ModGameTests::brokenBurnerDropsFuel);
         FUNCTIONS.register("scanner_finds_free_nodes", () -> ModGameTests::scannerFindsFreeNodes);
         FUNCTIONS.register("old_names_still_load", () -> ModGameTests::oldNamesStillLoad);
+        FUNCTIONS.register("blueprints_build_copies", () -> ModGameTests::blueprintsBuildCopies);
+        FUNCTIONS.register("blueprints_leave_out", () -> ModGameTests::blueprintsLeaveOut);
         FUNCTIONS.register("blocks_drop_themselves", () -> ModGameTests::blocksDropThemselves);
     }
 
@@ -668,7 +681,7 @@ public class ModGameTests {
         RefineryBlockEntity scrap = build(helper, ModBlocks.REFINERY.get(), MachineTier.STEEL, new BlockPos(-1, 3, 2), RefineryBlockEntity.class);
         FoundryBlockEntity foundry = build(helper, ModBlocks.FOUNDRY.get(), MachineTier.STEEL, new BlockPos(8, 2, 2), FoundryBlockEntity.class);
         ConstructorBlockEntity constructor = build(helper, ModBlocks.CONSTRUCTOR_MK1.get(), MachineTier.STEEL, new BlockPos(12, 2, 2), ConstructorBlockEntity.class);
-        var machines = java.util.Map.of(solution, "refine_alumina_solution", scrap, "refine_aluminum_scrap", foundry, "found_aluminum_ingot", constructor, "construct_aluminum_casing");
+        var machines = Map.of(solution, "refine_alumina_solution", scrap, "refine_aluminum_scrap", foundry, "found_aluminum_ingot", constructor, "construct_aluminum_casing");
         machines.forEach((machine, recipe) -> machine.selectRecipe(Identifier.fromNamespaceAndPath(SFactory.MODID, recipe)));
         solution.inventory.setItem(0, new ItemStack(ModItems.RAW_BAUXITE.get(), 10));
         solution.tank(false).set(0, FluidResource.of(Fluids.WATER), 15_000);
@@ -1525,6 +1538,121 @@ public class ModGameTests {
             helper.assertContainerContains(chestA, ModItems.IRON_PLATE.get());
             helper.assertContainerContains(chestB, ModItems.IRON_PLATE.get());
         });
+    }
+
+    /** Saves a line with all kinds of blocks around it and builds it in all four directions, each copy above the last. They must all run. */
+    private static void blueprintsBuildCopies(GameTestHelper helper) {
+        for (BlockPos pos : BlockPos.betweenClosed(-9, 0, -9, 9, 40, 9)) helper.setBlock(pos, Blocks.AIR);
+        BlockPos min = new BlockPos(-3, 0, -3), in = new BlockPos(-3, 1, 0), out = new BlockPos(3, 1, 1), sign = new BlockPos(1, 1, 3), valve = new BlockPos(2, 1, 3);
+        BlockPos poleAt = new BlockPos(0, 1, 2), machineAt = new BlockPos(0, 1, 0);
+        for (BlockPos pos : BlockPos.betweenClosed(-3, 0, -3, 4, 0, 3)) helper.setBlock(pos, Blocks.SMOOTH_STONE);
+        helper.setBlock(in, Blocks.CHEST);
+        helper.getBlockEntity(in, ChestBlockEntity.class).setItem(0, new ItemStack(Items.COBBLESTONE, 64));
+        helper.setBlock(in.east(), ModBlocks.CONVEYOR_MK1.get().defaultBlockState().setValue(ConveyorBlock.FACING, Direction.EAST).setValue(ConveyorBlock.IMPORTING, true));
+        ConstructorBlockEntity constructor = build(helper, ModBlocks.CONSTRUCTOR_MK1.get(), MachineTier.STEEL, machineAt, Direction.SOUTH, ConstructorBlockEntity.class);
+        constructor.selectRecipe(IRON_PLATE_RECIPE);
+        constructor.clock().shards.setItem(0, new ItemStack(ModItems.POWER_SHARD.get(), 2));
+        belt(helper, new BlockPos(2, 1, 0), Direction.EAST);
+        helper.setBlock(new BlockPos(3, 1, 0), ModBlocks.FILTER_SPLITTER.get().defaultBlockState().setValue(BeltJunctionBlock.FACING, Direction.EAST));
+        helper.getBlockEntity(new BlockPos(3, 1, 0), FilterSplitterBlockEntity.class).filters.setItem(1, new ItemStack(ModItems.IRON_PLATE.get()));
+        helper.setBlock(out, Blocks.CHEST);
+        helper.setBlock(poleAt, ModBlocks.POWER_POLE.get());
+        helper.setBlock(new BlockPos(-3, 1, 3), Blocks.WATER_CAULDRON);
+        helper.setBlock(new BlockPos(-2, 1, 3), Blocks.OAK_DOOR);
+        helper.setBlock(new BlockPos(-2, 2, 3), Blocks.OAK_DOOR.defaultBlockState().setValue(BlockStateProperties.DOUBLE_BLOCK_HALF, DoubleBlockHalf.UPPER));
+        helper.setBlock(new BlockPos(-1, 1, 3), Blocks.STONE);
+        helper.setBlock(new BlockPos(-1, 1, 2), Blocks.WALL_TORCH); // hangs on the stone behind it
+        helper.setBlock(sign, Blocks.OAK_SIGN);
+        var front = SignTextSlot.FRONT;
+        var signBE = helper.getBlockEntity(sign, SignBlockEntity.class);
+        signBE.setText(signBE.getText(front).asMutable().setLine(0, Component.literal("Plates")).asImmutable(), front);
+        helper.setBlock(valve, ModBlocks.VALVE.get().defaultBlockState().setValue(InlinePipeBlock.FACING, Direction.EAST));
+        helper.getBlockEntity(valve, ValveBlockEntity.class).setLimit(7);
+        pipe(helper, new BlockPos(3, 1, 3), ModBlocks.PIPE.get(), null);
+        pipe(helper, new BlockPos(4, 1, 3), ModBlocks.PIPE.get(), null);
+        helper.setBlock(new BlockPos(3, 1, 3), helper.getBlockState(new BlockPos(3, 1, 3)).setValue(BlockStateProperties.EAST, false)); // kept apart
+        helper.setBlock(new BlockPos(1, 1, -3), Blocks.COMPOSTER.defaultBlockState().setValue(BlockStateProperties.LEVEL_COMPOSTER, 5));
+        helper.setBlock(new BlockPos(2, 1, -3), Blocks.POTTED_POPPY);
+        helper.setBlock(new BlockPos(3, 1, -3), Blocks.CANDLE.defaultBlockState().setValue(BlockStateProperties.CANDLES, 3));
+        helper.setBlock(new BlockPos(4, 1, -3), Blocks.OAK_SLAB.defaultBlockState().setValue(BlockStateProperties.SLAB_TYPE, SlabType.DOUBLE));
+
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.POWER_WIRE.get()));
+        wire(helper, player, poleAt, machineAt);
+        ItemStack stack = new ItemStack(ModItems.BLUEPRINT.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        wire(helper, player, min, new BlockPos(4, 0, 3), poleAt); // marks the floor, and the whole pole with one click
+        BlueprintItem.act(player, BlueprintItem.Action.SAVE, "Plates");
+        Blueprint blueprint = BlueprintItem.saved(stack);
+        helper.assertTrue(blueprint != null && blueprint.size().equals(new Vec3i(8, 4, 7)), "not saved: " + (blueprint == null ? null : blueprint.size()));
+        helper.assertTrue(stack.getHoverName().getString().equals("Plates"), "no name");
+        var parts = blueprint.parts();
+        for (var part : Map.of(Items.SMOOTH_STONE, 56, Items.OAK_DOOR, 1, Items.CANDLE, 3, Items.OAK_SLAB, 2, Items.FLOWER_POT, 1, Items.POPPY, 1, Items.CHEST, 2,
+                ModItems.POWER_POLE.get(), 1, ModItems.POWER_WIRE.get(), 1).entrySet()) {
+            helper.assertTrue(part.getValue().equals(parts.get(part.getKey())), part + " expected, got " + parts.get(part.getKey()));
+        }
+        helper.assertTrue(!parts.containsKey(ModItems.POWER_SHARD.get()) && !parts.containsKey(Items.COBBLESTONE), "contents cost something");
+        // it survives being saved with the world
+        var ops = helper.getLevel().registryAccess().createSerializationContext(NbtOps.INSTANCE);
+        helper.assertTrue(Blueprint.CODEC.parse(ops, Blueprint.CODEC.encodeStart(ops, blueprint).getOrThrow()).getOrThrow().equals(blueprint), "changed by saving");
+
+        List<BlockPos> chests = new ArrayList<>();
+        Level level = helper.getLevel();
+        int height = 8;
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            BlockPos below = new BlockPos(0, height - 1, 0).relative(facing, 3);
+            height += 8;
+            helper.setBlock(below, Blocks.STONE);
+            PlacementRotation.choose(player, facing);
+            Blueprint.Placement at = blueprint.placement(helper.absolutePos(below.above()), facing);
+
+            parts.forEach((item, count) -> player.getInventory().add(new ItemStack(item, count - (item == Items.CANDLE ? 1 : 0))));
+            wire(helper, player, below);
+            helper.assertBlockPresent(Blocks.AIR, below.above());
+            assertHas(helper, player, Items.SMOOTH_STONE, 56);
+            player.getInventory().add(new ItemStack(Items.CANDLE));
+            wire(helper, player, below);
+            parts.keySet().forEach(item -> assertHas(helper, player, item, 0));
+
+            blueprint.forEachBlock(at, (pos, state) -> helper.assertTrue(Blueprint.clean(level.getBlockState(pos)).equals(Blueprint.clean(state)),
+                    facing + ": " + state + " became " + level.getBlockState(pos)));
+            Function<BlockPos, BlockPos> copyOf = pos -> pos.subtract(min).rotate(at.rotation()).offset(at.origin());
+            helper.assertTrue(((ChestBlockEntity) level.getBlockEntity(copyOf.apply(in))).isEmpty(), "copied what was in a chest");
+            helper.assertTrue(((ValveBlockEntity) level.getBlockEntity(copyOf.apply(valve))).flowPerMinute() == 7, "valve lost its limit");
+            helper.assertTrue(((SignBlockEntity) level.getBlockEntity(copyOf.apply(sign))).getText(front).getMessages(false).getFirst().getString().equals("Plates"), "sign is empty");
+            PowerPoleBlockEntity pole = (PowerPoleBlockEntity) level.getBlockEntity(copyOf.apply(poleAt));
+            ConstructorBlockEntity machine = (ConstructorBlockEntity) level.getBlockEntity(copyOf.apply(machineAt));
+            helper.assertTrue(pole.connections.size() == 1 && machine.tier == MachineTier.STEEL && machine.clock().shards.isEmpty(), "wrong machine");
+            ((ChestBlockEntity) level.getBlockEntity(copyOf.apply(in))).setItem(0, new ItemStack(Items.IRON_INGOT, 12));
+            helper.onEachTick(() -> pole.energyCap.set(20_000));
+            chests.add(helper.relativePos(copyOf.apply(out)));
+        }
+        helper.assertTrue(level.getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(BlockPos.ZERO)).inflate(9, 40, 9)).isEmpty(), "something fell off");
+        helper.succeedWhen(() -> chests.forEach(chest -> helper.assertContainerContains(chest, ModItems.IRON_PLATE.get())));
+    }
+
+    /** What needs a node, or is only half inside, is not saved. Water and grass are ignored. A pipe that ends at the edge joins what is there. */
+    private static void blueprintsLeaveOut(GameTestHelper helper) {
+        for (BlockPos pos : BlockPos.betweenClosed(-4, 1, -4, 6, 6, 4)) helper.setBlock(pos, Blocks.AIR);
+        build(helper, ModBlocks.SMELTER_MK1.get(), MachineTier.BASIC, new BlockPos(-3, 1, 0), SmelterBlockEntity.class);
+        helper.setBlock(new BlockPos(0, 1, 0), ModBlocks.MINER_MK1.get());
+        helper.setBlock(new BlockPos(1, 1, 0), ModBlocks.POWER_POLE.get());
+        helper.setBlock(new BlockPos(2, 0, 0), Blocks.GRASS_BLOCK);
+        helper.setBlock(new BlockPos(2, 1, 0), Blocks.SHORT_GRASS);
+        pipe(helper, new BlockPos(3, 1, 0), ModBlocks.PIPE.get(), null);
+        var box = BoundingBox.fromCorners(helper.absolutePos(new BlockPos(-3, 1, 0)), helper.absolutePos(new BlockPos(3, 2, 0)));
+        Blueprint.Scan scan = Blueprint.scan(helper.getLevel(), box, Direction.NORTH);
+        helper.assertTrue(scan.blueprint().parts().equals(Map.of(ModItems.PIPE.get(), 1)), "saved " + scan.blueprint().parts());
+        List<BlockPos> leftOut = scan.leftOut().stream().map(helper::relativePos).toList();
+        helper.assertTrue(leftOut.containsAll(List.of(new BlockPos(-3, 1, 0), new BlockPos(0, 1, 0), new BlockPos(1, 1, 0), new BlockPos(1, 2, 0))), "left out " + leftOut);
+
+        // at (3, 4, 0), beside a pipe that was already there
+        pipe(helper, new BlockPos(4, 4, 0), ModBlocks.PIPE.get(), null);
+        BlockPos corner = helper.absolutePos(new BlockPos(-3, 4, 0));
+        scan.blueprint().build(helper.getLevel(), new Blueprint.Placement(corner, Rotation.NONE), true);
+        helper.assertTrue(helper.getBlockState(new BlockPos(3, 4, 0)).getValue(BlockStateProperties.EAST)
+                && helper.getBlockState(new BlockPos(4, 4, 0)).getValue(BlockStateProperties.WEST), "pipes did not join");
+        helper.succeed();
     }
 
     private static void belt(GameTestHelper helper, BlockPos pos, Direction facing) {

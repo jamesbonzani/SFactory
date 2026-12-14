@@ -32,6 +32,8 @@ import com.kingcast25.sfactory.client.renderer.LiftBER;
 import com.kingcast25.sfactory.client.renderer.WireRenderer;
 import com.kingcast25.sfactory.init.ModBlockEntities;
 import com.kingcast25.sfactory.init.ModMenuTypes;
+import com.kingcast25.sfactory.item.Blueprint;
+import com.kingcast25.sfactory.item.BlueprintItem;
 import com.kingcast25.sfactory.item.BuildGunItem;
 import com.kingcast25.sfactory.item.ConveyorPlannerItem;
 import com.kingcast25.sfactory.item.PlacementRotation;
@@ -43,6 +45,7 @@ import com.kingcast25.sfactory.network.CyclePlannerTierPayload;
 import com.kingcast25.sfactory.network.TogglePlannerModePayload;
 import com.kingcast25.sfactory.screen.AssemblerMenu;
 import com.kingcast25.sfactory.screen.BiomassBurnerScreen;
+import com.kingcast25.sfactory.screen.BlueprintScreen;
 import com.kingcast25.sfactory.screen.BuildGunScreen;
 import com.kingcast25.sfactory.screen.CoalGeneratorScreen;
 import com.kingcast25.sfactory.screen.ConstructorMenu;
@@ -148,6 +151,15 @@ public class SFactoryClient {
         AdvancementHolder needed = advancements.get(tier.advancement());
         AdvancementProgress progress = needed == null ? null : advancements.progress().get(needed);
         return progress != null && progress.isDone();
+    }
+
+    /** The menu of a Blueprint that is saved or has an area marked. */
+    public static void openBlueprint(ItemStack stack) {
+        Minecraft mc = Minecraft.getInstance();
+        Blueprint saved = BlueprintItem.saved(stack);
+        Blueprint.Scan scan = saved != null ? new Blueprint.Scan(saved, List.of())
+                : Blueprint.scan(mc.level, BlueprintItem.marked(stack, mc.level), Direction.NORTH);
+        mc.gui.setScreen(new BlueprintScreen(stack, scan.blueprint(), scan.leftOut().size()));
     }
 
     /** The next unlocked tier that can build the selected machine. */

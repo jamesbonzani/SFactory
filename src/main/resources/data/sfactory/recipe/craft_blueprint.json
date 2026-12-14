@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "yyy",
+    "yLy",
+    "ooo"
+  ],
+  "key": {
+    "L": "sfactory:steel_beam",
+    "o": "minecraft:lapis_lazuli",
+    "y": "minecraft:paper"
+  },
+  "result": {
+    "id": "sfactory:blueprint",
+    "count": 1
+  }
+}
