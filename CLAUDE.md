@@ -162,7 +162,7 @@ An ingredient that takes more than one is written `{"ingredient": "minecraft:iro
 ```json
 { "type": "sfactory:miner", "block": "sfactory:iron_resource_node", "result": {"id": "minecraft:raw_iron", "count": 1}, "duration": 20 }
 ```
-Iron, copper, limestone and coal nodes lie on the surface; aurite, quartz, bauxite and sulfur nodes on flat cave floors (and very rarely on the surface, `surface_*_resource_node.json`). Oil nodes lie in pools of crude oil in the biomes of `#sfactory:has_oil` and badlands, and in mud on the sea floor (water would replace the oil); they have no miner recipe and need an Oil Extractor. Umbrite nodes lie only in deepslate caves, with the only `power_shard_ore` in the ring of ore around them. `NodeScannerItem` finds nodes. Rarity is set per resource: `rarity_filter` `chance` (1 in N chunks) in `worldgen/placed_feature/*_resource_node.json`, also replaceable by datapacks.
+Iron, copper, limestone and coal nodes lie on the surface; aurite, quartz and bauxite nodes on flat cave floors (and very rarely on the surface, `surface_*_resource_node.json`). Oil nodes lie in pools of crude oil in the biomes of `#sfactory:has_oil` and badlands, and in mud on the sea floor (water would replace the oil); they have no miner recipe and need an Oil Extractor. Umbrite nodes lie only in deepslate caves, with the only `power_shard_ore` in the ring of ore around them. The Nether has the only sulfur nodes, and pure aurite and quartz nodes (`nether_*`, on floors of `#sfactory:nether_node_replaceable`); the outer End islands have pure umbrite nodes (`end_umbrite`). `NodeScannerItem` finds nodes. Rarity is set per resource: `rarity_filter` `chance` (1 in N chunks) in `worldgen/placed_feature/*_resource_node.json`, also replaceable by datapacks.
 
 ### Conveyor System
 - `ConveyorBlock`: FACING + SHAPE (STRAIGHT/CORNER_LEFT/CORNER_RIGHT/ASCENDING/DESCENDING) — shape auto-detected on placement and neighbor update
@@ -191,6 +191,11 @@ Iron, copper, limestone and coal nodes lie on the surface; aurite, quartz, bauxi
 - `PackagerBlockEntity`: fills or empties any item that holds one bucket, depending on what comes in. `CanisterItem` keeps its fluid in `ModDataComponents.FLUID`
 - `FluidRendering.fluidColor()`: one colour per fluid, from its texture and tint, also for fluids of other mods
 - `JetpackItem.tick()` runs on both sides; fuel and how long it lasts come from the `generator_fuel` data map
+
+### Tools
+- `PowerDrillItem`: digs 3 by 3 through `BreakBlockEvent`, each block with `gameMode.destroyBlock()`; `around()` gives the blocks, for digging and for the outline. Its power is the `ENERGY` component behind the item energy capability
+- `PoleCharging`: powered poles within 8 blocks charge everything a player carries that has that capability, also items of other mods
+- `RebarGunItem` shoots a `Rebar` (`entity/`), whose damage depends on the item it was shot as. New ammo goes into both, and needs a texture in `textures/entity/rebar/`
 
 ### Clock (overclocking)
 `Clock` holds the speed and Power Shards of a machine, miner, extractor or Packager: implement `Clock.Owner`, count progress with `work()` (exact over time) and use `power()`, and save, load and drop it. Speeds are in hundredths of a percent. The screen's `rate()` is what the player can type. A menu that extends `ClockedMenu` and calls `addClock()` last gets the panel on the left. Shards come only from `power_shard_ore`, up to 3 with Fortune; they can't be made, because umbrite is endless.

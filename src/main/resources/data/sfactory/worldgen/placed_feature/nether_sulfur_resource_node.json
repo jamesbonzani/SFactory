@@ -1,5 +1,5 @@
 {
-  "feature": "sfactory:sulfur_resource_node",
+  "feature": "sfactory:nether_sulfur_resource_node",
   "placement": [
     {
       "type": "minecraft:count",
@@ -13,10 +13,10 @@
       "height": {
         "type": "minecraft:uniform",
         "min_inclusive": {
-          "above_bottom": 8
+          "above_bottom": 32
         },
         "max_inclusive": {
-          "absolute": 48
+          "below_top": 10
         }
       }
     },
@@ -25,7 +25,7 @@
       "direction_of_search": "down",
       "target_condition": {
         "type": "minecraft:matching_block_tag",
-        "tag": "minecraft:base_stone_overworld"
+        "tag": "sfactory:nether_node_replaceable"
       },
       "allowed_search_condition": {
         "type": "minecraft:matching_blocks",
@@ -43,7 +43,7 @@
         "predicates": [
           {
             "type": "minecraft:matching_block_tag",
-            "tag": "minecraft:base_stone_overworld",
+            "tag": "sfactory:nether_node_replaceable",
             "offset": [
               0,
               0,
@@ -52,7 +52,7 @@
           },
           {
             "type": "minecraft:matching_block_tag",
-            "tag": "minecraft:base_stone_overworld",
+            "tag": "sfactory:nether_node_replaceable",
             "offset": [
               2,
               0,
@@ -61,7 +61,7 @@
           },
           {
             "type": "minecraft:matching_block_tag",
-            "tag": "minecraft:base_stone_overworld",
+            "tag": "sfactory:nether_node_replaceable",
             "offset": [
               -2,
               0,
@@ -70,7 +70,7 @@
           },
           {
             "type": "minecraft:matching_block_tag",
-            "tag": "minecraft:base_stone_overworld",
+            "tag": "sfactory:nether_node_replaceable",
             "offset": [
               0,
               0,
@@ -79,7 +79,7 @@
           },
           {
             "type": "minecraft:matching_block_tag",
-            "tag": "minecraft:base_stone_overworld",
+            "tag": "sfactory:nether_node_replaceable",
             "offset": [
               0,
               0,
@@ -271,7 +271,7 @@
     },
     {
       "type": "minecraft:rarity_filter",
-      "chance": 6
+      "chance": 4
     },
     {
       "type": "minecraft:biome"

@@ -129,5 +129,13 @@
   "block.sfactory.machine_frame_reinforced": "Reinforced Machine Frame",
   "block.sfactory.machine_frame_steel": "Steel Machine Frame",
   "block.sfactory.machine_frame_aluminum": "Aluminum Machine Frame",
-  "menu.sfactory.fluid_extractor": "Water Extractor"
+  "menu.sfactory.fluid_extractor": "Water Extractor",
+  "block.sfactory.nether_sulfur_ore": "Nether Sulfur Ore",
+  "block.sfactory.nether_aurite_ore": "Nether Aurite Ore",
+  "block.sfactory.end_umbrite_ore": "End Umbrite Ore",
+  "item.sfactory.power_drill": "Power Drill",
+  "item.sfactory.rebar_gun": "Rebar Gun",
+  "item.sfactory.steel_rebar": "Steel Rebar",
+  "item.sfactory.explosive_rebar": "Explosive Rebar",
+  "entity.sfactory.rebar": "Rebar"
 }

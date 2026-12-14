@@ -1,0 +1,22 @@
+{
+  "parent": "sfactory:reinforced_iron_plate",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sfactory:rebar_gun"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "sfactory:rebar_gun"
+    },
+    "title": "Hardware Store",
+    "description": "Craft a Rebar Gun. It shoots Iron Rods, and later Steel Rebar"
+  }
+}

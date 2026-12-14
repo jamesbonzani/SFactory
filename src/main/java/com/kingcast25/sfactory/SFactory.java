@@ -1,5 +1,10 @@
 package com.kingcast25.sfactory;
 
+import net.neoforged.neoforge.transfer.energy.ItemAccessEnergyHandler;
+import net.neoforged.bus.api.EventPriority;
+import net.minecraft.world.item.ItemStack;
+import com.kingcast25.sfactory.item.PoleCharging;
+import com.kingcast25.sfactory.item.PowerDrillItem;
 import com.kingcast25.sfactory.init.ModRecipeTypes;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
@@ -72,6 +77,9 @@ public class SFactory {
                         output.accept(ModItems.DEEPSLATE_SULFUR_ORE.get());
                         output.accept(ModItems.UMBRITE_ORE.get());
                         output.accept(ModItems.DEEPSLATE_UMBRITE_ORE.get());
+                        output.accept(ModItems.NETHER_SULFUR_ORE.get());
+                        output.accept(ModItems.NETHER_AURITE_ORE.get());
+                        output.accept(ModItems.END_UMBRITE_ORE.get());
                         output.accept(ModItems.POWER_SHARD_ORE.get());
                         // --- Resource Nodes ---
                         output.accept(ModItems.IRON_RESOURCE_NODE.get());
@@ -154,6 +162,13 @@ public class SFactory {
                         output.accept(ModItems.NODE_SCANNER.get());
                         output.accept(ModItems.ITEM_MAGNET.get());
                         output.accept(ModItems.JETPACK.get());
+                        output.accept(ModItems.POWER_DRILL.get());
+                        ItemStack charged = new ItemStack(ModItems.POWER_DRILL.get());
+                        charged.set(ModDataComponents.ENERGY.get(), PowerDrillItem.CAPACITY);
+                        output.accept(charged);
+                        output.accept(ModItems.REBAR_GUN.get());
+                        output.accept(ModItems.STEEL_REBAR.get());
+                        output.accept(ModItems.EXPLOSIVE_REBAR.get());
                         output.accept(ModItems.PACKAGER.get());
                         output.accept(ModItems.FLUID_CANISTER.get());
                         // --- Machines ---
@@ -217,6 +232,7 @@ public class SFactory {
         modEventBus.addListener((RegisterDataMapTypesEvent event) -> event.register(ModDataMaps.GENERATOR_FUEL));
         ModDataComponents.DATA_COMPONENT_TYPES.register(modEventBus);
         ModBlockEntities.BLOCK_ENTITY_TYPES.register(modEventBus);
+        ModEntities.ENTITY_TYPES.register(modEventBus);
         ModMenuTypes.MENU_TYPES.register(modEventBus);
         ModRecipeTypes.RECIPE_TYPES.register(modEventBus);
         ModRecipeSerializers.RECIPE_SERIALIZERS.register(modEventBus);
@@ -228,6 +244,8 @@ public class SFactory {
         modEventBus.addListener(SFactory::onRegisterCapabilities);
         NeoForge.EVENT_BUS.addListener(MarkUpgrade::onClickBlock);
         NeoForge.EVENT_BUS.addListener(JetpackItem::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(PoleCharging::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, PowerDrillItem::onBreakBlock); // after whoever may forbid it
         NeoForge.EVENT_BUS.addListener(PipeNetworks::onLevelTick);
         // only JEI needs these, the machines' menus bring their own
         NeoForge.EVENT_BUS.addListener((OnDatapackSyncEvent event) -> event.sendRecipes(
@@ -260,6 +278,7 @@ public class SFactory {
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.PACKAGER.get(),         (be, side) -> be.energyCap);
         event.registerBlockEntity(Capabilities.Fluid.BLOCK,  ModBlockEntities.PACKAGER.get(),         (be, side) ->
                 side != null && side.getAxis() == be.getBlockState().getValue(PackagerBlock.FACING).getAxis() ? null : be.tank);
+        event.registerItem(Capabilities.Energy.ITEM, (stack, access) -> new ItemAccessEnergyHandler(access, ModDataComponents.ENERGY.get(), PowerDrillItem.CAPACITY), ModItems.POWER_DRILL.get());
         event.registerItem(Capabilities.Fluid.ITEM, (stack, access) -> new ItemAccessFluidHandler(access, ModDataComponents.FLUID.get(), CanisterItem.CAPACITY), ModItems.FLUID_CANISTER.get());
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.PUMP.get(),             (be, side) -> be.energyCap);
         // Machine frames delegate to their controller's energy handler, so a pole placed

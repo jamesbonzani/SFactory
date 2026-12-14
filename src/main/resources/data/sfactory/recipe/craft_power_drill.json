@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "  R",
+    "NOR",
+    "CN "
+  ],
+  "key": {
+    "C": "sfactory:cable",
+    "N": "sfactory:reinforced_iron_plate",
+    "O": "sfactory:rotor",
+    "R": "sfactory:iron_rod"
+  },
+  "result": {
+    "id": "sfactory:power_drill",
+    "count": 1
+  }
+}

@@ -7,6 +7,7 @@
     "sfactory:motor",
     "sfactory:encased_industrial_beam",
     "sfactory:steel_framework",
-    "sfactory:machine_frame_steel"
+    "sfactory:machine_frame_steel",
+    "sfactory:steel_rebar"
   ]
 }

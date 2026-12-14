@@ -815,6 +815,39 @@ ITEM_MAGNET = art(
     '......aaaa......',
 )
 
+def along(f):
+    """A long thing lying diagonally, from a function of the place along it (-15 to 15) and across it."""
+    return outline(grid(lambda x, y: f(x - y, x + y - 15)))
+
+
+def power_drill():
+    """An iron drill with a spiral groove, a copper coil and a grip."""
+    def f(a, c):
+        if 2 <= a <= 13: return None if abs(c) > (14 - a) / 2.4 else 'b' if (a + c) % 8 in (1, 2) else 'fedcc'[min(4, max(0, c + 2))]
+        if 0 <= a < 2: return '54321'[(c + 4) // 2] if abs(c) <= 4 else None
+        if -8 <= a < 0: return 'feedccb'[c + 3] if abs(c) <= 3 else 'b' if -7 <= a <= -5 and 3 < c <= 8 else None
+        if -11 <= a < -8: return 'c' if abs(c) <= 1 else None
+    return along(f)
+
+
+def rebar_gun():
+    """A barrel with an iron rod sticking out, a tank below it and a grip."""
+    def f(a, c):
+        if 7 < a <= 13: return 'f' if c == 0 else 'c' if c == 1 else None
+        if -9 <= a <= 7 and abs(c) <= 2: return 'b' if a in (-3, -2, 4, 5) else 'feedc'[c + 2]
+        if -9 <= a <= -6 and 2 < c <= 8: return 'b' if a < -7 else 'c'
+        if -2 <= a <= 3 and 2 < c <= 4: return 'd' if c == 3 else 'b'
+    return along(f)
+
+
+def rebar(charge=False):
+    """A ribbed steel rod, with a charge of sulfur at its end if it explodes."""
+    def f(a, c):
+        if charge and 6 <= a <= 12 and abs(c) <= (3 if a <= 9 else 13 - a): return 'n' if a in (6, 9) else '~}}{]]['[c + 3]
+        if abs(a) <= 12 and abs(c) <= 1: return 'm' if a % 4 == 0 else 'srq'[c + 1]
+    return along(f)
+
+
 def crystal():
     """Solid crystal for a resource node: a bright cross with crystals growing out of its corners. One corner is drawn, the rest mirror it."""
     corner = ('bccbcbbc',
@@ -890,6 +923,7 @@ TEXTURES = {
     'fluid_canister': CANISTER, 'fluid_canister_window': CANISTER_WINDOW, 'jetpack': JETPACK,
     'umbrite_fragment': made_of('umbrite', LUMP), 'umbrite_fluctuator': umbrite_fluctuator(), 'power_shard': power_shard(),
     'plastic': PLASTIC, 'rubber': rubber(), 'polymer_resin': polymer_resin(), 'compacted_coal': COMPACTED_COAL, 'pipe_planner': outline(PIPE_PLANNER), 'node_scanner': NODE_SCANNER, 'item_magnet': ITEM_MAGNET,
+    'power_drill': power_drill(), 'rebar_gun': rebar_gun(), 'steel_rebar': rebar(), 'explosive_rebar': rebar(charge=True),
 }
 
 ORES = ('aurite', 'bauxite', 'quartz', 'sulfur', 'umbrite')
@@ -925,6 +959,20 @@ def worn_jetpack():
     image.save(path)
 
 
+def flying_rebar():
+    """Rods in flight, on the arrow model: 16 by 5 pixels, the front on the right."""
+    for name, letters in (('iron_rod', 'bde'), ('steel_rebar', 'nrs'), ('explosive_rebar', 'nrs')):
+        image = Image.new('RGBA', (32, 32))
+        for x in range(16):
+            tip = name == 'explosive_rebar' and x > 11
+            for y in range(1, 4):
+                letter = '[}~'[y - 1] if tip else letters[0] if x % 3 == 0 else letters[2] if y == 2 else letters[1]
+                if y == 2 or tip or x % 3 == 0: image.putpixel((x, y), tuple(bytes.fromhex(COLORS[letter][1:])) + (255,))
+        path = f'src/main/resources/assets/sfactory/textures/entity/rebar/{name}.png'
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        image.save(path)
+
+
 if __name__ == '__main__':
     files = [(OUT + name + '.png', pixels) for name, pixels in TEXTURES.items()] + list(block_textures())
     for file, pixels in files:
@@ -934,4 +982,5 @@ if __name__ == '__main__':
                 image.putpixel((x, y), tuple(bytes.fromhex(COLORS[c][1:])) + (255,))
         image.save(file)
     worn_jetpack()
+    flying_rebar()
     print(len(files), 'textures')

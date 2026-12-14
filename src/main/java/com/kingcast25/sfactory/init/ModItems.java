@@ -1,5 +1,10 @@
 package com.kingcast25.sfactory.init;
 
+import net.minecraft.world.item.component.Tool;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.core.registries.BuiltInRegistries;
+import com.kingcast25.sfactory.item.RebarGunItem;
+import com.kingcast25.sfactory.item.PowerDrillItem;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -62,6 +67,12 @@ public class ModItems {
             ITEMS.registerSimpleBlockItem("deepslate_sulfur_ore", ModBlocks.DEEPSLATE_SULFUR_ORE);
     public static final DeferredItem<BlockItem> UMBRITE_ORE =
             ITEMS.registerSimpleBlockItem("umbrite_ore", ModBlocks.UMBRITE_ORE);
+    public static final DeferredItem<BlockItem> NETHER_SULFUR_ORE =
+            ITEMS.registerSimpleBlockItem("nether_sulfur_ore", ModBlocks.NETHER_SULFUR_ORE);
+    public static final DeferredItem<BlockItem> NETHER_AURITE_ORE =
+            ITEMS.registerSimpleBlockItem("nether_aurite_ore", ModBlocks.NETHER_AURITE_ORE);
+    public static final DeferredItem<BlockItem> END_UMBRITE_ORE =
+            ITEMS.registerSimpleBlockItem("end_umbrite_ore", ModBlocks.END_UMBRITE_ORE);
     public static final DeferredItem<BlockItem> DEEPSLATE_UMBRITE_ORE =
             ITEMS.registerSimpleBlockItem("deepslate_umbrite_ore", ModBlocks.DEEPSLATE_UMBRITE_ORE);
     public static final DeferredItem<BlockItem> POWER_SHARD_ORE =
@@ -327,6 +338,19 @@ public class ModItems {
 
     public static final DeferredItem<ItemMagnetItem> ITEM_MAGNET =
             ITEMS.registerItem("item_magnet", ItemMagnetItem::new, p -> p.stacksTo(1));
+
+    public static final DeferredItem<PowerDrillItem> POWER_DRILL =
+            ITEMS.registerItem("power_drill", PowerDrillItem::new, p -> p.stacksTo(1).enchantable(14).component(DataComponents.TOOL, new Tool(List.of(
+                    Tool.Rule.deniesDrops(BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.BLOCK).getOrThrow(BlockTags.INCORRECT_FOR_IRON_TOOL)),
+                    Tool.Rule.minesAndDrops(BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.BLOCK).getOrThrow(BlockTags.MINEABLE_WITH_PICKAXE), 6),
+                    Tool.Rule.minesAndDrops(BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.BLOCK).getOrThrow(BlockTags.MINEABLE_WITH_SHOVEL), 6)), 1, 0, true)));
+
+    public static final DeferredItem<RebarGunItem> REBAR_GUN =
+            ITEMS.registerItem("rebar_gun", RebarGunItem::new, p -> p.stacksTo(1));
+    public static final DeferredItem<Item> STEEL_REBAR =
+            ITEMS.registerSimpleItem("steel_rebar");
+    public static final DeferredItem<Item> EXPLOSIVE_REBAR =
+            ITEMS.registerSimpleItem("explosive_rebar");
 
     public static final DeferredItem<JetpackItem> JETPACK =
             ITEMS.registerItem("jetpack", JetpackItem::new, p -> p.stacksTo(1).component(DataComponents.EQUIPPABLE,

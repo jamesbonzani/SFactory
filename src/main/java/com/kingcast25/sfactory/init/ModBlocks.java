@@ -146,6 +146,34 @@ public class ModBlocks {
                             .sound(SoundType.DEEPSLATE)
             );
 
+    // These lie only around the nodes of their dimension
+    public static final DeferredBlock<Block> NETHER_SULFUR_ORE =
+            BLOCKS.registerBlock("nether_sulfur_ore", Block::new, () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.NETHER)
+                            .requiresCorrectToolForDrops()
+                            .strength(3f, 3f)
+                            .sound(SoundType.NETHER_ORE)
+            );
+
+    public static final DeferredBlock<Block> NETHER_AURITE_ORE =
+            BLOCKS.registerBlock("nether_aurite_ore", Block::new, () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.NETHER)
+                            .requiresCorrectToolForDrops()
+                            .strength(3f, 3f)
+                            .sound(SoundType.NETHER_ORE)
+            );
+
+    public static final DeferredBlock<Block> END_UMBRITE_ORE =
+            BLOCKS.registerBlock("end_umbrite_ore", Block::new, () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.SAND)
+                            .requiresCorrectToolForDrops()
+                            .strength(3f, 9f)
+                            .sound(SoundType.STONE)
+            );
+
     /** Lies only in the deepslate around umbrite nodes. */
     public static final DeferredBlock<Block> POWER_SHARD_ORE =
             BLOCKS.registerBlock("power_shard_ore", Block::new, () ->

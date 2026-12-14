@@ -7,25 +7,11 @@
         "radius": 2,
         "half_height": 1,
         "state_provider": {
-          "type": "minecraft:rule_based",
-          "fallback": {
-            "id": "sfactory:sulfur_ore"
-          },
-          "rules": [
-            {
-              "if_true": {
-                "type": "minecraft:matching_block_tag",
-                "tag": "minecraft:deepslate_ore_replaceables"
-              },
-              "then": {
-                "id": "sfactory:deepslate_sulfur_ore"
-              }
-            }
-          ]
+          "id": "sfactory:nether_sulfur_ore"
         },
         "target": {
           "type": "minecraft:matching_block_tag",
-          "tag": "sfactory:surface_node_replaceable"
+          "tag": "sfactory:nether_node_replaceable"
         }
       },
       "placement": []

@@ -74,6 +74,8 @@ import com.kingcast25.sfactory.item.ConveyorPlannerItem;
 import com.kingcast25.sfactory.item.MarkUpgrade;
 import com.kingcast25.sfactory.item.NodeScannerItem;
 import com.kingcast25.sfactory.item.PlacementRotation;
+import com.kingcast25.sfactory.item.PoleCharging;
+import com.kingcast25.sfactory.item.PowerDrillItem;
 import com.kingcast25.sfactory.recipe.ConstructorRecipe;
 import com.kingcast25.sfactory.recipe.MachineRecipe;
 import com.kingcast25.sfactory.recipe.MinerRecipe;
@@ -210,6 +212,9 @@ public class ModGameTests {
         FUNCTIONS.register("clock_sets_speed", () -> ModGameTests::clockSetsSpeed);
         FUNCTIONS.register("packager_fills_and_empties", () -> ModGameTests::packagerFillsAndEmpties);
         FUNCTIONS.register("jetpack_flies_on_fuel", () -> ModGameTests::jetpackFliesOnFuel);
+        FUNCTIONS.register("power_drill_digs_around", () -> ModGameTests::powerDrillDigsAround);
+        FUNCTIONS.register("poles_charge_items", () -> ModGameTests::polesChargeItems);
+        FUNCTIONS.register("rebar_gun_shoots", () -> ModGameTests::rebarGunShoots);
         FUNCTIONS.register("assembler_line", () -> ModGameTests::assemblerLine);
         FUNCTIONS.register("build_gun_copies_machine", () -> ModGameTests::buildGunCopiesMachine);
         FUNCTIONS.register("build_gun_refunds", () -> ModGameTests::buildGunRefunds);
@@ -355,12 +360,12 @@ public class ModGameTests {
             if (building) helper.assertTrue(have.contains(item), "no way to get " + item);
         }
         for (ModFluids.Oil oil : ModFluids.ALL) helper.assertTrue(fluids.contains(oil.get()), "no way to get " + oil.still().getId());
-        for (Item tool : List.of(ModItems.JETPACK.get(), ModItems.BUILD_GUN.get(), ModItems.CONVEYOR_PLANNER.get(), ModItems.PIPE_PLANNER.get(), ModItems.POWER_WIRE.get(), ModItems.NODE_SCANNER.get(), ModItems.ITEM_MAGNET.get())) {
+        for (Item tool : List.of(ModItems.JETPACK.get(), ModItems.BUILD_GUN.get(), ModItems.CONVEYOR_PLANNER.get(), ModItems.PIPE_PLANNER.get(), ModItems.POWER_WIRE.get(), ModItems.NODE_SCANNER.get(), ModItems.ITEM_MAGNET.get(), ModItems.POWER_DRILL.get(), ModItems.REBAR_GUN.get())) {
             helper.assertTrue(have.contains(tool), "no way to get " + tool);
         }
 
-        // no dead ends: every part that can be made goes into something else
-        Set<Item> used = new HashSet<>();
+        // no dead ends: every part that can be made goes into something else, or is shot
+        Set<Item> used = new HashSet<>(Set.of(ModItems.EXPLOSIVE_REBAR.get()));
         for (RecipeHolder<?> holder : recipes) {
             List<Ingredient> needs = holder.value() instanceof MachineRecipe recipe ? recipe.ingredients().stream().map(SizedIngredient::ingredient).toList()
                     : holder.value() instanceof ShapedRecipe recipe ? recipe.getIngredients().stream().flatMap(Optional::stream).toList() : List.of();
@@ -873,6 +878,91 @@ public class ModGameTests {
         helper.assertTrue(player.getDeltaMovement().y == 0, "flies without fuel");
         helper.getLevel().getServer().getPlayerList().remove(connected);
         helper.succeed();
+    }
+
+    /** It takes the wall around the block, but not what is far harder or holds something, and only with power. */
+    private static void powerDrillDigsAround(GameTestHelper helper) {
+        ServerPlayer connected = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = (ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
+        player.connection = connected.connection;
+        player.setPos(helper.absoluteVec(new Vec3(2.5, 2, 0.5)));
+        player.setXRot(0);
+        player.setYRot(0); // south, at a wall from (1, 2, 3) to (3, 4, 4)
+        BlockPos middle = new BlockPos(2, 3, 3);
+        ItemStack drill = new ItemStack(ModItems.POWER_DRILL.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, drill);
+        java.util.function.IntSupplier dig = () -> {
+            for (BlockPos pos : BlockPos.betweenClosed(1, 2, 3, 3, 4, 4)) helper.setBlock(pos, Blocks.STONE);
+            helper.setBlock(new BlockPos(1, 2, 3), Blocks.OBSIDIAN);
+            helper.setBlock(new BlockPos(3, 2, 3), Blocks.FURNACE);
+            helper.setBlock(new BlockPos(1, 4, 3), Blocks.DEEPSLATE_IRON_ORE);
+            player.gameMode.destroyBlock(helper.absolutePos(middle));
+            int left = 0;
+            for (BlockPos pos : BlockPos.betweenClosed(1, 2, 3, 3, 4, 4)) if (!helper.getBlockState(pos).isAir()) left++;
+            return left;
+        };
+        helper.assertTrue(dig.getAsInt() == 17, "digs more than one block without power");
+        drill.set(ModDataComponents.ENERGY.get(), 1_000);
+        int left = dig.getAsInt();
+        helper.assertTrue(left == 11 && helper.getBlockState(new BlockPos(1, 2, 3)).is(Blocks.OBSIDIAN) && helper.getBlockState(new BlockPos(3, 2, 3)).is(Blocks.FURNACE),
+                "expected 11 blocks left, got " + left);
+        helper.assertTrue(PowerDrillItem.energy(player.getMainHandItem()) == 300, "has " + PowerDrillItem.energy(player.getMainHandItem()) + " FE left");
+        player.setShiftKeyDown(true);
+        helper.assertTrue(dig.getAsInt() == 17, "digs more than one block while sneaking");
+        helper.getLevel().getServer().getPlayerList().remove(connected);
+        helper.succeed();
+    }
+
+    private static void polesChargeItems(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.getInventory().setItem(5, new ItemStack(ModItems.POWER_DRILL.get()));
+        BlockPos pos = new BlockPos(2, 1, 2);
+        helper.setBlock(pos, ModBlocks.POWER_POLE.get());
+        PowerPoleBlockEntity pole = helper.getBlockEntity(pos, PowerPoleBlockEntity.class);
+        pole.energyCap.set(3_000);
+        player.setPos(helper.absoluteVec(new Vec3(2, 11, 2)));
+        PoleCharging.charge(player);
+        helper.assertTrue(pole.energyCap.getAmountAsInt() == 3_000, "charges from too far away");
+        player.setPos(helper.absoluteVec(new Vec3(2, 4, 2)));
+        PoleCharging.charge(player);
+        helper.assertTrue(pole.energyCap.getAmountAsInt() == 1_000 && PowerDrillItem.energy(player.getInventory().getItem(5)) == 2_000, "wrong charge");
+        PoleCharging.charge(player);
+        helper.assertTrue(pole.energyCap.getAmountAsInt() == 0 && PowerDrillItem.energy(player.getInventory().getItem(5)) == 3_000, "power was made or lost");
+        helper.succeed();
+    }
+
+    /** Uses up a rod, hurts as much as it says, and explosive rebar leaves the blocks alone. */
+    private static void rebarGunShoots(GameTestHelper helper) {
+        for (BlockPos pos : BlockPos.betweenClosed(0, 1, 0, 2, 1, 8)) helper.setBlock(pos, Blocks.DIRT);
+        for (BlockPos pos : BlockPos.betweenClosed(0, 2, 8, 2, 4, 8)) helper.setBlock(pos, Blocks.DIRT);
+        var golem = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.IRON_GOLEM, new BlockPos(1, 2, 6));
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setPos(helper.absoluteVec(new Vec3(1.5, 2, 1.5)));
+        player.setYRot(0);
+        ItemStack gun = new ItemStack(ModItems.REBAR_GUN.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, gun);
+        float[] before = {0};
+        Consumer<Item> shoot = rod -> {
+            before[0] = golem.getHealth();
+            player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(rod, 2));
+            gun.getItem().use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+            helper.assertTrue(player.getOffhandItem().getCount() == 1, "no rod used");
+        };
+        helper.startSequence()
+                .thenIdle(20) // the golem can't be hit right away
+                .thenExecute(() -> shoot.accept(ModItems.IRON_ROD.get()))
+                .thenIdle(20)
+                .thenExecute(() -> helper.assertTrue(before[0] - golem.getHealth() == 8, "iron rod did " + (before[0] - golem.getHealth())))
+                .thenExecute(() -> shoot.accept(ModItems.STEEL_REBAR.get()))
+                .thenIdle(20)
+                .thenExecute(() -> helper.assertTrue(before[0] - golem.getHealth() == 14, "steel rebar did " + (before[0] - golem.getHealth())))
+                .thenExecute(() -> shoot.accept(ModItems.EXPLOSIVE_REBAR.get()))
+                .thenIdle(20)
+                .thenExecute(() -> {
+                    helper.assertTrue(before[0] - golem.getHealth() > 14, "explosive rebar did " + (before[0] - golem.getHealth()));
+                    for (BlockPos pos : BlockPos.betweenClosed(0, 1, 0, 2, 1, 8)) helper.assertBlockPresent(Blocks.DIRT, pos);
+                })
+                .thenSucceed();
     }
 
     /** Places a pipe joined to everything around it, or a pump or valve that sends fluid towards {@code facing}. */

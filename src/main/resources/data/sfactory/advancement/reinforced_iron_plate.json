@@ -24,7 +24,8 @@
       "sfactory:craft_assembler",
       "sfactory:craft_machine_frame_reinforced",
       "sfactory:craft_conveyor_mk2",
-      "sfactory:craft_conveyor_lift"
+      "sfactory:craft_conveyor_lift",
+      "sfactory:craft_rebar_gun"
     ]
   }
 }

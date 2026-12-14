@@ -34,6 +34,13 @@ public class ModDataComponents {
                     .networkSynchronized(ByteBufCodecs.VAR_INT)
                     .build());
 
+    /** FE in an item that runs on power. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> ENERGY =
+            DATA_COMPONENT_TYPES.register("energy", () -> DataComponentType.<Integer>builder()
+                    .persistent(Codec.INT)
+                    .networkSynchronized(ByteBufCodecs.VAR_INT)
+                    .build());
+
     /** What a Fluid Buffer holds while it is an item, and what is in a canister. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<SimpleFluidContent>> FLUID =
             DATA_COMPONENT_TYPES.register("fluid", () -> DataComponentType.<SimpleFluidContent>builder()

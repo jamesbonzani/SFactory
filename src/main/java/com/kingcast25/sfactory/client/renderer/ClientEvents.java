@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.client.renderer;
 
+import com.kingcast25.sfactory.item.PowerDrillItem;
 import com.kingcast25.sfactory.SFactoryClient;
 import com.kingcast25.sfactory.block.BeltJunctionBlock;
 import com.kingcast25.sfactory.block.ConveyorBlock;
@@ -69,6 +70,14 @@ public class ClientEvents {
 
         if (held.getItem() instanceof BlueprintItem) {
             BlueprintPreview.submit(pose, collector, player, held, camPos);
+            return;
+        }
+
+        // Power Drill: what else goes with the block under the cross-hair
+        if (held.getItem() instanceof PowerDrillItem && Minecraft.getInstance().hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK) {
+            for (BlockPos pos : PowerDrillItem.around(player, hit.getBlockPos())) {
+                submitOutline(pose, collector, pos, player.level().getBlockState(pos).getShape(player.level(), pos), camPos, 0x66000000, 2.0f);
+            }
             return;
         }
 

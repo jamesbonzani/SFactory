@@ -10,6 +10,7 @@
     "sfactory:aluminum_scrap",
     "sfactory:aluminum_ingot",
     "sfactory:aluminum_casing",
-    "sfactory:machine_frame_aluminum"
+    "sfactory:machine_frame_aluminum",
+    "sfactory:explosive_rebar"
   ]
 }

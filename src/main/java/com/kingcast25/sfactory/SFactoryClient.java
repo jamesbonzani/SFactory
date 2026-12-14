@@ -1,5 +1,7 @@
 package com.kingcast25.sfactory;
 
+import com.kingcast25.sfactory.client.renderer.RebarRenderer;
+import com.kingcast25.sfactory.init.ModEntities;
 import net.neoforged.neoforge.client.event.RecipesReceivedEvent;
 import net.neoforged.bus.api.EventPriority;
 import net.minecraft.world.item.crafting.RecipeMap;
@@ -287,6 +289,7 @@ public class SFactoryClient {
         event.registerBlockEntityRenderer(ModBlockEntities.CONVEYOR.get(), ConveyorBER::new);
         event.registerBlockEntityRenderer(ModBlockEntities.CONVEYOR_LIFT.get(), LiftBER::new);
         event.registerBlockEntityRenderer(ModBlockEntities.FLUID_BUFFER.get(), FluidRendering.Buffer::new);
+        event.registerEntityRenderer(ModEntities.REBAR.get(), RebarRenderer::new);
     }
 
     @SubscribeEvent

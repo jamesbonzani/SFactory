@@ -1,0 +1,17 @@
+package com.kingcast25.sfactory.init;
+
+import com.kingcast25.sfactory.SFactory;
+import com.kingcast25.sfactory.entity.Rebar;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public class ModEntities {
+
+    public static final DeferredRegister.Entities ENTITY_TYPES = DeferredRegister.createEntities(SFactory.MODID);
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Rebar>> REBAR =
+            ENTITY_TYPES.registerEntityType("rebar", Rebar::new, MobCategory.MISC,
+                    builder -> builder.noLootTable().sized(0.5f, 0.5f).eyeHeight(0.13f).clientTrackingRange(4).updateInterval(20));
+}

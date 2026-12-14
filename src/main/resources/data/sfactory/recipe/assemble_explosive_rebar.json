@@ -1,0 +1,16 @@
+{
+  "type": "sfactory:assembler",
+  "ingredient1": {
+    "ingredient": "sfactory:steel_rebar",
+    "count": 2
+  },
+  "ingredient2": {
+    "ingredient": "sfactory:sulfur_crystal",
+    "count": 1
+  },
+  "result": {
+    "id": "sfactory:explosive_rebar",
+    "count": 2
+  },
+  "duration": 120
+}
