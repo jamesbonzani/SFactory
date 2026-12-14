@@ -39,6 +39,10 @@ The frames you use decide how fast the machine is, see [Tiers and upgrades](tier
 
 Hold <KeyBind id="key.sfactory.dismantle" /> while you look at any building. You get everything back, also what was inside. In the gun's menu you can choose whether this takes one belt or the whole line.
 
+## Undo
+
+Press <KeyBind id="key.sfactory.undo" /> to see what you built last, then press it again to take it down. You get everything back. It goes back 20 builds, and works for the Build Gun, [Blueprints](blueprints.md) and [Planners](planner.md) while you hold one of them. Upgrades and blocks you placed by hand don't count, and it forgets everything when you leave the world or die.
+
 ## More that it does
 
 * <KeyBind id="key.pickItem" /> on a machine copies it, with its tier and its recipe. The next ones you build are already set up.

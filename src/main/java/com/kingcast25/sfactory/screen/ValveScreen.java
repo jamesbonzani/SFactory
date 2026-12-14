@@ -29,8 +29,8 @@ public class ValveScreen extends AbstractContainerScreen<ValveMenu> {
     public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         super.extractBackground(g, mouseX, mouseY, partialTick);
         Theme.panel(g, leftPos, topPos, WIDTH, HEIGHT);
-        g.centeredText(font, menu.limit() == 0 ? "Closed" : "At most " + menu.limit() + " buckets/min", leftPos + WIDTH / 2, topPos + 26,
-                menu.limit() == 0 ? Theme.BAD : Theme.TEXT);
+        g.centeredText(font, menu.limit() == ValveMenu.CLOSED ? "Closed by redstone" : menu.limit() == 0 ? "Closed" : "At most " + menu.limit() + " buckets/min", leftPos + WIDTH / 2, topPos + 26,
+                menu.limit() <= 0 ? Theme.BAD : Theme.TEXT);
     }
 
     @Override

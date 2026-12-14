@@ -1,5 +1,10 @@
 package com.kingcast25.sfactory.item;
 
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.HashSet;
+import java.util.Set;
 import net.minecraft.sounds.SoundSource;
 import com.kingcast25.sfactory.init.ModSounds;
 import net.minecraft.server.level.ServerPlayer;
@@ -147,9 +152,12 @@ public class BuildGunItem extends Item {
         BlockState state = level.getBlockState(pos);
         Block block = state.getBlock();
         if (block instanceof PowerPoleBlock) return PowerPoleBlock.bottomPosOf(pos, state.getValue(PowerPoleBlock.PART));
-        boolean building = BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals(SFactory.MODID)
+        return isBuilding(block) ? pos : null;
+    }
+
+    static boolean isBuilding(Block block) {
+        return BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals(SFactory.MODID)
                 && block.getClass() != Block.class && !(block instanceof ResourceNodeBlock) && !(block instanceof LiquidBlock); // ores are plain blocks
-        return building ? pos : null;
     }
 
     /** Takes down the building at {@code pos}. Its parts and contents go to the player, except in creative. */
@@ -159,24 +167,54 @@ public class BuildGunItem extends Item {
         if (targets.isEmpty()) return;
         Component name = targets.size() > 1 ? Component.literal(targets.size() + " belts")
                 : level.getBlockState(targets.getFirst()).getBlock().getName();
-        targets.forEach(target -> takeDown(player, level, target));
+        takeDown(player, level, targets);
         player.sendOverlayMessage(Component.literal("Dismantled ").append(name));
     }
 
-    private static void takeDown(Player player, ServerLevel level, BlockPos target) {
-        // Breaking a building already drops everything it should, so let it, and pick up what appeared.
-        AABB around = new AABB(target).inflate(5);
-        List<ItemEntity> before = level.getEntitiesOfClass(ItemEntity.class, around);
+    /**
+     * Takes down whatever is at these places and gives it to the player, with what was inside. Our buildings drop everything
+     * they should when broken. Of other blocks, such as glass or stone, a player gets back what a Blueprint takes for them.
+     */
+    static void takeDown(Player player, ServerLevel level, List<BlockPos> blocks) {
+        AABB around = AABB.of(BoundingBox.encapsulatingPositions(blocks).orElseThrow()).inflate(5);
+        Set<ItemEntity> before = new HashSet<>(level.getEntitiesOfClass(ItemEntity.class, around));
+        Map<Item, Integer> parts = new HashMap<>();
+
+        // all at once, or one half of a bed would drop the bed too
+        List<BlockPos> others = blocks.stream().filter(pos -> !level.getBlockState(pos).isAir() && dismantleTarget(level, pos) == null).toList();
+        for (BlockPos pos : others) {
+            BlockState state = level.getBlockState(pos);
+            Blueprint.addParts(state, parts);
+            level.setBlock(pos, state.getFluidState().createLegacyBlock(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS);
+        }
+        for (BlockPos pos : others) {
+            level.getBlockState(pos).updateNeighbourShapes(level, pos, Block.UPDATE_CLIENTS);
+            level.updateNeighborsAt(pos, level.getBlockState(pos).getBlock(), null);
+        }
+        for (BlockPos pos : blocks) {
+            BlockPos target = dismantleTarget(level, pos);
+            if (target != null) breakBuilding(player, level, target);
+        }
+
+        boolean refund = !player.isCreative();
+        for (ItemEntity drop : level.getEntitiesOfClass(ItemEntity.class, around, e -> !before.contains(e))) {
+            if (refund) player.getInventory().placeItemBackInInventory(drop.getItem().copy(), Prediction.SERVER_ONLY);
+            drop.discard();
+        }
+        if (refund) parts.forEach((item, count) -> {
+            for (int left = count; left > 0; left -= item.getDefaultMaxStackSize()) {
+                player.getInventory().placeItemBackInInventory(new ItemStack(item, Math.min(left, item.getDefaultMaxStackSize())), Prediction.SERVER_ONLY);
+            }
+        });
+    }
+
+    private static void breakBuilding(Player player, ServerLevel level, BlockPos target) {
         BlockPos point = WireItem.connectionPoint(level, target);
         int wires = point == null ? 0 : WireItem.disconnect(level, point);
         if (wires > 0) Block.popResource(level, target, new ItemStack(ModItems.POWER_WIRE.get(), wires));
         // the pole has no loot table, it drops itself when mined
         if (level.getBlockState(target).getBlock() instanceof PowerPoleBlock pole) Block.popResource(level, target, new ItemStack(pole));
         level.destroyBlock(target, true, player);
-        for (ItemEntity drop : level.getEntitiesOfClass(ItemEntity.class, around, e -> !before.contains(e))) {
-            if (!player.isCreative()) player.getInventory().placeItemBackInInventory(drop.getItem().copy(), Prediction.SERVER_ONLY);
-            drop.discard();
-        }
     }
 
     /** The Build Gun in either hand, or empty. */
@@ -270,6 +308,7 @@ public class BuildGunItem extends Item {
         level.playSound(null, controllerPos, ModSounds.BUILD.get(), SoundSource.BLOCKS, 1, 1);
         Identifier recipe = Identifier.tryParse(data(stack).getStringOr(TAG_RECIPE, ""));
         if (recipe != null && level.getBlockEntity(controllerPos) instanceof AbstractMultiblockControllerBE machine) machine.selectRecipe(recipe);
+        Undo.remember(player, describe(stack), List.of(controllerPos));
 
         if (player instanceof ServerPlayer server) CriteriaTriggers.PLACED_BLOCK.trigger(server, controllerPos, stack);
         player.sendOverlayMessage(
@@ -384,7 +423,7 @@ public class BuildGunItem extends Item {
                 .append(keyHint("key.sfactory.rotate", "Rotate")).withStyle(ChatFormatting.DARK_GRAY));
         tooltipAdder.accept(Component.literal("Click the same machine of a lower tier to upgrade it").withStyle(ChatFormatting.DARK_GRAY));
         tooltipAdder.accept(keyHint("key.pickItem", COPY_HINT).withStyle(ChatFormatting.DARK_GRAY));
-        tooltipAdder.accept(keyHint("key.sfactory.dismantle", "Hold to dismantle").withStyle(ChatFormatting.DARK_GRAY));
+        tooltipAdder.accept(keyHint("key.sfactory.dismantle", "Hold to dismantle  ").append(keyHint("key.sfactory.undo", "Undo last build")).withStyle(ChatFormatting.DARK_GRAY));
     }
 
     public static final String COPY_HINT = "Copy the machine you look at";

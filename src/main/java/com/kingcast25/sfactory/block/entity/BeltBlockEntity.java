@@ -78,6 +78,11 @@ public abstract class BeltBlockEntity extends BlockEntity implements WorldlyCont
         }
     }
 
+    /** Instead of {@link #advance}, so that the items are drawn standing still. */
+    protected final void stand() {
+        for (BeltItem item : items) item.prevProgress = item.progress;
+    }
+
     /** Hands on the first item once it has reached the end, waiting {@code retryTicks} after a failure. Returns whether it left. */
     protected final boolean handOff(BooleanSupplier push, int retryTicks) {
         if (items.isEmpty() || items.getFirst().progress < 1.0f - ROUNDING) return false;

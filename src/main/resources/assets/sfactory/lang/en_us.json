@@ -103,6 +103,7 @@
   "item.sfactory.conveyor_planner": "Conveyor Planner",
   "item.sfactory.pipe_planner": "Pipe Planner",
   "key.sfactory.rotate": "Rotate Before Placing",
+  "key.sfactory.undo": "Undo Last Build (press twice)",
   "key.sfactory.toggle_planner_mode": "Change Planner Route Mode",
   "block.sfactory.power_pole": "Power Pole Mk.1",
   "block.sfactory.power_pole_mk2": "Power Pole Mk.2",

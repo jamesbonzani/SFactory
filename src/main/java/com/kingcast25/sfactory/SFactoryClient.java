@@ -1,5 +1,8 @@
 package com.kingcast25.sfactory;
 
+import net.minecraft.world.phys.AABB;
+import com.kingcast25.sfactory.network.UndoPayload;
+import com.kingcast25.sfactory.item.Undo;
 import java.util.Comparator;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.entity.player.Player;
@@ -133,6 +136,12 @@ public class SFactoryClient {
             InputConstants.KEY_X,
             SFACTORY_CATEGORY);
 
+    public static final KeyMapping UNDO_KEY = new KeyMapping(
+            "key.sfactory.undo",
+            InputConstants.Type.KEYBOARD,
+            InputConstants.KEY_Z,
+            SFACTORY_CATEGORY);
+
     public static final KeyMapping ROTATE_KEY = new KeyMapping(
             "key.sfactory.rotate",
             InputConstants.Type.KEYBOARD,
@@ -193,12 +202,19 @@ public class SFactoryClient {
     /** Buildings to point out, and for how many ticks. */
     private static List<BlockPos> marked = List.of();
     private static int markTicks;
+    /** Whether the marked blocks are two corners of one area. */
+    private static boolean markedArea;
+
+    public static void mark(List<BlockPos> blocks, boolean area) {
+        marked = blocks;
+        markedArea = area;
+        markTicks = 200;
+    }
 
     /** Outlines these buildings for a while, also through walls, and says where the nearest one is. */
     public static void mark(Component name, List<BlockPos> buildings) {
         Player player = Minecraft.getInstance().player;
-        marked = buildings;
-        markTicks = 200;
+        mark(buildings, false);
         buildings.stream().min(Comparator.comparingDouble(player.blockPosition()::distSqr))
                 .ifPresent(nearest -> player.sendOverlayMessage(NodeScannerItem.directions(player, nearest, name)));
     }
@@ -206,6 +222,10 @@ public class SFactoryClient {
     private static void tickMarks(Minecraft mc) {
         if (markTicks <= 0) return;
         markTicks--;
+        if (markedArea) {
+            Gizmos.cuboid(new AABB(marked.getFirst()).minmax(new AABB(marked.getLast())).inflate(0.02), GizmoStyle.stroke(Theme.ACCENT, 4)).setAlwaysOnTop();
+            return;
+        }
         for (BlockPos pos : marked) {
             BlockState state = mc.level.getBlockState(pos);
             if (state.getShape(mc.level, pos).isEmpty()) continue; // gone or too far away
@@ -242,6 +262,8 @@ public class SFactoryClient {
                         nextTier(gun), BuildGunItem.takesWholeLines(gun)));
             }
         }
+
+        if ((Undo.applies(main) || Undo.applies(off)) && UNDO_KEY.consumeClick()) ClientPacketDistributor.sendToServer(new UndoPayload());
 
         tickDismantling(mc, gun);
         tickMarks(mc);
@@ -375,6 +397,7 @@ public class SFactoryClient {
         event.register(BUILD_MENU_KEY);
         event.register(CYCLE_TIER_KEY);
         event.register(DISMANTLE_KEY);
+        event.register(UNDO_KEY);
         event.register(ROTATE_KEY);
         event.register(TOGGLE_PLANNER_MODE_KEY);
     }

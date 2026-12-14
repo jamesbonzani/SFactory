@@ -20,7 +20,8 @@ public final class Running {
         INGREDIENTS("Waiting for ingredients", true), FUEL("No fuel", true), WATER("Not enough water", true), FLUID("Not enough fluid", true),
         NO_POWER("Not enough power"), NO_ROOM("No room for what it makes"), NOT_NEEDED("Nothing needs more power"), NOTHING_TO_DO("Nothing to do"),
         NO_NODE("No resource node below it"), NO_SOURCES("Not enough water around it"), NO_SUN("No sunlight"),
-        TOO_MANY("Too many Factory Beacons"), UNKNOWN_PART("Deliver one of it first"), CREDITS("Not enough credits");
+        TOO_MANY("Too many Factory Beacons"), UNKNOWN_PART("Deliver one of it first"), CREDITS("Not enough credits"),
+        REDSTONE("Stopped by redstone");
 
         public final String text;
         /** Whether it would go on if it got more of what it uses. */
@@ -33,8 +34,8 @@ public final class Running {
             this.hungry = hungry;
         }
 
-        /** Standing still because there is nothing to do is fine. */
-        public boolean isBad() { return this != NOT_NEEDED && this != NOTHING_TO_DO; }
+        /** Standing still because there is nothing to do, or because it was told to, is fine. */
+        public boolean isBad() { return this != NOT_NEEDED && this != NOTHING_TO_DO && this != REDSTONE; }
     }
 
     /** Busy for this part of the time is as good as always. */

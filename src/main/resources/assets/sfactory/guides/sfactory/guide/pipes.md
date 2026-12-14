@@ -51,7 +51,7 @@ Click a pipe with an empty hand. It tells how much flows through it, how much hi
 ## Good to know
 
 * Pipes join by themselves. Sneak and click with an empty hand to part two of them, so that lines can run side by side.
-* A <ItemLink id="valve" /> lets through no more than you set, and nothing at 0. It also stops fluid from flowing back.
+* A <ItemLink id="valve" /> lets through no more than you set, and nothing at 0. It also stops fluid from flowing back. [Redstone](redstone.md) closes it.
 * A <ItemLink id="fluid_buffer" /> holds 400 buckets, a large one 2,400. Both keep what is inside when you pick them up. They don't lift fluid any higher.
 
 <Row>

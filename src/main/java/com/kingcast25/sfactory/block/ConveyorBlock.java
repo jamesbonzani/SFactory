@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.block;
 
+import net.minecraft.world.level.redstone.Orientation;
 import com.kingcast25.sfactory.block.entity.ConveyorBlockEntity;
 import com.kingcast25.sfactory.init.ModBlockEntities;
 import com.kingcast25.sfactory.item.BeltJunctionItem;
@@ -41,6 +42,8 @@ public class ConveyorBlock extends BaseEntityBlock {
     public static final EnumProperty<ConveyorShape>  SHAPE     = EnumProperty.create("shape", ConveyorShape.class);
     public static final BooleanProperty              IMPORTING = BooleanProperty.create("importing");
     public static final BooleanProperty              FEET      = BooleanProperty.create("feet");
+    /** Stopped by redstone. */
+    public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
 
     private final Function<BlockState, VoxelShape> outlines;
 
@@ -64,13 +67,14 @@ public class ConveyorBlock extends BaseEntityBlock {
                 .setValue(FACING, Direction.NORTH)
                 .setValue(SHAPE, ConveyorShape.STRAIGHT)
                 .setValue(IMPORTING, false)
-                .setValue(FEET, false));
+                .setValue(FEET, false)
+                .setValue(POWERED, false));
         this.outlines = getShapeForEachState(ConveyorBlock::outline);
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, SHAPE, IMPORTING, FEET);
+        builder.add(FACING, SHAPE, IMPORTING, FEET, POWERED);
     }
 
     @Override
@@ -110,7 +114,14 @@ public class ConveyorBlock extends BaseEntityBlock {
         // Only when a new belt is placed (not a shape change within same block type)
         if (!level.isClientSide() && !oldState.is(this)) {
             notifyDiagonalBelts(state, level, pos);
+            neighborChanged(level.getBlockState(pos), level, pos, this, null, false);
         }
+    }
+
+    @Override
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, @Nullable Orientation orientation, boolean movedByPiston) {
+        boolean powered = level.hasNeighborSignal(pos);
+        if (!level.isClientSide() && state.is(this) && powered != state.getValue(POWERED)) level.setBlock(pos, state.setValue(POWERED, powered), Block.UPDATE_CLIENTS);
     }
 
     /**

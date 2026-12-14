@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.block.multiblock;
 
+import net.minecraft.world.level.redstone.Orientation;
 import com.kingcast25.sfactory.block.entity.Running;
 import com.kingcast25.sfactory.block.RunningEffects;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -60,6 +61,20 @@ public abstract class AbstractMultiblockControllerBlock extends BaseEntityBlock 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING, FORMED, TIER, Running.LIT);
+    }
+
+    @Override
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, @Nullable Orientation orientation, boolean movedByPiston) {
+        super.neighborChanged(state, level, pos, block, orientation, movedByPiston);
+        if (level.getBlockEntity(pos) instanceof MultiblockBE building) building.neighborChanged();
+    }
+
+    @Override
+    protected boolean hasAnalogOutputSignal(BlockState state) { return true; }
+
+    @Override
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction side) {
+        return level.getBlockEntity(pos) instanceof MultiblockBE building ? building.signal() : 0;
     }
 
     @Override

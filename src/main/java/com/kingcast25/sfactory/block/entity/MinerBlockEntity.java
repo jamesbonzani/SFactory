@@ -111,7 +111,7 @@ public class MinerBlockEntity extends BlockEntity implements MenuProvider, World
 
         ItemStack toOutput = recipe.result().create();
         be.mined = toOutput;
-        Running.Stop stop = !canInsert(be.inventory, toOutput) ? Running.Stop.NO_ROOM : be.energyCap.getAmountAsInt() < power ? Running.Stop.NO_POWER : null;
+        Running.Stop stop = level.hasNeighborSignal(pos) ? Running.Stop.REDSTONE : !canInsert(be.inventory, toOutput) ? Running.Stop.NO_ROOM : be.energyCap.getAmountAsInt() < power ? Running.Stop.NO_POWER : null;
         be.running.tick(level, pos, state, stop);
         if (stop == null) {
             be.energyCap.set(be.energyCap.getAmountAsInt() - power);

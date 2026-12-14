@@ -70,6 +70,11 @@ public class ConveyorBlockEntity extends BeltBlockEntity {
         // Fast path: nothing to do for empty non-importing belts.
         if (be.items.isEmpty() && !importing) return;
 
+        if (state.getValue(ConveyorBlock.POWERED)) {
+            be.stand();
+            return;
+        }
+
         be.advance();
         boolean changed = be.handOff(() -> pushFront(level, pos, state, be), PUSH_RETRY_TICKS);
 
@@ -89,7 +94,8 @@ public class ConveyorBlockEntity extends BeltBlockEntity {
     }
 
     public static void clientTick(Level level, BlockPos pos, BlockState state, ConveyorBlockEntity be) {
-        if (!be.items.isEmpty()) be.advance();
+        if (state.getValue(ConveyorBlock.POWERED)) be.stand();
+        else if (!be.items.isEmpty()) be.advance();
     }
 
     /** Returns the block position that items are pushed OUT to, accounting for slopes. */

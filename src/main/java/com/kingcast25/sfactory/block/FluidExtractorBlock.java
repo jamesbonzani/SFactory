@@ -1,5 +1,7 @@
 package com.kingcast25.sfactory.block;
 
+import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.Block;
 import com.kingcast25.sfactory.block.entity.Running;
@@ -32,6 +34,14 @@ public class FluidExtractorBlock extends BaseEntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { builder.add(Running.LIT); }
+
+    @Override
+    protected boolean hasAnalogOutputSignal(BlockState state) { return true; }
+
+    @Override
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction side) {
+        return level.getBlockEntity(pos) instanceof FluidExtractorBlockEntity extractor ? ResourceHandlerUtil.getRedstoneSignalFromResourceHandler(extractor.fluidCap) : 0;
+    }
 
     @Override
     public RenderShape getRenderShape(BlockState state) { return RenderShape.MODEL; }

@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.block;
 
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import com.kingcast25.sfactory.block.entity.Running;
 import com.kingcast25.sfactory.block.entity.PackagerBlockEntity;
 import com.kingcast25.sfactory.init.ModBlockEntities;
@@ -40,6 +41,14 @@ public class PackagerBlock extends BaseEntityBlock {
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext ctx) { return defaultBlockState().setValue(FACING, PlacementRotation.facing(ctx)); }
+
+    @Override
+    protected boolean hasAnalogOutputSignal(BlockState state) { return true; }
+
+    @Override
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction side) {
+        return AbstractContainerMenu.getRedstoneSignalFromBlockEntity(level.getBlockEntity(pos));
+    }
 
     @Override
     public RenderShape getRenderShape(BlockState state) { return RenderShape.MODEL; }

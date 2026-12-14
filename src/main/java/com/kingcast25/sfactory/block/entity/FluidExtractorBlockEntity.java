@@ -143,7 +143,8 @@ public class FluidExtractorBlockEntity extends BlockEntity implements MenuProvid
 
         if (level.getGameTime() % 20 == 0) be.found = be.lookAround();
 
-        if (be.energyCap.getAmountAsInt() >= power
+        boolean stopped = level.hasNeighborSignal(pos);
+        if (!stopped && be.energyCap.getAmountAsInt() >= power
                 && be.perTick() > 0
                 && be.fluidCap.getAmountAsInt(0) < MAX_FLUID) {
             be.energyCap.set(be.energyCap.getAmountAsInt() - power);
@@ -155,7 +156,7 @@ public class FluidExtractorBlockEntity extends BlockEntity implements MenuProvid
             changed = true;
         }
 
-        Running.Stop stop = percent == 100 ? null : be.perTick() == 0 ? be.noSource()
+        Running.Stop stop = stopped ? Running.Stop.REDSTONE : percent == 100 ? null : be.perTick() == 0 ? be.noSource()
                 : changed || be.fluidCap.getAmountAsInt(0) >= MAX_FLUID ? Running.Stop.NO_ROOM : Running.Stop.NO_POWER;
         be.running.tick(level, pos, state, changed, percent, stop);
         // Pipes come and take the fluid themselves; anything else beside it gets it directly

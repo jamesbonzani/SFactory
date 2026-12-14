@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.block.entity.multiblock;
 
+import net.minecraft.util.Mth;
 import com.kingcast25.sfactory.block.entity.Running;
 import com.kingcast25.sfactory.block.MachineFrameBlock;
 import com.kingcast25.sfactory.block.MachineTier;
@@ -37,6 +38,10 @@ public abstract class MultiblockBE extends BlockEntity implements MenuProvider {
     public final SimpleContainer inventory;
 
     protected final Running running = new Running();
+    /** Whether redstone stops it; null if that has to be looked up again. */
+    private @Nullable Boolean stopped;
+    /** What comparators read, from 0 to 15. */
+    private int signal;
     private boolean disassembling = false;
     private boolean isChunkUnloading = false;
 
@@ -72,7 +77,31 @@ public abstract class MultiblockBE extends BlockEntity implements MenuProvider {
 
     protected abstract void tick(BlockState state);
 
-    public static void serverTick(Level level, BlockPos pos, BlockState state, MultiblockBE be) { be.tick(state); }
+    /** Something changed next to one of its blocks. */
+    public void neighborChanged() { stopped = null; }
+
+    /** Whether a redstone signal reaches any of its blocks. */
+    public boolean isStopped() {
+        if (stopped == null) stopped = level.hasNeighborSignal(worldPosition) || structurePositions.stream().anyMatch(level::hasNeighborSignal);
+        return stopped;
+    }
+
+    /** How full the output of a machine is, or the fuel of a generator, for comparators. */
+    protected abstract int measure();
+
+    public int signal() { return signal; }
+
+    /** Signal strength as the game counts it: 0 only if empty, 15 only if full. */
+    protected static int strength(double part) { return Mth.lerpDiscrete((float) part, 0, 15); }
+
+    public static void serverTick(Level level, BlockPos pos, BlockState state, MultiblockBE be) {
+        be.tick(state);
+        int now = be.measure();
+        if (now == be.signal || !be.formed) return;
+        be.signal = now;
+        level.updateNeighbourForOutputSignal(pos, state.getBlock());
+        for (BlockPos frame : be.structurePositions) level.updateNeighbourForOutputSignal(frame, level.getBlockState(frame).getBlock());
+    }
 
     // -------------------------------------------------------------------------
     // Lifecycle

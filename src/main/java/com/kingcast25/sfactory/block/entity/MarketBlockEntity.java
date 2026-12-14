@@ -39,7 +39,7 @@ public class MarketBlockEntity extends BaseContainerBlockEntity implements World
 
     /** Why it buys nothing, or {@link #NONE} while it does or isn't meant to. */
     public enum Problem {
-        NONE(""), POWER("Not enough power"), UNKNOWN("Deliver one of it first"), CREDITS("Not enough credits"), FULL("No room for what it buys");
+        NONE(""), POWER("Not enough power"), UNKNOWN("Deliver one of it first"), CREDITS("Not enough credits"), FULL("No room for what it buys"), REDSTONE("Stopped by redstone");
 
         public final String text;
 
@@ -88,7 +88,7 @@ public class MarketBlockEntity extends BaseContainerBlockEntity implements World
         be.energyCap.tick(level, pos);
         DimensionalStorage.Store store = be.store();
         boolean works = false, bought = false;
-        if (store != null) {
+        if (store != null && !level.hasNeighborSignal(pos)) {
             works = be.sell((ServerLevel) level, store);
             works |= bought = be.buy(store);
         }
@@ -128,6 +128,7 @@ public class MarketBlockEntity extends BaseContainerBlockEntity implements World
             case UNKNOWN -> Running.Stop.UNKNOWN_PART;
             case CREDITS -> Running.Stop.CREDITS;
             case FULL -> Running.Stop.NO_ROOM;
+            case REDSTONE -> Running.Stop.REDSTONE;
         };
     }
 
@@ -143,6 +144,7 @@ public class MarketBlockEntity extends BaseContainerBlockEntity implements World
     public Problem problem() {
         Market.Offer offer = offer();
         DimensionalStorage.Store store = store();
+        if (level.hasNeighborSignal(worldPosition)) return Problem.REDSTONE;
         if (!energyCap.ready()) return Problem.POWER;
         if (offer == null || store == null) return Problem.NONE;
         if (!store.hasDelivered(buying)) return Problem.UNKNOWN;

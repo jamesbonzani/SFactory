@@ -1,5 +1,7 @@
 package com.kingcast25.sfactory.block;
 
+import net.minecraft.world.level.redstone.Orientation;
+import net.minecraft.core.Direction;
 import com.kingcast25.sfactory.block.entity.multiblock.MultiblockBE;
 import com.kingcast25.sfactory.block.entity.MachineFrameBlockEntity;
 import com.kingcast25.sfactory.init.ModBlockEntities;
@@ -59,6 +61,20 @@ public class MachineFrameBlock extends BaseEntityBlock {
     }
 
     /** The controller's model draws the whole machine, so the frames inside it are invisible. */
+    @Override
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, @Nullable Orientation orientation, boolean movedByPiston) {
+        super.neighborChanged(state, level, pos, block, orientation, movedByPiston);
+        if (level.getBlockEntity(pos) instanceof MachineFrameBlockEntity frame && frame.getController() != null) frame.getController().neighborChanged();
+    }
+
+    @Override
+    protected boolean hasAnalogOutputSignal(BlockState state) { return true; }
+
+    @Override
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction side) {
+        return level.getBlockEntity(pos) instanceof MachineFrameBlockEntity frame && frame.getController() != null ? frame.getController().signal() : 0;
+    }
+
     @Override
     public RenderShape getRenderShape(BlockState state) {
         return state.getValue(FORMED) ? RenderShape.INVISIBLE : RenderShape.MODEL;

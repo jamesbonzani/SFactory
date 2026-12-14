@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.block;
 
+import net.neoforged.neoforge.transfer.energy.EnergyHandlerUtil;
 import net.minecraft.server.level.ServerPlayer;
 import com.kingcast25.sfactory.block.entity.PowerPoleBlockEntity;
 import com.kingcast25.sfactory.init.ModBlockEntities;
@@ -82,6 +83,14 @@ public class PowerPoleBlock extends BaseEntityBlock {
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
         return state.getValue(PART) == Part.TOP ? SHAPE_TOP : SHAPE_PILLAR;
+    }
+
+    @Override
+    protected boolean hasAnalogOutputSignal(BlockState state) { return state.getValue(PART) == Part.BOTTOM; }
+
+    @Override
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction side) {
+        return level.getBlockEntity(pos) instanceof PowerPoleBlockEntity pole ? EnergyHandlerUtil.getRedstoneSignalFromEnergyHandler(pole.energyCap) : 0;
     }
 
     @Override

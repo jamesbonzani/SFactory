@@ -29,4 +29,6 @@ It remembers machines with their recipe and speed, belts, pipes, wires and build
 2. Sneak and click to see which parts it needs.
 3. Click to build it. You need all parts, and free space.
 
+Not where you wanted it? Press <KeyBind id="key.sfactory.undo" /> twice to take all of it down again and get the parts back.
+
 In the menu you can also copy it onto a blank one, for a friend.

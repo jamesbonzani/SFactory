@@ -95,7 +95,7 @@ src/main/java/.../sfactory/
   block/entity/                   # BlockEntity classes + multiblock/ subpackage for abstract base
   screen/                         # Menus and screens, see "Screens"; multiblock/ has AbstractMachineMenu
   recipe/                         # Custom recipe types (SmelterRecipe, ConstructorRecipe, AssemblerRecipe, FoundryRecipe, ManufacturerRecipe, RefineryRecipe, MinerRecipe)
-  network/                        # Payload classes for packets, client→server except StoragePayload and OverviewPayload
+  network/                        # Payload classes for packets, client→server except StoragePayload, OverviewPayload and MarkPayload
   item/                           # Special item classes (BuildGunItem, ConveyorPlannerItem, PipePlannerItem, WireItem, MarkUpgrade)
   routing/                        # ConveyorRouter and PipeRouter, which find routes for the planners
   fluid/                          # PipeNetwork (one line of pipes) and PipeNetworks (all of a level)
@@ -236,6 +236,12 @@ Opened by the `umbrite_fluctuator` advancement; everything here needs fluctuator
 ### Building blocks
 `ModBuilding` registers all decorative blocks (classes in `block/building/`) and `generate_building_blocks.py` writes everything else for them: textures, models, recipes, tags, loot and names. Both list the same blocks, which a game test checks. Painted kinds exist in all 16 colours; `Painting` repaints a clicked block with a dye, which isn't used up. `BeltWallBlock` is a Mk.3 belt in a wall that never bends. `RailingBlock` holds up to four railings, so it costs and drops as many (`count()`). Wrecks and the Engineer's houses are made of these blocks.
 
+### Undo
+`Undo` remembers the last 20 builds of a player (not saved). Whatever places blocks for a player calls `remember()` afterwards. The first key press outlines the build (`MarkPayload`), the second runs `BuildGunItem.takeDown()`, which also does the dismantling: our buildings are broken and drop everything, other blocks give back what `Blueprint.addParts()` says they cost. Upgrades aren't remembered.
+
+### Redstone
+A signal stops whatever makes, digs, burns or trades: the block entity passes `Running.Stop.REDSTONE` to `Running.tick()`. `MultiblockBE.isStopped()` looks at all blocks of a machine, and only again after `neighborChanged()`. Belts and valves have a `POWERED` state instead, which the client needs too. For comparators, machines give `signal()` (from `measure()`) at every block; the others read their contents.
+
 ### Mk. Upgrades
 `MarkUpgrade`: clicking a belt, miner, pipe, pump or power pole with a higher Mk. swaps it in place, keeps direction and contents, and returns the old block. A new Mk. must be added to `families()`, and has to share its block entity and properties with the others. The same click with the Build Gun set to a better tier of a machine runs `BuildGunItem.tryUpgrade()`, which swaps its frames and forms it again.
 
@@ -268,7 +274,7 @@ The in-game guide is shown by GuideME, which is inside our jar (`jarJar`). Pages
 - `MachineScreen`: every crafting machine, including the recipe grid. `RecipeInfo` carries the recipes to the client. The grid is grouped and ordered by the item tags `sfactory:recipe_tier/1` to `5`; a game test checks that every new product is in one (a fluid by its bucket)
 
 ### Networking
-Packets are client→server (`playToServer`), except `StoragePayload` and `OverviewPayload`. Payload classes in `network/` use `CustomPacketPayload` with a `TYPE` constant and `CODEC`. Registered in `SFactory.onRegisterPayloads`.
+Packets are client→server (`playToServer`), except `StoragePayload`, `OverviewPayload` and `MarkPayload`. Payload classes in `network/` use `CustomPacketPayload` with a `TYPE` constant and `CODEC`. Registered in `SFactory.onRegisterPayloads`.
 
 ### Running buildings
 - `Running` sets the `LIT` state of every machine, generator, miner, extractor and Packager while it works (and 30 ticks longer). Call `tick()` once every server tick with what stops it, or null; a new building also needs `RunningEffects.ticker(state)` as its client ticker

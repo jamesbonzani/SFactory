@@ -242,6 +242,7 @@ public class ConveyorPlannerItem extends Item {
         }
 
         place(level, stack, route, BlockPos.of(getTag(stack).getLongOr(TAG_START, 0)), clickedPos);
+        Undo.remember(player, Component.literal(count(stack, route)), route.positions());
         clearStart(stack);
         level.playSound(null, clickedPos, ModSounds.BUILD.get(), SoundSource.BLOCKS, 1, 1);
         player.sendOverlayMessage(Component.literal("Placed " + count(stack, route)));
@@ -283,6 +284,7 @@ public class ConveyorPlannerItem extends Item {
         }
         tooltipAdder.accept(Component.empty().append(BuildGunItem.keyHint("key.sfactory.cycle_machine_tier", "Cycle tier  "))
                 .append(BuildGunItem.keyHint("key.sfactory.toggle_planner_mode", "Change route mode")).withStyle(ChatFormatting.DARK_GRAY));
+        tooltipAdder.accept(BuildGunItem.keyHint("key.sfactory.undo", "Undo last build").withStyle(ChatFormatting.DARK_GRAY));
     }
 
     // =========================================================================

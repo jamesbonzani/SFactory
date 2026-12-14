@@ -1,5 +1,8 @@
 package com.kingcast25.sfactory;
 
+import com.kingcast25.sfactory.item.Undo;
+import com.kingcast25.sfactory.network.MarkPayload;
+import com.kingcast25.sfactory.network.UndoPayload;
 import guideme.Guides;
 import com.kingcast25.sfactory.network.OverviewRequestPayload;
 import com.kingcast25.sfactory.network.OverviewPayload;
@@ -287,6 +290,7 @@ public class SFactory {
         ModRecipeBookCategories.CATEGORIES.register(modEventBus);
         CREATIVE_MODE_TABS.register(modEventBus);
         PlacementRotation.ATTACHMENTS.register(modEventBus);
+        Undo.ATTACHMENTS.register(modEventBus);
         ModGameTests.register(modEventBus);
         modEventBus.addListener(SFactory::onRegisterPayloads);
         modEventBus.addListener(SFactory::onRegisterCapabilities);
@@ -404,5 +408,13 @@ public class SFactory {
                 TogglePlannerModePayload.TYPE,
                 TogglePlannerModePayload.CODEC,
                 TogglePlannerModePayload::handle);
+        registrar.playToServer(
+                UndoPayload.TYPE,
+                UndoPayload.CODEC,
+                UndoPayload::handle);
+        registrar.playToClient(
+                MarkPayload.TYPE,
+                MarkPayload.CODEC,
+                MarkPayload::handle);
     }
 }

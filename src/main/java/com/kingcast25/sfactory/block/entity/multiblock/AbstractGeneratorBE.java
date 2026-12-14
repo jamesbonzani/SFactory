@@ -1,5 +1,7 @@
 package com.kingcast25.sfactory.block.entity.multiblock;
 
+import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import com.kingcast25.sfactory.block.entity.Monitored;
@@ -56,6 +58,14 @@ public abstract class AbstractGeneratorBE extends MultiblockBE implements Monito
     @Override
     public List<Overview.Flow> flows() { return fuel == null ? List.of() : List.of(fuel); }
 
+    @Override
+    protected int measure() {
+        FluidStacksResourceHandler tank = tank(false);
+        if (inventory.getContainerSize() == 0) return strength((double) tank.getAmountAsInt(0) / tank.getCapacityAsInt(0, FluidResource.EMPTY));
+        ItemStack fuel = inventory.getItem(0);
+        return strength((double) fuel.getCount() / fuel.getMaxStackSize());
+    }
+
     /** Burns for a tick if it can, and returns whether the fire is on. */
     protected abstract boolean burn();
 
@@ -67,8 +77,8 @@ public abstract class AbstractGeneratorBE extends MultiblockBE implements Monito
             return;
         }
         made = false;
-        boolean fire = burn();
-        Running.Stop stop = made ? null : !hasRoom() ? Running.Stop.NOT_NEEDED : lacking();
+        boolean fire = !isStopped() && burn();
+        Running.Stop stop = made ? null : isStopped() ? Running.Stop.REDSTONE : !hasRoom() ? Running.Stop.NOT_NEEDED : lacking();
         running.tick(level, worldPosition, state, fire, stop == null ? 100 : 0, stop);
     }
 

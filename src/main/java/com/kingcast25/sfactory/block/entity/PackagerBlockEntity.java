@@ -126,7 +126,7 @@ public class PackagerBlockEntity extends BaseContainerBlockEntity implements Wor
         Transfer.pullEnergy(level, pos, be.energyCap);
         be.chooseDirection();
         be.maxProgress = TICKS;
-        Running.Stop stop = be.convert(false);
+        Running.Stop stop = level.hasNeighborSignal(pos) ? Running.Stop.REDSTONE : be.convert(false);
         if (stop == null) {
             if (be.energyCap.getAmountAsInt() < power) {
                 stop = Running.Stop.NO_POWER;

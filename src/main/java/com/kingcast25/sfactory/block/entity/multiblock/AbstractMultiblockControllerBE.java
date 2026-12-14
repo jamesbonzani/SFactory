@@ -1,5 +1,7 @@
 package com.kingcast25.sfactory.block.entity.multiblock;
 
+import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.fluids.FluidStack;
 import com.kingcast25.sfactory.block.entity.Monitored;
 import com.kingcast25.sfactory.block.entity.Running;
@@ -207,6 +209,7 @@ public abstract class AbstractMultiblockControllerBE extends MultiblockBE implem
     }
 
     private Running.@Nullable Stop stop(@Nullable MachineRecipe recipe, int power) {
+        if (isStopped()) return Running.Stop.REDSTONE;
         if (recipe == null) return Running.Stop.NOTHING_TO_DO;
         if (!hasIngredients(recipe)) return Running.Stop.INGREDIENTS;
         if (!fits(recipe)) return Running.Stop.NO_ROOM;
@@ -251,6 +254,14 @@ public abstract class AbstractMultiblockControllerBE extends MultiblockBE implem
             flows.add(Overview.Flow.of(making.fluidIngredient().get().ingredient().test(here) ? here : making.fluidIn(), -crafts * making.fluidIn().getAmount()));
         }
         return flows;
+    }
+
+    @Override
+    protected int measure() {
+        ItemStack output = inventory.getItem(outputSlot());
+        FluidStacksResourceHandler tank = tank(true);
+        double fluid = tank == null ? 0 : (double) tank.getAmountAsInt(0) / tank.getCapacityAsInt(0, FluidResource.EMPTY);
+        return strength(Math.max(fluid, (double) output.getCount() / output.getMaxStackSize()));
     }
 
     /** Whether there is room for what one craft makes. */

@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.item;
 
+import com.kingcast25.sfactory.block.ValveBlock;
 import com.kingcast25.sfactory.SFactory;
 import com.kingcast25.sfactory.block.ConveyorBlock;
 import com.kingcast25.sfactory.block.MachineFrameBlock;
@@ -279,17 +280,22 @@ public record Blueprint(Vec3i size, Direction facing, List<BlockState> palette, 
             if (state.getBlock() instanceof AbstractMultiblockControllerBlock machine) {
                 parts.merge(ModItems.frameItemForTier(state.getValue(AbstractMultiblockControllerBlock.TIER)), machine.getTemplate().entries().size() - 1, Integer::sum);
             }
-            if (state.getBlock() instanceof FlowerPotBlock pot && pot.getPotted() != Blocks.AIR) {
-                parts.merge(Items.FLOWER_POT, 1, Integer::sum);
-                parts.merge(pot.getPotted().asItem(), 1, Integer::sum);
-            } else if (amount(state) > 0) {
-                parts.merge(state.getBlock().asItem(), amount(state), Integer::sum);
-            }
+            addParts(state, parts);
         }
         if (!wires.isEmpty()) parts.put(ModItems.POWER_WIRE.get(), wires.size() / 2);
         Map<Item, Integer> sorted = new LinkedHashMap<>();
         parts.entrySet().stream().sorted(Map.Entry.<Item, Integer>comparingByValue().reversed()).forEach(e -> sorted.put(e.getKey(), e.getValue()));
         return sorted;
+    }
+
+    /** What one block costs, without the frames of a machine. */
+    static void addParts(BlockState state, Map<Item, Integer> parts) {
+        if (state.getBlock() instanceof FlowerPotBlock pot && pot.getPotted() != Blocks.AIR) {
+            parts.merge(Items.FLOWER_POT, 1, Integer::sum);
+            parts.merge(pot.getPotted().asItem(), 1, Integer::sum);
+        } else if (amount(state) > 0) {
+            parts.merge(state.getBlock().asItem(), amount(state), Integer::sum);
+        }
     }
 
     /** What takes several blocks costs one item, for its lower part. */
@@ -344,6 +350,7 @@ public record Blueprint(Vec3i size, Direction facing, List<BlockState> palette, 
             BlockState now = level.getBlockState(pos);
             Block.updateOrDestroy(now, Block.updateFromNeighbourShapes(now, level, pos), level, pos, drops ? Block.UPDATE_ALL : Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
             if (now.getBlock() instanceof ConveyorBlock belt) belt.onPlace(now, level, pos, Blocks.AIR.defaultBlockState(), false); // slopes outside
+            if (now.getBlock() instanceof ValveBlock) level.neighborChanged(pos, now.getBlock(), null);
             level.updateNeighborsAt(pos, state.getBlock(), null);
         });
         for (int i = 0; i < wires.size(); i += 2) {

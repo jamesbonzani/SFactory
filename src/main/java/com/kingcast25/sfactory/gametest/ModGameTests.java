@@ -1,5 +1,9 @@
 package com.kingcast25.sfactory.gametest;
 
+import java.util.Comparator;
+import com.kingcast25.sfactory.item.Undo;
+import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.world.level.block.entity.ComparatorBlockEntity;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.item.BucketItem;
 import java.util.stream.Stream;
@@ -313,6 +317,9 @@ public class ModGameTests {
         FUNCTIONS.register("overview_adds_up", () -> ModGameTests::overviewAddsUp);
         FUNCTIONS.register("buildings_say_why_they_stop", () -> ModGameTests::buildingsSayWhyTheyStop);
         FUNCTIONS.register("other_mods_join_the_line", () -> ModGameTests::otherModsJoinTheLine);
+        FUNCTIONS.register("redstone_stops_buildings", () -> ModGameTests::redstoneStopsBuildings);
+        FUNCTIONS.register("comparators_read_buildings", () -> ModGameTests::comparatorsReadBuildings);
+        FUNCTIONS.register("undo_takes_down_builds", () -> ModGameTests::undoTakesDownBuilds);
         FUNCTIONS.register("guide_is_complete", () -> ModGameTests::guideIsComplete);
     }
 
@@ -2984,6 +2991,193 @@ public class ModGameTests {
                 helper.succeed();
             });
         });
+    }
+
+    /** Each building stands beside a redstone block that goes away after a while. */
+    private static void redstoneStopsBuildings(GameTestHelper helper) {
+        for (BlockPos pos : BlockPos.betweenClosed(0, 1, 0, 12, 4, 9)) helper.setBlock(pos, Blocks.AIR);
+        List<BlockPos> signals = new ArrayList<>();
+        Map<BlockPos, Running.Stop> after = new HashMap<>(); // what is wrong once the signal is gone
+        helper.setBlock(new BlockPos(0, 0, 0), ModBlocks.IRON_RESOURCE_NODE.get());
+        after.put(new BlockPos(0, 1, 0), Running.Stop.NO_POWER);
+        after.put(new BlockPos(2, 1, 0), Running.Stop.NO_SOURCES);
+        after.put(new BlockPos(4, 1, 0), Running.Stop.INGREDIENTS);
+        after.put(new BlockPos(6, 1, 0), Running.Stop.NO_POWER);
+        List<Block> blocks = List.of(ModBlocks.MINER_MK1.get(), ModBlocks.FLUID_EXTRACTOR.get(), ModBlocks.PACKAGER.get(), ModBlocks.MARKET.get());
+        for (int i = 0; i < blocks.size(); i++) {
+            helper.setBlock(new BlockPos(2 * i, 1, 0), blocks.get(i));
+            signals.add(new BlockPos(2 * i, 2, 0));
+        }
+        SmelterBlockEntity smelter = build(helper, ModBlocks.SMELTER_MK1.get(), MachineTier.BASIC, new BlockPos(1, 1, 4), SmelterBlockEntity.class);
+        smelter.inventory.setItem(0, new ItemStack(Items.RAW_IRON, 64));
+        helper.onEachTick(() -> smelter.energyCap.set(smelter.energyCap.getCapacityAsInt()));
+        BiomassBurnerBlockEntity burner = burner(helper, new BlockPos(6, 1, 4));
+        burner.inventory.setItem(0, new ItemStack(Items.OAK_LOG, 64));
+        for (MultiblockBE machine : List.of(smelter, burner)) { // on top of a frame
+            signals.add(helper.relativePos(machine.structurePositions.stream().max(Comparator.comparingInt(BlockPos::getY)).orElseThrow().above()));
+        }
+
+        BlockPos belt = new BlockPos(9, 1, 0), valve = new BlockPos(10, 1, 4);
+        belt(helper, belt, Direction.EAST);
+        ConveyorBlockEntity riding = helper.getBlockEntity(belt, ConveyorBlockEntity.class);
+        riding.items.add(new ConveyorBlockEntity.BeltItem(new ItemStack(Items.COAL), 0.2f));
+        buffer(helper, valve.west(), Fluids.WATER, 400);
+        pipe(helper, valve, ModBlocks.VALVE.get(), Direction.EAST);
+        FluidBufferBlockEntity target = buffer(helper, valve.east(), Fluids.WATER, 0);
+        signals.add(belt.below());
+        signals.add(valve.above());
+
+        signals.forEach(pos -> helper.setBlock(pos, Blocks.REDSTONE_BLOCK));
+        helper.runAfterDelay(60, () -> {
+            for (BlockPos pos : after.keySet()) {
+                Running.Stop said = ((Monitored) helper.getLevel().getBlockEntity(helper.absolutePos(pos))).running().stop();
+                helper.assertTrue(said == Running.Stop.REDSTONE, helper.getBlockState(pos).getBlock() + " says " + said);
+            }
+            helper.assertTrue(smelter.running().stop() == Running.Stop.REDSTONE && smelter.inventory.getItem(0).getCount() == 64, "the smelter runs");
+            helper.assertTrue(burner.running().stop() == Running.Stop.REDSTONE && burner.inventory.getItem(0).getCount() == 64, "the burner burns");
+            helper.assertTrue(riding.items.getFirst().progress == 0.2f, "the belt runs");
+            helper.assertTrue(stored(target) == 0, "the valve is open");
+            signals.forEach(pos -> helper.setBlock(pos, Blocks.AIR));
+        });
+        helper.runAfterDelay(200, () -> {
+            after.forEach((pos, stop) -> {
+                Running.Stop said = ((Monitored) helper.getLevel().getBlockEntity(helper.absolutePos(pos))).running().stop();
+                helper.assertTrue(said == stop, helper.getBlockState(pos).getBlock() + " says " + said + " instead of " + stop);
+            });
+            helper.assertTrue(smelter.inventory.getItem(0).getCount() < 64, "the smelter stays off");
+            helper.assertTrue(burner.energyCap.getAmountAsInt() > 0, "the burner stays off");
+            helper.assertTrue(riding.items.isEmpty() || riding.items.getFirst().progress == 1, "the belt stands still");
+            helper.assertTrue(stored(target) > 0, "the valve stays shut");
+            helper.succeed();
+        });
+    }
+
+    private static void comparatorsReadBuildings(GameTestHelper helper) {
+        for (BlockPos pos : BlockPos.betweenClosed(-1, 0, -1, 12, 4, 9)) helper.setBlock(pos, pos.getY() == 0 ? Blocks.STONE : Blocks.AIR);
+        SmelterBlockEntity smelter = build(helper, ModBlocks.SMELTER_MK1.get(), MachineTier.BASIC, new BlockPos(3, 1, 4), SmelterBlockEntity.class);
+        BlockPos miner = new BlockPos(8, 1, 0), pole = new BlockPos(8, 1, 4);
+        helper.setBlock(miner, ModBlocks.MINER_MK1.get());
+        helper.setBlock(pole, ModBlocks.POWER_POLE.get());
+        BlockPos frame = helper.relativePos(smelter.structurePositions.stream().filter(p -> p.getY() == smelter.getBlockPos().getY()).max(Comparator.comparingInt(BlockPos::getX)).orElseThrow());
+        List<BlockPos> comparators = List.of(frame.east(), miner.east(), pole.east());
+        // a comparator faces what it reads
+        comparators.forEach(pos -> helper.setBlock(pos, Blocks.COMPARATOR.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST)));
+        int[] step = {0};
+        Runnable check = () -> {
+            int[] expected = step[0]++ == 0 ? new int[]{0, 0, 0} : new int[]{15, 15, 15};
+            for (int i = 0; i < expected.length; i++) {
+                int read = helper.getBlockEntity(comparators.get(i), ComparatorBlockEntity.class).getOutputSignal();
+                helper.assertTrue(read == expected[i], "comparator " + i + " reads " + read + " instead of " + expected[i]);
+            }
+        };
+        helper.runAfterDelay(10, () -> {
+            check.run();
+            smelter.inventory.setItem(smelter.outputSlot(), new ItemStack(Items.IRON_INGOT, 64));
+            MinerBlockEntity digger = helper.getBlockEntity(miner, MinerBlockEntity.class);
+            for (int slot = 0; slot < digger.inventory.getContainerSize(); slot++) digger.inventory.setItem(slot, new ItemStack(Items.DIRT, 64));
+            PowerPoleBlockEntity power = helper.getBlockEntity(pole, PowerPoleBlockEntity.class);
+            power.energyCap.set(power.energyCap.getCapacityAsInt());
+        });
+        helper.runAfterDelay(20, () -> {
+            check.run();
+            helper.succeed();
+        });
+    }
+
+    /** Twice the key takes down the last build, whatever it was made of, and gives everything back. */
+    private static void undoTakesDownBuilds(GameTestHelper helper) {
+        for (BlockPos pos : BlockPos.betweenClosed(-3, 0, -3, 9, 14, 9)) helper.setBlock(pos, Blocks.AIR);
+        helper.setBlock(new BlockPos(0, 0, 0), Blocks.STONE_BRICKS);
+        build(helper, ModBlocks.CONSTRUCTOR_MK1.get(), MachineTier.BASIC, new BlockPos(1, 1, 1), ConstructorBlockEntity.class);
+        BlockPos pole = new BlockPos(4, 1, 1), chest = new BlockPos(4, 1, 3);
+        helper.setBlock(pole, ModBlocks.POWER_POLE.get());
+        helper.setBlock(chest, Blocks.CHEST);
+        helper.setBlock(new BlockPos(5, 1, 0), Blocks.STONE); // a player who digs it gets cobblestone
+        helper.setBlock(new BlockPos(5, 1, 1), Blocks.WALL_TORCH.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
+        helper.setBlock(new BlockPos(5, 1, 3), Blocks.GLASS);
+        helper.setBlock(new BlockPos(0, 0, 4), Blocks.STONE_BRICKS);
+        helper.setBlock(new BlockPos(0, 1, 4), Blocks.OAK_DOOR);
+        helper.setBlock(new BlockPos(0, 2, 4), Blocks.OAK_DOOR.defaultBlockState().setValue(BlockStateProperties.DOUBLE_BLOCK_HALF, DoubleBlockHalf.UPPER));
+        BlockState bed = BuiltInRegistries.BLOCK.getValue(Identifier.parse("red_bed")).defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST);
+        helper.setBlock(new BlockPos(2, 1, 4), bed);
+        helper.setBlock(new BlockPos(3, 1, 4), bed.setValue(BlockStateProperties.BED_PART, BedPart.HEAD));
+        helper.setBlock(new BlockPos(5, 1, 4), Blocks.OAK_SLAB.defaultBlockState().setValue(BlockStateProperties.SLAB_TYPE, SlabType.DOUBLE));
+
+        ServerPlayer player = builder(helper);
+        player.snapTo(helper.absoluteVec(new Vec3(3, 5, 3)));
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.POWER_WIRE.get()));
+        wire(helper, player, pole, new BlockPos(1, 1, 1));
+        ItemStack stack = new ItemStack(ModItems.BLUEPRINT.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        wire(helper, player, new BlockPos(0, 0, 0), new BlockPos(5, 1, 4), pole.above(2));
+        BlueprintItem.act(player, BlueprintItem.Action.SAVE, "All");
+        Blueprint blueprint = BlueprintItem.saved(stack);
+        helper.assertTrue(blueprint != null && blueprint.parts().containsKey(bed.getBlock().asItem()) && blueprint.parts().containsKey(ModItems.POWER_WIRE.get()), "not saved: " + blueprint);
+
+        BlockPos floor = new BlockPos(3, 7, 3);
+        helper.setBlock(floor, Blocks.STONE_BRICKS);
+        PlacementRotation.choose(player, Direction.NORTH);
+        blueprint.parts().forEach((item, count) -> player.getInventory().add(new ItemStack(item, count)));
+        wire(helper, player, floor);
+        blueprint.parts().keySet().forEach(item -> assertHas(helper, player, item, 0));
+        Blueprint.Placement at = blueprint.placement(helper.absolutePos(floor.above()), Direction.NORTH);
+        List<BlockPos> built = new ArrayList<>();
+        blueprint.forEach(at, (pos, state) -> built.add(pos));
+        built.stream().filter(pos -> helper.getLevel().getBlockEntity(pos) instanceof ChestBlockEntity).forEach(pos ->
+                ((ChestBlockEntity) helper.getLevel().getBlockEntity(pos)).setItem(0, new ItemStack(Items.COAL, 5)));
+
+        BlockPos bricks = built.stream().filter(pos -> helper.getLevel().getBlockState(pos).is(Blocks.STONE_BRICKS)).findFirst().orElseThrow();
+
+        // a machine after it, which goes first
+        ItemStack gun = new ItemStack(ModItems.BUILD_GUN.get());
+        BlockPos ground = new BlockPos(6, 0, 7);
+        helper.setBlock(ground, Blocks.STONE_BRICKS);
+        int frames = ModBlocks.SMELTER_MK1.get().getTemplate().entries().size() - 1;
+        BuildGunItem.select(gun, MultiblockTemplates.ALL.indexOf(MultiblockTemplates.SMELTER), 0);
+        player.getInventory().add(new ItemStack(ModBlocks.SMELTER_MK1.get()));
+        player.getInventory().add(new ItemStack(ModItems.MACHINE_FRAME.get(), frames));
+        ItemStack drawing = player.getMainHandItem();
+        place(helper, player, gun, ground, Direction.UP);
+        assertHas(helper, player, ModItems.MACHINE_FRAME.get(), 0);
+        Undo.press(player);
+        assertHas(helper, player, ModItems.MACHINE_FRAME.get(), 0); // only shown
+        Undo.press(player);
+        assertHas(helper, player, ModItems.MACHINE_FRAME.get(), frames);
+        assertHas(helper, player, ModBlocks.SMELTER_MK1.get().asItem(), 1);
+        helper.assertTrue(helper.getLevel().getBlockState(bricks).is(Blocks.STONE_BRICKS), "took two builds at once");
+
+        player.getInventory().clearContent();
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STICK));
+        Undo.press(player);
+        Undo.press(player);
+        helper.assertTrue(helper.getLevel().getBlockState(bricks).is(Blocks.STONE_BRICKS), "works without a tool");
+        player.setItemInHand(InteractionHand.MAIN_HAND, drawing);
+        Undo.press(player);
+        Undo.press(player);
+        blueprint.parts().forEach((item, count) -> assertHas(helper, player, item, count));
+        assertHas(helper, player, Items.COAL, 5);
+        assertHas(helper, player, Items.COBBLESTONE, 0);
+        built.forEach(pos -> helper.assertTrue(helper.getLevel().getBlockState(pos).isAir(), helper.getLevel().getBlockState(pos) + " is still there"));
+        helper.assertTrue(helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(floor)).inflate(9)).isEmpty(), "something lies around");
+
+        // a line of belts, of which one is gone and one was made faster
+        helper.setBlock(new BlockPos(0, 10, 7), Blocks.CHEST);
+        helper.setBlock(new BlockPos(6, 10, 7), Blocks.CHEST);
+        player.getInventory().clearContent();
+        ItemStack planner = new ItemStack(ModItems.CONVEYOR_PLANNER.get());
+        player.getInventory().setItem(10, new ItemStack(ModItems.CONVEYOR_MK1.get(), 5));
+        place(helper, player, planner, new BlockPos(0, 10, 7), Direction.EAST);
+        place(helper, player, planner, new BlockPos(6, 10, 7), Direction.WEST);
+        assertHas(helper, player, ModItems.CONVEYOR_MK1.get(), 0);
+        helper.setBlock(new BlockPos(2, 10, 7), Blocks.DIRT);
+        helper.setBlock(new BlockPos(3, 10, 7), ModBlocks.CONVEYOR_MK2.get().defaultBlockState().setValue(ConveyorBlock.FACING, Direction.EAST));
+        Undo.press(player);
+        Undo.press(player);
+        assertHas(helper, player, ModItems.CONVEYOR_MK1.get(), 3);
+        assertHas(helper, player, ModItems.CONVEYOR_MK2.get(), 1);
+        helper.assertBlockPresent(Blocks.DIRT, new BlockPos(2, 10, 7));
+        Undo.press(player); // nothing left
+        helper.succeed();
     }
 
     /** Everything that does something has a page in the guide, and what the pages name exists. A wrong name only shows as red text in the game. */

@@ -1,5 +1,7 @@
 package com.kingcast25.sfactory.block;
 
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.level.block.Block;
 import com.kingcast25.sfactory.block.entity.Running;
 import com.kingcast25.sfactory.block.entity.MinerBlockEntity;
 import com.kingcast25.sfactory.init.ModBlockEntities;
@@ -46,6 +48,14 @@ public class MinerBlock extends BaseEntityBlock {
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext ctx) {
         return this.defaultBlockState().setValue(FACING, PlacementRotation.facing(ctx));
+    }
+
+    @Override
+    protected boolean hasAnalogOutputSignal(BlockState state) { return true; }
+
+    @Override
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction side) {
+        return level.getBlockEntity(pos) instanceof MinerBlockEntity miner ? AbstractContainerMenu.getRedstoneSignalFromContainer(miner.inventory) : 0;
     }
 
     @Override

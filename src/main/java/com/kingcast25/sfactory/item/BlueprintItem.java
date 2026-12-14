@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.item;
 
+import java.util.ArrayList;
 import net.minecraft.sounds.SoundSource;
 import com.kingcast25.sfactory.init.ModSounds;
 import com.kingcast25.sfactory.block.DimensionalStorageBlock;
@@ -200,6 +201,9 @@ public class BlueprintItem extends Item {
         blueprint.forEachBlock(at, (pos, state) -> {
             if (state.getBlock() instanceof LinkBlock || state.getBlock() instanceof DimensionalStorageBlock) state.getBlock().setPlacedBy(player.level(), pos, state, player, stack);
         });
+        List<BlockPos> placed = new ArrayList<>();
+        blueprint.forEachBlock(at, (pos, state) -> placed.add(pos));
+        Undo.remember(player, stack.getHoverName(), placed);
         player.level().playSound(null, at.origin(), ModSounds.BUILD.get(), SoundSource.BLOCKS, 1, 1);
         if (player instanceof ServerPlayer server) CriteriaTriggers.PLACED_BLOCK.trigger(server, at.origin(), stack);
         player.sendOverlayMessage(Component.empty().append(stack.getHoverName()).append(" built"));
@@ -261,6 +265,6 @@ public class BlueprintItem extends Item {
         }
         tooltipAdder.accept(Component.literal(describe(blueprint.size())).withStyle(ChatFormatting.GRAY));
         tooltipAdder.accept(Component.literal("Click to build it, sneak and click for its parts").withStyle(ChatFormatting.GRAY));
-        tooltipAdder.accept(BuildGunItem.keyHint("key.sfactory.rotate", "Rotate").withStyle(ChatFormatting.DARK_GRAY));
+        tooltipAdder.accept(BuildGunItem.keyHint("key.sfactory.rotate", "Rotate  ").append(BuildGunItem.keyHint("key.sfactory.undo", "Undo last build")).withStyle(ChatFormatting.DARK_GRAY));
     }
 }

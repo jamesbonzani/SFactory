@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.block.entity;
 
+import com.kingcast25.sfactory.block.ValveBlock;
 import com.kingcast25.sfactory.fluid.PipeNetworks;
 import com.kingcast25.sfactory.init.ModBlockEntities;
 import com.kingcast25.sfactory.screen.ValveMenu;
@@ -23,7 +24,12 @@ public class ValveBlockEntity extends PipeBlockEntity implements MenuProvider {
     }
 
     @Override
-    public int flowPerMinute() { return limit; }
+    public int flowPerMinute() { return isClosed() ? 0 : limit; }
+
+    public int limit() { return limit; }
+
+    /** Whether redstone closes it. */
+    public boolean isClosed() { return getBlockState().getValue(ValveBlock.POWERED); }
 
     public void setLimit(int buckets) {
         limit = Mth.clamp(buckets, 0, super.flowPerMinute());

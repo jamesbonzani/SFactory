@@ -15,6 +15,9 @@ public class ValveMenu extends AbstractContainerMenu {
 
     public static final int[] STEPS = {-60, -10, -1, 1, 10, 60};
 
+    /** Instead of the limit, while redstone closes it. */
+    public static final int CLOSED = -1;
+
     private final @Nullable ValveBlockEntity valve;
     private final DataSlot limit;
 
@@ -28,7 +31,7 @@ public class ValveMenu extends AbstractContainerMenu {
         super(ModMenuTypes.VALVE_MENU.get(), id);
         this.valve = valve;
         this.limit = addDataSlot(valve == null ? DataSlot.standalone() : new DataSlot() {
-            @Override public int get() { return valve.flowPerMinute(); }
+            @Override public int get() { return valve.isClosed() ? CLOSED : valve.limit(); }
             @Override public void set(int value) { valve.setLimit(value); }
         });
     }
@@ -38,7 +41,7 @@ public class ValveMenu extends AbstractContainerMenu {
     @Override
     public boolean clickMenuButton(Player player, int button) {
         if (valve == null || button < 0 || button >= STEPS.length) return false;
-        limit.set(limit.get() + STEPS[button]);
+        valve.setLimit(valve.limit() + STEPS[button]);
         return true;
     }
 

@@ -126,7 +126,7 @@ public class MachineFrameBlockEntity extends BlockEntity implements WorldlyConta
     // -------------------------------------------------------------------------
 
     @Nullable
-    private MultiblockBE getController() {
+    public MultiblockBE getController() {
         if (level == null || controllerPos.equals(BlockPos.ZERO)) return null;
         BlockEntity be = level.getBlockEntity(controllerPos);
         return (be instanceof MultiblockBE ctrl && ctrl.isFormed()) ? ctrl : null;
