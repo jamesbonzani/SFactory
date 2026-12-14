@@ -1,0 +1,21 @@
+{
+  "parent": "sfactory:umbrite_fluctuator",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "sfactory:belt_link"
+        }
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "sfactory:belt_link"
+    },
+    "title": "Missing Link",
+    "description": "Place a Belt Link. The next one you place is its other end, however far away"
+  }
+}

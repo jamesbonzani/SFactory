@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.item;
 
+import com.kingcast25.sfactory.block.LinkBlock;
 import com.kingcast25.sfactory.SFactory;
 import com.kingcast25.sfactory.block.BeltJunctionBlock;
 import com.kingcast25.sfactory.block.ConveyorBlock;
@@ -55,7 +56,7 @@ public final class PlacementRotation {
     public static boolean applies(ItemStack stack) {
         if (!(stack.getItem() instanceof BlockItem item)) return stack.getItem() instanceof BuildGunItem || BlueprintItem.saved(stack) != null;
         Block block = item.getBlock();
-        return block instanceof ConveyorBlock || block instanceof BeltJunctionBlock || block instanceof MinerBlock || block instanceof PackagerBlock || block instanceof LiftBlock;
+        return block instanceof ConveyorBlock || block instanceof BeltJunctionBlock || block instanceof MinerBlock || block instanceof PackagerBlock || block instanceof LinkBlock || block instanceof LiftBlock;
     }
 
     private PlacementRotation() {}

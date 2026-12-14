@@ -1,0 +1,22 @@
+{
+  "parent": "sfactory:blade_runners",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sfactory:hover_pack"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "sfactory:hover_pack"
+    },
+    "title": "Power Trip",
+    "description": "Craft a Hover Pack. It flies freely near powered Power Poles"
+  }
+}

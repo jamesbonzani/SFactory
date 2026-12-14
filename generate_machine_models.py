@@ -201,6 +201,8 @@ def textures():
     stripes('machine_power', (46, 48, 52), (255, 206, 40), 3)
     base = {'f': (52, 55, 61), '#': (16, 17, 20), 'b': (40, 42, 46), 'B': (92, 96, 102)}
     cyan, orange = (52, 196, 224), (240, 130, 36)
+    panel('machine_paint_alclad', (196, 208, 212), 12, 11)
+    dimensional()
     pixels('machine_port_in', PORT, base | {'c': cyan, 'C': cyan})
     # the output arrow points up, like the old frame ports
     flipped = PORT[:4] + PORT[4:10][::-1] + PORT[10:]
@@ -226,6 +228,21 @@ def textures():
     junction_top('splitter_top', SPLITTER_OUT)
     junction_top('merger_top', MERGER_OUT)
     junction_top('filter_splitter_top', SPLITTER_OUT, (120, 240, 150))
+
+
+def dimensional():
+    """What shines through a dimensional block: bright veins in umbrite purple. The gate has holes to look through."""
+    dark, mid, light = (58, 22, 96), (143, 60, 208), (226, 186, 255)
+    for name, holes in (('dimensional_core', False), ('gate_swirl', True)):
+        im = Image.new('RGBA', (SIZE, SIZE))
+        for y in range(SIZE):
+            for x in range(SIZE):
+                # it repeats after 16 pixels, so that it goes on from one half of a gate to the other
+                a, b = x * math.pi / 8, y * math.pi / 8
+                v = math.sin(a + 1.4 * math.sin(b)) + math.sin(2 * b + 1.2 * math.cos(a))
+                colour = light if abs(v) < 0.28 else mid if abs(v) < 0.8 else dark
+                if not holes or colour != dark: im.putpixel((x, y), colour + (255,))
+        save(name, im)
 
 
 def belt_pixel(x, y, trim):
@@ -998,6 +1015,59 @@ def research_bench():
         box(3, 10, 2.5, 11, 10.7, 6.5, 'pipe', up='grille', down=None), box(12.5, 10, 3, 14, 10.6, 5.5, 'ceramic', down=None)]})
 
 
+def dimensional_blocks():
+    """Light alclad shells with an umbrite core. Links take things in at the back (south) and give them out at the front."""
+    tex = {k: f'{NS}block/machine_{k}' for k in ('metal', 'pipe', 'grille', 'ceramic', 'power', 'port_in', 'port_out', 'fluid_in', 'fluid_out')}
+    tex |= {'paint': f'{NS}block/machine_paint_alclad', 'core': f'{NS}block/dimensional_core', 'swirl': f'{NS}block/gate_swirl', 'particle': '#metal'}
+    def model(name, elements, **more):
+        used = {f['texture'][1:] for e in elements for f in e['faces'].values()} | {'metal', 'particle'}
+        write(f'models/block/{name}.json', {'parent': 'minecraft:block/block', 'ambientocclusion': False,
+                                            'textures': {k: v for k, v in tex.items() if k in used}, **more, 'elements': elements})
+    turns = (('north', 0), ('east', 90), ('south', 180), ('west', 270))
+    def turned(name):
+        write(f'blockstates/{name}.json', {'variants': {f'facing={f}': {'model': f'{NS}block/{name}'} | ({'y': y} if y else {}) for f, y in turns}})
+    edges = [box(*b, 'paint') for b in ((0, 0, 0, 3, 16, 3), (13, 0, 0, 16, 16, 3), (0, 0, 13, 3, 16, 16), (13, 0, 13, 16, 16, 16),
+                                        *((3, y, z, 13, y + 3, z + 3) for y in (0, 13) for z in (0, 13)), *((x, y, 3, x + 3, y + 3, 13) for y in (0, 13) for x in (0, 13)))]
+    write('blockstates/dimensional_storage.json', {'variants': {'': {'model': f'{NS}block/dimensional_storage'}}})
+    model('dimensional_storage', edges + [box(1, 1, 1, 15, 15, 15, 'metal', down='metal'), box(4, 4, 0.5, 12, 12, 15.5, 'core', glow=True, up=None, down=None, east=None, west=None),
+                                          box(0.5, 4, 4, 15.5, 12, 12, 'core', glow=True, up=None, down=None, north=None, south=None),
+                                          box(5, 15, 5, 11, 15.8, 11, 'ceramic', down=None), box(7, 15, 7, 9, 16.4, 9, 'power', down=None)])
+    turned('belt_link')
+    model('belt_link', [
+        box(1, 0, 0, 15, 14, 3, 'metal', north='port_out'), box(1, 0, 13, 15, 14, 16, 'metal', south='port_in'),
+        box(3, 1, 3, 13, 13, 13, 'core', glow=True, north=None, south=None), box(2, 0, 3, 14, 2, 13, 'paint', north=None, south=None),
+        *[box(2, 2, z, 14, 14, z + 2, 'paint', down=None) for z in (4.5, 9.5)], box(0, 13, -0.25, 16, 14.2, 16.25, 'paint', up='grille'),
+        box(5, 14, 5, 11, 15, 11, 'ceramic', down=None), box(7, 15, 7, 9, 16, 9, 'metal', down=None)])
+    turned('pipe_link')
+    model('pipe_link', [
+        box(2, 2, 0, 14, 14, 3, 'pipe', north='fluid_out'), box(2, 2, 13, 14, 14, 16, 'pipe', south='fluid_in'),
+        box(4, 4, 3, 12, 12, 13, 'core', glow=True, north=None, south=None),
+        *[box(3, 3, z, 13, 13, z + 2, 'paint') for z in (4.5, 9.5)], box(1, 0, 2, 15, 2.2, 14, 'metal'), box(3, 2, 6.8, 13, 4, 9.2, 'metal', down=None),
+        box(5, 13, 5, 11, 15, 11, 'ceramic', down=None), box(7, 15, 7, 9, 16, 9, 'metal', down=None)])
+    turned('power_link')
+    model('power_link', [
+        box(1, 0, 1, 15, 3, 15, 'metal'), box(2, 3, 2, 14, 4, 14, 'power', down=None),
+        *[box(x, 3, z, x + 2, 11, z + 2, 'paint', down=None) for x in (1.5, 12.5) for z in (1.5, 12.5)],
+        box(4.5, 4, 4.5, 11.5, 11, 11.5, 'core', glow=True, down=None, up=None), box(1, 11, 1, 15, 13, 15, 'paint'),
+        box(5, 13, 5, 11, 14, 11, 'ceramic', down=None), box(6, 14, 6, 10, 15, 10, 'ceramic', down=None), box(7, 15, 7, 9, 16, 9, 'metal', down=None)])
+    def gate(y, upper):
+        posts = [box(x, y, 4, x + 2, y + 16, 12, 'paint', up=None, down=None) for x in (0, 14)]
+        trim = [box(x, y + (0 if upper else 2), 3.5, x + 1.5, y + (14 if upper else 16), 12.5, 'metal', up=None, down=None) for x in (-0.25, 14.75)]
+        veil = box(2, y + (0 if upper else 1), 7.75, 14, y + (14 if upper else 16), 8.25, 'swirl', glow=True, up=None, down=None, east=None, west=None)
+        end = [box(0.2, y + 14, 4.2, 15.8, y + 16, 11.8, 'paint'), box(5, y + 13.5, 3.2, 11, y + 15.5, 12.8, 'core', glow=True)] if upper else \
+              [box(2.5, y, 4.2, 13.5, y + 1, 11.8, 'metal'), box(-0.5, y, 3, 2.5, y + 2, 13, 'power'), box(13.5, y, 3, 16.5, y + 2, 13, 'power')]
+        return posts + trim + [veil] + end
+    model('hypertube_gate_lower', gate(0, False))
+    model('hypertube_gate_upper', gate(0, True))
+    model('hypertube_gate', gate(-8, False) + gate(8, True), display={
+        'gui': {'rotation': [30, 225, 0], 'scale': [0.45, 0.45, 0.45]}, 'fixed': {'scale': [0.45, 0.45, 0.45]},
+        'ground': {'translation': [0, 3, 0], 'scale': [0.25, 0.25, 0.25]},
+        'thirdperson_righthand': {'rotation': [75, 45, 0], 'translation': [0, 2.5, 0], 'scale': [0.3, 0.3, 0.3]},
+        'firstperson_righthand': {'rotation': [0, 45, 0], 'scale': [0.35, 0.35, 0.35]}})
+    write('blockstates/hypertube_gate.json', {'variants': {f'facing={f},half={h}': {'model': f'{NS}block/hypertube_gate_{h}'} | ({'y': y} if y else {})
+                                                           for f, y in turns for h in ('lower', 'upper')}})
+
+
 def oil_extractor():
     """A derrick on four legs, with a drill that reaches into the node. The wire ends at the top centre."""
     tex = {k: f'{NS}block/machine_{k}' for k in ('metal', 'pipe', 'grille', 'ceramic', 'power')}
@@ -1043,6 +1113,7 @@ if __name__ == '__main__':
     water_extractor()
     packager()
     research_bench()
+    dimensional_blocks()
     oil_extractor()
     write('blockstates/limestone_block.json', {'variants': {'': {'model': f'{NS}block/limestone_block'}}})
     write('models/block/limestone_block.json', {'parent': 'minecraft:block/cube_all', 'textures': {'all': f'{NS}block/limestone_block'}})

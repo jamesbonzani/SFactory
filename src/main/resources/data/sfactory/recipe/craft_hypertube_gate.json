@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "101",
+    "1u1",
+    "0D0"
+  ],
+  "key": {
+    "0": "sfactory:umbrite_fluctuator",
+    "1": "sfactory:alclad_aluminum_sheet",
+    "D": "sfactory:motor",
+    "u": "sfactory:heavy_modular_frame"
+  },
+  "result": {
+    "id": "sfactory:hypertube_gate",
+    "count": 2
+  }
+}

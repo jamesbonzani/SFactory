@@ -337,5 +337,13 @@
   "block.sfactory.cable_bundle": "Cable Bundle",
   "block.sfactory.cargo_crate": "Cargo Crate",
   "block.sfactory.torn_cables": "Torn Cables",
-  "itemGroup.sfactory.building": "SFactory Building Blocks"
+  "itemGroup.sfactory.building": "SFactory Building Blocks",
+  "block.sfactory.dimensional_storage": "Dimensional Storage",
+  "item.sfactory.dimensional_bag": "Dimensional Bag",
+  "block.sfactory.belt_link": "Belt Link",
+  "block.sfactory.pipe_link": "Pipe Link",
+  "block.sfactory.power_link": "Power Link",
+  "block.sfactory.hypertube_gate": "Hypertube Gate",
+  "item.sfactory.blade_runners": "Blade Runners",
+  "item.sfactory.hover_pack": "Hover Pack"
 }

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "sfactory:block/belt_link"
+    },
+    "facing=east": {
+      "model": "sfactory:block/belt_link",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "sfactory:block/belt_link",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "sfactory:block/belt_link",
+      "y": 270
+    }
+  }
+}

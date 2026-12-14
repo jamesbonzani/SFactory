@@ -1,0 +1,34 @@
+{
+  "parent": "sfactory:aluminum_casing",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sfactory:umbrite_fluctuator"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "sfactory:umbrite_fluctuator"
+    },
+    "title": "Out of This World",
+    "description": "Make an Umbrite Fluctuator in a Manufacturer. With Alclad Sheets it opens up things that work across any distance and dimension"
+  },
+  "rewards": {
+    "recipes": [
+      "sfactory:craft_dimensional_storage",
+      "sfactory:craft_dimensional_bag",
+      "sfactory:craft_belt_link",
+      "sfactory:craft_pipe_link",
+      "sfactory:craft_power_link",
+      "sfactory:craft_hypertube_gate",
+      "sfactory:craft_blade_runners",
+      "sfactory:craft_hover_pack"
+    ]
+  }
+}

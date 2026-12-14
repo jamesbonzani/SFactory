@@ -293,20 +293,15 @@ public class BuildGunItem extends Item {
     // -------------------------------------------------------------------------
 
     private static boolean hasMaterials(Player player, MultiblockTemplate template, MachineTier tier, int frameCount) {
-        int controllers = 0, frames = 0;
         Item controllerItem = controllerItem(template);
-        Item frameItem = ModItems.frameItemForTier(tier);
-        for (ItemStack s : player.getInventory().getNonEquipmentItems()) {
-            if (controllerItem != null && s.is(controllerItem)) controllers += s.getCount();
-            if (s.is(frameItem)) frames += s.getCount();
-        }
-        return controllers >= 1 && frames >= frameCount;
+        return controllerItem != null && BuildingStock.count(player, controllerItem) >= 1
+                && BuildingStock.count(player, ModItems.frameItemForTier(tier)) >= frameCount;
     }
 
     private static void consumeMaterials(Player player, MultiblockTemplate template, MachineTier tier, int frameCount) {
         Item controllerItem = controllerItem(template);
-        if (controllerItem != null) shrinkFromInventory(player, controllerItem, 1);
-        shrinkFromInventory(player, ModItems.frameItemForTier(tier), frameCount);
+        if (controllerItem != null) BuildingStock.take(player, controllerItem, 1);
+        BuildingStock.take(player, ModItems.frameItemForTier(tier), frameCount);
     }
 
     private static Item controllerItem(MultiblockTemplate template) {
@@ -325,18 +320,6 @@ public class BuildGunItem extends Item {
     private static String needsMessage(MultiblockTemplate template, MachineTier tier, int frameCount) {
         return "Need 1 " + displayName(template) + " + " + frameCount + " "
                 + tier.displayName() + " Machine Frames!";
-    }
-
-    private static void shrinkFromInventory(Player player, Item item, int count) {
-        int remaining = count;
-        for (ItemStack s : player.getInventory().getNonEquipmentItems()) {
-            if (remaining <= 0) break;
-            if (s.is(item)) {
-                int n = Math.min(remaining, s.getCount());
-                s.shrink(n);
-                remaining -= n;
-            }
-        }
     }
 
     // -------------------------------------------------------------------------

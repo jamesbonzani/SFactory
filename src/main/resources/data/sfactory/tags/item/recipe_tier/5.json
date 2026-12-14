@@ -11,6 +11,8 @@
     "sfactory:aluminum_ingot",
     "sfactory:aluminum_casing",
     "sfactory:machine_frame_aluminum",
-    "sfactory:explosive_rebar"
+    "sfactory:explosive_rebar",
+    "sfactory:alclad_aluminum_sheet",
+    "sfactory:umbrite_fluctuator"
   ]
 }

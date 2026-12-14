@@ -1,5 +1,13 @@
 package com.kingcast25.sfactory.init;
 
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.sounds.SoundEvents;
+import com.kingcast25.sfactory.item.HoverPackItem;
+import com.kingcast25.sfactory.item.BladeRunnersItem;
+import com.kingcast25.sfactory.item.DimensionalBagItem;
 import net.minecraft.world.item.component.Tool;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -436,4 +444,42 @@ public class ModItems {
 
     public static final DeferredItem<WireItem> POWER_WIRE =
             ITEMS.registerItem("power_wire", WireItem::new);
+
+    // =========================================================================
+    // DIMENSIONAL
+    // =========================================================================
+
+    public static final DeferredItem<BlockItem> DIMENSIONAL_STORAGE =
+            ITEMS.registerSimpleBlockItem("dimensional_storage", ModBlocks.DIMENSIONAL_STORAGE);
+
+    public static final DeferredItem<BlockItem> BELT_LINK =
+            ITEMS.registerSimpleBlockItem("belt_link", ModBlocks.BELT_LINK);
+
+    public static final DeferredItem<BlockItem> PIPE_LINK =
+            ITEMS.registerSimpleBlockItem("pipe_link", ModBlocks.PIPE_LINK);
+
+    public static final DeferredItem<BlockItem> POWER_LINK =
+            ITEMS.registerSimpleBlockItem("power_link", ModBlocks.POWER_LINK);
+
+    public static final DeferredItem<BlockItem> HYPERTUBE_GATE =
+            ITEMS.registerSimpleBlockItem("hypertube_gate", ModBlocks.HYPERTUBE_GATE);
+
+    public static final DeferredItem<DimensionalBagItem> DIMENSIONAL_BAG =
+            ITEMS.registerItem("dimensional_bag", DimensionalBagItem::new);
+
+    public static final DeferredItem<BladeRunnersItem> BLADE_RUNNERS =
+            ITEMS.registerItem("blade_runners", BladeRunnersItem::new, p -> poweredArmor(p, "blade_runners", EquipmentSlot.FEET, 3));
+
+    public static final DeferredItem<HoverPackItem> HOVER_PACK =
+            ITEMS.registerItem("hover_pack", HoverPackItem::new, p -> poweredArmor(p, "hover_pack", EquipmentSlot.CHEST, 8));
+
+    /** As tough as diamond armor. */
+    private static Item.Properties poweredArmor(Item.Properties props, String name, EquipmentSlot slot, int armor) {
+        Identifier id = Identifier.fromNamespaceAndPath(SFactory.MODID, name);
+        return props.stacksTo(1).component(DataComponents.EQUIPPABLE, Equippable.builder(slot).setDamageOnHurt(false).setEquipSound(SoundEvents.ARMOR_EQUIP_DIAMOND)
+                        .setAsset(ResourceKey.create(EquipmentAssets.ROOT_ID, id)).build())
+                .attributes(ItemAttributeModifiers.builder()
+                        .add(Attributes.ARMOR, new AttributeModifier(id, armor, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.bySlot(slot))
+                        .add(Attributes.ARMOR_TOUGHNESS, new AttributeModifier(id, 2, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.bySlot(slot)).build());
+    }
 }

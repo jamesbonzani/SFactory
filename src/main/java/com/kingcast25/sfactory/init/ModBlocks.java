@@ -1,5 +1,11 @@
 package com.kingcast25.sfactory.init;
 
+import com.kingcast25.sfactory.block.entity.PowerLinkBlockEntity;
+import com.kingcast25.sfactory.block.entity.PipeLinkBlockEntity;
+import com.kingcast25.sfactory.block.entity.BeltLinkBlockEntity;
+import com.kingcast25.sfactory.block.HypertubeGateBlock;
+import com.kingcast25.sfactory.block.LinkBlock;
+import com.kingcast25.sfactory.block.DimensionalStorageBlock;
 import com.kingcast25.sfactory.block.MultiblockTemplates;
 import com.kingcast25.sfactory.block.multiblock.GeneratorBlock;
 import com.kingcast25.sfactory.block.entity.BiomassBurnerBlockEntity;
@@ -704,6 +710,56 @@ public class ModBlocks {
                             .mapColor(MapColor.METAL)
                             .requiresCorrectToolForDrops()
                             .strength(2f, 6f)
+                            .sound(SoundType.METAL)
+                            .noOcclusion()
+            );
+
+    public static final DeferredBlock<DimensionalStorageBlock> DIMENSIONAL_STORAGE =
+            BLOCKS.registerBlock("dimensional_storage", DimensionalStorageBlock::new, () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .requiresCorrectToolForDrops()
+                            .strength(3f)
+                            .sound(SoundType.METAL)
+                            .noOcclusion()
+            );
+
+    public static final DeferredBlock<LinkBlock> BELT_LINK =
+            BLOCKS.registerBlock("belt_link", props -> new LinkBlock(props, BeltLinkBlockEntity::new), () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .requiresCorrectToolForDrops()
+                            .strength(3f)
+                            .sound(SoundType.METAL)
+                            .noOcclusion()
+            );
+
+    public static final DeferredBlock<LinkBlock> PIPE_LINK =
+            BLOCKS.registerBlock("pipe_link", props -> new LinkBlock(props, PipeLinkBlockEntity::new), () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .requiresCorrectToolForDrops()
+                            .strength(3f)
+                            .sound(SoundType.METAL)
+                            .noOcclusion()
+            );
+
+    public static final DeferredBlock<LinkBlock> POWER_LINK =
+            BLOCKS.registerBlock("power_link", props -> new LinkBlock(props, PowerLinkBlockEntity::new), () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .requiresCorrectToolForDrops()
+                            .strength(3f)
+                            .sound(SoundType.METAL)
+                            .noOcclusion()
+            );
+
+    public static final DeferredBlock<HypertubeGateBlock> HYPERTUBE_GATE =
+            BLOCKS.registerBlock("hypertube_gate", HypertubeGateBlock::new, () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .requiresCorrectToolForDrops()
+                            .strength(3f)
                             .sound(SoundType.METAL)
                             .noOcclusion()
             );

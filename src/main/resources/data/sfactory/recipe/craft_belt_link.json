@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "101",
+    "303",
+    "1D1"
+  ],
+  "key": {
+    "0": "sfactory:umbrite_fluctuator",
+    "1": "sfactory:alclad_aluminum_sheet",
+    "3": "sfactory:conveyor_mk3",
+    "D": "sfactory:motor"
+  },
+  "result": {
+    "id": "sfactory:belt_link",
+    "count": 2
+  }
+}

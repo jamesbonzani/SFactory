@@ -1,0 +1,21 @@
+{
+  "parent": "sfactory:umbrite_fluctuator",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "sfactory:dimensional_storage"
+        }
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "sfactory:dimensional_storage"
+    },
+    "title": "Bigger on the Inside",
+    "description": "Place a Dimensional Storage, power it and lead belts into it"
+  }
+}

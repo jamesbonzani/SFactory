@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "101",
+    "0U0",
+    "1u1"
+  ],
+  "key": {
+    "0": "sfactory:umbrite_fluctuator",
+    "1": "sfactory:alclad_aluminum_sheet",
+    "U": "sfactory:computer",
+    "u": "sfactory:heavy_modular_frame"
+  },
+  "result": {
+    "id": "sfactory:dimensional_storage",
+    "count": 1
+  }
+}

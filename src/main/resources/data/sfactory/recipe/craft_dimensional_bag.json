@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "r1r",
+    "0U0",
+    "r1r"
+  ],
+  "key": {
+    "0": "sfactory:umbrite_fluctuator",
+    "1": "sfactory:alclad_aluminum_sheet",
+    "U": "sfactory:computer",
+    "r": "sfactory:rubber"
+  },
+  "result": {
+    "id": "sfactory:dimensional_bag",
+    "count": 1
+  }
+}

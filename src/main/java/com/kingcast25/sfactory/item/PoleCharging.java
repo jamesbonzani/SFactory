@@ -37,7 +37,7 @@ public final class PoleCharging {
             if (player.getInventory().getItem(slot).isEmpty()) continue;
             EnergyHandler item = ItemAccess.forPlayerSlot(player, slot).getCapability(Capabilities.Energy.ITEM);
             if (item == null || item.getAmountAsLong() >= item.getCapacityAsLong()) continue;
-            if (pole == null && (pole = poweredPole(player)) == null) return;
+            if (pole == null && (pole = poweredPole(player, RANGE)) == null) return;
             try (Transaction tx = Transaction.openRoot()) {
                 left -= EnergyHandlerUtil.move(pole.energyCap, item, left, tx);
                 tx.commit();
@@ -45,14 +45,14 @@ public final class PoleCharging {
         }
     }
 
-    private static @Nullable PowerPoleBlockEntity poweredPole(Player player) {
+    static @Nullable PowerPoleBlockEntity poweredPole(Player player, int range) {
         BlockPos at = player.blockPosition();
-        for (int x = SectionPos.blockToSectionCoord(at.getX() - RANGE); x <= SectionPos.blockToSectionCoord(at.getX() + RANGE); x++) {
-            for (int z = SectionPos.blockToSectionCoord(at.getZ() - RANGE); z <= SectionPos.blockToSectionCoord(at.getZ() + RANGE); z++) {
+        for (int x = SectionPos.blockToSectionCoord(at.getX() - range); x <= SectionPos.blockToSectionCoord(at.getX() + range); x++) {
+            for (int z = SectionPos.blockToSectionCoord(at.getZ() - range); z <= SectionPos.blockToSectionCoord(at.getZ() + range); z++) {
                 LevelChunk chunk = player.level().getChunkSource().getChunkNow(x, z);
                 if (chunk == null) continue;
                 for (BlockEntity be : chunk.getBlockEntities().values()) {
-                    if (be instanceof PowerPoleBlockEntity pole && pole.energyCap.getAmountAsInt() > 0 && pole.getBlockPos().closerThan(at, RANGE)) return pole;
+                    if (be instanceof PowerPoleBlockEntity pole && pole.energyCap.getAmountAsInt() > 0 && pole.getBlockPos().closerThan(at, range)) return pole;
                 }
             }
         }

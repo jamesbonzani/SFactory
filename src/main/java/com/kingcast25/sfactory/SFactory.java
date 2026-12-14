@@ -1,5 +1,11 @@
 package com.kingcast25.sfactory;
 
+import java.util.List;
+import net.minecraft.world.item.Item;
+import com.kingcast25.sfactory.item.PoweredArmorItem;
+import com.kingcast25.sfactory.world.DimensionalStorage;
+import com.kingcast25.sfactory.network.StorageClickPayload;
+import com.kingcast25.sfactory.network.StoragePayload;
 import net.neoforged.neoforge.transfer.energy.ItemAccessEnergyHandler;
 import net.neoforged.bus.api.EventPriority;
 import net.minecraft.world.item.ItemStack;
@@ -148,6 +154,19 @@ public class SFactory {
                         // --- Umbrite Chain ---
                         output.accept(ModItems.POWER_SHARD.get());
                         output.accept(ModItems.UMBRITE_FLUCTUATOR.get());
+                        // --- Dimensional ---
+                        output.accept(ModItems.DIMENSIONAL_STORAGE.get());
+                        output.accept(ModItems.DIMENSIONAL_BAG.get());
+                        output.accept(ModItems.BELT_LINK.get());
+                        output.accept(ModItems.PIPE_LINK.get());
+                        output.accept(ModItems.POWER_LINK.get());
+                        output.accept(ModItems.HYPERTUBE_GATE.get());
+                        for (Item gear : List.of(ModItems.BLADE_RUNNERS.get(), ModItems.HOVER_PACK.get())) {
+                            output.accept(gear);
+                            ItemStack full = new ItemStack(gear);
+                            full.set(ModDataComponents.ENERGY.get(), PoweredArmorItem.CAPACITY);
+                            output.accept(full);
+                        }
                         // --- Multiblock Machines ---
                         output.accept(ModItems.MACHINE_FRAME.get());
                         output.accept(ModItems.MACHINE_FRAME_REINFORCED.get());
@@ -261,6 +280,8 @@ public class SFactory {
         NeoForge.EVENT_BUS.addListener(Painting::onClickBlock);
         NeoForge.EVENT_BUS.addListener(JetpackItem::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(PoleCharging::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(PoweredArmorItem::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(DimensionalStorage::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, PowerDrillItem::onBreakBlock); // after whoever may forbid it
         NeoForge.EVENT_BUS.addListener(PipeNetworks::onLevelTick);
         NeoForge.EVENT_BUS.addListener(ModWorld::addHouses);
@@ -299,6 +320,14 @@ public class SFactory {
         event.registerItem(Capabilities.Energy.ITEM, (stack, access) -> new ItemAccessEnergyHandler(access, ModDataComponents.ENERGY.get(), PowerDrillItem.CAPACITY), ModItems.POWER_DRILL.get());
         event.registerItem(Capabilities.Fluid.ITEM, (stack, access) -> new ItemAccessFluidHandler(access, ModDataComponents.FLUID.get(), CanisterItem.CAPACITY), ModItems.FLUID_CANISTER.get());
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.PUMP.get(),             (be, side) -> be.energyCap);
+        event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.DIMENSIONAL_STORAGE.get(), (be, side) -> be.energyCap);
+        event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.BELT_LINK.get(), (be, side) -> be.energyCap);
+        event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.PIPE_LINK.get(), (be, side) -> be.energyCap);
+        event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.POWER_LINK.get(), (be, side) -> be.energyCap);
+        event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.HYPERTUBE_GATE.get(), (be, side) -> be.energyCap);
+        event.registerBlockEntity(Capabilities.Fluid.BLOCK, ModBlockEntities.PIPE_LINK.get(), (be, side) -> be.tank(side));
+        event.registerItem(Capabilities.Energy.ITEM, (stack, access) -> new ItemAccessEnergyHandler(access, ModDataComponents.ENERGY.get(), PoweredArmorItem.CAPACITY),
+                ModItems.BLADE_RUNNERS.get(), ModItems.HOVER_PACK.get());
         // Machine frames delegate to their controller's energy handler, so a pole placed
         // against any frame block (including the top of the machine) can deliver power.
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.MACHINE_FRAME.get(), (be, side) -> {
@@ -310,6 +339,14 @@ public class SFactory {
 
     private static void onRegisterPayloads(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(MODID);
+        registrar.playToClient(
+                StoragePayload.TYPE,
+                StoragePayload.CODEC,
+                StoragePayload::handle);
+        registrar.playToServer(
+                StorageClickPayload.TYPE,
+                StorageClickPayload.CODEC,
+                StorageClickPayload::handle);
         registrar.playToServer(
                 BlueprintPayload.TYPE,
                 BlueprintPayload.CODEC,

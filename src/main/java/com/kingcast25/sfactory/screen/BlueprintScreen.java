@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.screen;
 
+import com.kingcast25.sfactory.item.BuildingStock;
 import com.kingcast25.sfactory.item.Blueprint;
 import com.kingcast25.sfactory.item.BlueprintItem;
 import com.kingcast25.sfactory.network.BlueprintPayload;
@@ -90,7 +91,7 @@ public class BlueprintScreen extends Screen {
         int shown = more ? COLUMNS * ROWS - 1 : parts.size(), w = (WIDTH - 2 * PAD) / COLUMNS;
         for (int i = 0; i < shown; i++) {
             ItemStack item = new ItemStack(parts.get(i).getKey());
-            int need = parts.get(i).getValue(), have = BlueprintItem.count(minecraft.player, item.getItem());
+            int need = parts.get(i).getValue(), have = BuildingStock.count(minecraft.player, item.getItem());
             int x = left + PAD + i % COLUMNS * w, y = top + PARTS_Y + i / COLUMNS * ROW_H;
             g.item(item, x, y);
             g.text(font, free ? "" + need : have + "/" + need, x + 18, y + 4, free || have >= need ? Theme.GOOD : Theme.BAD);

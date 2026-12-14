@@ -63,6 +63,11 @@
     "sfactory:limestone_block",
     "sfactory:packager",
     "sfactory:research_bench",
+    "sfactory:dimensional_storage",
+    "sfactory:belt_link",
+    "sfactory:pipe_link",
+    "sfactory:power_link",
+    "sfactory:hypertube_gate",
     "#sfactory:building"
   ]
 }

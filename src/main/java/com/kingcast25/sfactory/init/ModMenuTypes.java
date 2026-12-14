@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.init;
 
+import com.kingcast25.sfactory.screen.StorageMenu;
 import com.kingcast25.sfactory.screen.PackagerMenu;
 import com.kingcast25.sfactory.screen.ResearchBenchMenu;
 import com.kingcast25.sfactory.screen.RefineryMenu;
@@ -80,4 +81,8 @@ public class ModMenuTypes {
     public static final DeferredHolder<MenuType<?>, MenuType<FluidExtractorMenu>> FLUID_EXTRACTOR_MENU =
             MENU_TYPES.register("fluid_extractor", () ->
                     IMenuTypeExtension.create(FluidExtractorMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<StorageMenu>> STORAGE_MENU =
+            MENU_TYPES.register("dimensional_storage", () ->
+                    IMenuTypeExtension.create((id, inventory, buf) -> new StorageMenu(id, inventory)));
 }

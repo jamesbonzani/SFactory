@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory;
 
+import com.kingcast25.sfactory.screen.StorageScreen;
 import com.kingcast25.sfactory.client.renderer.RebarRenderer;
 import com.kingcast25.sfactory.init.ModEntities;
 import net.neoforged.neoforge.client.event.RecipesReceivedEvent;
@@ -283,6 +284,7 @@ public class SFactoryClient {
         event.register(ModMenuTypes.PACKAGER_MENU.get(), PackagerScreen::new);
         event.register(ModMenuTypes.RESEARCH_BENCH_MENU.get(), ResearchBenchScreen::new);
         event.register(ModMenuTypes.VALVE_MENU.get(), ValveScreen::new);
+        event.register(ModMenuTypes.STORAGE_MENU.get(), StorageScreen::new);
         event.register(ModMenuTypes.FLUID_EXTRACTOR_MENU.get(), FluidExtractorScreen::new);
     }
 

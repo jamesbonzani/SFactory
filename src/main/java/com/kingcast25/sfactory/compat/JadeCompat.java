@@ -1,5 +1,13 @@
 package com.kingcast25.sfactory.compat;
 
+import com.kingcast25.sfactory.block.DimensionalStorageBlock;
+import com.kingcast25.sfactory.block.LinkBlock;
+import com.kingcast25.sfactory.block.entity.DimensionalStorageBlockEntity;
+import com.kingcast25.sfactory.block.entity.LinkEnd;
+import com.kingcast25.sfactory.block.entity.LinkBlockEntity;
+import com.kingcast25.sfactory.block.entity.PowerLinkBlockEntity;
+import com.kingcast25.sfactory.block.entity.HypertubeGateBlockEntity;
+import net.minecraft.server.level.ServerLevel;
 import com.kingcast25.sfactory.SFactory;
 import com.kingcast25.sfactory.block.AbstractPipeBlock;
 import com.kingcast25.sfactory.block.MachineFrameBlock;
@@ -45,14 +53,15 @@ public class JadeCompat implements IWailaPlugin {
 
     @Override
     public void register(IWailaCommonRegistration registration) {
-        for (Class<?> type : List.of(MultiblockBE.class, MachineFrameBlockEntity.class, MinerBlockEntity.class, PipeBlockEntity.class)) {
+        for (Class<?> type : List.of(MultiblockBE.class, MachineFrameBlockEntity.class, MinerBlockEntity.class, PipeBlockEntity.class,
+                LinkBlockEntity.class, PowerLinkBlockEntity.class, HypertubeGateBlockEntity.class, DimensionalStorageBlockEntity.class)) {
             registration.registerBlockDataProvider(STATUS, type);
         }
     }
 
     @Override
     public void registerClient(IWailaClientRegistration registration) {
-        for (var type : List.of(AbstractMultiblockControllerBlock.class, MachineFrameBlock.class, MinerBlock.class, AbstractPipeBlock.class)) {
+        for (var type : List.of(AbstractMultiblockControllerBlock.class, MachineFrameBlock.class, MinerBlock.class, AbstractPipeBlock.class, LinkBlock.class, DimensionalStorageBlock.class)) {
             registration.registerBlockComponent(TOOLTIP, type);
         }
     }
@@ -70,6 +79,8 @@ public class JadeCompat implements IWailaPlugin {
                 lines.add(building.getDisplayName()); // the player sees the machine, not its frames
                 be = building;
             }
+            if (be instanceof LinkEnd) lines.add(LinkBlock.describe((ServerLevel) accessor.getLevel(), be.getBlockPos()));
+            if (be instanceof DimensionalStorageBlockEntity storage && storage.problem() != null) lines.add(Component.literal(storage.problem()).withStyle(ChatFormatting.RED));
             if (be instanceof PipeBlockEntity pipe) lines.add(PipeNetworks.describe(pipe));
             if (be instanceof MinerBlockEntity miner) lines.add(Component.literal(RecipeInfo.perMinute(1, (double) miner.containerData.get(1) * Clock.NORMAL / miner.clock().speed()) + "/min"));
             if (be instanceof AbstractMultiblockControllerBE machine) {

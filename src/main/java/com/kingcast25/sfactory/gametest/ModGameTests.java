@@ -1,5 +1,27 @@
 package com.kingcast25.sfactory.gametest;
 
+import net.minecraft.world.Container;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import com.kingcast25.sfactory.item.PoweredArmorItem;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.core.GlobalPos;
+import com.kingcast25.sfactory.world.Links;
+import com.kingcast25.sfactory.block.entity.HypertubeGateBlockEntity;
+import com.kingcast25.sfactory.block.entity.LinkBlockEntity;
+import com.kingcast25.sfactory.block.entity.BeltLinkBlockEntity;
+import com.kingcast25.sfactory.block.entity.PowerLinkBlockEntity;
+import com.kingcast25.sfactory.block.entity.PipeLinkBlockEntity;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.scores.PlayerTeam;
+import com.kingcast25.sfactory.network.StorageClickPayload;
+import com.kingcast25.sfactory.screen.StorageMenu;
+import com.kingcast25.sfactory.item.BuildingStock;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import com.kingcast25.sfactory.world.DimensionalStorage;
+import com.kingcast25.sfactory.block.entity.DimensionalStorageBlockEntity;
+import com.kingcast25.sfactory.block.LinkBlock;
+import net.minecraft.server.level.ServerLevel;
+import java.util.UUID;
 import net.minecraft.world.item.crafting.StonecutterRecipe;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import com.kingcast25.sfactory.init.ModBuilding;
@@ -251,6 +273,12 @@ public class ModGameTests {
         FUNCTIONS.register("blueprints_build_copies", () -> ModGameTests::blueprintsBuildCopies);
         FUNCTIONS.register("blueprints_leave_out", () -> ModGameTests::blueprintsLeaveOut);
         FUNCTIONS.register("blocks_drop_themselves", () -> ModGameTests::blocksDropThemselves);
+        FUNCTIONS.register("blueprints_link_what_they_build", () -> ModGameTests::blueprintsLinkWhatTheyBuild);
+        FUNCTIONS.register("storage_is_shared", () -> ModGameTests::storageIsShared);
+        FUNCTIONS.register("storage_survives_saving", () -> ModGameTests::storageSurvivesSaving);
+        FUNCTIONS.register("links_reach_other_dimensions", () -> ModGameTests::linksReachOtherDimensions);
+        FUNCTIONS.register("gates_send_players", () -> ModGameTests::gatesSendPlayers);
+        FUNCTIONS.register("powered_gear_works", () -> ModGameTests::poweredGearWorks);
     }
 
     public static void register(IEventBus modBus) {
@@ -2317,5 +2345,238 @@ public class ModGameTests {
         miner.energyCap.set(2000);
         helper.succeedWhen(() -> helper.assertTrue(
                 miner.inventory.getItem(0).is(Items.RAW_IRON), "no raw iron yet"));
+    }
+
+    private static ServerPlayer builder(GameTestHelper helper) {
+        ServerPlayer player = (ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
+        player.connection = helper.makeMockServerPlayerInLevel().connection; // messages need one
+        return player;
+    }
+
+    /** Places a block the way a player does, without its item. */
+    private static void placeAs(GameTestHelper helper, ServerLevel level, BlockPos pos, Block block, Direction facing, Player player) {
+        BlockState state = block.defaultBlockState();
+        if (state.hasProperty(LinkBlock.FACING)) state = state.setValue(LinkBlock.FACING, facing);
+        level.setBlockAndUpdate(pos, state);
+        block.setPlacedBy(level, pos, state, player, ItemStack.EMPTY);
+    }
+
+    private static void storageIsShared(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = builder(helper), mate = builder(helper);
+        mate.setUUID(UUID.randomUUID());
+        player.setUUID(UUID.randomUUID());
+        BlockPos at = new BlockPos(2, 1, 2);
+        belt(helper, at.west(), Direction.EAST);
+        placeAs(helper, level, helper.absolutePos(at), ModBlocks.DIMENSIONAL_STORAGE.get(), Direction.NORTH, player);
+        DimensionalStorageBlockEntity block = helper.getBlockEntity(at, DimensionalStorageBlockEntity.class);
+        DimensionalStorage.Store store = DimensionalStorage.of(player);
+        ItemResource screw = ItemResource.of(ModItems.SCREW.get());
+        helper.assertTrue(store.kinds() == 27 && DimensionalStorage.of(mate).kinds() == 0, "wrong size: " + store.kinds());
+        helper.getBlockEntity(at.west(), ConveyorBlockEntity.class).setItem(0, screw.toStack(1));
+        helper.runAfterDelay(60, () -> {
+            helper.assertTrue(store.count(screw) == 0 && block.problem() != null, "took an item without power");
+            block.energyCap.set(2_000);
+        });
+        helper.runAfterDelay(90, () -> {
+            helper.assertTrue(store.count(screw) == 1 && block.energyCap.getAmountAsInt() < 2_000, "the item did not arrive, or was free");
+            helper.assertTrue(store.insert(screw, 1_000) == 255 && store.insert(screw, 1) == 0, "holds more than 4 stacks");
+            helper.assertTrue(!block.canPlaceItem(0, screw.toStack(1)) && store.insert(ItemResource.of(ModItems.DIMENSIONAL_BAG.get()), 1) == 0, "takes what doesn't fit");
+
+            // building uses the pockets first, and the storage only with a bag
+            player.getInventory().setItem(0, screw.toStack(10));
+            helper.assertTrue(BuildingStock.count(player, ModItems.SCREW.get()) == 10, "builds from the storage without a bag");
+            player.getInventory().setItem(1, new ItemStack(ModItems.DIMENSIONAL_BAG.get()));
+            helper.assertTrue(BuildingStock.count(player, ModItems.SCREW.get()) == 266, "does not count the storage");
+            BuildingStock.take(player, ModItems.SCREW.get(), 16);
+            helper.assertTrue(player.getInventory().getItem(0).isEmpty() && store.count(screw) == 250, "took from the wrong place");
+
+            // the menu
+            StorageMenu menu = new StorageMenu(1, player.getInventory());
+            menu.click(player, screw, StorageClickPayload.Action.STACK);
+            helper.assertTrue(menu.getCarried().getCount() == 64 && store.count(screw) == 186, "wrong amount taken out");
+            menu.click(player, ItemResource.EMPTY, StorageClickPayload.Action.ONE);
+            helper.assertTrue(menu.getCarried().getCount() == 63 && store.count(screw) == 187, "wrong amount put in");
+            menu.click(player, ItemResource.EMPTY, StorageClickPayload.Action.STACK);
+            menu.click(player, screw, StorageClickPayload.Action.TO_INVENTORY);
+            helper.assertTrue(menu.getCarried().isEmpty() && player.getInventory().countItem(ModItems.SCREW.get()) == 64 && store.count(screw) == 186, "did not go to the inventory");
+            menu.click(player, ItemResource.of(Items.DIAMOND), StorageClickPayload.Action.STACK);
+            helper.assertTrue(menu.getCarried().isEmpty(), "gave something that isn't there");
+
+            // a team has one store, and nothing is lost on the way to it
+            PlayerTeam team = level.getScoreboard().addPlayerTeam("storage_test");
+            level.getScoreboard().addPlayerToTeam(player.getScoreboardName(), team);
+            helper.assertTrue(DimensionalStorage.of(player).count(screw) == 186 && DimensionalStorage.of(player).kinds() >= 27, "lost when joining a team");
+            helper.assertTrue(DimensionalStorage.of(player) == block.store(), "the block fills the old store");
+            level.getScoreboard().removePlayerTeam(team);
+
+            helper.destroyBlock(at);
+            helper.assertTrue(DimensionalStorage.of(mate).kinds() == 0 && store.kinds() == 0, "a broken block still counts");
+            helper.succeed();
+        });
+    }
+
+    private static void storageSurvivesSaving(GameTestHelper helper) {
+        ServerPlayer player = builder(helper);
+        player.setUUID(UUID.randomUUID());
+        BlockPos at = new BlockPos(1, 1, 1);
+        placeAs(helper, helper.getLevel(), helper.absolutePos(at), ModBlocks.DIMENSIONAL_STORAGE.get(), Direction.NORTH, player);
+        ItemStack named = new ItemStack(ModItems.SCREW.get());
+        named.set(DataComponents.CUSTOM_NAME, Component.literal("Lucky"));
+        DimensionalStorage.Store store = DimensionalStorage.of(player);
+        store.insert(ItemResource.of(named), 5);
+        store.insert(ItemResource.of(ModItems.SCREW.get()), 7);
+        helper.assertTrue(store.entries().size() == 2, "named items are mixed with others");
+        DimensionalStorage again = DimensionalStorage.copyForTest(helper.getLevel().getServer());
+        DimensionalStorage.Store loaded = again.storeOf(player.getUUID());
+        helper.assertTrue(loaded.entries().equals(store.entries()) && loaded.kinds() == 27, "not the same after loading: " + loaded.entries());
+        helper.succeed();
+    }
+
+    private static void linksReachOtherDimensions(GameTestHelper helper) {
+        ServerLevel here = helper.getLevel(), nether = here.getServer().getLevel(Level.NETHER);
+        ServerPlayer player = builder(helper);
+        player.setUUID(UUID.randomUUID());
+        nether.setChunkForced(0, 0, true);
+        BlockPos at = new BlockPos(2, 1, 2), there = new BlockPos(4, 100, 4);
+        for (BlockPos pos : BlockPos.betweenClosed(there.offset(-3, -1, -3), there.offset(5, 2, 5))) nether.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+
+        belt(helper, at.west(), Direction.EAST);
+        placeAs(helper, here, helper.absolutePos(at), ModBlocks.BELT_LINK.get(), Direction.EAST, player);
+        placeAs(helper, nether, there, ModBlocks.BELT_LINK.get(), Direction.EAST, player);
+        nether.setBlockAndUpdate(there.east(), Blocks.CHEST.defaultBlockState());
+        helper.getBlockEntity(at.west(), ConveyorBlockEntity.class).setItem(0, new ItemStack(ModItems.SCREW.get()));
+
+        BlockPos pipe = at.south(3), pipeThere = there.south(3);
+        placeAs(helper, here, helper.absolutePos(pipe), ModBlocks.PIPE_LINK.get(), Direction.EAST, player);
+        placeAs(helper, nether, pipeThere, ModBlocks.PIPE_LINK.get(), Direction.EAST, player);
+        PipeLinkBlockEntity pipeHere = helper.getBlockEntity(pipe, PipeLinkBlockEntity.class), pipeOut = (PipeLinkBlockEntity) nether.getBlockEntity(pipeThere);
+        helper.assertTrue(pipeHere.tank(Direction.UP) == null, "pipes join at the side");
+        pipeHere.tank(Direction.WEST).set(0, FluidResource.of(Fluids.WATER), 3_000);
+
+        BlockPos power = at.south(6), powerThere = there.south(5);
+        placeAs(helper, here, helper.absolutePos(power), ModBlocks.POWER_LINK.get(), Direction.EAST, player);
+        placeAs(helper, nether, powerThere, ModBlocks.POWER_LINK.get(), Direction.EAST, player);
+        PowerLinkBlockEntity powerHere = helper.getBlockEntity(power, PowerLinkBlockEntity.class), powerOut = (PowerLinkBlockEntity) nether.getBlockEntity(powerThere);
+        powerHere.energyCap.set(30_000);
+        powerHere.tick();
+        helper.assertTrue(powerHere.energyCap.getAmountAsInt() == 20_000 && powerOut.energyCap.getAmountAsInt() == 9_500, "wrong power: " + powerOut.energyCap.getAmountAsInt());
+        powerOut.tick();
+        helper.assertTrue(powerHere.energyCap.getAmountAsInt() == 20_000, "power runs uphill");
+
+        BeltLinkBlockEntity beltHere = helper.getBlockEntity(at, BeltLinkBlockEntity.class), beltOut = (BeltLinkBlockEntity) nether.getBlockEntity(there);
+        helper.runAfterDelay(50, () -> {
+            helper.assertTrue(!beltHere.getItem(0).isEmpty() && pipeOut.tank(Direction.EAST).getAmountAsInt(0) == 0, "works without power, or the item is gone");
+            for (LinkBlockEntity<?> end : List.of(beltHere, beltOut, pipeHere, pipeOut)) end.energyCap.set(10_000);
+        });
+        helper.runAfterDelay(70, () -> {
+            helper.assertTrue(pipeOut.tank(Direction.EAST).getAmountAsInt(0) == 3_000 && pipeHere.tank(Direction.WEST).getAmountAsInt(0) == 0, "the water did not arrive");
+            helper.assertTrue(nether.getBlockEntity(there.east()) instanceof Container chest && chest.countItem(ModItems.SCREW.get()) == 1, "the item did not arrive");
+            helper.assertTrue(beltHere.energyCap.getAmountAsInt() < 10_000 && beltOut.energyCap.getAmountAsInt() < 10_000, "free of charge");
+
+            // breaking one end and placing it elsewhere links it again, and another player's ends stay out of it
+            helper.destroyBlock(at);
+            helper.assertTrue(Links.partner(nether, there) == null, "still linked to a broken end");
+            ServerPlayer other = builder(helper);
+            other.setUUID(UUID.randomUUID());
+            placeAs(helper, here, helper.absolutePos(at.north()), ModBlocks.BELT_LINK.get(), Direction.EAST, other);
+            placeAs(helper, here, helper.absolutePos(at), ModBlocks.BELT_LINK.get(), Direction.EAST, player);
+            helper.assertTrue(GlobalPos.of(here.dimension(), helper.absolutePos(at)).equals(Links.partner(nether, there)), "not linked again");
+            for (BlockPos pos : List.of(there, pipeThere, powerThere, there.east())) nether.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+            nether.setChunkForced(0, 0, false);
+            helper.succeed();
+        });
+    }
+
+    private static void gatesSendPlayers(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        BlockPos a = helper.absolutePos(new BlockPos(2, 1, 2)), b = helper.absolutePos(new BlockPos(5, 1, 5));
+        placeAs(helper, level, a, ModBlocks.HYPERTUBE_GATE.get(), Direction.NORTH, player);
+        HypertubeGateBlockEntity gate = (HypertubeGateBlockEntity) level.getBlockEntity(a);
+        helper.assertTrue(level.getBlockEntity(a.above()) == null && level.getBlockState(a.above()).is(ModBlocks.HYPERTUBE_GATE.get()), "no upper half");
+        gate.energyCap.set(30_000);
+        player.setPos(Vec3.atBottomCenterOf(a));
+        gate.send(player);
+        helper.assertTrue(gate.energyCap.getAmountAsInt() == 30_000, "a gate without a partner used power");
+        placeAs(helper, level, b, ModBlocks.HYPERTUBE_GATE.get(), Direction.EAST, player);
+        gate.send(player);
+        helper.assertTrue(player.position().closerThan(Vec3.atBottomCenterOf(b), 0.5) && player.getDeltaMovement().x > 1, "did not come out: " + player.position());
+        helper.assertTrue(gate.energyCap.getAmountAsInt() == 20_000 && player.isOnPortalCooldown(), "free, or would go right back");
+        level.destroyBlock(a.above(), false);
+        helper.assertTrue(level.getBlockState(a).isAir() && Links.partner(level, b) == null, "half a gate is left");
+        level.getServer().getPlayerList().remove(player);
+        helper.succeed();
+    }
+
+    private static void poweredGearWorks(GameTestHelper helper) {
+        ServerPlayer player = builder(helper);
+        player.setPos(helper.absoluteVec(new Vec3(2.5, 3, 2.5)));
+        player.setOnGround(false);
+        ItemStack boots = new ItemStack(ModItems.BLADE_RUNNERS.get()), pack = new ItemStack(ModItems.HOVER_PACK.get());
+        player.setItemSlot(EquipmentSlot.FEET, boots);
+        player.setItemSlot(EquipmentSlot.CHEST, pack);
+        double speed = player.getAttributeValue(Attributes.MOVEMENT_SPEED);
+        Runnable second = () -> {
+            for (player.tickCount = 1; player.tickCount <= 20; player.tickCount++) PoweredArmorItem.onPlayerTick(new PlayerTickEvent.Pre(player));
+        };
+        player.setKnownMovement(new Vec3(0, -1, 0));
+        player.fallDistance = 10;
+        second.run();
+        helper.assertTrue(player.getAttributeValue(Attributes.MOVEMENT_SPEED) == speed && player.fallDistance == 10 && !player.mayFly(), "works without power");
+        for (ItemStack gear : List.of(boots, pack)) gear.set(ModDataComponents.ENERGY.get(), 10_000);
+        player.setSprinting(true);
+        second.run();
+        helper.assertTrue(player.getAttributeValue(Attributes.MOVEMENT_SPEED) > speed * 1.4 && PoweredArmorItem.energy(boots) == 9_600, "no faster, or free: " + PoweredArmorItem.energy(boots));
+        helper.assertTrue(player.fallDistance == 0 && !player.mayFly() && PoweredArmorItem.energy(pack) == 9_000, "does not slow the fall: " + PoweredArmorItem.energy(pack));
+        helper.setBlock(new BlockPos(1, 1, 1), ModBlocks.POWER_POLE.get());
+        PowerPoleBlockEntity pole = helper.getBlockEntity(new BlockPos(1, 1, 1), PowerPoleBlockEntity.class);
+        second.run();
+        helper.assertTrue(!player.mayFly(), "flies at a pole without power");
+        pole.energyCap.set(10_000);
+        second.run();
+        helper.assertTrue(player.mayFly(), "does not fly near a powered pole");
+        player.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
+        player.setItemSlot(EquipmentSlot.FEET, ItemStack.EMPTY);
+        second.run();
+        helper.assertTrue(!player.mayFly() && player.getAttributeValue(Attributes.MOVEMENT_SPEED) < speed * 1.4, "still works after taking it off");
+        helper.succeed();
+    }
+
+    private static void blueprintsLinkWhatTheyBuild(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = builder(helper);
+        player.setUUID(UUID.randomUUID());
+        for (BlockPos pos : BlockPos.betweenClosed(0, 1, 0, 6, 4, 6)) helper.setBlock(pos, Blocks.AIR);
+        BlockPos gate = new BlockPos(1, 1, 1), link = new BlockPos(3, 1, 1), storage = new BlockPos(2, 1, 1);
+        placeAs(helper, level, helper.absolutePos(gate), ModBlocks.HYPERTUBE_GATE.get(), Direction.SOUTH, player);
+        placeAs(helper, level, helper.absolutePos(link), ModBlocks.BELT_LINK.get(), Direction.SOUTH, player);
+        placeAs(helper, level, helper.absolutePos(storage), ModBlocks.DIMENSIONAL_STORAGE.get(), Direction.SOUTH, player);
+        ItemStack stack = new ItemStack(ModItems.BLUEPRINT.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        wire(helper, player, gate, link); // marks them
+        BlueprintItem.act(player, BlueprintItem.Action.SAVE, "Links");
+        Blueprint blueprint = BlueprintItem.saved(stack);
+        helper.assertTrue(blueprint != null && blueprint.parts().equals(Map.of(ModItems.HYPERTUBE_GATE.get(), 1, ModItems.BELT_LINK.get(), 1, ModItems.DIMENSIONAL_STORAGE.get(), 1)), "wrong parts");
+
+        // the parts come out of the storage
+        player.getInventory().setItem(5, new ItemStack(ModItems.DIMENSIONAL_BAG.get()));
+        DimensionalStorage.Store store = DimensionalStorage.of(player);
+        blueprint.parts().keySet().forEach(part -> store.insert(ItemResource.of(part), 2));
+        PlacementRotation.choose(player, blueprint.facing());
+        player.setPos(helper.absoluteVec(new Vec3(3, 2, 4)));
+        BlueprintItem item = ModItems.BLUEPRINT.get();
+        BlockPos floor = helper.absolutePos(new BlockPos(2, 0, 4));
+        item.onItemUseFirst(stack, new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(floor), Direction.UP, floor, false)));
+        helper.assertTrue(store.entries().size() == 3 && store.entries().stream().allMatch(e -> e.count() == 1), "not built from the storage: " + store.entries());
+        helper.assertTrue(store.kinds() == 54, "the new storage belongs to nobody");
+        for (BlockPos pos : List.of(gate, link)) {
+            GlobalPos other = Links.partner(level, helper.absolutePos(pos));
+            helper.assertTrue(other != null && level.getBlockState(other.pos()).is(helper.getBlockState(pos).getBlock()), "not linked: " + pos);
+        }
+        int halves = 0;
+        for (BlockPos pos : BlockPos.betweenClosed(0, 0, 2, 6, 4, 6)) if (helper.getBlockState(pos).is(ModBlocks.HYPERTUBE_GATE.get())) halves++;
+        helper.assertTrue(halves == 2, "a gate of " + halves + " blocks");
+        helper.succeed();
     }
 }

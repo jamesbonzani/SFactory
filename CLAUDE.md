@@ -95,7 +95,7 @@ src/main/java/.../sfactory/
   block/entity/                   # BlockEntity classes + multiblock/ subpackage for abstract base
   screen/                         # Menus and screens, see "Screens"; multiblock/ has AbstractMachineMenu
   recipe/                         # Custom recipe types (SmelterRecipe, ConstructorRecipe, AssemblerRecipe, FoundryRecipe, ManufacturerRecipe, RefineryRecipe, MinerRecipe)
-  network/                        # Payload classes for client→server packets
+  network/                        # Payload classes for packets, client→server except StoragePayload
   item/                           # Special item classes (BuildGunItem, ConveyorPlannerItem, PipePlannerItem, WireItem, MarkUpgrade)
   routing/                        # ConveyorRouter and PipeRouter, which find routes for the planners
   fluid/                          # PipeNetwork (one line of pipes) and PipeNetworks (all of a level)
@@ -136,7 +136,7 @@ The most complex system in the mod. Two-layer hierarchy:
 
 **Template system:**
 - `MultiblockTemplate` / `MultiblockTemplates` — string-layer format defining which positions are frames vs. controller vs. ports
-- `BuildGunItem` — right-click a surface to place a template in survival (checks materials in inventory). Machine, tier and copied recipe are stored on the item; set them with `select()` / `copy()`. `BuildGunScreen` is its menu (N), middle click copies a machine. Holding X runs `dismantle()`, which breaks any of the mod's buildings (or a whole line of belts, see `BeltBlockEntity.line()`) the normal way and hands the player whatever dropped, so a new building only needs correct drops
+- `BuildGunItem` — right-click a surface to place a template in survival (checks materials with `BuildingStock`). Machine, tier and copied recipe are stored on the item; set them with `select()` / `copy()`. `BuildGunScreen` is its menu (N), middle click copies a machine. Holding X runs `dismantle()`, which breaks any of the mod's buildings (or a whole line of belts, see `BeltBlockEntity.line()`) the normal way and hands the player whatever dropped, so a new building only needs correct drops
 
 **To add a new multiblock machine:**
 1. Create `XxxBlock extends AbstractMultiblockControllerBlock` — implement `getTemplate()` and `newBlockEntity()`
@@ -193,13 +193,23 @@ Iron, copper, limestone and coal nodes lie on the surface; aurite, quartz and ba
 - `ModFluids`: the oils, each with still and flowing fluid, block and bucket; they share one pale texture and differ in tint. Add a new one with `register()`, plus blockstate, bucket `items/` file, `c:` fluid tag and lang
 - `OilExtractorBlockEntity` extends the Water Extractor's `FluidExtractorBlockEntity`; with the Fuel Generator they share `FluidExtractorMenu` and its screen
 - `RefineryBlockEntity`: `tank(output)` gives the tanks, which `MachineFrameBlockEntity` offers at the FLUID_IN and FLUID_OUT ports. `Config.BYPRODUCTS_BLOCK` says if a full byproduct stops it
-- Aluminum: a Refinery makes alumina solution from bauxite and water, a second one makes scrap from it and gives water back, then Foundry and Constructor. Alclad sheets have no recipe until something uses them
+- Aluminum: a Refinery makes alumina solution from bauxite and water, a second one makes scrap from it and gives water back, then Foundry and Constructor.
 - Fuel Generator: what burns and how fast is the fluid data map `data_maps/fluid/generator_fuel.json` (buckets per minute, tags allowed)
 
 - `PipeInlet`: lets other mods push fluid into a pipe; it goes straight on to the tanks of the line (`PipeNetwork.push()`), because pipes hold nothing
 - `PackagerBlockEntity`: fills or empties any item that holds one bucket, depending on what comes in. `CanisterItem` keeps its fluid in `ModDataComponents.FLUID`
 - `FluidRendering.fluidColor()`: one colour per fluid, from its texture and tint, also for fluids of other mods
 - `JetpackItem.tick()` runs on both sides; fuel and how long it lasts come from the `generator_fuel` data map
+
+### Dimensional (late game)
+Opened by the `umbrite_fluctuator` advancement; everything here needs fluctuators and alclad sheets.
+- `DimensionalStorage` (`world/`): saved data with one store per player, or per team. Its size comes from the storage blocks their owners placed (`setBlock()`); breaking one loses no items. Items that can't be read are kept. `onPlayerTick()` sends the store to whoever carries a bag or has `StorageMenu` open, so `DimensionalStorage.client` is only right for them
+- `StorageMenu`: the stored items aren't slots; clicks go through `StorageClickPayload` and the server decides
+- `BuildingStock`: the one way to count and use up what a player builds with, inventory first, then the storage if they carry a Dimensional Bag. Use it for every tool that takes parts
+- `Links` (`world/`): saved data that knows which `LinkBlock`s belong together. An end links to the last unlinked one of its kind by the same player, so there is nothing stored on the item and moving an end links it again. Whoever places such blocks by code has to call `setPlacedBy()`, as Blueprints do
+- `LinkBlockEntity`: Belt Link and Pipe Link (in at the back, out at the front of the other end); both ends have to be loaded and powered. `PowerLinkBlockEntity` is a power pole that also levels out with its partner. `HypertubeGateBlock` is two blocks high, with its block entity in the lower half
+- `BurstPower`: power for blocks that use it only while they have work
+- `PoweredArmorItem`: Blade Runners and Hover Pack, with attribute modifiers that come and go with their power. The server doesn't simulate a player's movement, so it has to look at `getKnownMovement()`
 
 ### Tools
 - `PowerDrillItem`: digs 3 by 3 through `BreakBlockEvent`, each block with `gameMode.destroyBlock()`; `around()` gives the blocks, for digging and for the outline. Its power is the `ENERGY` component behind the item energy capability
@@ -236,7 +246,7 @@ Balance: 5 FE/t is 1 MW in Satisfactory, for machines and generators alike, so a
 - `MachineScreen`: every crafting machine, including the recipe grid. `RecipeInfo` carries the recipes to the client. The grid is grouped and ordered by the item tags `sfactory:recipe_tier/1` to `5`; a game test checks that every new product is in one (a fluid by its bucket)
 
 ### Networking
-All packets are client→server only (`playToServer`). Payload classes in `network/` use `CustomPacketPayload` with a `TYPE` constant and `CODEC`. Registered in `SFactory.onRegisterPayloads`.
+Packets are client→server (`playToServer`), except `StoragePayload`. Payload classes in `network/` use `CustomPacketPayload` with a `TYPE` constant and `CODEC`. Registered in `SFactory.onRegisterPayloads`.
 
 ## MC API Notes
 
@@ -279,7 +289,7 @@ Draws every other item, and the layers that ore and node models put over stone. 
 python generate_machine_models.py   # needs Pillow
 ```
 
-Generates the whole-machine models (one model drawn by the controller block), their blockstates and `machine_*` textures, plus the splitter, merger, conveyor, lift, miner, pipe, pump, valve, fluid buffer, Water Extractor, Oil Extractor, generator, oil fluid, limestone block and power pole models and textures. Edit the script, not the JSON. A model reaches at most one block from its controller, so a 3-deep machine has its controller in the centre. Faces in the same plane flicker: keep them at least 0.2 apart.
+Generates the whole-machine models (one model drawn by the controller block), their blockstates and `machine_*` textures, plus the splitter, merger, conveyor, lift, miner, pipe, pump, valve, fluid buffer, Water Extractor, Oil Extractor, dimensional blocks, generator, oil fluid, limestone block and power pole models and textures. Edit the script, not the JSON. A model reaches at most one block from its controller, so a 3-deep machine has its controller in the centre. Faces in the same plane flicker: keep them at least 0.2 apart.
 
 ```bash
 python generate_building_blocks.py   # needs Pillow

@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.block.entity;
 
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import com.kingcast25.sfactory.block.PowerPoleBlock;
 import com.kingcast25.sfactory.init.ModBlockEntities;
 import com.kingcast25.sfactory.init.ModItems;
@@ -36,7 +37,11 @@ public class PowerPoleBlockEntity extends BlockEntity {
     };
 
     public PowerPoleBlockEntity(BlockPos pos, BlockState state) {
-        super(ModBlockEntities.POWER_POLE.get(), pos, state);
+        this(ModBlockEntities.POWER_POLE.get(), pos, state);
+    }
+
+    protected PowerPoleBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state);
     }
 
     // -------------------------------------------------------------------------

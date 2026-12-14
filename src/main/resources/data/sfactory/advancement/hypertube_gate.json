@@ -1,0 +1,21 @@
+{
+  "parent": "sfactory:belt_link",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "sfactory:hypertube_gate"
+        }
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "sfactory:hypertube_gate"
+    },
+    "title": "Commuter",
+    "description": "Place a Hypertube Gate. Power it, place a second one anywhere and step in"
+  }
+}

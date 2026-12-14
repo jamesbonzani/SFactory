@@ -1,0 +1,9 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "sfactory:hover_pack"
+      }
+    ]
+  }
+}

@@ -1,5 +1,10 @@
 package com.kingcast25.sfactory.init;
 
+import com.kingcast25.sfactory.block.entity.HypertubeGateBlockEntity;
+import com.kingcast25.sfactory.block.entity.PowerLinkBlockEntity;
+import com.kingcast25.sfactory.block.entity.PipeLinkBlockEntity;
+import com.kingcast25.sfactory.block.entity.BeltLinkBlockEntity;
+import com.kingcast25.sfactory.block.entity.DimensionalStorageBlockEntity;
 import com.kingcast25.sfactory.block.entity.PackagerBlockEntity;
 import com.kingcast25.sfactory.block.entity.ResearchBenchBlockEntity;
 import com.kingcast25.sfactory.block.entity.FuelGeneratorBlockEntity;
@@ -151,4 +156,24 @@ public class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FluidBufferBlockEntity>> FLUID_BUFFER =
             BLOCK_ENTITY_TYPES.register("fluid_buffer", () ->
                     new BlockEntityType<>(FluidBufferBlockEntity::new, Set.of(ModBlocks.FLUID_BUFFER.get(), ModBlocks.LARGE_FLUID_BUFFER.get())));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DimensionalStorageBlockEntity>> DIMENSIONAL_STORAGE =
+            BLOCK_ENTITY_TYPES.register("dimensional_storage", () ->
+                    new BlockEntityType<>(DimensionalStorageBlockEntity::new, Set.of(ModBlocks.DIMENSIONAL_STORAGE.get())));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BeltLinkBlockEntity>> BELT_LINK =
+            BLOCK_ENTITY_TYPES.register("belt_link", () ->
+                    new BlockEntityType<>(BeltLinkBlockEntity::new, Set.of(ModBlocks.BELT_LINK.get())));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PipeLinkBlockEntity>> PIPE_LINK =
+            BLOCK_ENTITY_TYPES.register("pipe_link", () ->
+                    new BlockEntityType<>(PipeLinkBlockEntity::new, Set.of(ModBlocks.PIPE_LINK.get())));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PowerLinkBlockEntity>> POWER_LINK =
+            BLOCK_ENTITY_TYPES.register("power_link", () ->
+                    new BlockEntityType<>(PowerLinkBlockEntity::new, Set.of(ModBlocks.POWER_LINK.get())));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<HypertubeGateBlockEntity>> HYPERTUBE_GATE =
+            BLOCK_ENTITY_TYPES.register("hypertube_gate", () ->
+                    new BlockEntityType<>(HypertubeGateBlockEntity::new, Set.of(ModBlocks.HYPERTUBE_GATE.get())));
 }

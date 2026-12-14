@@ -1,0 +1,20 @@
+{
+  "type": "sfactory:manufacturer",
+  "ingredient1": {
+    "ingredient": "sfactory:umbrite_fragment",
+    "count": 4
+  },
+  "ingredient2": {
+    "ingredient": "sfactory:aurite_wire",
+    "count": 4
+  },
+  "ingredient3": {
+    "ingredient": "sfactory:steel_pipe",
+    "count": 2
+  },
+  "result": {
+    "id": "sfactory:umbrite_fluctuator",
+    "count": 1
+  },
+  "duration": 240
+}

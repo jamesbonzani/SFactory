@@ -1,0 +1,22 @@
+{
+  "parent": "sfactory:dimensional_storage",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sfactory:dimensional_bag"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "sfactory:dimensional_bag"
+    },
+    "title": "Bag of Holding",
+    "description": "Craft a Dimensional Bag. It opens your storage anywhere, and your Build Gun, Blueprints and planners build from it"
+  }
+}

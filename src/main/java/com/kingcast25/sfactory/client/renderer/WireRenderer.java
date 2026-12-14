@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.client.renderer;
 
+import com.kingcast25.sfactory.block.PowerPoleBlock;
 import com.kingcast25.sfactory.block.entity.MachineFrameBlockEntity;
 import com.kingcast25.sfactory.block.entity.PowerPoleBlockEntity;
 import com.kingcast25.sfactory.item.WireItem;
@@ -90,7 +91,7 @@ public class WireRenderer {
     private static void submitHint(SubmitCustomGeometryEvent event, ClientLevel level, @Nullable BlockPos point,
                                    @Nullable BlockPos start, Vec3 cam) {
         if (point == null || start != null && !point.equals(start) && !WireItem.canConnect(level, start, point)) return;
-        boolean pole = level.getBlockEntity(point) instanceof PowerPoleBlockEntity;
+        boolean pole = level.getBlockState(point).getBlock() instanceof PowerPoleBlock;
         ClientEvents.submitOutline(event.getPoseStack(), event.getSubmitNodeCollector(), point,
                 pole ? POLE_BOX : level.getBlockState(point).getShape(level, point),
                 cam, point.equals(start) ? Theme.TEXT : Theme.POWER, 3.0f);
@@ -123,7 +124,7 @@ public class WireRenderer {
 
     /** Where a wire touches a block: the top of a pole, or the top centre of anything else. */
     private static Vec3 anchor(ClientLevel level, BlockPos pos) {
-        if (level.getBlockEntity(pos) instanceof PowerPoleBlockEntity) return Vec3.atLowerCornerWithOffset(pos, 0.5, 3, 0.5);
+        if (level.getBlockState(pos).getBlock() instanceof PowerPoleBlock) return Vec3.atLowerCornerWithOffset(pos, 0.5, 3, 0.5);
         VoxelShape shape = level.getBlockState(pos).getShape(level, pos);
         return Vec3.atLowerCornerWithOffset(pos, 0.5, shape.isEmpty() ? 1 : shape.max(Direction.Axis.Y), 0.5);
     }

@@ -128,7 +128,7 @@ public class ConveyorPlannerItem extends Item {
             goals = ConveyorStops.of(level, start, startFace, false);
         }
         return ConveyorRouter.route(level, starts, goals, getMode(stack),
-                player.isCreative() ? ConveyorRouter.MAX_PATH : countInInventory(player, ModItems.CONVEYOR_LIFT.get()));
+                player.isCreative() ? ConveyorRouter.MAX_PATH : BuildingStock.count(player, ModItems.CONVEYOR_LIFT.get()));
     }
 
     private static int connects(Level level, BlockPos pos, Direction face, boolean out) {
@@ -137,15 +137,15 @@ public class ConveyorPlannerItem extends Item {
 
     /** Whether the player carries enough lifts, and belts or pipes of the planner's tier. */
     public static boolean canAfford(Player player, ItemStack stack, ConveyorRoute route) {
-        return player.isCreative() || countInInventory(player, lineItem(stack)) >= route.beltCount()
-                && countInInventory(player, ModItems.CONVEYOR_LIFT.get()) >= route.liftCount();
+        return player.isCreative() || BuildingStock.count(player, lineItem(stack)) >= route.beltCount()
+                && BuildingStock.count(player, ModItems.CONVEYOR_LIFT.get()) >= route.liftCount();
     }
 
     /** e.g. "12 Mk.1 belts", plus how many the player has if that is too few. */
     public static String describe(Player player, ItemStack stack, ConveyorRoute route) {
         String text = count(stack, route) + " (" + getMode(stack).displayName + ")";
-        return canAfford(player, stack, route) ? text : "Needs " + text + ", you have " + countInInventory(player, lineItem(stack))
-                + (route.liftCount() > 0 ? " + " + countInInventory(player, ModItems.CONVEYOR_LIFT.get()) : "");
+        return canAfford(player, stack, route) ? text : "Needs " + text + ", you have " + BuildingStock.count(player, lineItem(stack))
+                + (route.liftCount() > 0 ? " + " + BuildingStock.count(player, ModItems.CONVEYOR_LIFT.get()) : "");
     }
 
     public static final String NO_ROUTE = "No route: blocked, or longer than " + ConveyorRouter.MAX_PATH + " blocks";
@@ -235,8 +235,8 @@ public class ConveyorPlannerItem extends Item {
             return InteractionResult.FAIL;
         }
         if (!player.isCreative()) {
-            shrinkFromInventory(player, lineItem(stack), route.beltCount());
-            shrinkFromInventory(player, ModItems.CONVEYOR_LIFT.get(), route.liftCount());
+            BuildingStock.take(player, lineItem(stack), route.beltCount());
+            BuildingStock.take(player, ModItems.CONVEYOR_LIFT.get(), route.liftCount());
         }
 
         place(level, stack, route, BlockPos.of(getTag(stack).getLongOr(TAG_START, 0)), clickedPos);
@@ -294,25 +294,5 @@ public class ConveyorPlannerItem extends Item {
 
     public static String tierName(int tier) {
         return "Mk." + (tier + 1);
-    }
-
-    private static int countInInventory(Player player, Item item) {
-        int count = 0;
-        for (ItemStack s : player.getInventory().getNonEquipmentItems()) {
-            if (s.is(item)) count += s.getCount();
-        }
-        return count;
-    }
-
-    private static void shrinkFromInventory(Player player, Item item, int count) {
-        int remaining = count;
-        for (ItemStack s : player.getInventory().getNonEquipmentItems()) {
-            if (remaining <= 0) break;
-            if (s.is(item)) {
-                int n = Math.min(remaining, s.getCount());
-                s.shrink(n);
-                remaining -= n;
-            }
-        }
     }
 }

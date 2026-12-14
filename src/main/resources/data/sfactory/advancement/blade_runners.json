@@ -1,0 +1,22 @@
+{
+  "parent": "sfactory:umbrite_fluctuator",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sfactory:blade_runners"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "sfactory:blade_runners"
+    },
+    "title": "Fast Track",
+    "description": "Craft Blade Runners. Run faster, jump higher and land softly"
+  }
+}

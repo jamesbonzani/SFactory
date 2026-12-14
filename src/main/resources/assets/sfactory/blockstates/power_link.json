@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "sfactory:block/power_link"
+    },
+    "facing=east": {
+      "model": "sfactory:block/power_link",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "sfactory:block/power_link",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "sfactory:block/power_link",
+      "y": 270
+    }
+  }
+}

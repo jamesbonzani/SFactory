@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "101",
+    "404",
+    "1D1"
+  ],
+  "key": {
+    "0": "sfactory:umbrite_fluctuator",
+    "1": "sfactory:alclad_aluminum_sheet",
+    "4": "sfactory:pipe_mk2",
+    "D": "sfactory:motor"
+  },
+  "result": {
+    "id": "sfactory:pipe_link",
+    "count": 2
+  }
+}

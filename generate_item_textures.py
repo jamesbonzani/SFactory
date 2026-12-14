@@ -697,6 +697,66 @@ CANISTER_WINDOW = {(x, y): 'W' for x in range(4, 11) for y in range(6, 12)}
 CANISTER = {p: c for p, c in CANISTER.items() if p not in CANISTER_WINDOW}
 
 # two tanks with nozzles, joined by a harness
+# a rubber bag with alclad corners and an umbrite clasp that glows
+DIMENSIONAL_BAG = outline(art(
+    '................',
+    '.....LLLLL......',
+    '....LL...LL.....',
+    '....L.....L.....',
+    '..wwLLLLLLLww...',
+    '..zwlljjjllwz...',
+    '.KLLLLLLLLLLLK..',
+    '.KLl<(((((<lLK..',
+    '.KLl()===)(lLK..',
+    '.KLl(=)(<=(lLK..',
+    '.KLl()===)(lLK..',
+    '.KLl<(((((<lLK..',
+    '.wKLLLLLLLLLKw..',
+    '.zwKKKKKKKKKwv..',
+    '..vvkkkkkkkvv...',
+    '................',
+))
+
+# a pair of boots with a curved blade at the back
+BLADE_RUNNERS = outline(art(
+    '................',
+    '................',
+    '..WWWx...WWWx...',
+    '..zxxw...zxxw...',
+    '..zxxw...zxxw...',
+    '..((((...((((...',
+    '..zxxw)..zxxw)..',
+    '..zxxw.).zxxw.).',
+    '..zxxw.).zxxw.).',
+    '.zzxxw.)zzxxw.).',
+    'zzxxww)zzxxww)..',
+    'z===ww)z===ww)..',
+    'vvvvvv.vvvvvv...',
+    '................',
+    '................',
+    '................',
+))
+
+# a chest plate with two rings that hover
+HOVER_PACK = outline(art(
+    '................',
+    '...zzx....zxw...',
+    '..zWxxw..zxxwv..',
+    '..zxxxwwwxxxwv..',
+    '..zxx<(((<xxwv..',
+    '..zx<()))(<xwv..',
+    '..zx()===)(xwv..',
+    '..zx()=W=)(xwv..',
+    '..zx()===)(xwv..',
+    '..zx<()))(<xwv..',
+    '..zxx<(((<xxwv..',
+    '..vwwwwwwwwwvv..',
+    '..4)(4....4)(4..',
+    '..<==<....<==<..',
+    '...))......))...',
+    '................',
+))
+
 JETPACK = outline(art(
     '................',
     '..eed......eed..',
@@ -936,7 +996,7 @@ TEXTURES = {
     'raw_bauxite': made_of('bauxite', LUMP), 'aluminum_scrap': ALUMINUM_SCRAP, 'aluminum_ingot': made_of('aluminum', INGOT),
     'aluminum_casing': ALUMINUM_CASING, 'alclad_aluminum_sheet': ALCLAD_SHEET,
     'sulfur_crystal': made_of('sulfur', CRYSTALS),
-    'fluid_canister': CANISTER, 'fluid_canister_window': CANISTER_WINDOW, 'jetpack': JETPACK,
+    'fluid_canister': CANISTER, 'fluid_canister_window': CANISTER_WINDOW, 'jetpack': JETPACK, 'dimensional_bag': DIMENSIONAL_BAG, 'blade_runners': BLADE_RUNNERS, 'hover_pack': HOVER_PACK,
     'umbrite_fragment': made_of('umbrite', LUMP), 'umbrite_fluctuator': umbrite_fluctuator(), 'power_shard': power_shard(),
     'plastic': PLASTIC, 'rubber': rubber(), 'polymer_resin': polymer_resin(), 'compacted_coal': COMPACTED_COAL, 'pipe_planner': outline(PIPE_PLANNER), 'node_scanner': NODE_SCANNER, 'item_magnet': ITEM_MAGNET,
     'power_drill': power_drill(), 'rebar_gun': rebar_gun(), 'steel_rebar': rebar(), 'explosive_rebar': rebar(charge=True),
@@ -974,6 +1034,21 @@ def worn_jetpack():
     path = 'src/main/resources/assets/sfactory/textures/entity/equipment/humanoid/jetpack.png'
     os.makedirs(os.path.dirname(path), exist_ok=True)
     image.save(path)
+
+
+def worn_gear():
+    """Blade Runners and Hover Pack on a player, in the layout of armour textures (64 by 32)."""
+    def picture(name, parts):
+        image = Image.new('RGBA', (64, 32))
+        for x, y, w, h, letter in parts: image.paste(tuple(bytes.fromhex(COLORS[letter][1:])) + (255,), (x, y, x + w, y + h))
+        path = f'src/main/resources/assets/sfactory/textures/entity/equipment/humanoid/{name}.png'
+        image.save(path)
+    # the leg part: side, front, side, back from x = 0, each 4 wide
+    picture('blade_runners', [(0, 25, 16, 7, 'w'), (0, 25, 16, 1, 'W'), (0, 28, 16, 1, '('), (0, 31, 16, 1, 'v'), (4, 26, 4, 2, 'z'), (5, 28, 2, 2, ')'),
+                              (12, 22, 4, 3, 'x'), (13, 20, 2, 5, 'v'), (13, 22, 2, 2, ')'), (8, 16, 4, 4, 'v')])
+    picture('hover_pack', [(20, 20, 8, 12, 'x'), (20, 20, 8, 1, 'W'), (22, 22, 4, 4, 'v'), (23, 23, 2, 2, ')'), (20, 29, 8, 1, '('),
+                           (16, 22, 4, 9, 'w'), (28, 22, 4, 9, 'w'), (20, 16, 8, 4, 'w'), (28, 16, 8, 4, 'v'),
+                           (32, 20, 8, 12, 'w'), (33, 21, 6, 10, 'v'), (34, 22, 4, 8, '('), (35, 23, 2, 6, ')'), (35, 24, 2, 3, '='), (32, 31, 8, 1, 'v')])
 
 
 def flying_rebar():
@@ -1024,6 +1099,7 @@ if __name__ == '__main__':
                 image.putpixel((x, y), tuple(bytes.fromhex(COLORS[c][1:])) + (255,))
         image.save(file)
     worn_jetpack()
+    worn_gear()
     flying_rebar()
     engineer()
     print(len(files), 'textures')

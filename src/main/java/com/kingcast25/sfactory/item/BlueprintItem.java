@@ -1,5 +1,7 @@
 package com.kingcast25.sfactory.item;
 
+import com.kingcast25.sfactory.block.DimensionalStorageBlock;
+import com.kingcast25.sfactory.block.LinkBlock;
 import com.kingcast25.sfactory.Config;
 import com.kingcast25.sfactory.SFactoryClient;
 import com.kingcast25.sfactory.block.MachineTier;
@@ -167,15 +169,8 @@ public class BlueprintItem extends Item {
         return level.getBlockState(clicked).canBeReplaced() ? clicked : clicked.relative(face);
     }
 
-    /** How many of an item a player can build with. A chest with a name or a full buffer isn't used up. */
-    public static int count(Player player, Item item) {
-        return player.getInventory().getNonEquipmentItems().stream().filter(s -> isPart(s, item)).mapToInt(ItemStack::getCount).sum();
-    }
-
-    private static boolean isPart(ItemStack stack, Item item) { return stack.is(item) && stack.getComponentsPatch().isEmpty(); }
-
     public static boolean canAfford(Player player, Blueprint blueprint) {
-        return player.hasInfiniteMaterials() || blueprint.parts().entrySet().stream().allMatch(e -> count(player, e.getKey()) >= e.getValue());
+        return player.hasInfiniteMaterials() || blueprint.parts().entrySet().stream().allMatch(e -> BuildingStock.count(player, e.getKey()) >= e.getValue());
     }
 
     private static @Nullable String problem(Player player, Blueprint blueprint, Blueprint.Placement at) {
@@ -197,18 +192,12 @@ public class BlueprintItem extends Item {
             return InteractionResult.FAIL;
         }
         if (!player.hasInfiniteMaterials()) {
-            for (Map.Entry<Item, Integer> part : blueprint.parts().entrySet()) {
-                int left = part.getValue();
-                for (ItemStack s : player.getInventory().getNonEquipmentItems()) {
-                    if (left == 0) break;
-                    if (!isPart(s, part.getKey())) continue;
-                    int n = Math.min(left, s.getCount());
-                    s.shrink(n);
-                    left -= n;
-                }
-            }
+            blueprint.parts().forEach((item, count) -> BuildingStock.take(player, item, count));
         }
         blueprint.build(player.level(), at, !player.hasInfiniteMaterials());
+        blueprint.forEachBlock(at, (pos, state) -> {
+            if (state.getBlock() instanceof LinkBlock || state.getBlock() instanceof DimensionalStorageBlock) state.getBlock().setPlacedBy(player.level(), pos, state, player, stack);
+        });
         if (player instanceof ServerPlayer server) CriteriaTriggers.PLACED_BLOCK.trigger(server, at.origin(), stack);
         player.sendOverlayMessage(Component.empty().append(stack.getHoverName()).append(" built"));
         return InteractionResult.SUCCESS;
