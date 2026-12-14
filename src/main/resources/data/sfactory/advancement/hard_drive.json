@@ -1,0 +1,27 @@
+{
+  "parent": "sfactory:iron_plate",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sfactory:hard_drive"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "sfactory:hard_drive"
+    },
+    "title": "Black Box",
+    "description": "Find a Hard Drive in a crash site. Their smoke can be seen from far away, and Engineers in villages sell maps to them"
+  },
+  "rewards": {
+    "recipes": [
+      "sfactory:craft_research_bench"
+    ]
+  }
+}

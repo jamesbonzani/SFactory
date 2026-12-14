@@ -1,0 +1,8 @@
+{
+  "type": "sfactory:crash_site",
+  "biomes": "#minecraft:is_overworld",
+  "pool": "sfactory:crash_site",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin"
+}

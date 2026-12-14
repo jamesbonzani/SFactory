@@ -2,11 +2,13 @@
   "values": [
     "sfactory:quartz_crystal",
     "sfactory:silica",
+    "sfactory:aurite_ingot",
     "sfactory:aurite_wire",
     "sfactory:ai_limiter",
     "sfactory:circuit_board",
     "sfactory:plastic",
     "sfactory:rubber",
+    "sfactory:heavy_oil_residue_bucket",
     "sfactory:fuel_bucket",
     "sfactory:fluid_canister"
   ]

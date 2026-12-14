@@ -6,6 +6,7 @@ import net.minecraft.world.item.ItemStack;
 import com.kingcast25.sfactory.item.PoleCharging;
 import com.kingcast25.sfactory.item.PowerDrillItem;
 import com.kingcast25.sfactory.init.ModRecipeTypes;
+import com.kingcast25.sfactory.init.ModWorld;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.transfer.fluid.ItemAccessFluidHandler;
@@ -170,6 +171,8 @@ public class SFactory {
                         output.accept(ModItems.STEEL_REBAR.get());
                         output.accept(ModItems.EXPLOSIVE_REBAR.get());
                         output.accept(ModItems.PACKAGER.get());
+                        output.accept(ModItems.RESEARCH_BENCH.get());
+                        output.accept(ModItems.HARD_DRIVE.get());
                         output.accept(ModItems.FLUID_CANISTER.get());
                         // --- Machines ---
                         output.accept(ModItems.MINER_MK1.get());
@@ -233,6 +236,7 @@ public class SFactory {
         ModDataComponents.DATA_COMPONENT_TYPES.register(modEventBus);
         ModBlockEntities.BLOCK_ENTITY_TYPES.register(modEventBus);
         ModEntities.ENTITY_TYPES.register(modEventBus);
+        ModWorld.register(modEventBus);
         ModMenuTypes.MENU_TYPES.register(modEventBus);
         ModRecipeTypes.RECIPE_TYPES.register(modEventBus);
         ModRecipeSerializers.RECIPE_SERIALIZERS.register(modEventBus);
@@ -247,6 +251,7 @@ public class SFactory {
         NeoForge.EVENT_BUS.addListener(PoleCharging::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, PowerDrillItem::onBreakBlock); // after whoever may forbid it
         NeoForge.EVENT_BUS.addListener(PipeNetworks::onLevelTick);
+        NeoForge.EVENT_BUS.addListener(ModWorld::addHouses);
         // only JEI needs these, the machines' menus bring their own
         NeoForge.EVENT_BUS.addListener((OnDatapackSyncEvent event) -> event.sendRecipes(
                 ModRecipeTypes.RECIPE_TYPES.getEntries().stream().<RecipeType<?>>map(DeferredHolder::get).toList()));
@@ -276,6 +281,7 @@ public class SFactory {
         event.registerBlockEntity(Capabilities.Fluid.BLOCK, ModBlockEntities.PUMP.get(),              (be, side) -> be.inlet(side));
         event.registerBlockEntity(Capabilities.Fluid.BLOCK, ModBlockEntities.VALVE.get(),             (be, side) -> be.inlet(side));
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.PACKAGER.get(),         (be, side) -> be.energyCap);
+        event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.RESEARCH_BENCH.get(),   (be, side) -> be.energyCap);
         event.registerBlockEntity(Capabilities.Fluid.BLOCK,  ModBlockEntities.PACKAGER.get(),         (be, side) ->
                 side != null && side.getAxis() == be.getBlockState().getValue(PackagerBlock.FACING).getAxis() ? null : be.tank);
         event.registerItem(Capabilities.Energy.ITEM, (stack, access) -> new ItemAccessEnergyHandler(access, ModDataComponents.ENERGY.get(), PowerDrillItem.CAPACITY), ModItems.POWER_DRILL.get());

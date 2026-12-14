@@ -1,0 +1,13 @@
+{
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 18
+  },
+  "gives": {
+    "id": "sfactory:crystal_oscillator",
+    "count": 1
+  },
+  "max_uses": 6,
+  "reputation_discount": 0.2,
+  "xp": 30
+}

@@ -890,6 +890,22 @@ def blueprint(drawing):
     return grid(f)
 
 
+def hard_drive():
+    """A metal case with a round disc showing, and the arm that reads it."""
+    def f(x, y):
+        if not (2 <= x <= 13 and 1 <= y <= 14):
+            return None
+        if x in (2, 13) or y in (1, 14):
+            return 'a'
+        r = hypot(x - 7, y - 6)
+        if x - 7 == 6 - y + 5 and 8 <= x <= 11 or (x, y) == (11, 11): return '3'  # the arm
+        if r < 1.2: return 'c'
+        if r < 4.4: return 'f' if x - y in (0, 1, 2) else 'e' if x + y < 13 else 'd'
+        if y == 13: return '4' if x % 2 else 'b'
+        return 'r' if x == 3 or y == 2 else 'n'
+    return grid(f)
+
+
 # a machine with a belt on either side
 PLAN = ('............',
         '............',
@@ -924,6 +940,7 @@ TEXTURES = {
     'umbrite_fragment': made_of('umbrite', LUMP), 'umbrite_fluctuator': umbrite_fluctuator(), 'power_shard': power_shard(),
     'plastic': PLASTIC, 'rubber': rubber(), 'polymer_resin': polymer_resin(), 'compacted_coal': COMPACTED_COAL, 'pipe_planner': outline(PIPE_PLANNER), 'node_scanner': NODE_SCANNER, 'item_magnet': ITEM_MAGNET,
     'power_drill': power_drill(), 'rebar_gun': rebar_gun(), 'steel_rebar': rebar(), 'explosive_rebar': rebar(charge=True),
+    'hard_drive': hard_drive(),
 }
 
 ORES = ('aurite', 'bauxite', 'quartz', 'sulfur', 'umbrite')
@@ -973,6 +990,31 @@ def flying_rebar():
         image.save(path)
 
 
+def engineer():
+    """What an Engineer wears: an orange hard hat with a lamp, and a safety vest over the robe. Zombies wear the same."""
+    image = Image.new('RGBA', (64, 64))
+    def fill(x, y, w, h, color):
+        image.paste(tuple(bytes.fromhex(color)) + (255,), (x, y, x + w, y + h))
+    light, orange, dark, stripe, belt = 'f79a3c', 'e07a1f', 'a9530f', 'dfe6a8', '3a3230'
+    fill(40, 0, 8, 8, orange); fill(43, 0, 2, 8, light)        # hat, from above
+    fill(32, 8, 32, 4, orange); fill(32, 8, 32, 1, light); fill(32, 11, 32, 1, dark)
+    fill(43, 8, 2, 3, light); fill(59, 8, 2, 3, light)
+    fill(43, 9, 2, 2, 'fff3b0')                                # lamp
+    fill(31, 48, 14, 1, dark)                                  # rim
+    fill(31, 49, 14, 14, orange); fill(31, 62, 14, 1, dark)
+    for x, w in ((0, 6), (6, 8), (14, 6), (20, 8)):            # vest: right, front, left, back
+        fill(x, 44, w, 12, orange)
+        fill(x, 48, w, 1, stripe); fill(x, 52, w, 1, stripe); fill(x, 55, w, 1, belt)
+    fill(6, 38, 2, 6, orange); fill(12, 38, 2, 6, orange)      # over the shoulders
+    for x in (7, 12, 21, 26): fill(x, 44, 1, 8, stripe)
+    fill(9, 44, 2, 12, belt)                                   # open in front
+    for kind in ('villager', 'zombie_villager'):
+        path = f'src/main/resources/assets/sfactory/textures/entity/{kind}/profession/engineer.png'
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        image.save(path)
+        with open(path + '.mcmeta', 'w', newline='\n') as meta: meta.write('{\n  "villager": {\n    "hat": "full"\n  }\n}\n')
+
+
 if __name__ == '__main__':
     files = [(OUT + name + '.png', pixels) for name, pixels in TEXTURES.items()] + list(block_textures())
     for file, pixels in files:
@@ -983,4 +1025,5 @@ if __name__ == '__main__':
         image.save(file)
     worn_jetpack()
     flying_rebar()
+    engineer()
     print(len(files), 'textures')

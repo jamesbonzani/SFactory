@@ -1,0 +1,8 @@
+{
+  "values": [
+    "sfactory:engineer/1/buy_iron_plate",
+    "sfactory:engineer/1/buy_cable",
+    "sfactory:engineer/1/sell_screw",
+    "sfactory:engineer/1/sell_concrete"
+  ]
+}

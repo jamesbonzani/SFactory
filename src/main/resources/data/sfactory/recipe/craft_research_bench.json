@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CgC",
+    "NFN",
+    "PtP"
+  ],
+  "key": {
+    "C": "sfactory:cable",
+    "F": "sfactory:machine_frame",
+    "N": "sfactory:reinforced_iron_plate",
+    "P": "sfactory:iron_plate",
+    "g": "minecraft:glass",
+    "t": "minecraft:crafting_table"
+  },
+  "result": {
+    "id": "sfactory:research_bench",
+    "count": 1
+  }
+}

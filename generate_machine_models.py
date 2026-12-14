@@ -161,6 +161,18 @@ COLUMN_SCREEN = [
     'dddddddddddddddd',
 ]
 
+# Research Bench: one recipe branches into three
+RESEARCH_SCREEN = [
+    'dddddddddddd',
+    'dkkkkkkkgggd',
+    'dkkkkkcckkkd',
+    'dkccccckkkkd',
+    'dkkkkkcooood',
+    'dkkkkkkckkkd',
+    'dkkkkkkkgggd',
+    'dddddddddddd',
+]
+
 # Manufacturer: three parts in, a circuit board out
 ORDER_SCREEN = [
     'dddddddddddddddddddd',
@@ -203,6 +215,7 @@ def textures():
     pixels('constructor_window', SCREEN, screen)
     pixels('assembler_window', ASSEMBLY_SCREEN, screen)
     pixels('manufacturer_window', ORDER_SCREEN, screen)
+    pixels('research_window', RESEARCH_SCREEN, screen)
     pixels('refinery_window', COLUMN_SCREEN, screen | {'y': (176, 92, 196)})
     fluid_textures()
     for tier, trim in BELTS.items():
@@ -968,6 +981,23 @@ def packager():
         box(5, 14, 5, 11, 15, 11, 'ceramic', down=None), box(7, 15, 7, 9, 16, 9, 'metal', down=None)]})
 
 
+def research_bench():
+    """A desk with a screen on it and a bay for Hard Drives below. The screen faces north."""
+    tex = {k: f'{NS}block/machine_{k}' for k in ('metal', 'pipe', 'grille', 'ceramic', 'power')}
+    tex |= {'paint': f'{NS}block/machine_paint_basic', 'screen': f'{NS}block/research_window', 'particle': '#metal'}
+    write('blockstates/research_bench.json', {'variants': {f'facing={facing}': {'model': f'{NS}block/research_bench'} | ({'y': y} if y else {})
+                                                           for facing, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270))}})
+    screen = box(2.5, 10, 10, 13.5, 16, 13, 'metal', down=None)
+    screen['faces']['north'] = {'texture': '#screen', 'uv': [0, 0, 6, 4]}
+    write('models/block/research_bench.json', {'parent': 'minecraft:block/block', 'ambientocclusion': False, 'textures': tex, 'elements': [
+        box(0, 8, 0, 16, 10, 16, 'paint', up='metal'),
+        box(1, 0, 3, 6, 8, 15, 'metal', north='grille', up=None), box(12.5, 0, 1, 15, 8, 3.5, 'pipe', up=None), box(12.5, 0, 12.5, 15, 8, 15, 'pipe', up=None),
+        # the bay, with a drive halfway in
+        box(1.5, 4.5, 2, 5.5, 7, 3, 'paint', south=None), box(2, 5, 0.8, 5, 6.2, 2, 'ceramic', south=None),
+        screen, box(6, 10, 13, 10, 13, 15, 'power', down=None, north=None),
+        box(3, 10, 2.5, 11, 10.7, 6.5, 'pipe', up='grille', down=None), box(12.5, 10, 3, 14, 10.6, 5.5, 'ceramic', down=None)]})
+
+
 def oil_extractor():
     """A derrick on four legs, with a drill that reaches into the node. The wire ends at the top centre."""
     tex = {k: f'{NS}block/machine_{k}' for k in ('metal', 'pipe', 'grille', 'ceramic', 'power')}
@@ -1012,6 +1042,7 @@ if __name__ == '__main__':
     fluid_buffer('large_fluid_buffer', 'steel', (4.5, 7.5, 10.5))
     water_extractor()
     packager()
+    research_bench()
     oil_extractor()
     write('blockstates/limestone_block.json', {'variants': {'': {'model': f'{NS}block/limestone_block'}}})
     write('models/block/limestone_block.json', {'parent': 'minecraft:block/cube_all', 'textures': {'all': f'{NS}block/limestone_block'}})

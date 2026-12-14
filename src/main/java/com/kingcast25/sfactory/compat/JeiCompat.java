@@ -13,6 +13,8 @@ import com.kingcast25.sfactory.recipe.MachineRecipe;
 import com.kingcast25.sfactory.recipe.RecipeInfo;
 import com.kingcast25.sfactory.screen.MachineScreen;
 import com.kingcast25.sfactory.screen.ThemedContainerScreen;
+import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
+import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
@@ -110,7 +112,7 @@ public class JeiCompat implements IModPlugin {
         for (Machine machine : machines) {
             float speed = ((AbstractMultiblockControllerBlock) machine.block).getMinTier().speed();
             registration.addRecipes(machine.type, recipes.byType(machine.recipes).stream()
-                    .map(r -> new Entry(r.id().identifier(), RecipeInfo.of(r.value(), (int) (r.value().duration() / speed)))).toList());
+                    .map(r -> new Entry(r.id().identifier(), RecipeInfo.of(r.value(), (int) (r.value().duration() / speed)).named(r.id().identifier()))).toList());
         }
         registration.addRecipes(MINER, recipes.byType(ModRecipeTypes.MINER.get()).stream().flatMap(r -> {
             Item[] blocks = r.value().block().stream().map(b -> b.value().asItem()).filter(i -> i != Items.AIR).toArray(Item[]::new);
@@ -129,11 +131,12 @@ public class JeiCompat implements IModPlugin {
         }
         registration.addRecipes(PACKAGER, filling);
         registration.addIngredientInfo(ModBlocks.PACKAGER.get(), Component.literal("Also empties full canisters and buckets into its pipes, when those are put in at the back."));
+        registration.addIngredientInfo(ModItems.HARD_DRIVE.get(), Component.literal("Lies in crash sites in the Overworld, the Nether and the End; look for their smoke. A Research Bench reads it, and then you pick one of three alternate recipes for your machines. Engineers in villages sell maps to crash sites."));
         registration.addIngredientInfo(ModItems.POWER_SHARD.get(), Component.literal("Put up to 2 in the slot beside a machine, miner or extractor. Each one allows 50% more speed, which takes more power. They come from Power Shard Ore, which glows around umbrite nodes deep underground."));
     }
 
     private static RecipeInfo info(Ingredient ingredient, ItemStackTemplate result, int ticks, Optional<SizedFluidIngredient> fluid) {
-        return new RecipeInfo(List.of(new SizedIngredient(ingredient, 1)), Optional.of(result), ticks, fluid, Optional.<FluidStackTemplate>empty(), false);
+        return new RecipeInfo(List.of(new SizedIngredient(ingredient, 1)), Optional.of(result), ticks, fluid, Optional.<FluidStackTemplate>empty(), false, Optional.empty());
     }
 
     @Override
@@ -198,13 +201,21 @@ public class JeiCompat implements IModPlugin {
             for (SizedIngredient ingredient : info.ingredients()) rate(builder, x(slot++), info.perMinute(ingredient.count()));
             if (info.fluidIngredient().isPresent()) rate(builder, x(slot++), buckets(info, info.fluidIngredient().get().amount()));
             builder.addAnimatedRecipeArrow(Math.max(1, (int) info.ticks())).setPosition(x(slot) - 8, TOP);
-            rate(builder, x(slot) - 4, "/min");
+            rate(builder, x(slot) - 4, info.name().isPresent() ? "Alt." : "/min");
             int x = x(slot) + ARROW;
             if (info.result().isPresent()) {
                 rate(builder, x, info.perMinute(info.resultStack().getCount()));
                 x += SLOT;
             }
             if (info.fluidResult().isPresent()) rate(builder, x, buckets(info, info.fluidOut().getAmount()));
+        }
+
+        @Override
+        public void getTooltip(ITooltipBuilder tooltip, Entry entry, IRecipeSlotsView slots, double mouseX, double mouseY) {
+            int arrow = x(inputs(entry.info)) - 8;
+            if (entry.info.name().isEmpty() || mouseX < arrow || mouseX > arrow + 28) return;
+            tooltip.add(entry.info.name().get());
+            tooltip.add(Component.literal("Alternate recipe, learned from a Hard Drive at a Research Bench"));
         }
 
         private static String buckets(RecipeInfo info, int amount) { return RecipeInfo.perMinute(amount, info.ticks() * 1000); }

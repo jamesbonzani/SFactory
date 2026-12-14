@@ -43,7 +43,7 @@ public class MachineScreen<M extends AbstractMachineMenu> extends ThemedContaine
         headers.clear();
         // ponytail: the list gets longer with every row; add scrolling if a machine ever needs more than 9
         int y = GRID_Y - CELL, column = 0;
-        for (int index : IntStream.range(0, menu.recipes.size()).boxed().sorted(Comparator.comparingInt(i -> menu.recipes.get(i).order())).toList()) {
+        for (int index : IntStream.range(0, menu.recipes.size()).filter(i -> !menu.locked.get(i)).boxed().sorted(Comparator.comparingInt(i -> menu.recipes.get(i).order())).toList()) {
             RecipeInfo recipe = menu.recipes.get(index);
             if (!headers.containsValue(recipe.tierName())) {
                 headers.put(y + CELL, recipe.tierName());
@@ -60,6 +60,7 @@ public class MachineScreen<M extends AbstractMachineMenu> extends ThemedContaine
                     (g, button, mx, my) -> {
                         g.item(result, button.getX() + 1, button.getY() + 1);
                         g.itemDecorations(font, result, button.getX() + 1, button.getY() + 1);
+                        if (recipe.name().isPresent()) g.fill(button.getX() + 1, button.getY() + 1, button.getX() + 4, button.getY() + 4, Theme.ALTERNATE);
                         if (button.isHovered()) g.setComponentTooltipForNextFrame(font, describe(recipe.atSpeed(menu.speed())), mx, my);
                     },
                     () -> ClientPacketDistributor.sendToServer(new SelectRecipePayload(index))));
@@ -67,11 +68,12 @@ public class MachineScreen<M extends AbstractMachineMenu> extends ThemedContaine
         listHeight = Math.max(HEIGHT, y + CELL + PAD - 1);
     }
 
-    private static List<Component> describe(RecipeInfo recipe) {
+    static List<Component> describe(RecipeInfo recipe) {
         ItemStack result = recipe.resultStack();
         FluidStack fluidIn = recipe.fluidIn(), fluidOut = recipe.fluidOut();
         List<Component> lines = new ArrayList<>();
         lines.add(name(recipe));
+        if (recipe.name().isPresent()) lines.add(Component.literal("Alternate recipe").withStyle(ChatFormatting.LIGHT_PURPLE));
         for (int i = 0; i < recipe.ingredients().size(); i++) {
             ItemStack needed = recipe.ingredientIcon(i);
             lines.add(Component.literal("In: " + needed.getCount() + " ").append(needed.getHoverName())
@@ -89,7 +91,8 @@ public class MachineScreen<M extends AbstractMachineMenu> extends ThemedContaine
                 .append(", " + RecipeInfo.perMinute(fluid.getAmount(), recipe.ticks() * 1000) + " buckets/min");
     }
 
-    private static Component name(RecipeInfo recipe) {
+    static Component name(RecipeInfo recipe) {
+        if (recipe.name().isPresent()) return recipe.name().get();
         return recipe.icon().getItem() instanceof BucketItem ? recipe.fluidOut().getHoverName() : recipe.icon().getHoverName();
     }
 

@@ -3,6 +3,7 @@ package com.kingcast25.sfactory.block.entity.multiblock;
 import com.kingcast25.sfactory.block.entity.Clock;
 import com.kingcast25.sfactory.block.entity.PowerBuffer;
 import com.kingcast25.sfactory.block.entity.Transfer;
+import com.kingcast25.sfactory.recipe.Alternates;
 import com.kingcast25.sfactory.recipe.MachineRecipe;
 import com.kingcast25.sfactory.recipe.RecipeInfo;
 import net.minecraft.core.BlockPos;
@@ -28,6 +29,7 @@ import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.BitSet;
 import java.util.Comparator;
 import java.util.List;
 
@@ -108,7 +110,7 @@ public abstract class AbstractMultiblockControllerBE extends MultiblockBE implem
 
     private static <T extends MachineRecipe> List<RecipeHolder<T>> recipes(ServerLevel level, RecipeType<T> type) {
         return level.recipeAccess().recipeMap().byType(type).stream()
-                .sorted(Comparator.comparing(r -> r.id().identifier().toString()))
+                .sorted(Comparator.comparing((RecipeHolder<T> r) -> Alternates.is(r.id().identifier())).thenComparing(r -> r.id().identifier().toString()))
                 .toList();
     }
 
@@ -138,7 +140,7 @@ public abstract class AbstractMultiblockControllerBE extends MultiblockBE implem
     /** Switch to a recipe from the list, handing ingredients it can't use back to the player. */
     public void pickRecipe(int index, Player player) {
         var all = recipes();
-        if (index < 0 || index >= all.size()) return;
+        if (index < 0 || index >= all.size() || !Alternates.canPick(player, all.get(index))) return;
         selectRecipe(all.get(index).id().identifier());
         for (int slot = 0; slot < inputs; slot++) {
             ItemStack stack = inventory.getItem(slot);
@@ -251,18 +253,21 @@ public abstract class AbstractMultiblockControllerBE extends MultiblockBE implem
 
     @Override
     public void openMenu(Player player) {
-        player.openMenu(this, this::writeMenuData);
+        player.openMenu(this, buf -> writeMenuData(buf, player));
     }
 
     /** Read back by the client constructor of AbstractMachineMenu. */
-    public void writeMenuData(RegistryFriendlyByteBuf buf) {
+    public void writeMenuData(RegistryFriendlyByteBuf buf, Player player) {
         List<RecipeInfo> infos = new ArrayList<>();
+        BitSet locked = new BitSet();
         for (var holder : recipes()) {
             MachineRecipe recipe = holder.value();
-            infos.add(RecipeInfo.of(recipe, craftTicks(recipe)));
+            if (!Alternates.canPick(player, holder)) locked.set(infos.size());
+            infos.add(RecipeInfo.of(recipe, craftTicks(recipe)).named(holder.id().identifier()));
         }
         buf.writeBlockPos(worldPosition);
         RecipeInfo.STREAM_CODEC.apply(ByteBufCodecs.list()).encode(buf, infos);
+        buf.writeBitSet(locked);
     }
 
     // -------------------------------------------------------------------------

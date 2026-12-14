@@ -1,6 +1,7 @@
 package com.kingcast25.sfactory.init;
 
 import com.kingcast25.sfactory.screen.PackagerMenu;
+import com.kingcast25.sfactory.screen.ResearchBenchMenu;
 import com.kingcast25.sfactory.screen.RefineryMenu;
 import com.kingcast25.sfactory.screen.ValveMenu;
 import com.kingcast25.sfactory.SFactory;
@@ -71,6 +72,10 @@ public class ModMenuTypes {
     public static final DeferredHolder<MenuType<?>, MenuType<PackagerMenu>> PACKAGER_MENU =
             MENU_TYPES.register("packager", () ->
                     IMenuTypeExtension.create(PackagerMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<ResearchBenchMenu>> RESEARCH_BENCH_MENU =
+            MENU_TYPES.register("research_bench", () ->
+                    IMenuTypeExtension.create(ResearchBenchMenu::new));
 
     public static final DeferredHolder<MenuType<?>, MenuType<FluidExtractorMenu>> FLUID_EXTRACTOR_MENU =
             MENU_TYPES.register("fluid_extractor", () ->

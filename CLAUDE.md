@@ -164,6 +164,15 @@ An ingredient that takes more than one is written `{"ingredient": "minecraft:iro
 ```
 Iron, copper, limestone and coal nodes lie on the surface; aurite, quartz and bauxite nodes on flat cave floors (and very rarely on the surface, `surface_*_resource_node.json`). Oil nodes lie in pools of crude oil in the biomes of `#sfactory:has_oil` and badlands, and in mud on the sea floor (water would replace the oil); they have no miner recipe and need an Oil Extractor. Umbrite nodes lie only in deepslate caves, with the only `power_shard_ore` in the ring of ore around them. The Nether has the only sulfur nodes, and pure aurite and quartz nodes (`nether_*`, on floors of `#sfactory:nether_node_replaceable`); the outer End islands have pure umbrite nodes (`end_umbrite`). `NodeScannerItem` finds nodes. Rarity is set per resource: `rarity_filter` `chance` (1 in N chunks) in `worldgen/placed_feature/*_resource_node.json`, also replaceable by datapacks.
 
+### Alternate recipes and the Research Bench
+- An alternate recipe is an ordinary machine recipe in `recipe/alternate/`, plus a lang entry for its name. `Alternates` knows them by that folder. The vanilla recipe book remembers who learned which (`/recipe give` works). Only picking one in a menu needs the knowledge (`canPick()`); a machine set to one can be copied by anyone
+- `ResearchBenchBlockEntity` reads a Hard Drive and then offers three recipes its user doesn't know. Machine screens hide unknown ones and mark known ones in `Theme.ALTERNATE`
+
+### Crash sites and the Engineer
+- `CrashSiteStructure` puts a template of the pool `crash_site` on flat, dry ground (with `height`: on a cave floor). Rarity is in `worldgen/structure_set/*crash_site.json`. Every site's chest has a Hard Drive (`loot_table/chests/crash_site.json`)
+- `ModWorld` has the structure type and the Engineer (POI is the Research Bench, trades in `trade_set/` and `villager_trade/`). `addHouses()` adds the Engineer's house to the vanilla village pools when the server starts, so that other mods' houses stay; the access transformer is for that
+- The Engineer never sells Power Shards or Hard Drives, only maps to crash sites
+
 ### Conveyor System
 - `ConveyorBlock`: FACING + SHAPE (STRAIGHT/CORNER_LEFT/CORNER_RIGHT/ASCENDING/DESCENDING) — shape auto-detected on placement and neighbor update
 - `BeltBlockEntity`: what belts and lifts share (items, hand-off, saving, `line()`)
@@ -268,3 +277,9 @@ python generate_machine_models.py   # needs Pillow
 ```
 
 Generates the whole-machine models (one model drawn by the controller block), their blockstates and `machine_*` textures, plus the splitter, merger, conveyor, lift, miner, pipe, pump, valve, fluid buffer, Water Extractor, Oil Extractor, generator, oil fluid, limestone block and power pole models and textures. Edit the script, not the JSON. A model reaches at most one block from its controller, so a 3-deep machine has its controller in the centre. Faces in the same plane flicker: keep them at least 0.2 apart.
+
+```bash
+python generate_structures.py
+```
+
+Writes the wrecks and village houses to `data/sfactory/structure/`. Edit the script, not the NBT.

@@ -1,0 +1,12 @@
+{
+  "type": "sfactory:constructor",
+  "ingredient": {
+    "ingredient": "minecraft:iron_ingot",
+    "count": 4
+  },
+  "result": {
+    "id": "sfactory:screw",
+    "count": 5
+  },
+  "duration": 240
+}

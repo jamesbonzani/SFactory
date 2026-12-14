@@ -1,0 +1,16 @@
+{
+  "type": "sfactory:refinery",
+  "ingredient": {
+    "ingredient": "minecraft:raw_copper",
+    "count": 6
+  },
+  "fluid_ingredient": {
+    "ingredient": "minecraft:water",
+    "amount": 4000
+  },
+  "result": {
+    "id": "minecraft:copper_ingot",
+    "count": 15
+  },
+  "duration": 480
+}

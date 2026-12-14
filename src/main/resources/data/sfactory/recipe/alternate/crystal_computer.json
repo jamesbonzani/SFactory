@@ -1,0 +1,16 @@
+{
+  "type": "sfactory:assembler",
+  "ingredient1": {
+    "ingredient": "sfactory:circuit_board",
+    "count": 2
+  },
+  "ingredient2": {
+    "ingredient": "sfactory:crystal_oscillator",
+    "count": 1
+  },
+  "result": {
+    "id": "sfactory:computer",
+    "count": 3
+  },
+  "duration": 1200
+}

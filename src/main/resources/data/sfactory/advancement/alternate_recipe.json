@@ -1,0 +1,43 @@
+{
+  "parent": "sfactory:research_bench",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": [
+          "sfactory:alternate/cast_screw",
+          "sfactory:alternate/steel_screw",
+          "sfactory:alternate/iron_wire",
+          "sfactory:alternate/steel_rod",
+          "sfactory:alternate/fused_wire",
+          "sfactory:alternate/insulated_cable",
+          "sfactory:alternate/coated_iron_plate",
+          "sfactory:alternate/stitched_iron_plate",
+          "sfactory:alternate/copper_rotor",
+          "sfactory:alternate/steel_rotor",
+          "sfactory:alternate/steeled_frame",
+          "sfactory:alternate/encased_industrial_pipe",
+          "sfactory:alternate/aurite_stator",
+          "sfactory:alternate/aurite_circuit_board",
+          "sfactory:alternate/cheap_silica",
+          "sfactory:alternate/crystal_computer",
+          "sfactory:alternate/solid_steel",
+          "sfactory:alternate/pure_iron_ingot",
+          "sfactory:alternate/pure_copper_ingot",
+          "sfactory:alternate/pure_aurite_ingot",
+          "sfactory:alternate/wet_concrete",
+          "sfactory:alternate/recycled_plastic",
+          "sfactory:alternate/recycled_rubber",
+          "sfactory:alternate/heavy_oil_residue"
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "sfactory:computer"
+    },
+    "title": "Think Different",
+    "description": "Learn an alternate recipe. You find it in the machine, marked in purple"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "values": {
+    "sfactory:engineer": {
+      "loot_table": "sfactory:gameplay/hero_of_the_village/engineer_gift"
+    }
+  }
+}

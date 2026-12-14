@@ -1,0 +1,16 @@
+{
+  "type": "sfactory:refinery",
+  "ingredient": {
+    "ingredient": "sfactory:plastic",
+    "count": 3
+  },
+  "fluid_ingredient": {
+    "ingredient": "#c:fuel",
+    "amount": 6000
+  },
+  "result": {
+    "id": "sfactory:rubber",
+    "count": 6
+  },
+  "duration": 960
+}

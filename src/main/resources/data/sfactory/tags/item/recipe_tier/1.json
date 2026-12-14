@@ -1,5 +1,7 @@
 {
   "values": [
+    "minecraft:iron_ingot",
+    "minecraft:copper_ingot",
     "sfactory:iron_plate",
     "sfactory:iron_rod",
     "sfactory:screw",

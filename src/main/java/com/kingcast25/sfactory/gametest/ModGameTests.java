@@ -76,6 +76,9 @@ import com.kingcast25.sfactory.item.NodeScannerItem;
 import com.kingcast25.sfactory.item.PlacementRotation;
 import com.kingcast25.sfactory.item.PoleCharging;
 import com.kingcast25.sfactory.item.PowerDrillItem;
+import com.kingcast25.sfactory.block.entity.ResearchBenchBlockEntity;
+import com.kingcast25.sfactory.init.ModWorld;
+import com.kingcast25.sfactory.recipe.Alternates;
 import com.kingcast25.sfactory.recipe.ConstructorRecipe;
 import com.kingcast25.sfactory.recipe.MachineRecipe;
 import com.kingcast25.sfactory.recipe.MinerRecipe;
@@ -84,6 +87,10 @@ import com.kingcast25.sfactory.recipe.SmelterRecipe;
 import com.kingcast25.sfactory.routing.ConveyorRoute;
 import com.kingcast25.sfactory.routing.RouteMode;
 import com.kingcast25.sfactory.screen.ConstructorMenu;
+import com.kingcast25.sfactory.screen.ResearchBenchMenu;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 import io.netty.buffer.Unpooled;
@@ -215,6 +222,9 @@ public class ModGameTests {
         FUNCTIONS.register("power_drill_digs_around", () -> ModGameTests::powerDrillDigsAround);
         FUNCTIONS.register("poles_charge_items", () -> ModGameTests::polesChargeItems);
         FUNCTIONS.register("rebar_gun_shoots", () -> ModGameTests::rebarGunShoots);
+        FUNCTIONS.register("research_teaches_recipes", () -> ModGameTests::researchTeachesRecipes);
+        FUNCTIONS.register("engineer_works_and_trades", () -> ModGameTests::engineerWorksAndTrades);
+        FUNCTIONS.register("crash_sites_hold_drives", () -> ModGameTests::crashSitesHoldDrives);
         FUNCTIONS.register("assembler_line", () -> ModGameTests::assemblerLine);
         FUNCTIONS.register("build_gun_copies_machine", () -> ModGameTests::buildGunCopiesMachine);
         FUNCTIONS.register("build_gun_refunds", () -> ModGameTests::buildGunRefunds);
@@ -308,7 +318,8 @@ public class ModGameTests {
 
     /** From vanilla items alone, every building must be craftable, and no crafting recipe may hide behind another. */
     private static void survivalReachesEverything(GameTestHelper helper) {
-        var recipes = helper.getLevel().recipeAccess().recipeMap().values();
+        // without alternate recipes, because nobody can count on learning a certain one
+        var recipes = helper.getLevel().recipeAccess().recipeMap().values().stream().filter(r -> !Alternates.is(r.id().identifier())).toList();
         Set<Item> have = new HashSet<>();
         for (Item item : BuiltInRegistries.ITEM) if (!isOurs(item)) have.add(item);
         Set<Fluid> fluids = new HashSet<>(Set.of(Fluids.WATER));
@@ -396,7 +407,7 @@ public class ModGameTests {
         var recipes = helper.getLevel().recipeAccess().recipeMap().values();
         int compared = 0;
         for (RecipeHolder<?> machine : recipes) {
-            if (!(machine.value() instanceof MachineRecipe made) || made.result() == null) continue;
+            if (!(machine.value() instanceof MachineRecipe made) || made.result() == null || Alternates.is(machine.id().identifier())) continue;
             Item part = made.result().create().getItem();
             for (RecipeHolder<?> hand : recipes) {
                 if (!hand.id().identifier().equals(Identifier.fromNamespaceAndPath(SFactory.MODID,
@@ -928,6 +939,102 @@ public class ModGameTests {
         helper.assertTrue(pole.energyCap.getAmountAsInt() == 1_000 && PowerDrillItem.energy(player.getInventory().getItem(5)) == 2_000, "wrong charge");
         PoleCharging.charge(player);
         helper.assertTrue(pole.energyCap.getAmountAsInt() == 0 && PowerDrillItem.energy(player.getInventory().getItem(5)) == 3_000, "power was made or lost");
+        helper.succeed();
+    }
+
+    /** A drive takes time and power, and teaches one of three recipes. Only then can the player pick it, and the menu hides it until then. */
+    private static void researchTeachesRecipes(GameTestHelper helper) {
+        ServerPlayer connected = helper.makeMockServerPlayerInLevel(); // has the connection that messages need
+        ServerPlayer player = (ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
+        player.connection = connected.connection;
+        BlockPos pos = new BlockPos(1, 1, 1);
+        helper.setBlock(pos, ModBlocks.RESEARCH_BENCH.get());
+        ResearchBenchBlockEntity bench = helper.getBlockEntity(pos, ResearchBenchBlockEntity.class);
+        bench.setItem(0, new ItemStack(ModItems.HARD_DRIVE.get(), 2));
+        bench.energyCap.set(1000);
+        for (int i = 0; i < ResearchBenchBlockEntity.TICKS; i++) ResearchBenchBlockEntity.serverTick(helper.getLevel(), bench.getBlockPos(), bench.getBlockState(), bench);
+        helper.assertTrue(bench.progress() == 10 && !bench.isDone(), "1000 FE gave " + bench.progress() + " ticks");
+        for (int i = 0; i < ResearchBenchBlockEntity.TICKS; i++) {
+            bench.energyCap.set(1000);
+            ResearchBenchBlockEntity.serverTick(helper.getLevel(), bench.getBlockPos(), bench.getBlockState(), bench);
+        }
+        ResearchBenchMenu menu = new ResearchBenchMenu(0, player.getInventory(), bench);
+        List<Identifier> choices = bench.choices();
+        helper.assertTrue(bench.isDone() && Set.copyOf(choices).size() == 3, "offers " + choices);
+
+        RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), helper.getLevel().registryAccess());
+        bench.writeMenuData(buf, helper.getLevel());
+        new ResearchBenchMenu(0, player.getInventory(), buf);
+        helper.assertTrue(buf.readableBytes() == 0, "menu data mismatch");
+
+        helper.assertTrue(menu.clickMenuButton(player, 1) && bench.getItem(0).getCount() == 1 && bench.progress() == 0, "did not use up the drive");
+        for (RecipeHolder<?> recipe : Alternates.all(helper.getLevel())) {
+            helper.assertTrue(Alternates.learned(player, recipe) == recipe.id().identifier().equals(choices.get(1)), "wrong recipe learned: " + recipe.id().identifier());
+        }
+        helper.assertTrue(!menu.clickMenuButton(player, 1), "learned without a drive that was read");
+
+        ConstructorBlockEntity constructor = build(helper, ModBlocks.CONSTRUCTOR_MK1.get(), MachineTier.BASIC, new BlockPos(1, 1, 4), ConstructorBlockEntity.class);
+        RecipeHolder<?> castScrew = Alternates.all(helper.getLevel()).stream().filter(r -> r.id().identifier().getPath().equals("alternate/cast_screw")).findFirst().orElseThrow();
+        player.resetRecipes(List.of(castScrew));
+        helper.assertTrue(!Alternates.is(constructor.currentRecipe() == null ? castScrew.id().identifier() : constructor.getSelectedRecipe()), "starts with an alternate recipe");
+        for (boolean knows : new boolean[]{false, true}) {
+            if (knows) player.awardRecipes(List.of(castScrew));
+            RegistryFriendlyByteBuf data = new RegistryFriendlyByteBuf(Unpooled.buffer(), helper.getLevel().registryAccess());
+            constructor.writeMenuData(data, player);
+            ConstructorMenu shown = new ConstructorMenu(0, player.getInventory(), data);
+            int place = 0;
+            while (!shown.recipes.get(place).name().equals(Optional.of(Alternates.name(castScrew.id().identifier())))) place++;
+            constructor.pickRecipe(place, player);
+            helper.assertTrue(shown.locked.get(place) != knows && constructor.getSelectedRecipe().equals(castScrew.id().identifier()) == knows, "picking it while knowing it: " + knows);
+        }
+        helper.getLevel().getServer().getPlayerList().remove(connected);
+        helper.succeed();
+    }
+
+    /** A villager without a job takes the one at the bench. It has trades at every level and never sells Power Shards, because nobody should be able to make them. */
+    private static void engineerWorksAndTrades(GameTestHelper helper) {
+        var level = helper.getLevel();
+        for (int rank = 1; rank <= 5; rank++) {
+            Villager trader = new Villager(EntityTypes.VILLAGER, level);
+            trader.setVillagerData(trader.getVillagerData().withProfession(ModWorld.ENGINEER).withLevel(rank));
+            // there are no crash sites in the flat world of the tests, so no map either
+            helper.assertTrue(rank == 2 || trader.getOffers().size() == 2, "level " + rank + " has " + trader.getOffers().size() + " trades");
+            helper.assertTrue(trader.getOffers().stream().noneMatch(o -> o.getResult().is(ModItems.POWER_SHARD.get()) || o.getResult().is(ModItems.HARD_DRIVE.get())), "sells what has to be found");
+        }
+        for (BlockPos pos : BlockPos.betweenClosed(0, 1, 0, 4, 4, 4)) {
+            boolean inside = pos.getY() > 1 && pos.getX() % 4 != 0 && pos.getZ() % 4 != 0;
+            helper.setBlock(pos, inside ? Blocks.AIR : Blocks.GLASS);
+        }
+        helper.setBlock(new BlockPos(1, 2, 1), ModBlocks.RESEARCH_BENCH.get());
+        Villager villager = helper.spawn(EntityTypes.VILLAGER, new BlockPos(3, 2, 3));
+        helper.succeedWhen(() -> helper.assertTrue(villager.getVillagerData().profession().is(ModWorld.ENGINEER), "has no job yet"));
+    }
+
+    /** Every wreck has a chest with a drive in it, and villages know the Engineer's house. */
+    private static void crashSitesHoldDrives(GameTestHelper helper) {
+        var level = helper.getLevel();
+        for (String name : List.of("pod", "broken", "capsule")) {
+            var wreck = level.getServer().getStructureTemplateManager().get(Identifier.fromNamespaceAndPath(SFactory.MODID, "crash_site/" + name)).orElseThrow();
+            BlockPos corner = helper.absolutePos(new BlockPos(0, 1, 0));
+            wreck.placeInWorld(level, corner, corner, new StructurePlaceSettings(), level.getRandom(), Block.UPDATE_CLIENTS);
+            int chests = 0;
+            for (BlockPos pos : BlockPos.betweenClosed(corner, corner.offset(wreck.getSize()))) {
+                if (!(level.getBlockEntity(pos) instanceof ChestBlockEntity chest)) continue;
+                chests++;
+                helper.assertTrue(chest.countItem(ModItems.HARD_DRIVE.get()) == 0 || chest.getLootTable() == null, "filled too early");
+                chest.unpackLootTable(null);
+                helper.assertTrue(chest.countItem(ModItems.HARD_DRIVE.get()) == 1, name + " has no drive");
+                helper.assertTrue(!chest.isEmpty() && level.getBlockState(pos.above()).isAir(), name + ": the chest can't be opened");
+            }
+            helper.assertTrue(chests == 1, name + " has " + chests + " chests");
+            for (BlockPos pos : BlockPos.betweenClosed(corner, corner.offset(wreck.getSize()))) level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_SUPPRESS_DROPS);
+        }
+        var pools = level.registryAccess().lookupOrThrow(Registries.TEMPLATE_POOL);
+        for (String village : List.of("plains", "desert", "savanna", "snowy", "taiga")) {
+            helper.assertTrue(level.getServer().getStructureTemplateManager().get(Identifier.fromNamespaceAndPath(SFactory.MODID, "village/" + village + "_engineer")).isPresent(), "no house for " + village);
+            var houses = pools.getValueOrThrow(ResourceKey.create(Registries.TEMPLATE_POOL, Identifier.withDefaultNamespace("village/" + village + "/houses")));
+            helper.assertTrue(houses.getShuffledTemplates(level.getRandom()).stream().filter(h -> h.toString().contains("sfactory")).count() == 3, "no Engineer in a village of " + village);
+        }
         helper.succeed();
     }
 
@@ -1782,7 +1889,7 @@ public class ModGameTests {
 
         RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(
                 Unpooled.buffer(), helper.getLevel().registryAccess(), ConnectionType.NEOFORGE);
-        constructor.writeMenuData(buf);
+        constructor.writeMenuData(buf, player);
         ConstructorMenu menu = new ConstructorMenu(0, player.getInventory(), buf);
         helper.assertTrue(buf.readableBytes() == 0 && menu.blockPos.equals(constructor.getBlockPos()), "menu data mismatch");
         RecipeInfo shown = menu.recipes.get(constructor.containerData.get(2));

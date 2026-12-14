@@ -1,0 +1,41 @@
+{
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 10
+  },
+  "additional_wants": {
+    "id": "minecraft:compass"
+  },
+  "gives": {
+    "id": "minecraft:filled_map"
+  },
+  "max_uses": 3,
+  "given_item_modifier": [
+    {
+      "type": "minecraft:exploration_map",
+      "decoration": "minecraft:red_x",
+      "destination": "#sfactory:on_crash_site_maps",
+      "search_radius": 50
+    },
+    {
+      "type": "minecraft:set_name",
+      "name": {
+        "translate": "item.sfactory.crash_site_map"
+      },
+      "target": "item_name"
+    },
+    {
+      "type": "minecraft:filtered",
+      "item_filter": {
+        "predicates": {
+          "minecraft:map_id": {}
+        }
+      },
+      "on_fail": {
+        "type": "minecraft:discard"
+      }
+    }
+  ],
+  "reputation_discount": 0.2,
+  "xp": 8
+}

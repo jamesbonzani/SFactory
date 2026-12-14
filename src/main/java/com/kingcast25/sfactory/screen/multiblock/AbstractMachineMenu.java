@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 
 import org.jetbrains.annotations.Nullable;
 
+import java.util.BitSet;
 import java.util.List;
 
 /** Shared menu for the crafting machines: ingredient slots, output slot, player inventory, synced values. */
@@ -30,6 +31,8 @@ public abstract class AbstractMachineMenu extends ClockedMenu {
     public final BlockPos blockPos;
     /** Every recipe this machine knows, in selection order. Only filled on the client. */
     public List<RecipeInfo> recipes = List.of();
+    /** Which of them the player hasn't learned yet. */
+    public BitSet locked = new BitSet();
 
     private final int machineSlots;
 
@@ -38,6 +41,7 @@ public abstract class AbstractMachineMenu extends ClockedMenu {
         this(type, id, playerInv, buf.readBlockPos(), new SimpleContainer(slots.length),
                 new SimpleContainerData(AbstractMultiblockControllerBE.DATA_COUNT), slots);
         this.recipes = RecipeInfo.STREAM_CODEC.apply(ByteBufCodecs.list()).decode(buf);
+        this.locked = buf.readBitSet();
     }
 
     /** Server side. {@code slots} are screen positions, inputs first and output last. */

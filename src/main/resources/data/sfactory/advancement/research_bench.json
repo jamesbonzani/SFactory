@@ -1,0 +1,22 @@
+{
+  "parent": "sfactory:hard_drive",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sfactory:research_bench"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "sfactory:research_bench"
+    },
+    "title": "Peer Review",
+    "description": "Craft a Research Bench, connect it to power and put in a Hard Drive"
+  }
+}

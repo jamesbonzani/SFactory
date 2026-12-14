@@ -5,6 +5,8 @@ import com.kingcast25.sfactory.SFactory;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
@@ -21,9 +23,10 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.IntStream;
 
-/** What a machine's screen shows about a recipe; the client has no recipes of its own. Ticks are at the machine's tier. */
+/** What a machine's screen shows about a recipe; the client has no recipes of its own. Ticks are at the machine's tier. Only alternate recipes have a name. */
 public record RecipeInfo(List<SizedIngredient> ingredients, Optional<ItemStackTemplate> result, double ticks,
-                         Optional<SizedFluidIngredient> fluidIngredient, Optional<FluidStackTemplate> fluidResult, boolean fluidIsMain) {
+                         Optional<SizedFluidIngredient> fluidIngredient, Optional<FluidStackTemplate> fluidResult, boolean fluidIsMain,
+                         Optional<Component> name) {
 
     public static final StreamCodec<RegistryFriendlyByteBuf, RecipeInfo> STREAM_CODEC = StreamCodec.composite(
             SizedIngredient.STREAM_CODEC.apply(ByteBufCodecs.list()), RecipeInfo::ingredients,
@@ -32,6 +35,7 @@ public record RecipeInfo(List<SizedIngredient> ingredients, Optional<ItemStackTe
             ByteBufCodecs.optional(SizedFluidIngredient.STREAM_CODEC), RecipeInfo::fluidIngredient,
             ByteBufCodecs.optional(FluidStackTemplate.STREAM_CODEC), RecipeInfo::fluidResult,
             ByteBufCodecs.BOOL, RecipeInfo::fluidIsMain,
+            ByteBufCodecs.optional(ComponentSerialization.STREAM_CODEC), RecipeInfo::name,
             RecipeInfo::new);
 
     /** Item tags that say which tier of the recipe list something is in; within a tier, the order of the tag counts. */
@@ -61,13 +65,18 @@ public record RecipeInfo(List<SizedIngredient> ingredients, Optional<ItemStackTe
     public static RecipeInfo of(MachineRecipe recipe, int ticks) {
         Optional<ItemStackTemplate> result = Optional.ofNullable(recipe.result());
         return recipe instanceof RefineryRecipe r
-                ? new RecipeInfo(recipe.ingredients(), result, ticks, r.fluidIngredient(), r.fluidResult(), r.fluidIsMain())
-                : new RecipeInfo(recipe.ingredients(), result, ticks, Optional.empty(), Optional.empty(), false);
+                ? new RecipeInfo(recipe.ingredients(), result, ticks, r.fluidIngredient(), r.fluidResult(), r.fluidIsMain(), Optional.empty())
+                : new RecipeInfo(recipe.ingredients(), result, ticks, Optional.empty(), Optional.empty(), false, Optional.empty());
+    }
+
+    /** With its name, if it is an alternate recipe. */
+    public RecipeInfo named(Identifier id) {
+        return !Alternates.is(id) ? this : new RecipeInfo(ingredients, result, ticks, fluidIngredient, fluidResult, fluidIsMain, Optional.of(Alternates.name(id)));
     }
 
     /** The same recipe in a machine that runs at this speed, see {@link Clock#NORMAL}. */
     public RecipeInfo atSpeed(int speed) {
-        return new RecipeInfo(ingredients, result, ticks * Clock.NORMAL / speed, fluidIngredient, fluidResult, fluidIsMain);
+        return new RecipeInfo(ingredients, result, ticks * Clock.NORMAL / speed, fluidIngredient, fluidResult, fluidIsMain, name);
     }
 
     /** Items per minute for something used or made {@code count} at a time, e.g. "30" or "7.5". */

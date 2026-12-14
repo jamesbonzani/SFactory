@@ -398,6 +398,12 @@ public class ModItems {
     public static final DeferredItem<BlockItem> PACKAGER =
             ITEMS.registerSimpleBlockItem("packager", ModBlocks.PACKAGER);
 
+    public static final DeferredItem<BlockItem> RESEARCH_BENCH =
+            ITEMS.registerSimpleBlockItem("research_bench", ModBlocks.RESEARCH_BENCH);
+
+    public static final DeferredItem<Item> HARD_DRIVE =
+            ITEMS.registerSimpleItem("hard_drive");
+
     public static final DeferredItem<CanisterItem> FLUID_CANISTER =
             ITEMS.registerItem("fluid_canister", CanisterItem::new);
 

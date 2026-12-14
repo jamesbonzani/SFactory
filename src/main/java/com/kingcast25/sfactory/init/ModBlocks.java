@@ -6,6 +6,7 @@ import com.kingcast25.sfactory.block.entity.BiomassBurnerBlockEntity;
 import com.kingcast25.sfactory.block.entity.CoalGeneratorBlockEntity;
 import com.kingcast25.sfactory.block.entity.FuelGeneratorBlockEntity;
 import com.kingcast25.sfactory.block.PackagerBlock;
+import com.kingcast25.sfactory.block.ResearchBenchBlock;
 import com.kingcast25.sfactory.block.OilExtractorBlock;
 import com.kingcast25.sfactory.block.RefineryBlock;
 import com.kingcast25.sfactory.block.FluidBufferBlock;
@@ -580,6 +581,16 @@ public class ModBlocks {
 
     public static final DeferredBlock<PackagerBlock> PACKAGER =
             BLOCKS.registerBlock("packager", PackagerBlock::new, () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .requiresCorrectToolForDrops()
+                            .strength(3f)
+                            .sound(SoundType.METAL)
+                            .noOcclusion()
+            );
+
+    public static final DeferredBlock<ResearchBenchBlock> RESEARCH_BENCH =
+            BLOCKS.registerBlock("research_bench", ResearchBenchBlock::new, () ->
                     BlockBehaviour.Properties.of()
                             .mapColor(MapColor.METAL)
                             .requiresCorrectToolForDrops()

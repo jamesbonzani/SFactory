@@ -1,0 +1,12 @@
+{
+  "type": "sfactory:constructor",
+  "ingredient": {
+    "ingredient": "sfactory:steel_beam",
+    "count": 1
+  },
+  "result": {
+    "id": "sfactory:screw",
+    "count": 20
+  },
+  "duration": 480
+}

@@ -1,0 +1,16 @@
+{
+  "type": "sfactory:assembler",
+  "ingredient1": {
+    "ingredient": "sfactory:raw_quartz",
+    "count": 6
+  },
+  "ingredient2": {
+    "ingredient": "sfactory:limestone",
+    "count": 10
+  },
+  "result": {
+    "id": "sfactory:silica",
+    "count": 8
+  },
+  "duration": 500
+}

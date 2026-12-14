@@ -1,0 +1,12 @@
+{
+  "type": "sfactory:constructor",
+  "ingredient": {
+    "ingredient": "#c:ingots/steel",
+    "count": 1
+  },
+  "result": {
+    "id": "sfactory:iron_rod",
+    "count": 2
+  },
+  "duration": 160
+}

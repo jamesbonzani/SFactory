@@ -1,0 +1,16 @@
+{
+  "type": "sfactory:assembler",
+  "ingredient1": {
+    "ingredient": "sfactory:plastic",
+    "count": 3
+  },
+  "ingredient2": {
+    "ingredient": "sfactory:aurite_wire",
+    "count": 4
+  },
+  "result": {
+    "id": "sfactory:circuit_board",
+    "count": 2
+  },
+  "duration": 560
+}

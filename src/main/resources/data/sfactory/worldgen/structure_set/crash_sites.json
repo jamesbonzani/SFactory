@@ -1,0 +1,18 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 71530211,
+    "separation": 7,
+    "spacing": 20,
+    "exclusion_zone": {
+      "chunk_count": 4,
+      "other_set": "minecraft:villages"
+    }
+  },
+  "structures": [
+    {
+      "structure": "sfactory:crash_site",
+      "weight": 1
+    }
+  ]
+}

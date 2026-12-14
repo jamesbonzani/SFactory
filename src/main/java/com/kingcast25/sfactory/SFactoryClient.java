@@ -6,6 +6,7 @@ import net.neoforged.neoforge.client.event.RecipesReceivedEvent;
 import net.neoforged.bus.api.EventPriority;
 import net.minecraft.world.item.crafting.RecipeMap;
 import com.kingcast25.sfactory.screen.PackagerScreen;
+import com.kingcast25.sfactory.screen.ResearchBenchScreen;
 import com.kingcast25.sfactory.block.MultiblockTemplates;
 import net.minecraft.client.multiplayer.ClientAdvancements;
 import net.minecraft.advancements.AdvancementProgress;
@@ -280,6 +281,7 @@ public class SFactoryClient {
         event.register(ModMenuTypes.BIOMASS_BURNER_MENU.get(), BiomassBurnerScreen::new);
         event.register(ModMenuTypes.COAL_GENERATOR_MENU.get(), CoalGeneratorScreen::new);
         event.register(ModMenuTypes.PACKAGER_MENU.get(), PackagerScreen::new);
+        event.register(ModMenuTypes.RESEARCH_BENCH_MENU.get(), ResearchBenchScreen::new);
         event.register(ModMenuTypes.VALVE_MENU.get(), ValveScreen::new);
         event.register(ModMenuTypes.FLUID_EXTRACTOR_MENU.get(), FluidExtractorScreen::new);
     }
