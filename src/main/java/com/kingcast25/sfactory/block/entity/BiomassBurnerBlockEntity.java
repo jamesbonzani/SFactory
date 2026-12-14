@@ -24,10 +24,11 @@ import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
 
 public class BiomassBurnerBlockEntity extends BlockEntity implements MenuProvider {
 
-    public static final int FE_PER_TICK = 10;
+    public static final int FE_PER_TICK = 150;
+    /** How many times faster than a furnace it burns; a bit more per fuel and the Coal Generator would not be worth it. */
+    public static final int BURN_SPEED = 5;
 
     private static final int MAX_ENERGY   = 10_000;
-    private static final int MAX_EXTRACT  = 1_000;
 
     private int burnTime    = 0;
     private int maxBurnTime = 0;
@@ -41,7 +42,7 @@ public class BiomassBurnerBlockEntity extends BlockEntity implements MenuProvide
     };
 
     /** Exposed to capability system — output only (no external insert). */
-    public final SimpleEnergyHandler energyCap = new SimpleEnergyHandler(MAX_ENERGY, 0, MAX_EXTRACT) {
+    public final SimpleEnergyHandler energyCap = new SimpleEnergyHandler(MAX_ENERGY, 0, MAX_ENERGY) {
         @Override protected void onEnergyChanged(int previousAmount) { setChanged(); }
     };
 
@@ -76,27 +77,28 @@ public class BiomassBurnerBlockEntity extends BlockEntity implements MenuProvide
     public static void serverTick(Level level, BlockPos pos, BlockState state, BiomassBurnerBlockEntity be) {
         boolean changed = false;
 
-        // Burn fuel if buffer not full
+        // The fire waits while nothing uses the power
+        int made = Config.powerMade(FE_PER_TICK);
+        boolean room = be.energyCap.getAmountAsInt() + made <= MAX_ENERGY;
         if (be.burnTime > 0) {
-            be.burnTime--;
-            if (be.energyCap.getAmountAsInt() < MAX_ENERGY) {
-                be.energyCap.set(Math.min(be.energyCap.getAmountAsInt() + Config.powerMade(FE_PER_TICK), MAX_ENERGY));
+            if (room) {
+                be.burnTime--;
+                be.energyCap.set(be.energyCap.getAmountAsInt() + made);
+                changed = true;
             }
-            changed = true;
         } else {
             // Try to ignite next item
             ItemStack fuel = be.inventory.getItem(0);
             int duration = FuelBurnTime.of((ServerLevel) level, be, be.inventory, fuel);
-            if (duration > 0 && be.energyCap.getAmountAsInt() < MAX_ENERGY) {
+            if (duration > 0 && room) {
                 fuel.shrink(1);
-                be.burnTime    = duration;
-                be.maxBurnTime = duration;
+                be.burnTime = be.maxBurnTime = Math.max(1, duration / BURN_SPEED);
                 changed = true;
             }
         }
 
         // Push FE to adjacent IEnergyStorage (poles or machines)
-        Transfer.pushEnergy(level, pos, be.energyCap, MAX_EXTRACT);
+        Transfer.pushEnergy(level, pos, be.energyCap);
 
         if (changed) be.setChanged();
     }

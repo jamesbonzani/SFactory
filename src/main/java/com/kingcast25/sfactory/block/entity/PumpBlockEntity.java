@@ -37,7 +37,7 @@ public class PumpBlockEntity extends PipeBlockEntity {
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, PumpBlockEntity pump) {
-        Transfer.pullEnergy(level, pos, pump.energyCap, MAX_ENERGY);
+        Transfer.pullEnergy(level, pos, pump.energyCap);
         boolean powered = pump.energyCap.getAmountAsInt() >= Config.powerUse(pump.block().powerPerTick) * PipeNetworks.INTERVAL;
         if (powered == pump.powered) return;
         pump.powered = powered;

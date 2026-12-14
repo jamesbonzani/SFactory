@@ -25,7 +25,6 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
-import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
@@ -37,12 +36,8 @@ public class FluidExtractorBlockEntity extends BlockEntity implements MenuProvid
     public static final int FLUID_PER_TICK = 100;
     public static final int SOURCES_NEEDED = 2;
     public static final int MAX_FLUID      = 1_000;
-    public static final int MAX_FE         = 2_000;
-    public static final int MAX_FE_RECEIVE = 2_000;
 
-    public final SimpleEnergyHandler energyCap = new SimpleEnergyHandler(MAX_FE, MAX_FE_RECEIVE, 0) {
-        @Override protected void onEnergyChanged(int previousAmount) { setChanged(); }
-    };
+    public final PowerBuffer energyCap = new PowerBuffer(this::setChanged);
 
     public final FluidStacksResourceHandler fluidCap = new FluidStacksResourceHandler(1, MAX_FLUID) {
         @Override
@@ -103,7 +98,7 @@ public class FluidExtractorBlockEntity extends BlockEntity implements MenuProvid
 
     protected Fluid fluid() { return Fluids.WATER; }
 
-    protected int powerPerTick() { return 20; }
+    protected int powerPerTick() { return 100; }
 
     /** How many sources of water there are beside it and in the 3x3 below. Checked once a second, and shown on the screen. */
     protected int lookAround() {
@@ -126,11 +121,12 @@ public class FluidExtractorBlockEntity extends BlockEntity implements MenuProvid
         boolean changed = false;
 
         // Pull FE from adjacent energy sources (poles, generators)
-        Transfer.pullEnergy(level, pos, be.energyCap, MAX_FE_RECEIVE);
+        int power = be.clock.power(be.powerPerTick());
+        be.energyCap.fit(power);
+        Transfer.pullEnergy(level, pos, be.energyCap);
 
         if (level.getGameTime() % 20 == 0) be.found = be.lookAround();
 
-        int power = be.clock.power(be.powerPerTick());
         if (be.energyCap.getAmountAsInt() >= power
                 && be.perTick() > 0
                 && be.fluidCap.getAmountAsInt(0) < MAX_FLUID) {

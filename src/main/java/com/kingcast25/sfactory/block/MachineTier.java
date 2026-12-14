@@ -4,12 +4,13 @@ import net.minecraft.resources.Identifier;
 import com.kingcast25.sfactory.SFactory;
 import net.minecraft.util.StringRepresentable;
 
+/** Faster tiers need more power for each item. */
 public enum MachineTier implements StringRepresentable {
     BASIC(1f, 1f, "", ""),
     REINFORCED(1.5f, 1.75f, "reinforced_iron_plate", "Make a Reinforced Iron Plate to unlock this tier"),
-    STEEL(3f, 3f, "steel_beam", "Make a Steel Beam to unlock this tier"),
+    STEEL(3f, 4f, "steel_beam", "Make a Steel Beam to unlock this tier"),
     // ponytail: there is no such advancement until aluminum can be made, so this tier stays locked outside creative
-    ALUMINUM(5f, 4f, "aluminum_casing", "Needs aluminum, which can't be made yet");
+    ALUMINUM(5f, 7.5f, "aluminum_casing", "Needs aluminum, which can't be made yet");
 
     private final float speed;
     private final float power;

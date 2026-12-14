@@ -56,18 +56,18 @@ public final class Transfer {
     }
 
     /** Fill {@code to} from any adjacent power source. */
-    public static void pullEnergy(Level level, BlockPos pos, EnergyHandler to, int maxPerSide) {
+    public static void pullEnergy(Level level, BlockPos pos, EnergyHandler to) {
         for (Direction dir : Direction.values()) {
             if (to.getAmountAsInt() >= to.getCapacityAsInt()) return;
-            moveEnergy(energyAt(level, pos, dir), to, maxPerSide);
+            moveEnergy(energyAt(level, pos, dir), to);
         }
     }
 
     /** Offer the power in {@code from} to every adjacent block. */
-    public static void pushEnergy(Level level, BlockPos pos, EnergyHandler from, int maxPerSide) {
+    public static void pushEnergy(Level level, BlockPos pos, EnergyHandler from) {
         for (Direction dir : Direction.values()) {
             if (from.getAmountAsInt() <= 0) return;
-            moveEnergy(from, energyAt(level, pos, dir), maxPerSide);
+            moveEnergy(from, energyAt(level, pos, dir));
         }
     }
 
@@ -77,10 +77,11 @@ public final class Transfer {
                 ? level.getCapability(Capabilities.Energy.BLOCK, target, dir.getOpposite()) : null;
     }
 
-    static void moveEnergy(EnergyHandler from, EnergyHandler to, int amount) {
+    /** As much as fits; how fast that goes is up to the two handlers. */
+    static void moveEnergy(EnergyHandler from, EnergyHandler to) {
         if (from == null || to == null) return;
         try (Transaction tx = Transaction.openRoot()) {
-            if (EnergyHandlerUtil.move(from, to, amount, tx) > 0) tx.commit();
+            if (EnergyHandlerUtil.move(from, to, Integer.MAX_VALUE, tx) > 0) tx.commit();
         }
     }
 }

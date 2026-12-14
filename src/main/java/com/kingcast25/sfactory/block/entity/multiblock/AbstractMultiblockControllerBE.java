@@ -4,6 +4,7 @@ import com.kingcast25.sfactory.block.entity.Clock;
 import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
 import com.kingcast25.sfactory.block.MachineFrameBlock;
 import com.kingcast25.sfactory.block.MachineTier;
+import com.kingcast25.sfactory.block.entity.PowerBuffer;
 import com.kingcast25.sfactory.block.entity.Transfer;
 import com.kingcast25.sfactory.recipe.MachineRecipe;
 import com.kingcast25.sfactory.recipe.RecipeInfo;
@@ -32,7 +33,6 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -48,9 +48,6 @@ import java.util.List;
  */
 public abstract class AbstractMultiblockControllerBE extends BlockEntity implements MenuProvider, Clock.Owner {
 
-    private static final int MAX_ENERGY  = 2000;
-    private static final int MAX_RECEIVE = 1000;
-
     /** Synced menu values. Energy and capacity stay last; the screens read them from the end. */
     public static final int DATA_COUNT = 7;
 
@@ -59,9 +56,7 @@ public abstract class AbstractMultiblockControllerBE extends BlockEntity impleme
     public MachineTier tier = MachineTier.BASIC;
 
     public final SimpleContainer inventory;
-    public final SimpleEnergyHandler energyCap = new SimpleEnergyHandler(MAX_ENERGY, MAX_RECEIVE, 0) {
-        @Override protected void onEnergyChanged(int previousAmount) { setChanged(); }
-    };
+    public final PowerBuffer energyCap = new PowerBuffer(this::setChanged);
 
     private final Clock clock = new Clock(this::setChanged);
 
@@ -198,7 +193,9 @@ public abstract class AbstractMultiblockControllerBE extends BlockEntity impleme
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, AbstractMultiblockControllerBE be) {
         if (!be.formed) return;
-        Transfer.pullEnergy(level, pos, be.energyCap, MAX_RECEIVE);
+        int power = be.clock.power(be.powerPerTick * be.tier.power());
+        be.energyCap.fit(power);
+        Transfer.pullEnergy(level, pos, be.energyCap);
 
         MachineRecipe recipe = be.currentRecipe();
         if (recipe == null || !be.hasIngredients(recipe)) {
@@ -207,7 +204,6 @@ public abstract class AbstractMultiblockControllerBE extends BlockEntity impleme
         }
         be.maxProgress = be.craftTicks(recipe);
 
-        int power = be.clock.power(be.powerPerTick * be.tier.power());
         if (!be.fits(recipe) || be.energyCap.getAmountAsInt() < power) return;
 
         be.energyCap.set(be.energyCap.getAmountAsInt() - power);

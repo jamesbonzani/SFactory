@@ -48,7 +48,7 @@ public class SolarPanelBlockEntity extends BlockEntity {
         }
 
         // Push FE to adjacent handlers (poles or machines)
-        Transfer.pushEnergy(level, pos, be.energyCap, MAX_EXTRACT);
+        Transfer.pushEnergy(level, pos, be.energyCap);
 
         if (changed) be.setChanged();
     }

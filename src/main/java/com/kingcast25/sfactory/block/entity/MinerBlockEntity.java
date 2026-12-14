@@ -27,7 +27,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
 
 public class MinerBlockEntity extends BlockEntity implements MenuProvider, WorldlyContainer, Clock.Owner {
 
@@ -47,12 +46,7 @@ public class MinerBlockEntity extends BlockEntity implements MenuProvider, World
 
     private final RecipeManager.CachedCheck<MinerRecipe.Input, MinerRecipe> recipes = RecipeManager.createCheck(ModRecipeTypes.MINER.get());
 
-    private static final int MAX_ENERGY    = 2000;
-    private static final int MAX_RECEIVE   = 1000;
-
-    public final SimpleEnergyHandler energyCap = new SimpleEnergyHandler(MAX_ENERGY, MAX_RECEIVE, 0) {
-        @Override protected void onEnergyChanged(int previousAmount) { setChanged(); }
-    };
+    public final PowerBuffer energyCap = new PowerBuffer(this::setChanged);
 
     private final Clock clock = new Clock(this::setChanged);
 
@@ -87,9 +81,9 @@ public class MinerBlockEntity extends BlockEntity implements MenuProvider, World
         MinerBlock miner = (MinerBlock) state.getBlock();
 
         // Pull FE from adjacent sources
-        Transfer.pullEnergy(level, pos, be.energyCap, MAX_RECEIVE);
-
         int power = be.clock.power(miner.powerPerTick);
+        be.energyCap.fit(power);
+        Transfer.pullEnergy(level, pos, be.energyCap);
         if (be.energyCap.getAmountAsInt() < power) {
             pushOutput(level, pos, state, be);
             return;

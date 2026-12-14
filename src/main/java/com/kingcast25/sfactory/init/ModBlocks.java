@@ -386,7 +386,7 @@ public class ModBlocks {
     // -------------------------------------------------------------------------
 
     public static final DeferredBlock<MinerBlock> MINER_MK1 =
-            BLOCKS.registerBlock("miner_mk1", props -> new MinerBlock(props, 1, 5), () ->
+            BLOCKS.registerBlock("miner_mk1", props -> new MinerBlock(props, 1, 25), () ->
                     BlockBehaviour.Properties.of()
                             .mapColor(MapColor.METAL)
                             .requiresCorrectToolForDrops()
@@ -396,7 +396,7 @@ public class ModBlocks {
             );
 
     public static final DeferredBlock<MinerBlock> MINER_MK2 =
-            BLOCKS.registerBlock("miner_mk2", props -> new MinerBlock(props, 2, 12), () ->
+            BLOCKS.registerBlock("miner_mk2", props -> new MinerBlock(props, 2, 75), () ->
                     BlockBehaviour.Properties.of()
                             .mapColor(MapColor.METAL)
                             .requiresCorrectToolForDrops()
@@ -406,7 +406,7 @@ public class ModBlocks {
             );
 
     public static final DeferredBlock<MinerBlock> MINER_MK3 =
-            BLOCKS.registerBlock("miner_mk3", props -> new MinerBlock(props, 4, 30), () ->
+            BLOCKS.registerBlock("miner_mk3", props -> new MinerBlock(props, 4, 225), () ->
                     BlockBehaviour.Properties.of()
                             .mapColor(MapColor.METAL)
                             .requiresCorrectToolForDrops()
@@ -471,7 +471,7 @@ public class ModBlocks {
             );
 
     public static final DeferredBlock<PumpBlock> PUMP =
-            BLOCKS.registerBlock("pump", props -> new PumpBlock(props, 600, 20, 4), () ->
+            BLOCKS.registerBlock("pump", props -> new PumpBlock(props, 600, 20, 20), () ->
                     BlockBehaviour.Properties.of()
                             .mapColor(MapColor.METAL)
                             .strength(2f)
@@ -480,7 +480,7 @@ public class ModBlocks {
             );
 
     public static final DeferredBlock<PumpBlock> PUMP_MK2 =
-            BLOCKS.registerBlock("pump_mk2", props -> new PumpBlock(props, 600, 50, 8), () ->
+            BLOCKS.registerBlock("pump_mk2", props -> new PumpBlock(props, 600, 50, 40), () ->
                     BlockBehaviour.Properties.of()
                             .mapColor(MapColor.METAL)
                             .strength(2f)

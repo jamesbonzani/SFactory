@@ -13,7 +13,7 @@ import net.minecraft.world.level.block.state.BlockState;
 public class ManufacturerBlockEntity extends AbstractMultiblockControllerBE {
 
     private static final int INPUTS         = 3;
-    private static final int POWER_PER_TICK = 32;
+    private static final int POWER_PER_TICK = 275;
 
     public ManufacturerBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.MANUFACTURER.get(), pos, state, ModRecipeTypes.MANUFACTURER.get(), INPUTS, POWER_PER_TICK);

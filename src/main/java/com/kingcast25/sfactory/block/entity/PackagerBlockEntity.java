@@ -25,7 +25,6 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
 import net.neoforged.neoforge.transfer.access.ItemAccess;
-import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
 import net.neoforged.neoforge.transfer.item.VanillaContainerWrapper;
@@ -41,7 +40,7 @@ import org.jetbrains.annotations.Nullable;
 public class PackagerBlockEntity extends BaseContainerBlockEntity implements WorldlyContainer, Clock.Owner {
 
     public static final int IN = 0, OUT = 1, TANK = 4_000, DATA_COUNT = 7;
-    private static final int BUCKET = 1_000, TICKS = 20, POWER = 15, MAX_ENERGY = 2_000;
+    private static final int BUCKET = 1_000, TICKS = 20, POWER = 50;
 
     private NonNullList<ItemStack> items = NonNullList.withSize(2, ItemStack.EMPTY);
     private final Clock clock = new Clock(this::setChanged);
@@ -50,9 +49,7 @@ public class PackagerBlockEntity extends BaseContainerBlockEntity implements Wor
     private boolean emptying;
     private boolean converting;
 
-    public final SimpleEnergyHandler energyCap = new SimpleEnergyHandler(MAX_ENERGY, MAX_ENERGY, 0) {
-        @Override protected void onEnergyChanged(int previousAmount) { setChanged(); }
-    };
+    public final PowerBuffer energyCap = new PowerBuffer(this::setChanged);
 
     public final FluidStacksResourceHandler tank = new FluidStacksResourceHandler(1, TANK) {
         @Override
@@ -76,7 +73,7 @@ public class PackagerBlockEntity extends BaseContainerBlockEntity implements Wor
                 case 3 -> tank.getAmountAsInt(0);
                 case 4 -> emptying ? 1 : 0;
                 case 5 -> energyCap.getAmountAsInt();
-                default -> MAX_ENERGY;
+                default -> energyCap.getCapacityAsInt();
             };
         }
         @Override public void set(int i, int v) {} // the client menu keeps its own copy
@@ -108,10 +105,11 @@ public class PackagerBlockEntity extends BaseContainerBlockEntity implements Wor
     // ---------------------------------------------------------------- working
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, PackagerBlockEntity be) {
-        Transfer.pullEnergy(level, pos, be.energyCap, MAX_ENERGY);
+        int power = be.clock.power(POWER);
+        be.energyCap.fit(power);
+        Transfer.pullEnergy(level, pos, be.energyCap);
         be.chooseDirection();
         be.maxProgress = TICKS;
-        int power = be.clock.power(POWER);
         if (be.convert(false)) {
             if (be.energyCap.getAmountAsInt() >= power) {
                 be.energyCap.set(be.energyCap.getAmountAsInt() - power);

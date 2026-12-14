@@ -32,6 +32,7 @@ public class Clock {
         }
     };
     private final Runnable onChange;
+    private int power;
     private int speed = NORMAL;
     /** Work left over from earlier ticks, in parts of {@link #NORMAL}. */
     private int rest;
@@ -62,7 +63,10 @@ public class Clock {
     public static double powerFactor(int speed) { return Math.pow((double) speed / NORMAL, 1.321928); }
 
     /** FE per tick, for something that normally takes {@code fe}. */
-    public int power(double fe) { return Config.powerUse(fe * powerFactor(speed)); }
+    public int power(double fe) { return power = Config.powerUse(fe * powerFactor(speed)); }
+
+    /** FE per tick, as it was last asked for. */
+    public int power() { return power; }
 
     public void drop(Level level, BlockPos pos) { Containers.dropContents(level, pos, shards); }
 

@@ -23,7 +23,7 @@ import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 /** Besides the item slots it has a tank for what goes in and one for what comes out. */
 public class RefineryBlockEntity extends AbstractMultiblockControllerBE {
 
-    private static final int INPUTS = 1, POWER_PER_TICK = 12;
+    private static final int INPUTS = 1, POWER_PER_TICK = 150;
     public static final int TANK = 20_000;
 
     private final FluidStacksResourceHandler in = new FluidStacksResourceHandler(1, TANK) {

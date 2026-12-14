@@ -202,7 +202,9 @@ Iron, copper, limestone and coal nodes lie on the surface; aurite, quartz, bauxi
 `MarkUpgrade`: clicking a belt, miner, pipe or pump with a higher Mk. swaps it in place, keeps direction and contents, and returns the old block. A new Mk. must be added to `families()`, and has to share its block entity and properties with the others.
 
 ### Power System
-NeoForge `IEnergyStorage` capability. Machines expose `energyCap` directly. `PowerPoleBlockEntity` stores the wires, so one end of a wire is always a pole; it balances with other poles, takes from generators, gives to machines, and drops wires whose other end is gone. `WireItem.connectionPoint()` decides what can be wired (any block with the energy capability; machines use their power port). `WireRenderer` draws the wires, and while a wire is held the preview and the outlines of valid ends. `MachineFrameBlockEntity` capability delegates to its controller's energy handler.
+NeoForge `IEnergyStorage` capability. Machines expose `energyCap` directly. `PowerPoleBlockEntity` stores the wires, so one end of a wire is always a pole; all poles wired together share their power evenly every tick (`share()`), so wires have no limit; it takes from generators, gives to machines, and drops wires whose other end is gone. `WireItem.connectionPoint()` decides what can be wired (any block with the energy capability; machines use their power port). `WireRenderer` draws the wires, and while a wire is held the preview and the outlines of valid ends. `MachineFrameBlockEntity` capability delegates to its controller's energy handler.
+
+Balance: 5 FE/t is 1 MW in Satisfactory, for machines and generators alike, so a first machine takes 20 FE/t as in other mods. Faster `MachineTier`s need more power per item. `BURN_SPEED` says how much faster than a furnace a generator burns; a piece of coal gives about 50,000 FE in either. A generator stops burning while its buffer is full. `PowerBuffer` is the energy handler of a machine; call `fit()` with what it uses.
 
 ### Screens
 - `Theme`: every colour plus the panel, slot, gauge and arrow drawing. Don't put colours in a screen

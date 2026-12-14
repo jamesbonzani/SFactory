@@ -31,15 +31,16 @@ import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 /**
  * Coal Generator Block Entity.
- * Burns coal fuel (vanilla burn values) and consumes 45 buckets of water per minute to produce 75 FE/t.
+ * Burns coal fuel (much faster than a furnace) and consumes 45 buckets of water per minute to produce {@link #FE_PER_TICK}.
  */
 public class CoalGeneratorBlockEntity extends BlockEntity implements MenuProvider {
 
-    public static final int FE_PER_TICK    = 75;
+    public static final int FE_PER_TICK    = 375;
+    /** How many times faster than a furnace it burns: 9 coal per minute. */
+    private static final int BURN_SPEED    = 12;
     /** 45 buckets per minute are 37.5 mB per tick. */
     public static final int WATER_PER_2_TICKS = 75;
     private static final int MAX_ENERGY    = 10_000;
-    private static final int MAX_EXTRACT   = 1_000;
     private static final int MAX_WATER     = 1_000;
 
     public final SimpleContainer inventory = new SimpleContainer(1) {
@@ -51,7 +52,7 @@ public class CoalGeneratorBlockEntity extends BlockEntity implements MenuProvide
     };
 
     /** Output-only energy handler — machines/poles pull from it. */
-    public final SimpleEnergyHandler energyCap = new SimpleEnergyHandler(MAX_ENERGY, 0, MAX_EXTRACT) {
+    public final SimpleEnergyHandler energyCap = new SimpleEnergyHandler(MAX_ENERGY, 0, MAX_ENERGY) {
         @Override protected void onEnergyChanged(int previousAmount) { setChanged(); }
     };
 
@@ -110,26 +111,26 @@ public class CoalGeneratorBlockEntity extends BlockEntity implements MenuProvide
         boolean changed = false;
         boolean wasLit = state.getValue(CoalGeneratorBlock.LIT);
 
+        int made = Config.powerMade(FE_PER_TICK);
+        boolean room = be.energyCap.getAmountAsInt() + made <= MAX_ENERGY;
         if (be.burnTime > 0) {
-            be.burnTime--;
-            // Only produce FE if we have enough water
+            // The fire waits while there is too little water or nothing uses the power
             int waterStored = be.fluidCap.getAmountAsInt(0);
-            if (waterStored >= WATER_PER_2_TICKS) {
+            if (room && waterStored >= WATER_PER_2_TICKS) {
+                be.burnTime--;
                 int newWater = waterStored - (WATER_PER_2_TICKS + (int) (level.getGameTime() % 2)) / 2;
                 if (newWater == 0) be.fluidCap.set(0, FluidResource.EMPTY, 0);
                 else be.fluidCap.set(0, FluidResource.of(Fluids.WATER), newWater);
-                be.energyCap.set(Math.min(be.energyCap.getAmountAsInt() + Config.powerMade(FE_PER_TICK), MAX_ENERGY));
+                be.energyCap.set(be.energyCap.getAmountAsInt() + made);
+                changed = true;
             }
-            changed = true;
         } else {
             // Try to ignite next fuel item
             ItemStack fuel = be.inventory.getItem(0);
             int duration = FuelBurnTime.of((ServerLevel) level, be, be.inventory, fuel);
-            if (duration > 0 && be.fluidCap.getAmountAsInt(0) >= WATER_PER_2_TICKS
-                    && be.energyCap.getAmountAsInt() < MAX_ENERGY) {
+            if (duration > 0 && be.fluidCap.getAmountAsInt(0) >= WATER_PER_2_TICKS && room) {
                 fuel.shrink(1);
-                be.burnTime    = duration;
-                be.maxBurnTime = duration;
+                be.burnTime = be.maxBurnTime = Math.max(1, duration / BURN_SPEED);
                 changed = true;
             }
         }
@@ -142,7 +143,7 @@ public class CoalGeneratorBlockEntity extends BlockEntity implements MenuProvide
         }
 
         // Push FE to adjacent energy handlers (poles or machines)
-        Transfer.pushEnergy(level, pos, be.energyCap, MAX_EXTRACT);
+        Transfer.pushEnergy(level, pos, be.energyCap);
 
         if (changed) be.setChanged();
     }

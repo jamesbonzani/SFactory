@@ -16,7 +16,7 @@ import org.jetbrains.annotations.Nullable;
 public class SmelterBlockEntity extends AbstractMultiblockControllerBE {
 
     private static final int INPUTS         = 1;
-    private static final int POWER_PER_TICK = 10;
+    private static final int POWER_PER_TICK = 20;
 
     public SmelterBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.SMELTER.get(), pos, state, ModRecipeTypes.SMELTER.get(), INPUTS, POWER_PER_TICK);

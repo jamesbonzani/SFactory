@@ -112,8 +112,8 @@ public abstract class ThemedContainerScreen<M extends AbstractContainerMenu> ext
             String text = rate > 0 ? RecipeInfo.rounded(rate, rate < 10 ? 100 : 10) : "";
             if (!text.equals(rateBox.getValue())) rateBox.setValue(text);
         }
-        g.centeredText(font, "Power", middle, topPos + 84, Theme.DIM);
-        g.centeredText(font, Math.round(100 * Clock.powerFactor(speed)) + "%", middle, topPos + 96, Theme.POWER);
+        g.centeredText(font, "FE/t", middle, topPos + 84, Theme.DIM);
+        g.centeredText(font, String.valueOf(clocked.power()), middle, topPos + 96, Theme.POWER);
         if (isHovering(ClockedMenu.SHARD_X, ClockedMenu.SHARD_Y, 16, 16, mouseX, mouseY) && clocked.maxSpeed() == Clock.NORMAL) {
             g.setTooltipForNextFrame(Component.literal("Each Power Shard allows 50% more speed"), mouseX, mouseY);
         }

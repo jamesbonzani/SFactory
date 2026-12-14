@@ -19,6 +19,7 @@ public abstract class ClockedMenu extends AbstractContainerMenu {
 
     private @Nullable Clock clock;
     private int shardSlot = -1;
+    private int power;
 
     protected ClockedMenu(MenuType<?> type, int id) { super(type, id); }
 
@@ -34,6 +35,10 @@ public abstract class ClockedMenu extends AbstractContainerMenu {
             @Override public int get() { return clock.speed(); }
             @Override public void set(int speed) { clock.receive(speed); }
         });
+        addDataSlot(new DataSlot() {
+            @Override public int get() { return clock.power(); }
+            @Override public void set(int value) { power = value; }
+        });
     }
 
     public boolean hasClock() { return clock != null; }
@@ -43,6 +48,9 @@ public abstract class ClockedMenu extends AbstractContainerMenu {
 
     /** How often per minute something happens that normally takes this many ticks. */
     public double perMinute(int ticks) { return ticks <= 0 ? 0 : 1200.0 / ticks * speed() / Clock.NORMAL; }
+
+    /** FE per tick while it works. Client only. */
+    public int power() { return power; }
 
     public int maxSpeed() { return clock == null ? Clock.NORMAL : clock.max(); }
 

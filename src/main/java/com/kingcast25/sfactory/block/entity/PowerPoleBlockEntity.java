@@ -26,14 +26,12 @@ public class PowerPoleBlockEntity extends BlockEntity {
     public static final int MAX_CONNECTIONS = 8;
     public static final int MAX_RANGE_SQ    = 8 * 8; // 8-block max wire length
 
-    private static final int MAX_ENERGY       = 40_000;
-    private static final int MAX_TRANSFER     = 2_000;  // max FE/t between two poles
-    private static final int MAX_PUSH_MACHINE = 1_000;  // max FE/t to or from a machine or generator
+    private static final int MAX_ENERGY = 40_000;
 
     /** Everything this pole is wired to. A wired pole lists this one too. */
     public final List<BlockPos> connections = new ArrayList<>();
 
-    public final SimpleEnergyHandler energyCap = new SimpleEnergyHandler(MAX_ENERGY, MAX_TRANSFER, MAX_TRANSFER) {
+    public final SimpleEnergyHandler energyCap = new SimpleEnergyHandler(MAX_ENERGY, MAX_ENERGY, MAX_ENERGY) {
         @Override protected void onEnergyChanged(int previousAmount) { setChanged(); }
     };
 
@@ -76,8 +74,32 @@ public class PowerPoleBlockEntity extends BlockEntity {
     // Tick
     // -------------------------------------------------------------------------
 
+    /** The last tick in which the poles wired together with this one shared their power. */
+    private long sharedAt = -1;
+
+    /** All poles that are wired together have the same power, so a long line carries as much as a short one. */
+    private void share() {
+        long now = level.getGameTime(), total = 0;
+        if (sharedAt == now) return;
+        sharedAt = now;
+        List<PowerPoleBlockEntity> poles = new ArrayList<>(List.of(this));
+        for (int i = 0; i < poles.size(); i++) {
+            total += poles.get(i).energyCap.getAmountAsInt();
+            for (BlockPos pos : poles.get(i).connections) {
+                if (!level.isLoaded(pos) || !(level.getBlockEntity(pos) instanceof PowerPoleBlockEntity pole) || pole.sharedAt == now) continue;
+                pole.sharedAt = now;
+                poles.add(pole);
+            }
+        }
+        for (int i = 0; i < poles.size(); i++) {
+            poles.get(i).energyCap.set((int) (total / poles.size()) + (i < total % poles.size() ? 1 : 0));
+        }
+    }
+
     public static void serverTick(Level level, BlockPos pos, BlockState state, PowerPoleBlockEntity be) {
-        // 1. Equalize with wired poles; take power from wired generators and give it to wired machines
+        be.share();
+
+        // 1. Take power from wired generators and give it to wired machines
         for (BlockPos connPos : List.copyOf(be.connections)) {
             if (!level.isLoaded(connPos)) continue;
             EnergyHandler other = level.getCapability(Capabilities.Energy.BLOCK, connPos, null);
@@ -85,13 +107,10 @@ public class PowerPoleBlockEntity extends BlockEntity {
             if (other == null || pole != null && !pole.connections.contains(pos)) {
                 be.removeConnection(connPos); // whatever was wired here is gone
                 if (pole == null) Block.popResource(level, connPos, new ItemStack(ModItems.POWER_WIRE.get()));
-            } else if (pole != null) {
-                int surplus = be.energyCap.getAmountAsInt() - other.getAmountAsInt();
-                if (surplus > 1) Transfer.moveEnergy(be.energyCap, other, Math.min(surplus / 2, MAX_TRANSFER));
-            } else {
+            } else if (pole == null) {
                 // generators only give and machines only take, so one of these does nothing
-                Transfer.moveEnergy(other, be.energyCap, MAX_PUSH_MACHINE);
-                Transfer.moveEnergy(be.energyCap, other, MAX_PUSH_MACHINE);
+                Transfer.moveEnergy(other, be.energyCap);
+                Transfer.moveEnergy(be.energyCap, other);
             }
         }
 
@@ -102,7 +121,7 @@ public class PowerPoleBlockEntity extends BlockEntity {
             BlockEntity neighbor = level.getBlockEntity(pos.relative(dir));
             if (neighbor instanceof PowerPoleBlockEntity) continue; // poles handle themselves
             Transfer.moveEnergy(be.energyCap,
-                    level.getCapability(Capabilities.Energy.BLOCK, pos.relative(dir), dir.getOpposite()), MAX_PUSH_MACHINE);
+                    level.getCapability(Capabilities.Energy.BLOCK, pos.relative(dir), dir.getOpposite()));
         }
     }
 

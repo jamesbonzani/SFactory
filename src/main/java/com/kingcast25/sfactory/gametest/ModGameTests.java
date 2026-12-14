@@ -146,6 +146,7 @@ public class ModGameTests {
 
     static {
         FUNCTIONS.register("smelter_smelts_iron", () -> ModGameTests::smelterSmeltsIron);
+        FUNCTIONS.register("long_line_carries_power", () -> ModGameTests::longLineCarriesPower);
         FUNCTIONS.register("burner_makes_power", () -> ModGameTests::burnerMakesPower);
         FUNCTIONS.register("survival_reaches_everything", () -> ModGameTests::survivalReachesEverything);
         FUNCTIONS.register("wires_cost_and_refund", () -> ModGameTests::wiresCostAndRefund);
@@ -647,7 +648,7 @@ public class ModGameTests {
             refinery.energyCap.set(2000);
         });
         helper.succeedWhen(() -> {
-            helper.assertTrue(generator.energyCap.getAmountAsInt() >= 40 * FuelGeneratorBlockEntity.FE_PER_TICK, "no fuel power");
+            helper.assertTrue(generator.energyCap.getAmountAsInt() >= 10 * FuelGeneratorBlockEntity.FE_PER_TICK, "no fuel power");
             helper.assertTrue(refinery.inventory.getItem(1).is(ModItems.POLYMER_RESIN.get()), "no resin");
             helper.assertBlockProperty(out.west(), FuelGeneratorBlock.LIT, true);
         });
@@ -950,7 +951,7 @@ public class ModGameTests {
         generator.inventory.setItem(0, new ItemStack(Items.COAL));
         for (int x = 2; x < 5; x++) pipe(helper, new BlockPos(x, 2, 1), ModBlocks.PIPE.get(), Direction.EAST);
         helper.onEachTick(() -> pump.energyCap.set(2000));
-        helper.succeedWhen(() -> helper.assertTrue(generator.energyCap.getAmountAsInt() >= 100 * CoalGeneratorBlockEntity.FE_PER_TICK, "no coal power"));
+        helper.succeedWhen(() -> helper.assertTrue(generator.energyCap.getAmountAsInt() >= 20 * CoalGeneratorBlockEntity.FE_PER_TICK, "no coal power"));
     }
 
     /** Two lines right beside each other, with different fluids, the second around a block. Parted pipes can be joined by hand. */
@@ -1679,14 +1680,46 @@ public class ModGameTests {
         helper.succeed();
     }
 
+    /** 5,000 FE/t that go into one end of 20 poles come out at the other end. */
+    private static void longLineCarriesPower(GameTestHelper helper) {
+        List<PowerPoleBlockEntity> poles = new ArrayList<>();
+        for (int i = 0; i < 20; i++) {
+            BlockPos pos = new BlockPos(i / 5, 4, i % 5);
+            helper.setBlock(pos.below(), Blocks.STONE);
+            helper.setBlock(pos, ModBlocks.POWER_POLE.get());
+            poles.add(helper.getBlockEntity(pos, PowerPoleBlockEntity.class));
+            if (i == 0) continue;
+            poles.get(i).addConnection(poles.get(i - 1).getBlockPos());
+            poles.get(i - 1).addConnection(poles.get(i).getBlockPos());
+        }
+        int[] got = {0};
+        helper.onEachTick(() -> {
+            poles.getFirst().energyCap.set(Math.min(40_000, poles.getFirst().energyCap.getAmountAsInt() + 5_000));
+            try (Transaction tx = Transaction.openRoot()) {
+                got[0] += poles.getLast().energyCap.extract(5_000, tx);
+                tx.commit();
+            }
+        });
+        helper.runAfterDelay(60, () -> got[0] = 0);
+        helper.runAfterDelay(100, () -> {
+            helper.assertTrue(got[0] >= 39 * 4_000, "only " + got[0] / 40 + " FE/t at the end of the line");
+            helper.succeed();
+        });
+    }
+
     private static void burnerMakesPower(GameTestHelper helper) {
         BlockPos pos = new BlockPos(0, 1, 0);
         helper.setBlock(pos, ModBlocks.BIOMASS_BURNER.get());
         BiomassBurnerBlockEntity burner = helper.getBlockEntity(pos, BiomassBurnerBlockEntity.class);
         burner.inventory.setItem(0, new ItemStack(Items.OAK_PLANKS));
-        // Planks burn for 300 ticks, so this also checks the fuel value is the vanilla one.
-        helper.succeedWhen(() -> helper.assertTrue(
-                burner.energyCap.getAmountAsInt() == 300 * BiomassBurnerBlockEntity.FE_PER_TICK, "burn not finished"));
+        // Planks burn for 300 ticks in a furnace, so this also checks the fuel value is the vanilla one.
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(burner.energyCap.getAmountAsInt()
+                        == 300 / BiomassBurnerBlockEntity.BURN_SPEED * BiomassBurnerBlockEntity.FE_PER_TICK, "burn not finished"))
+                .thenExecute(() -> burner.inventory.setItem(0, new ItemStack(Items.OAK_PLANKS, 5)))
+                .thenIdle(200)
+                .thenExecute(() -> helper.assertTrue(burner.inventory.getItem(0).getCount() == 4, "burns while nothing uses the power"))
+                .thenSucceed();
     }
 
     /** A datapack can name any block or tag, give several items at a time, and set the speed. Every node of ours has a recipe. */

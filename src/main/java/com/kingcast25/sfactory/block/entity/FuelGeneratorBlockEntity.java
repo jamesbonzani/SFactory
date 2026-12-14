@@ -26,16 +26,16 @@ import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Makes 250 FE per tick from any fluid in the {@link ModDataMaps#GENERATOR_FUEL} data map, which also says how fast it burns.
+ * Makes power from any fluid in the {@link ModDataMaps#GENERATOR_FUEL} data map, which also says how fast it burns.
  * Stops burning while nothing uses the power.
  */
 public class FuelGeneratorBlockEntity extends BlockEntity implements MenuProvider {
 
-    public static final int FE_PER_TICK = 250;
+    public static final int FE_PER_TICK = 1_250;
     public static final int TANK = 4_000;
-    private static final int MAX_ENERGY = 20_000, MAX_EXTRACT = 1_000;
+    private static final int MAX_ENERGY = 30_000;
 
-    public final SimpleEnergyHandler energyCap = new SimpleEnergyHandler(MAX_ENERGY, 0, MAX_EXTRACT) {
+    public final SimpleEnergyHandler energyCap = new SimpleEnergyHandler(MAX_ENERGY, 0, MAX_ENERGY) {
         @Override protected void onEnergyChanged(int previousAmount) { setChanged(); }
     };
 
@@ -79,7 +79,7 @@ public class FuelGeneratorBlockEntity extends BlockEntity implements MenuProvide
         if (lit != state.getValue(FuelGeneratorBlock.LIT) && (lit || level.getGameTime() % 20 == 0)) {
             level.setBlock(pos, state.setValue(FuelGeneratorBlock.LIT, lit), Block.UPDATE_ALL);
         }
-        Transfer.pushEnergy(level, pos, be.energyCap, MAX_EXTRACT);
+        Transfer.pushEnergy(level, pos, be.energyCap);
     }
 
     private boolean burn() {
