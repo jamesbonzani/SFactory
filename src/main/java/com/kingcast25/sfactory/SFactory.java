@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory;
 
+import guideme.Guides;
 import com.kingcast25.sfactory.network.OverviewRequestPayload;
 import com.kingcast25.sfactory.network.OverviewPayload;
 import com.kingcast25.sfactory.block.entity.FactoryBeaconBlockEntity;
@@ -79,6 +80,7 @@ public class SFactory {
                     .withTabsBefore(CreativeModeTabs.COMBAT)
                     .icon(() -> ModItems.AURITE_INGOT.get().getDefaultInstance())
                     .displayItems((parameters, output) -> {
+                        output.accept(Guides.createGuideItem(id("guide")));
                         // --- Ore Blocks ---
                         output.accept(ModItems.AURITE_ORE.get());
                         output.accept(ModItems.DEEPSLATE_AURITE_ORE.get());

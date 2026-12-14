@@ -149,6 +149,7 @@ public class SFactoryClient {
     public static RecipeMap recipes = RecipeMap.EMPTY;
 
     public SFactoryClient(ModContainer container) {
+        SFactoryGuide.register();
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         NeoForge.EVENT_BUS.addListener(SFactoryClient::onClientTick);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, (RecipesReceivedEvent event) -> recipes = event.getRecipeMap()); // before JEI looks at them

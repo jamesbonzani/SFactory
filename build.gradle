@@ -18,6 +18,7 @@ version = mod_version
 group = mod_group_id
 
 repositories {
+    mavenCentral()
     exclusiveContent {
         forRepository { maven { url = 'https://maven.blamejared.com/' } }
         filter { includeGroup 'mezz.jei'; includeGroupAndSubgroups 'net.mezzdev' }
@@ -115,6 +116,11 @@ configurations {
 }
 
 dependencies {
+    // shows the guide in assets/sfactory/guides. It is inside our jar, so that players need nothing else
+    implementation "org.appliedenergistics:guideme:${guideme_version}"
+    jarJar("org.appliedenergistics:guideme:${guideme_version}") {
+        version { strictly "[${guideme_version},26.4)"; prefer guideme_version }
+    }
     // optional: recipes in JEI, and what you look at in Jade
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
     localRuntime "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
@@ -149,6 +155,7 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
     var replaceProperties = [
             minecraft_version      : minecraft_version,
             minecraft_version_range: minecraft_version_range,
+            guideme_version: guideme_version,
             neo_version            : neo_version,
             mod_id                 : mod_id,
             mod_name               : mod_name,

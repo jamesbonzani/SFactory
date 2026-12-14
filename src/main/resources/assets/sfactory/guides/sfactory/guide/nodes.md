@@ -1,0 +1,68 @@
+---
+navigation:
+  title: Nodes and Miners
+  icon: iron_resource_node
+  parent: getting_started.md
+  position: 1
+item_ids:
+  - miner_mk1
+  - miner_mk2
+  - miner_mk3
+  - node_scanner
+  - iron_resource_node
+  - copper_resource_node
+  - limestone_resource_node
+  - coal_resource_node
+  - aurite_resource_node
+  - raw_quartz_resource_node
+  - bauxite_resource_node
+  - sulfur_resource_node
+  - umbrite_resource_node
+---
+
+# Resource nodes and Miners
+
+A resource node is a single special block in the middle of a patch of ore. It never runs out. Put a <ItemLink id="miner_mk1" /> on top, give it power, and it digs forever.
+
+<GameScene zoom="4" interactive={true}>
+  <Block x="-1" y="-1" id="minecraft:stone" /><Block x="-1" y="-1" z="-1" id="minecraft:iron_ore" /><Block x="-1" y="-1" z="1" id="minecraft:stone" />
+  <Block y="-1" z="-1" id="minecraft:stone" /><Block y="-1" id="iron_resource_node" /><Block y="-1" z="1" id="minecraft:iron_ore" />
+  <Block x="1" y="-1" z="-1" id="minecraft:iron_ore" /><Block x="1" y="-1" id="minecraft:stone" /><Block x="1" y="-1" z="1" id="minecraft:stone" />
+  <Block id="miner_mk1" p:facing="north" />
+  <Block z="-1" id="conveyor_mk1" p:facing="north" />
+  <BlockAnnotation y="-1" color="#ff9c2a">The node</BlockAnnotation>
+</GameScene>
+
+The Miner gives out its ore at the front, onto a belt or into a chest. It also has a few slots of its own, which you can empty by hand.
+
+## Where to find them
+
+| Node | Where |
+| --- | --- |
+| Iron, copper, limestone, coal | On the surface |
+| Aurite, raw quartz, bauxite | On the floors of caves |
+| Oil | Pools in deserts, swamps and badlands, and on the sea floor. Needs an [Oil Extractor](oil.md) |
+| Sulfur | The Nether, which also has rich aurite and quartz nodes |
+| Umbrite | Caves deep underground, and rich ones on the outer islands of the End |
+
+A <ItemLink id="node_scanner" /> finds nodes nearby that have no Miner yet. Use it to scan, and sneak while using it to choose another resource. It keeps pointing the way while you hold it.
+
+<RecipeFor id="node_scanner" />
+
+## How fast
+
+Click a node with an empty hand to see how rich it is. These are items per minute:
+
+| Miner | Impure | Normal | Pure | Power (FE/t) |
+| --- | --- | --- | --- | --- |
+| Mk.1 | 30 | 60 | 120 | <Value of="use" n="25" /> |
+| Mk.2 | 60 | 120 | 240 | <Value of="use" n="75" /> |
+| Mk.3 | 120 | 240 | 480 | <Value of="use" n="225" /> |
+
+Click a Miner with a better one in your hand to swap it. [Power Shards](overclocking.md) make it faster still.
+
+<Row>
+  <RecipeFor id="miner_mk1" />
+  <RecipeFor id="miner_mk2" />
+  <RecipeFor id="miner_mk3" />
+</Row>

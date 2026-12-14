@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "bi"
+  ],
+  "key": {
+    "b": "minecraft:book",
+    "i": "minecraft:iron_ingot"
+  },
+  "result": {
+    "id": "guideme:guide",
+    "components": {
+      "guideme:guide_id": "sfactory:guide"
+    }
+  }
+}

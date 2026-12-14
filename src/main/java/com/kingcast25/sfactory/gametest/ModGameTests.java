@@ -1,5 +1,13 @@
 package com.kingcast25.sfactory.gametest;
 
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.item.BucketItem;
+import java.util.stream.Stream;
+import java.util.regex.Pattern;
+import java.nio.file.Path;
+import java.nio.file.Files;
+import java.net.URISyntaxException;
+import java.io.IOException;
 import net.neoforged.neoforge.transfer.energy.EnergyHandler;
 import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
 import net.neoforged.neoforge.gametest.GameTestHooks;
@@ -305,6 +313,7 @@ public class ModGameTests {
         FUNCTIONS.register("overview_adds_up", () -> ModGameTests::overviewAddsUp);
         FUNCTIONS.register("buildings_say_why_they_stop", () -> ModGameTests::buildingsSayWhyTheyStop);
         FUNCTIONS.register("other_mods_join_the_line", () -> ModGameTests::otherModsJoinTheLine);
+        FUNCTIONS.register("guide_is_complete", () -> ModGameTests::guideIsComplete);
     }
 
     public static void register(IEventBus modBus) {
@@ -2975,5 +2984,49 @@ public class ModGameTests {
                 helper.succeed();
             });
         });
+    }
+
+    /** Everything that does something has a page in the guide, and what the pages name exists. A wrong name only shows as red text in the game. */
+    private static void guideIsComplete(GameTestHelper helper) {
+        Map<String, String> pages = new HashMap<>();
+        try (Stream<Path> files = Files.walk(Path.of(SFactory.class.getResource("/assets/sfactory/guides/sfactory/guide/index.md").toURI()).getParent())) {
+            for (Path file : files.filter(f -> f.toString().endsWith(".md")).toList()) pages.put(file.getFileName().toString(), Files.readString(file).replace("\r", ""));
+        } catch (IOException | URISyntaxException e) {
+            throw new IllegalStateException(e);
+        }
+        Set<Item> explained = new HashSet<>();
+        pages.forEach((name, text) -> {
+            String head = text.split("---\n")[1];
+            for (String line : head.split("\n")) {
+                if (line.startsWith("  - ")) helper.assertTrue(explained.add(guideItem(helper, name, line.substring(4))), line + " is in two pages, also in " + name);
+                if (line.startsWith("  icon: ")) guideItem(helper, name, line.substring(8));
+                if (line.startsWith("  parent: ")) helper.assertTrue(pages.containsKey(line.substring(10)), name + " has no parent" + line.substring(10));
+            }
+            Pattern.compile("\\]\\(([^)]+)\\)|SubPages id=\"([^\"]+)\"").matcher(text).results().map(m -> m.group(1) != null ? m.group(1) : m.group(2))
+                    .forEach(link -> helper.assertTrue(pages.containsKey(link), name + " links to the missing page " + link));
+        });
+        Set<Item> crafted = new HashSet<>(); // the guide can't show recipes of machines
+        for (RecipeHolder<?> holder : helper.getLevel().recipeAccess().getRecipes()) {
+            if (holder.value() instanceof ShapedRecipe recipe) crafted.add(recipe.assemble(CraftingInput.EMPTY).getItem());
+        }
+        pages.forEach((name, text) -> Pattern.compile("<(Block|ItemLink|RecipeFor) [^>]*?id=\"([^\"]+)\"").matcher(text).results().forEach(m -> {
+            if (m.group(2).equals("minecraft:water")) return; // has no item
+            Item item = guideItem(helper, name, m.group(2));
+            helper.assertTrue(!m.group(1).equals("ItemLink") || explained.contains(item), name + " links to " + item + ", which has no page");
+            helper.assertTrue(!m.group(1).equals("RecipeFor") || crafted.contains(item), name + " shows a recipe of " + item + ", which has none");
+        }));
+        for (DeferredHolder<Item, ? extends Item> holder : ModItems.ITEMS.getEntries()) {
+            Item item = holder.get();
+            boolean does = item instanceof BlockItem block ? block.getBlock() instanceof EntityBlock || block.getBlock() instanceof ResourceNodeBlock
+                    : item.getClass() != Item.class && !(item instanceof BucketItem);
+            helper.assertTrue(!does || explained.contains(item), "no page of the guide explains " + item);
+        }
+        helper.succeed();
+    }
+
+    private static Item guideItem(GameTestHelper helper, String page, String name) {
+        Identifier id = Identifier.parse(name.contains(":") ? name : SFactory.MODID + ":" + name);
+        helper.assertTrue(BuiltInRegistries.ITEM.containsKey(id), page + " names the unknown item " + name);
+        return BuiltInRegistries.ITEM.getValue(id);
     }
 }

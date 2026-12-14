@@ -1,0 +1,13 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "sfactory:craft_guide"
+    ],
+    "function": "sfactory:welcome"
+  }
+}

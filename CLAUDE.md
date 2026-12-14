@@ -253,6 +253,13 @@ Clicking a power pole with an empty hand sends an `OverviewPayload` and opens `O
 - `Running.Stop`: every reason to stand still. `hungry` ones count as wanting more of what they use, which is where "missing" comes from. Pass it to `Running.tick()`
 - `SFactoryClient.mark()` outlines buildings through walls with the game's gizmos
 
+### Guide
+The in-game guide is shown by GuideME, which is inside our jar (`jarJar`). Pages are Markdown in `assets/sfactory/guides/sfactory/guide/`; **when a feature changes, change its page too**.
+- `item_ids` in the head of a page says which items it explains (hold G). The game test `guide_is_complete` checks that everything that does something has a page, and that links, items and recipes in the pages exist. `<RecipeFor>` only knows crafting recipes, not those of machines
+- `<Value of="use" n="20" />` (`SFactoryGuide`) shows a number as the world's settings change it. All other numbers are typed by hand
+- In a `<GameScene>` a machine is only its controller with `p:formed="true"`. The two `machine_frame` blocks with `p:formed="true"` at its corners are invisible and make the picture large enough. Boxes and block annotations only show while pointed at
+- The advancement `guide` runs `function/welcome.mcfunction` once for every player, which writes the message in the chat, and unlocks the recipe. The book is GuideME's own item with our guide id
+
 ### Screens
 - `Theme`: every colour plus the panel, slot, gauge and arrow drawing. Don't put colours in a screen
 - `ThemedContainerScreen`: base for screens with slots. It draws the panel, title and all the menu's slots; implement `drawMachine()`
