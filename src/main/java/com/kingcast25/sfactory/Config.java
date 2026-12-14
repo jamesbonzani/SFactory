@@ -45,4 +45,14 @@ public class Config {
     public static int powerMade(int fe) { return (int) Math.ceil(fe * POWER_MADE.get()); }
 
     static final ModConfigSpec SPEC = BUILDER.build();
+
+    // Only for this player
+
+    private static final ModConfigSpec.Builder CLIENT_BUILDER = new ModConfigSpec.Builder();
+
+    public static final ModConfigSpec.DoubleValue MACHINE_VOLUME = CLIENT_BUILDER
+            .comment("How loud running machines are, compared to normal")
+            .defineInRange("machineVolume", 1.0, 0, 1);
+
+    static final ModConfigSpec CLIENT_SPEC = CLIENT_BUILDER.build();
 }

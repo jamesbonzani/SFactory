@@ -1,5 +1,10 @@
 package com.kingcast25.sfactory;
 
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.ModelEvent;
+import com.kingcast25.sfactory.client.renderer.MovingPartsRenderer;
+import com.kingcast25.sfactory.client.GearOverlay;
 import com.kingcast25.sfactory.screen.StorageScreen;
 import com.kingcast25.sfactory.client.renderer.RebarRenderer;
 import com.kingcast25.sfactory.init.ModEntities;
@@ -76,7 +81,6 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
-import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
@@ -142,10 +146,12 @@ public class SFactoryClient {
     }
 
     @SubscribeEvent
-    static void onClientSetup(FMLClientSetupEvent event) {
-        SFactory.LOGGER.info("HELLO FROM CLIENT SETUP");
-        SFactory.LOGGER.info("MINECRAFT NAME >> {}", Minecraft.getInstance().getUser().getName());
+    static void registerGuiLayers(RegisterGuiLayersEvent event) {
+        event.registerAbove(VanillaGuiLayers.HOTBAR, Identifier.fromNamespaceAndPath(SFactory.MODID, "gear"), GearOverlay::draw);
     }
+
+    @SubscribeEvent
+    static void registerStandaloneModels(ModelEvent.RegisterStandalone event) { MovingPartsRenderer.registerModels(event); }
 
     /** Like {@link BuildGunItem#isUnlocked}, which the client can't ask because advancements are kept apart there. */
     public static boolean isUnlocked(MachineTier tier) {
@@ -293,6 +299,11 @@ public class SFactoryClient {
         event.registerBlockEntityRenderer(ModBlockEntities.CONVEYOR.get(), ConveyorBER::new);
         event.registerBlockEntityRenderer(ModBlockEntities.CONVEYOR_LIFT.get(), LiftBER::new);
         event.registerBlockEntityRenderer(ModBlockEntities.FLUID_BUFFER.get(), FluidRendering.Buffer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.CONSTRUCTOR.get(), MovingPartsRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.ASSEMBLER.get(), MovingPartsRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.MANUFACTURER.get(), MovingPartsRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.MINER.get(), MovingPartsRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.OIL_EXTRACTOR.get(), MovingPartsRenderer::new);
         event.registerEntityRenderer(ModEntities.REBAR.get(), RebarRenderer::new);
     }
 

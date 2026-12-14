@@ -44,6 +44,7 @@ public class PackagerBlockEntity extends BaseContainerBlockEntity implements Wor
 
     private NonNullList<ItemStack> items = NonNullList.withSize(2, ItemStack.EMPTY);
     private final Clock clock = new Clock(this::setChanged);
+    private final Running running = new Running();
     private int progress, maxProgress = TICKS;
     /** Whether fluid leaves the items now. Pipes can only put in while filling, and only take out while emptying. */
     private boolean emptying;
@@ -110,8 +111,10 @@ public class PackagerBlockEntity extends BaseContainerBlockEntity implements Wor
         Transfer.pullEnergy(level, pos, be.energyCap);
         be.chooseDirection();
         be.maxProgress = TICKS;
+        boolean works = false;
         if (be.convert(false)) {
-            if (be.energyCap.getAmountAsInt() >= power) {
+            works = be.energyCap.getAmountAsInt() >= power;
+            if (works) {
                 be.energyCap.set(be.energyCap.getAmountAsInt() - power);
                 be.progress += be.clock.work(1);
                 if (be.progress >= be.maxProgress && be.convert(true)) be.progress -= be.maxProgress;
@@ -119,6 +122,7 @@ public class PackagerBlockEntity extends BaseContainerBlockEntity implements Wor
         } else {
             be.progress = 0;
         }
+        be.running.tick(level, pos, state, works);
         Direction front = state.getValue(PackagerBlock.FACING);
         if (Transfer.pushItem(level, pos.relative(front), front, be.getItem(OUT))) be.removeItem(OUT, 1);
     }

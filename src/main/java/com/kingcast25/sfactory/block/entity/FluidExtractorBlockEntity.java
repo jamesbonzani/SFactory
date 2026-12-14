@@ -51,6 +51,7 @@ public class FluidExtractorBlockEntity extends BlockEntity implements MenuProvid
     };
 
     private final Clock clock = new Clock(this::setChanged);
+    private final Running running = new Running();
 
     /** What {@link #lookAround} found last. */
     protected int found = 0;
@@ -138,6 +139,7 @@ public class FluidExtractorBlockEntity extends BlockEntity implements MenuProvid
             changed = true;
         }
 
+        be.running.tick(level, pos, state, changed);
         // Pipes come and take the fluid themselves; anything else beside it gets it directly
         for (Direction side : Direction.values()) {
             if (be.fluidCap.getAmountAsInt(0) == 0) break;

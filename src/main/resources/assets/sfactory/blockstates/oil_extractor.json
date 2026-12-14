@@ -1,7 +1,10 @@
 {
   "variants": {
-    "": {
+    "lit=false": {
       "model": "sfactory:block/oil_extractor"
+    },
+    "lit=true": {
+      "model": "sfactory:block/oil_extractor_lit"
     }
   }
 }

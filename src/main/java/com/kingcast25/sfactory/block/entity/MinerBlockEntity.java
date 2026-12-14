@@ -49,6 +49,7 @@ public class MinerBlockEntity extends BlockEntity implements MenuProvider, World
     public final PowerBuffer energyCap = new PowerBuffer(this::setChanged);
 
     private final Clock clock = new Clock(this::setChanged);
+    private final Running running = new Running();
 
     public final ContainerData containerData = new ContainerData() {
         @Override public int get(int i)         { return switch (i) { case 0 -> progress; case 1 -> maxProgress; case 2 -> energyCap.getAmountAsInt(); case 3 -> energyCap.getCapacityAsInt(); default -> 0; }; }
@@ -76,7 +77,11 @@ public class MinerBlockEntity extends BlockEntity implements MenuProvider, World
     public static void serverTick(Level level, BlockPos pos, BlockState state, MinerBlockEntity be) {
         BlockState nodeState = level.getBlockState(pos.below());
         MinerRecipe recipe = be.recipes.getRecipeFor(new MinerRecipe.Input(nodeState), (ServerLevel) level).map(RecipeHolder::value).orElse(null);
-        if (recipe == null) { be.progress = 0; return; }
+        if (recipe == null) {
+            be.progress = 0;
+            be.running.tick(level, pos, state, false);
+            return;
+        }
 
         MinerBlock miner = (MinerBlock) state.getBlock();
 
@@ -84,17 +89,15 @@ public class MinerBlockEntity extends BlockEntity implements MenuProvider, World
         int power = be.clock.power(miner.powerPerTick);
         be.energyCap.fit(power);
         Transfer.pullEnergy(level, pos, be.energyCap);
-        if (be.energyCap.getAmountAsInt() < power) {
-            pushOutput(level, pos, state, be);
-            return;
-        }
-        be.energyCap.set(be.energyCap.getAmountAsInt() - power);
 
         float multiplier = nodeState.getBlock() instanceof ResourceNodeBlock node ? node.getExtractionMultiplier(nodeState) : 1;
         be.maxProgress = Math.round(recipe.duration() / (multiplier * miner.speed));
 
         ItemStack toOutput = recipe.result().create();
-        if (canInsert(be.inventory, toOutput)) {
+        boolean works = be.energyCap.getAmountAsInt() >= power && canInsert(be.inventory, toOutput);
+        be.running.tick(level, pos, state, works);
+        if (works) {
+            be.energyCap.set(be.energyCap.getAmountAsInt() - power);
             be.progress += be.clock.work(1);
             if (be.progress >= be.maxProgress) {
                 be.progress -= be.maxProgress;

@@ -1,7 +1,10 @@
 {
   "variants": {
-    "": {
+    "lit=false": {
       "model": "sfactory:block/fluid_extractor"
+    },
+    "lit=true": {
+      "model": "sfactory:block/fluid_extractor_lit"
     }
   }
 }

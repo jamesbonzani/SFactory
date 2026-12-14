@@ -45,10 +45,7 @@ public abstract class AbstractGeneratorBE extends MultiblockBE {
             disassemble(level);
             return;
         }
-        boolean lit = burn();
-        if (lit != state.getValue(GeneratorBlock.LIT) && (lit || level.getGameTime() % 20 == 0)) {
-            level.setBlock(worldPosition, state.setValue(GeneratorBlock.LIT, lit), Block.UPDATE_ALL);
-        }
+        running.tick(level, worldPosition, state, burn());
     }
 
     @Override

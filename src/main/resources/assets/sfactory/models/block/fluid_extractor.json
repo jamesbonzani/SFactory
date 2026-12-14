@@ -8,7 +8,8 @@
     "ceramic": "sfactory:block/machine_ceramic",
     "power": "sfactory:block/machine_power",
     "paint": "sfactory:block/machine_paint_steel",
-    "particle": "#metal"
+    "particle": "#metal",
+    "lamp": "sfactory:block/machine_lamp"
   },
   "elements": [
     {
@@ -951,6 +952,74 @@
             1.0
           ],
           "texture": "#metal"
+        }
+      }
+    },
+    {
+      "from": [
+        0.75,
+        3,
+        0.75
+      ],
+      "to": [
+        2.75,
+        5,
+        2.75
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            1.0
+          ],
+          "texture": "#lamp"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            1.0
+          ],
+          "texture": "#lamp"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            1.0
+          ],
+          "texture": "#lamp"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            1.0
+          ],
+          "texture": "#lamp"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            1.0
+          ],
+          "texture": "#lamp"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            1.0
+          ],
+          "texture": "#lamp"
         }
       }
     }

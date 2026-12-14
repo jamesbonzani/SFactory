@@ -1,5 +1,7 @@
 package com.kingcast25.sfactory.item;
 
+import net.minecraft.sounds.SoundSource;
+import com.kingcast25.sfactory.init.ModSounds;
 import com.kingcast25.sfactory.block.ConveyorBlock;
 import com.kingcast25.sfactory.block.LiftBlock;
 import com.kingcast25.sfactory.init.ModBlocks;
@@ -241,6 +243,7 @@ public class ConveyorPlannerItem extends Item {
 
         place(level, stack, route, BlockPos.of(getTag(stack).getLongOr(TAG_START, 0)), clickedPos);
         clearStart(stack);
+        level.playSound(null, clickedPos, ModSounds.BUILD.get(), SoundSource.BLOCKS, 1, 1);
         player.sendOverlayMessage(Component.literal("Placed " + count(stack, route)));
         return InteractionResult.SUCCESS;
     }

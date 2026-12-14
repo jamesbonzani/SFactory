@@ -271,7 +271,7 @@
     },
     {
       "type": "minecraft:rarity_filter",
-      "chance": 4
+      "chance": 24
     },
     {
       "type": "minecraft:biome"

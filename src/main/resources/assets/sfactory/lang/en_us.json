@@ -345,5 +345,15 @@
   "block.sfactory.power_link": "Power Link",
   "block.sfactory.hypertube_gate": "Hypertube Gate",
   "item.sfactory.blade_runners": "Blade Runners",
-  "item.sfactory.hover_pack": "Hover Pack"
+  "item.sfactory.hover_pack": "Hover Pack",
+  "subtitles.sfactory.build": "Building placed",
+  "subtitles.sfactory.machine_hum": "Machine hums",
+  "subtitles.sfactory.machine_furnace": "Furnace crackles",
+  "subtitles.sfactory.machine_press": "Press stamps",
+  "subtitles.sfactory.machine_arm": "Machine assembles",
+  "subtitles.sfactory.machine_drill": "Miner drills",
+  "subtitles.sfactory.machine_pump": "Pump works",
+  "subtitles.sfactory.machine_engine": "Engine runs",
+  "subtitles.sfactory.machine_bubbles": "Fluid bubbles",
+  "sfactory.configuration.machineVolume": "Machine Volume"
 }

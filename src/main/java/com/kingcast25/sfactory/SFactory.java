@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory;
 
+import com.kingcast25.sfactory.init.ModSounds;
 import java.util.List;
 import net.minecraft.world.item.Item;
 import com.kingcast25.sfactory.item.PoweredArmorItem;
@@ -256,6 +257,8 @@ public class SFactory {
 
     public SFactory(IEventBus modEventBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.SYNCED, Config.SPEC);
+        container.registerConfig(ModConfig.Type.CLIENT, Config.CLIENT_SPEC);
+        ModSounds.SOUNDS.register(modEventBus);
         keepOldNames();
         ModBuilding.init();
         ModBlocks.BLOCKS.register(modEventBus);

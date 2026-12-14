@@ -1,0 +1,101 @@
+{
+  "build": {
+    "subtitle": "subtitles.sfactory.build",
+    "sounds": [
+      {
+        "name": "minecraft:block.smithing_table.use",
+        "type": "event",
+        "volume": 0.7,
+        "pitch": 1
+      }
+    ]
+  },
+  "machine_hum": {
+    "subtitle": "subtitles.sfactory.machine_hum",
+    "sounds": [
+      {
+        "name": "minecraft:block.beacon.ambient",
+        "type": "event",
+        "volume": 0.35,
+        "pitch": 1
+      }
+    ]
+  },
+  "machine_furnace": {
+    "subtitle": "subtitles.sfactory.machine_furnace",
+    "sounds": [
+      {
+        "name": "minecraft:block.blastfurnace.fire_crackle",
+        "type": "event",
+        "volume": 0.8,
+        "pitch": 1
+      }
+    ]
+  },
+  "machine_press": {
+    "subtitle": "subtitles.sfactory.machine_press",
+    "sounds": [
+      {
+        "name": "minecraft:block.piston.contract",
+        "type": "event",
+        "volume": 0.35,
+        "pitch": 0.8
+      }
+    ]
+  },
+  "machine_arm": {
+    "subtitle": "subtitles.sfactory.machine_arm",
+    "sounds": [
+      {
+        "name": "minecraft:block.piston.extend",
+        "type": "event",
+        "volume": 0.12,
+        "pitch": 1.2
+      }
+    ]
+  },
+  "machine_drill": {
+    "subtitle": "subtitles.sfactory.machine_drill",
+    "sounds": [
+      {
+        "name": "minecraft:block.grindstone.use",
+        "type": "event",
+        "volume": 0.12,
+        "pitch": 0.8
+      }
+    ]
+  },
+  "machine_pump": {
+    "subtitle": "subtitles.sfactory.machine_pump",
+    "sounds": [
+      {
+        "name": "minecraft:block.piston.contract",
+        "type": "event",
+        "volume": 0.15,
+        "pitch": 0.7
+      }
+    ]
+  },
+  "machine_engine": {
+    "subtitle": "subtitles.sfactory.machine_engine",
+    "sounds": [
+      {
+        "name": "minecraft:block.piston.extend",
+        "type": "event",
+        "volume": 0.1,
+        "pitch": 0.6
+      }
+    ]
+  },
+  "machine_bubbles": {
+    "subtitle": "subtitles.sfactory.machine_bubbles",
+    "sounds": [
+      {
+        "name": "minecraft:block.bubble_column.upwards_ambient",
+        "type": "event",
+        "volume": 0.5,
+        "pitch": 1
+      }
+    ]
+  }
+}

@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.gametest;
 
+import com.kingcast25.sfactory.block.entity.Running;
 import net.minecraft.world.Container;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import com.kingcast25.sfactory.item.PoweredArmorItem;
@@ -274,6 +275,7 @@ public class ModGameTests {
         FUNCTIONS.register("blueprints_leave_out", () -> ModGameTests::blueprintsLeaveOut);
         FUNCTIONS.register("blocks_drop_themselves", () -> ModGameTests::blocksDropThemselves);
         FUNCTIONS.register("blueprints_link_what_they_build", () -> ModGameTests::blueprintsLinkWhatTheyBuild);
+        FUNCTIONS.register("running_buildings_show_it", () -> ModGameTests::runningBuildingsShowIt);
         FUNCTIONS.register("storage_is_shared", () -> ModGameTests::storageIsShared);
         FUNCTIONS.register("storage_survives_saving", () -> ModGameTests::storageSurvivesSaving);
         FUNCTIONS.register("links_reach_other_dimensions", () -> ModGameTests::linksReachOtherDimensions);
@@ -739,7 +741,7 @@ public class ModGameTests {
         helper.succeedWhen(() -> {
             helper.assertTrue(generator.energyCap.getAmountAsInt() >= 10 * FuelGeneratorBlockEntity.FE_PER_TICK, "no fuel power");
             helper.assertTrue(refinery.inventory.getItem(1).is(ModItems.POLYMER_RESIN.get()), "no resin");
-            helper.assertBlockProperty(power, GeneratorBlock.LIT, true);
+            helper.assertBlockProperty(power, Running.LIT, true);
         });
     }
 
@@ -2578,5 +2580,31 @@ public class ModGameTests {
         for (BlockPos pos : BlockPos.betweenClosed(0, 0, 2, 6, 4, 6)) if (helper.getBlockState(pos).is(ModBlocks.HYPERTUBE_GATE.get())) halves++;
         helper.assertTrue(halves == 2, "a gate of " + halves + " blocks");
         helper.succeed();
+    }
+
+    /** Lit while it works, dark when it stops, and a full Miner uses no power. */
+    private static void runningBuildingsShowIt(GameTestHelper helper) {
+        BlockPos smelter = new BlockPos(3, 1, 1), miner = new BlockPos(0, 1, 5);
+        SmelterBlockEntity machine = build(helper, ModBlocks.SMELTER_MK1.get(), MachineTier.BASIC, smelter, SmelterBlockEntity.class);
+        helper.setBlock(miner.below(), ModBlocks.IRON_RESOURCE_NODE.get());
+        helper.setBlock(miner, ModBlocks.MINER_MK1.get());
+        MinerBlockEntity digger = helper.getBlockEntity(miner, MinerBlockEntity.class);
+        machine.inventory.setItem(0, new ItemStack(Items.RAW_IRON, 64));
+        machine.energyCap.set(2_000);
+        digger.energyCap.set(2_000);
+        helper.assertBlockProperty(smelter, Running.LIT, false);
+        helper.runAfterDelay(10, () -> {
+            helper.assertBlockProperty(smelter, Running.LIT, true);
+            helper.assertBlockProperty(miner, Running.LIT, true);
+            machine.inventory.clearContent();
+            for (int slot = 0; slot < MinerBlockEntity.OUTPUT_SLOTS; slot++) digger.inventory.setItem(slot, new ItemStack(Items.DIRT, 64));
+            int power = digger.energyCap.getAmountAsInt();
+            helper.runAfterDelay(50, () -> {
+                helper.assertBlockProperty(smelter, Running.LIT, false);
+                helper.assertBlockProperty(miner, Running.LIT, false);
+                helper.assertTrue(digger.energyCap.getAmountAsInt() == power, "a full Miner uses power");
+                helper.succeed();
+            });
+        });
     }
 }

@@ -1,5 +1,7 @@
 package com.kingcast25.sfactory.item;
 
+import net.minecraft.sounds.SoundSource;
+import com.kingcast25.sfactory.init.ModSounds;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.triggers.CriteriaTriggers;
@@ -265,6 +267,7 @@ public class BuildGunItem extends Item {
         }
 
         assemble(level, machineBlock, controllerPos, facing, tier);
+        level.playSound(null, controllerPos, ModSounds.BUILD.get(), SoundSource.BLOCKS, 1, 1);
         Identifier recipe = Identifier.tryParse(data(stack).getStringOr(TAG_RECIPE, ""));
         if (recipe != null && level.getBlockEntity(controllerPos) instanceof AbstractMultiblockControllerBE machine) machine.selectRecipe(recipe);
 

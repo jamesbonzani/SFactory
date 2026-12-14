@@ -1,6 +1,0 @@
-{
-  "parent": "sfactory:block/constructor",
-  "textures": {
-    "paint": "sfactory:block/machine_paint_steel"
-  }
-}

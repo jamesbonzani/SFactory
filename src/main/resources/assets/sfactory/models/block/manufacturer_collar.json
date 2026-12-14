@@ -1,0 +1,78 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "power": "sfactory:block/machine_power",
+    "particle": "#paint",
+    "paint": "sfactory:block/machine_paint_basic"
+  },
+  "elements": [
+    {
+      "from": [
+        -1,
+        27,
+        -9
+      ],
+      "to": [
+        8,
+        29,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            4.5,
+            1.0
+          ],
+          "texture": "#power"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            4.5,
+            1.0
+          ],
+          "texture": "#power"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            4.5,
+            1.0
+          ],
+          "texture": "#power"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            4.5,
+            1.0
+          ],
+          "texture": "#power"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            4.5,
+            4.5
+          ],
+          "texture": "#power"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            4.5,
+            4.5
+          ],
+          "texture": "#power"
+        }
+      }
+    }
+  ]
+}

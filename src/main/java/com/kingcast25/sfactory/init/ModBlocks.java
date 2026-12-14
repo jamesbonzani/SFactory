@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.init;
 
+import com.kingcast25.sfactory.block.entity.Running;
 import com.kingcast25.sfactory.block.entity.PowerLinkBlockEntity;
 import com.kingcast25.sfactory.block.entity.PipeLinkBlockEntity;
 import com.kingcast25.sfactory.block.entity.BeltLinkBlockEntity;
@@ -368,6 +369,7 @@ public class ModBlocks {
                             .strength(5f, 10f)
                             .sound(SoundType.METAL)
                             .noOcclusion()
+                            .lightLevel(s -> s.getValue(Running.LIT) ? 10 : 0)
             );
 
     public static final DeferredBlock<ConstructorBlock> CONSTRUCTOR_MK1 =
@@ -398,6 +400,7 @@ public class ModBlocks {
                             .strength(5f, 10f)
                             .sound(SoundType.METAL)
                             .noOcclusion()
+                            .lightLevel(s -> s.getValue(Running.LIT) ? 10 : 0)
             );
 
     public static final DeferredBlock<ManufacturerBlock> MANUFACTURER =
@@ -418,6 +421,7 @@ public class ModBlocks {
                             .strength(5f, 10f)
                             .sound(SoundType.METAL)
                             .noOcclusion()
+                            .lightLevel(s -> s.getValue(Running.LIT) ? 6 : 0)
             );
 
     public static final DeferredBlock<Block> LIMESTONE_BLOCK =
@@ -495,7 +499,7 @@ public class ModBlocks {
                             .strength(3f, 8f)
                             .sound(SoundType.METAL)
                             .noOcclusion()
-                            .lightLevel(s -> s.getValue(GeneratorBlock.LIT) ? 11 : 0)
+                            .lightLevel(s -> s.getValue(Running.LIT) ? 11 : 0)
             );
 
     public static final DeferredBlock<SolarPanelBlock> SOLAR_PANEL =
@@ -623,7 +627,7 @@ public class ModBlocks {
                             .strength(3f)
                             .sound(SoundType.METAL)
                             .noOcclusion()
-                            .lightLevel(s -> s.getValue(GeneratorBlock.LIT) ? 10 : 0)
+                            .lightLevel(s -> s.getValue(Running.LIT) ? 10 : 0)
             );
 
     public static final DeferredBlock<GeneratorBlock> COAL_GENERATOR =
@@ -634,7 +638,7 @@ public class ModBlocks {
                             .strength(3f)
                             .sound(SoundType.METAL)
                             .noOcclusion()
-                            .lightLevel(s -> s.getValue(GeneratorBlock.LIT) ? 13 : 0)
+                            .lightLevel(s -> s.getValue(Running.LIT) ? 13 : 0)
             );
 
     // -------------------------------------------------------------------------

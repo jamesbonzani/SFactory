@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.block;
 
+import com.kingcast25.sfactory.block.entity.Running;
 import com.kingcast25.sfactory.block.entity.PackagerBlockEntity;
 import com.kingcast25.sfactory.init.ModBlockEntities;
 import com.kingcast25.sfactory.item.PlacementRotation;
@@ -31,11 +32,11 @@ public class PackagerBlock extends BaseEntityBlock {
 
     public PackagerBlock(BlockBehaviour.Properties props) {
         super(props);
-        registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH));
+        registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH).setValue(Running.LIT, false));
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { builder.add(FACING); }
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { builder.add(FACING, Running.LIT); }
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext ctx) { return defaultBlockState().setValue(FACING, PlacementRotation.facing(ctx)); }
@@ -48,7 +49,7 @@ public class PackagerBlock extends BaseEntityBlock {
 
     @Override
     public @Nullable <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        return level.isClientSide() ? null : createTickerHelper(type, ModBlockEntities.PACKAGER.get(), PackagerBlockEntity::serverTick);
+        return level.isClientSide() ? RunningEffects.ticker(state) : createTickerHelper(type, ModBlockEntities.PACKAGER.get(), PackagerBlockEntity::serverTick);
     }
 
     @Override

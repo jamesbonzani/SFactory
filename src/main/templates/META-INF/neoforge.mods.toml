@@ -40,7 +40,7 @@ authors="Kingcast25"
 
 # The description text for the mod (multi line!) (#mandatory)
 description='''
-Adds features based on the game Satisfactory
+Build factories like in Satisfactory: endless resource nodes, belts, machines, pipes, power, blueprints and dimensional storage.
 '''
 
 # The [[mixins]] block allows you to declare your mixin config to FML so that it gets loaded.

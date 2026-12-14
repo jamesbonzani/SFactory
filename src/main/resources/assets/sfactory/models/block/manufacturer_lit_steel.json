@@ -1,0 +1,6 @@
+{
+  "parent": "sfactory:block/manufacturer_lit",
+  "textures": {
+    "paint": "sfactory:block/machine_paint_steel"
+  }
+}

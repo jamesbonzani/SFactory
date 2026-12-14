@@ -10,7 +10,8 @@
     "port_in": "sfactory:block/machine_port_in",
     "port_out": "sfactory:block/machine_port_out",
     "paint": "sfactory:block/machine_paint_steel",
-    "particle": "#metal"
+    "particle": "#metal",
+    "lamp": "sfactory:block/machine_lamp"
   },
   "elements": [
     {
@@ -686,6 +687,74 @@
             1.0
           ],
           "texture": "#metal"
+        }
+      }
+    },
+    {
+      "from": [
+        12,
+        14.2,
+        1
+      ],
+      "to": [
+        14,
+        15.2,
+        3
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            0.5
+          ],
+          "texture": "#lamp"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            0.5
+          ],
+          "texture": "#lamp"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            0.5
+          ],
+          "texture": "#lamp"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            0.5
+          ],
+          "texture": "#lamp"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            1.0
+          ],
+          "texture": "#lamp"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            1.0
+          ],
+          "texture": "#lamp"
         }
       }
     }

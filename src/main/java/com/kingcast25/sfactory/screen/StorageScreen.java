@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.screen;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.kingcast25.sfactory.network.StorageClickPayload;
 import com.kingcast25.sfactory.world.DimensionalStorage;
 import java.util.Comparator;
@@ -106,7 +107,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         DimensionalStorage.Entry entry = at(event.x(), event.y());
         if (entry == null && menu.getCarried().isEmpty()) return true;
         ClientPacketDistributor.sendToServer(new StorageClickPayload(menu.containerId, entry == null ? ItemStack.EMPTY : entry.item().toStack(1),
-                event.button() == 1 ? StorageClickPayload.Action.ONE : minecraft.hasShiftDown() ? StorageClickPayload.Action.TO_INVENTORY : StorageClickPayload.Action.STACK));
+                event.button() == InputConstants.MOUSE_BUTTON_RIGHT ? StorageClickPayload.Action.ONE : event.hasShiftDown() ? StorageClickPayload.Action.TO_INVENTORY : StorageClickPayload.Action.STACK));
         return true;
     }
 

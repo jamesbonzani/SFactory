@@ -1,0 +1,6 @@
+{
+  "parent": "sfactory:block/foundry_idle",
+  "textures": {
+    "paint": "sfactory:block/machine_paint_reinforced"
+  }
+}

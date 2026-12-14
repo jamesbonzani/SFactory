@@ -1,63 +1,123 @@
 {
   "variants": {
-    "facing=north,tier=basic": {
-      "model": "sfactory:block/refinery"
+    "facing=north,lit=false,tier=basic": {
+      "model": "sfactory:block/refinery_idle"
     },
-    "facing=east,tier=basic": {
-      "model": "sfactory:block/refinery",
+    "facing=east,lit=false,tier=basic": {
+      "model": "sfactory:block/refinery_idle",
       "y": 90
     },
-    "facing=south,tier=basic": {
-      "model": "sfactory:block/refinery",
+    "facing=south,lit=false,tier=basic": {
+      "model": "sfactory:block/refinery_idle",
       "y": 180
     },
-    "facing=west,tier=basic": {
-      "model": "sfactory:block/refinery",
+    "facing=west,lit=false,tier=basic": {
+      "model": "sfactory:block/refinery_idle",
       "y": 270
     },
-    "facing=north,tier=reinforced": {
-      "model": "sfactory:block/refinery_reinforced"
+    "facing=north,lit=false,tier=reinforced": {
+      "model": "sfactory:block/refinery_idle_reinforced"
     },
-    "facing=east,tier=reinforced": {
-      "model": "sfactory:block/refinery_reinforced",
+    "facing=east,lit=false,tier=reinforced": {
+      "model": "sfactory:block/refinery_idle_reinforced",
       "y": 90
     },
-    "facing=south,tier=reinforced": {
-      "model": "sfactory:block/refinery_reinforced",
+    "facing=south,lit=false,tier=reinforced": {
+      "model": "sfactory:block/refinery_idle_reinforced",
       "y": 180
     },
-    "facing=west,tier=reinforced": {
-      "model": "sfactory:block/refinery_reinforced",
+    "facing=west,lit=false,tier=reinforced": {
+      "model": "sfactory:block/refinery_idle_reinforced",
       "y": 270
     },
-    "facing=north,tier=steel": {
-      "model": "sfactory:block/refinery_steel"
+    "facing=north,lit=false,tier=steel": {
+      "model": "sfactory:block/refinery_idle_steel"
     },
-    "facing=east,tier=steel": {
-      "model": "sfactory:block/refinery_steel",
+    "facing=east,lit=false,tier=steel": {
+      "model": "sfactory:block/refinery_idle_steel",
       "y": 90
     },
-    "facing=south,tier=steel": {
-      "model": "sfactory:block/refinery_steel",
+    "facing=south,lit=false,tier=steel": {
+      "model": "sfactory:block/refinery_idle_steel",
       "y": 180
     },
-    "facing=west,tier=steel": {
-      "model": "sfactory:block/refinery_steel",
+    "facing=west,lit=false,tier=steel": {
+      "model": "sfactory:block/refinery_idle_steel",
       "y": 270
     },
-    "facing=north,tier=aluminum": {
-      "model": "sfactory:block/refinery_aluminum"
+    "facing=north,lit=false,tier=aluminum": {
+      "model": "sfactory:block/refinery_idle_aluminum"
     },
-    "facing=east,tier=aluminum": {
-      "model": "sfactory:block/refinery_aluminum",
+    "facing=east,lit=false,tier=aluminum": {
+      "model": "sfactory:block/refinery_idle_aluminum",
       "y": 90
     },
-    "facing=south,tier=aluminum": {
-      "model": "sfactory:block/refinery_aluminum",
+    "facing=south,lit=false,tier=aluminum": {
+      "model": "sfactory:block/refinery_idle_aluminum",
       "y": 180
     },
-    "facing=west,tier=aluminum": {
-      "model": "sfactory:block/refinery_aluminum",
+    "facing=west,lit=false,tier=aluminum": {
+      "model": "sfactory:block/refinery_idle_aluminum",
+      "y": 270
+    },
+    "facing=north,lit=true,tier=basic": {
+      "model": "sfactory:block/refinery_lit"
+    },
+    "facing=east,lit=true,tier=basic": {
+      "model": "sfactory:block/refinery_lit",
+      "y": 90
+    },
+    "facing=south,lit=true,tier=basic": {
+      "model": "sfactory:block/refinery_lit",
+      "y": 180
+    },
+    "facing=west,lit=true,tier=basic": {
+      "model": "sfactory:block/refinery_lit",
+      "y": 270
+    },
+    "facing=north,lit=true,tier=reinforced": {
+      "model": "sfactory:block/refinery_lit_reinforced"
+    },
+    "facing=east,lit=true,tier=reinforced": {
+      "model": "sfactory:block/refinery_lit_reinforced",
+      "y": 90
+    },
+    "facing=south,lit=true,tier=reinforced": {
+      "model": "sfactory:block/refinery_lit_reinforced",
+      "y": 180
+    },
+    "facing=west,lit=true,tier=reinforced": {
+      "model": "sfactory:block/refinery_lit_reinforced",
+      "y": 270
+    },
+    "facing=north,lit=true,tier=steel": {
+      "model": "sfactory:block/refinery_lit_steel"
+    },
+    "facing=east,lit=true,tier=steel": {
+      "model": "sfactory:block/refinery_lit_steel",
+      "y": 90
+    },
+    "facing=south,lit=true,tier=steel": {
+      "model": "sfactory:block/refinery_lit_steel",
+      "y": 180
+    },
+    "facing=west,lit=true,tier=steel": {
+      "model": "sfactory:block/refinery_lit_steel",
+      "y": 270
+    },
+    "facing=north,lit=true,tier=aluminum": {
+      "model": "sfactory:block/refinery_lit_aluminum"
+    },
+    "facing=east,lit=true,tier=aluminum": {
+      "model": "sfactory:block/refinery_lit_aluminum",
+      "y": 90
+    },
+    "facing=south,lit=true,tier=aluminum": {
+      "model": "sfactory:block/refinery_lit_aluminum",
+      "y": 180
+    },
+    "facing=west,lit=true,tier=aluminum": {
+      "model": "sfactory:block/refinery_lit_aluminum",
       "y": 270
     }
   }

@@ -248,6 +248,12 @@ Balance: 5 FE/t is 1 MW in Satisfactory, for machines and generators alike, so a
 ### Networking
 Packets are client→server (`playToServer`), except `StoragePayload`. Payload classes in `network/` use `CustomPacketPayload` with a `TYPE` constant and `CODEC`. Registered in `SFactory.onRegisterPayloads`.
 
+### Running buildings
+- `Running` sets the `LIT` state of every machine, generator, miner, extractor and Packager while it works (and 30 ticks longer). Call `tick()` once every server tick; a new building also needs `RunningEffects.ticker(state)` as its client ticker
+- `RunningEffects`: smoke, sparks and sounds per block, on the client. `ModSounds` are made of the game's own sounds in `sounds.json`, each with a subtitle. At most 10 play per 2 seconds; `Config.MACHINE_VOLUME` is a client setting
+- A machine has an `_idle` model (dark window) and a `_lit` one (animated window). `moving` parts in `generate_machine_models.py` are missing from `_lit`, because `MovingPartsRenderer` draws and moves them. Belt, fan, window and dimensional textures are animated; `BELT_SPEED` in the script has to match `ConveyorBlock.Tier`
+- `GearOverlay` shows the fuel or power of worn gear beside the hotbar
+
 ## MC API Notes
 
 Changed in 26.x:

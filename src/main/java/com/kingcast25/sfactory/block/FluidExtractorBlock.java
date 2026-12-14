@@ -1,5 +1,8 @@
 package com.kingcast25.sfactory.block;
 
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.Block;
+import com.kingcast25.sfactory.block.entity.Running;
 import com.kingcast25.sfactory.block.entity.FluidExtractorBlockEntity;
 import com.kingcast25.sfactory.init.ModBlockEntities;
 import net.minecraft.core.BlockPos;
@@ -24,7 +27,11 @@ public class FluidExtractorBlock extends BaseEntityBlock {
 
     public FluidExtractorBlock(BlockBehaviour.Properties props) {
         super(props);
+        registerDefaultState(defaultBlockState().setValue(Running.LIT, false));
     }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { builder.add(Running.LIT); }
 
     @Override
     public RenderShape getRenderShape(BlockState state) { return RenderShape.MODEL; }
@@ -37,7 +44,7 @@ public class FluidExtractorBlock extends BaseEntityBlock {
     @Override
     public @Nullable <T extends BlockEntity> BlockEntityTicker<T> getTicker(
             Level level, BlockState state, BlockEntityType<T> type) {
-        if (level.isClientSide()) return null;
+        if (level.isClientSide()) return RunningEffects.ticker(state);
         return createTickerHelper(type, ModBlockEntities.FLUID_EXTRACTOR.get(),
                 FluidExtractorBlockEntity::serverTick);
     }

@@ -1,25 +1,29 @@
+# SFactory
 
-Installation information
-=======
+A Minecraft mod for NeoForge 26.3 that brings the factory building of Satisfactory to Minecraft: endless resource nodes, belts, machines, pipes, power and a long way from the first Smelter to dimensional storage.
 
-This template repository can be directly cloned to get you started with a new
-mod. Simply create a new repository cloned from this one, by following the
-instructions provided by [GitHub](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template).
+It is a fan project and has nothing to do with Coffee Stain Studios.
 
-Once you have your clone, simply open the repository in the IDE of your choice. The usual recommendation for an IDE is either IntelliJ IDEA or Eclipse.
+## Getting started
 
-If at any point you are missing libraries in your IDE, or you've run into problems you can
-run `gradlew --refresh-dependencies` to refresh the local cache. `gradlew clean` to reset everything 
-{this does not affect your code} and then start the process again.
+1. Find a **resource node** on the surface (iron, copper, limestone or coal) and put a **Miner** on it. A **Node Scanner** shows the way to nodes nearby, also to those in caves.
+2. Craft a **Build Gun**. Press **N** to pick a machine, then click the ground. It uses the frames and parts you carry. Machines can only be built this way.
+3. A **Biomass Burner** makes the first power. Join machines with **Power Poles** and wire.
+4. Join machines with **belts**, or let the **Conveyor Planner** find the way between two clicks. Blue ports take items in, orange ones give them out.
+5. The advancements show what comes next and unlock better tiers of machines.
 
-Mapping Names:
-============
-By default, the MDK is configured to use the official mapping names from Mojang for methods and fields 
-in the Minecraft codebase. These names are covered by a specific license. All modders should be aware of this
-license. For the latest license text, refer to the mapping file itself, or the reference copy here:
-https://github.com/NeoForged/NeoForm/blob/main/Mojang.md
+JEI shows every recipe and Jade what a machine is doing. Neither is required.
 
-Additional Resources: 
-==========
-Community Documentation: https://docs.neoforged.net/  
-NeoForged Discord: https://discord.neoforged.net/
+## Settings
+
+In the game's mod list, or in `config/sfactory-*.toml`: how much power, flow and lift there is, whether pipes need pumps, the size of blueprints and how loud machines are. How rare nodes are and what generators burn can be changed with a datapack.
+
+## Building
+
+Needs a JDK 22 or newer to start Gradle.
+
+```
+./gradlew build              # the jar is in build/libs
+./gradlew runClient          # the game with the mod
+./gradlew runGameTestServer  # the tests
+```

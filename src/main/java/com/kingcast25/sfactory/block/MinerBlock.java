@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.block;
 
+import com.kingcast25.sfactory.block.entity.Running;
 import com.kingcast25.sfactory.block.entity.MinerBlockEntity;
 import com.kingcast25.sfactory.init.ModBlockEntities;
 import com.kingcast25.sfactory.item.PlacementRotation;
@@ -34,12 +35,12 @@ public class MinerBlock extends BaseEntityBlock {
         super(props);
         this.speed = speed;
         this.powerPerTick = powerPerTick;
-        this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
+        this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(Running.LIT, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<net.minecraft.world.level.block.Block, BlockState> builder) {
-        builder.add(FACING);
+        builder.add(FACING, Running.LIT);
     }
 
     @Override
@@ -60,7 +61,7 @@ public class MinerBlock extends BaseEntityBlock {
     @Override
     public @Nullable <T extends BlockEntity> BlockEntityTicker<T> getTicker(
             Level level, BlockState state, BlockEntityType<T> type) {
-        if (level.isClientSide()) return null;
+        if (level.isClientSide()) return RunningEffects.ticker(state);
         return createTickerHelper(type, ModBlockEntities.MINER.get(), MinerBlockEntity::serverTick);
     }
 

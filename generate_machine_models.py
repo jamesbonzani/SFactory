@@ -59,16 +59,54 @@ def stripes(name, dark, light, period=4):
 
 
 def pixels(name, rows, palette):
-    """Draw a small picture from text into the top left corner."""
-    im = Image.new('RGBA', (SIZE, SIZE), (0, 0, 0, 255))
-    for y, row in enumerate(rows):
-        for x, ch in enumerate(row):
-            im.putpixel((x, y), palette[ch] + (255,))
-    save(name, im)
+    save(name, picture(rows, palette))
 
 
 def save(name, im):
     im.save(ASSETS / f'textures/block/{name}.png')
+
+
+def save_frames(name, frames, ticks, smooth=False):
+    """An animated texture. `ticks` is how long each frame stays."""
+    im = Image.new('RGBA', (SIZE, SIZE * len(frames)))
+    for i, frame in enumerate(frames):
+        im.paste(frame, (0, SIZE * i))
+    save(name, im)
+    write(f'textures/block/{name}.png.mcmeta', {'animation': {'frametime': ticks} | ({'interpolate': True} if smooth else {})})
+
+
+def picture(rows, palette):
+    """A small picture from text in the top left corner."""
+    im = Image.new('RGBA', (SIZE, SIZE), (0, 0, 0, 255))
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            im.putpixel((x, y), palette[ch] + (255,))
+    return im
+
+
+def fire(name, rows, palette, hot='royw', frames=8):
+    """Every glowing pixel flickers between its own colour and the ones next to it, from dark to bright."""
+    hot = [c for c in hot if c in palette]
+    rnd = random.Random(name)
+    flicker = [[''.join(hot[max(0, min(len(hot) - 1, hot.index(c) + rnd.choice((-1, 0, 0, 0, 1))))] if c in hot else c for c in row)
+                for row in rows] for _ in range(frames)]
+    save_frames(name, [picture(f, palette) for f in flicker], 5, smooth=True)
+
+
+def busy_screen(name, rows, palette, results='goy', frames=10):
+    """What is being made appears from left to right."""
+    columns = [x for row in rows for x, c in enumerate(row) if c in results]
+    first, last = min(columns), max(columns)
+    pictures = []
+    for i in range(frames):
+        shown = first + (last - first + 1) * min(1, i / (frames - 3))
+        pictures.append(picture([''.join('k' if c in results and x >= shown else c for x, c in enumerate(row)) for row in rows], palette))
+    save_frames(name, pictures, 6)
+
+
+def switched_off(palette):
+    """The same colours without light behind them."""
+    return {k: v if k in 'd#' else tuple(round(10 + c * 0.16) for c in v) for k, v in palette.items()}
 
 
 PORT = [
@@ -209,16 +247,20 @@ def textures():
     pixels('machine_port_out', flipped, base | {'c': orange, 'C': orange})
     pixels('machine_fluid_in', FLANGE, base | {'c': cyan})
     pixels('machine_fluid_out', FLANGE[:3] + FLANGE[3:9][::-1] + FLANGE[9:], base | {'c': orange})
-    for name, picture in (('smelter', WINDOW), ('foundry', POUR)):
-        pixels(f'{name}_window', picture, {'d': (44, 46, 52), '#': (58, 40, 32), 'r': (168, 44, 14),
-                                           'o': (232, 92, 20), 'y': (252, 176, 48), 'w': (255, 236, 150)})
+    glow = {'d': (44, 46, 52), '#': (58, 40, 32), 'r': (168, 44, 14), 'o': (232, 92, 20), 'y': (252, 176, 48), 'w': (255, 236, 150)}
+    for name, rows in (('smelter', WINDOW), ('foundry', POUR)):
+        fire(f'{name}_window', rows, glow)
+        pixels(f'{name}_window_idle', rows, switched_off(glow))
 
     screen = {'d': (44, 46, 52), 'k': (12, 34, 42), 'c': (70, 214, 236), 'g': (120, 240, 150), 'o': (248, 150, 50)}
-    pixels('constructor_window', SCREEN, screen)
-    pixels('assembler_window', ASSEMBLY_SCREEN, screen)
-    pixels('manufacturer_window', ORDER_SCREEN, screen)
+    for name, rows, colours in (('constructor', SCREEN, screen), ('assembler', ASSEMBLY_SCREEN, screen), ('manufacturer', ORDER_SCREEN, screen),
+                                ('refinery', COLUMN_SCREEN, screen | {'y': (176, 92, 196)})):
+        busy_screen(f'{name}_window', rows, colours)
+        pixels(f'{name}_window_idle', rows, switched_off(colours))
     pixels('research_window', RESEARCH_SCREEN, screen)
-    pixels('refinery_window', COLUMN_SCREEN, screen | {'y': (176, 92, 196)})
+    # a small light on buildings without a window
+    for name, colour in (('machine_lamp', (36, 62, 42)), ('machine_lamp_lit', (120, 240, 150))):
+        save(name, Image.new('RGBA', (SIZE, SIZE), colour + (255,)))
     fluid_textures()
     for tier, trim in BELTS.items():
         belt_textures(tier, trim)
@@ -234,59 +276,73 @@ def dimensional():
     """What shines through a dimensional block: bright veins in umbrite purple. The gate has holes to look through."""
     dark, mid, light = (58, 22, 96), (143, 60, 208), (226, 186, 255)
     for name, holes in (('dimensional_core', False), ('gate_swirl', True)):
-        im = Image.new('RGBA', (SIZE, SIZE))
-        for y in range(SIZE):
-            for x in range(SIZE):
-                # it repeats after 16 pixels, so that it goes on from one half of a gate to the other
-                a, b = x * math.pi / 8, y * math.pi / 8
-                v = math.sin(a + 1.4 * math.sin(b)) + math.sin(2 * b + 1.2 * math.cos(a))
-                colour = light if abs(v) < 0.28 else mid if abs(v) < 0.8 else dark
-                if not holes or colour != dark: im.putpixel((x, y), colour + (255,))
-        save(name, im)
+        frames = []
+        for t in range(24):
+            im, c = Image.new('RGBA', (SIZE, SIZE)), t * math.pi / 12
+            for y in range(SIZE):
+                for x in range(SIZE):
+                    # it repeats after 16 pixels, so that it goes on from one half of a gate to the other
+                    a, b = x * math.pi / 8, y * math.pi / 8
+                    v = math.sin(a + 1.4 * math.sin(b + c)) + math.sin(2 * b + 1.2 * math.cos(a - c))
+                    colour = light if abs(v) < 0.28 else mid if abs(v) < 0.8 else dark
+                    if not holes or colour != dark: im.putpixel((x, y), colour + (255,))
+            frames.append(im)
+        save_frames(name, frames, 3)
 
 
-def belt_pixel(x, y, trim):
+def belt_pixel(x, y, trim, rolled=0):
     """A straight belt running north (towards y = 0), 8 wide: coloured rails, dark rubber, two chevrons per block."""
     if x < 5 or x >= 11:
         return shade(trim, 1)
-    y = int(y) % 8
+    y = int(y + rolled) % 8
     if 0 <= y - 1 - int(abs(x - 8)) < 2:
         return shade(trim, 1)
     return (30, 32, 36, 255) if y == 7 else (46, 49, 54, 255)
 
 
-def corner_pixel(x, y, trim):
+def corner_pixel(x, y, trim, rolled=0):
     """The same belt coming in from the west and leaving north, turning around the point (4, 4)."""
     if y < 4:
-        return belt_pixel(x, y, trim)
+        return belt_pixel(x, y, trim, rolled)
     if x < 4:
-        return belt_pixel(y, 16 - x, trim)
+        return belt_pixel(y, 16 - x, trim, rolled)
     if x >= 11 or y >= 11:
         return shade(trim, 1)
     r, turn = math.hypot(x - 4, y - 4), math.atan2(x - 4, y - 4) / (math.pi / 2)
-    return (72, 76, 84, 255) if r >= 7 else belt_pixel(4 + r, 12 - 8 * turn, trim)
+    return (72, 76, 84, 255) if r >= 7 else belt_pixel(4 + r, 12 - 8 * turn, trim, rolled)
+
+
+# pixels per tick, as fast as the items in ConveyorBlock.Tier, and the number of ticks after which the pattern repeats
+BELT_SPEED = {'mk1': (16 / 20, 10), 'mk2': (16 / 15, 15), 'mk3': (16 / 12, 6)}
 
 
 def belt_textures(tier, trim):
-    top, left = (Image.new('RGBA', (SIZE, SIZE)) for _ in range(2))
-    for y in range(16):
-        for x in range(16):
-            top.putpixel((x, y), belt_pixel(x + 0.5, y + 0.5, trim))
-            left.putpixel((x, y), corner_pixel(x + 0.5, y + 0.5, trim))
-    right = Image.new('RGBA', (SIZE, SIZE))
-    right.paste(left.crop((0, 0, 16, 16)).transpose(Image.Transpose.FLIP_LEFT_RIGHT), (0, 0))
-    save(f'conveyor_{tier}_top', top)
-    save(f'conveyor_{tier}_corner_left_top', left)
-    save(f'conveyor_{tier}_corner_right_top', right)
+    speed, count = BELT_SPEED[tier]
+    tops, lefts, rights = [], [], []
+    for tick in range(count):
+        top, left, right = (Image.new('RGBA', (SIZE, SIZE)) for _ in range(3))
+        for y in range(16):
+            for x in range(16):
+                top.putpixel((x, y), belt_pixel(x + 0.5, y + 0.5, trim, speed * tick))
+                left.putpixel((x, y), corner_pixel(x + 0.5, y + 0.5, trim, speed * tick))
+        right.paste(left.crop((0, 0, 16, 16)).transpose(Image.Transpose.FLIP_LEFT_RIGHT), (0, 0))
+        tops.append(top), lefts.append(left), rights.append(right)
+    save_frames(f'conveyor_{tier}_top', tops, 1)
+    save_frames(f'conveyor_{tier}_corner_left_top', lefts, 1)
+    save_frames(f'conveyor_{tier}_corner_right_top', rights, 1)
 
 
 def lift_belt(name, down):
     """The strip on the side of a lift, 4 wide: dark rubber with chevrons that point where items go."""
-    im = Image.new('RGBA', (SIZE, SIZE))
-    for y in range(16):
-        for x in range(4):
-            im.putpixel((x, 15 - y if down else y), belt_pixel(x + 6.5, y + 0.5, (206, 210, 216)))
-    save(name, im)
+    speed, count = BELT_SPEED['mk3']
+    frames = []
+    for tick in range(count):
+        im = Image.new('RGBA', (SIZE, SIZE))
+        for y in range(16):
+            for x in range(4):
+                im.putpixel((x, 15 - y if down else y), belt_pixel(x + 6.5, y + 0.5, (206, 210, 216), speed * tick))
+        frames.append(im)
+    save_frames(name, frames, 1)
 
 
 def limestone():
@@ -346,20 +402,24 @@ def fluid_textures():
     slits = ['dddddddddd', 'd########d', 'dyyyyyyyyd', 'd########d', 'dooooooood', 'd########d', 'dddddddddd']
     metal = {'d': (44, 46, 52), '#': (26, 27, 31)}
     pixels('fuel_generator_slits', slits, metal | {'o': (48, 40, 36), 'y': (54, 44, 38)})
-    pixels('fuel_generator_slits_lit', slits, metal | {'o': (240, 130, 36), 'y': (255, 214, 110)})
+    fire('fuel_generator_slits_lit', slits, metal | {'o': (240, 130, 36), 'y': (255, 214, 110)})
     glass = Image.new('RGBA', (SIZE, SIZE))
     for i in range(3):
         for x, y in ((3 + i, 5 - i), (9 + i, 10 - i), (2 + i, 11 - i)):
             glass.putpixel((x, y), (226, 240, 244, 255))
     save('fluid_buffer_glass', glass)
     # the Fuel Generator's fan, and what lies in the hoppers
-    im = Image.new('RGBA', (SIZE, SIZE), (52, 55, 61, 255))
-    for y in range(16):
-        for x in range(18):
-            r, turn = math.hypot(x - 8.5, y - 7.5), math.atan2(y - 7.5, x - 8.5) * 5 / math.pi
-            if r < 7.6:
-                im.putpixel((x, y), (206, 210, 216, 255) if r < 1.6 else (26, 27, 31, 255) if (turn + r / 6) % 2 < 0.9 else (112, 116, 124, 255))
-    save('machine_fan', im)
+    frames = []
+    for tick in range(4):
+        im = Image.new('RGBA', (SIZE, SIZE), (52, 55, 61, 255))
+        for y in range(16):
+            for x in range(18):
+                r, turn = math.hypot(x - 8.5, y - 7.5), math.atan2(y - 7.5, x - 8.5) * 5 / math.pi - tick / 2
+                if r < 7.6:
+                    im.putpixel((x, y), (206, 210, 216, 255) if r < 1.6 else (26, 27, 31, 255) if (turn + r / 6) % 2 < 0.9 else (112, 116, 124, 255))
+        frames.append(im)
+    save('machine_fan', frames[0])
+    save_frames('machine_fan_lit', frames, 1)
     for name, colours in (('coal', ((24, 24, 27), (38, 38, 43), (58, 58, 64))), ('leaves', ((58, 92, 36), (84, 122, 48), (124, 96, 56)))):
         im = Image.new('RGBA', (SIZE, SIZE))
         for y in range(SIZE):
@@ -370,7 +430,7 @@ def fluid_textures():
     door = ['dddddddddd', 'd########d', 'd#oyyyyo#d', 'd#dddddd#d', 'd#oyyyyo#d', 'd#dddddd#d', 'd#rooor##d', 'dddddddddd']
     metal = {'d': (44, 46, 52), '#': (26, 27, 31)}
     pixels('coal_generator_fire', door, metal | {'r': (40, 34, 32), 'o': (48, 40, 36), 'y': (54, 44, 38)})
-    pixels('coal_generator_fire_lit', door, metal | {'r': (200, 60, 16), 'o': (240, 112, 24), 'y': (255, 204, 84)})
+    fire('coal_generator_fire_lit', door, metal | {'r': (200, 60, 16), 'o': (240, 112, 24), 'y': (255, 204, 84)})
 
 
 # ---------------------------------------------------------------- models
@@ -487,10 +547,6 @@ def constructor():
         box(-1, 3, 3, 17, 7, 15, 'metal', north='power', south=None),
         box(3, 7, 4, 13, 9, 14, 'pipe'), box(4, 9, 5, 12, 10, 13, 'ceramic'),
 
-        # ram
-        box(3, 13, 4, 13, 16, 14, 'metal', north='power'),
-        box(5, 16, 6, 7, 20, 12, 'pipe'), box(9, 16, 6, 11, 20, 12, 'pipe'),
-
         # head on two posts, with the screen and a hydraulic cylinder on top
         box(-3, 3, 2, 0, 20, 5, 'metal'), box(16, 3, 2, 19, 20, 5, 'metal'),
         box(-3, 20, 1, 19, 28, 15, 'paint'),
@@ -505,14 +561,22 @@ def constructor():
     ]
 
 
+def ram():
+    """Comes down by 3 while the Constructor runs, so its rods reach into the head."""
+    return [box(3, 13, 4, 13, 16, 14, 'metal', north='power'), box(5, 16, 6, 7, 24, 12, 'pipe'), box(9, 16, 6, 11, 24, 12, 'pipe')]
+
+
+def forearm(x, angle):
+    """Hangs from the shoulder at (x, 21, -3)."""
+    e = box(x - 1, 13 - 21 * (x == 0), -4 + 3 * (x == 0), x + 1, 22 - 21 * (x == 0), -2 + 3 * (x == 0), 'ceramic')
+    return [e | ({'rotation': {'origin': [x, 21, -3], 'axis': 'z', 'angle': angle}} if angle else {})]
+
+
 def assembler():
     """Two robot arms over a work table, under a canopy. The controller block is in the middle."""
-    def arm(x, angle):
-        return [box(x - 3, 20, -6, x + 3, 24, 0, 'metal'),
-                box(x - 1, 15, -4, x + 1, 22, -2, 'paint',
-                    rotation={'origin': [x, 21, -3], 'axis': 'z', 'angle': angle}),
-                box(x - 2, 18, -5, x + 2, 20, -1, 'power')]
-    return (floor(-15, 8) + floor(8, 31) + port_in(-16) + port_in(16) + port_out() + power() + arm(2, 22.5) + arm(14, -22.5) + [
+    def arm(x):
+        return [box(x - 3, 20, -6, x + 3, 24, 0, 'metal'), box(x - 2, 18, -5, x + 2, 20, -1, 'power')]
+    return (floor(-15, 8) + floor(8, 31) + port_in(-16) + port_in(16) + port_out() + power() + arm(2) + arm(14) + [
         # housing at the back, cabinet under the table
         box(-2, 3, 8, 18, 23, 28, 'paint', down=None, north='grille'),
         box(-3, 3, 26, 0, 22, 29, 'metal'), box(16, 3, 26, 19, 22, 29, 'metal'),
@@ -577,6 +641,11 @@ def write(path, data):
     (ASSETS / path).write_text(json.dumps(data, indent=2) + '\n', encoding='utf-8', newline='\n')
 
 
+def collar(x):
+    """Slides up and down a tower of the Manufacturer."""
+    return box(x, 27, -9, x + 9, 29, 0, 'power')
+
+
 def manufacturer():
     """A long hall: three feeders on the left, two towers and a cooling duct on the roof. The controller block is in the middle."""
     def feeder(z):
@@ -595,8 +664,8 @@ def manufacturer():
 
         # roof: two towers with collars and a duct between them
         box(-1, 22, -10, 17, 24, 6, 'metal', down=None), box(-1, 22, 9, 17, 24, 27, 'metal', down=None),
-        box(0, 24, -8, 7, 31, -1, 'pipe', down=None), box(-1, 27, -9, 8, 29, 0, 'power'),
-        box(9, 24, -8, 16, 31, -1, 'pipe', down=None), box(8, 27, -9, 17, 29, 0, 'power'),
+        box(0, 24, -8, 7, 31, -1, 'pipe', down=None), 
+        box(9, 24, -8, 16, 31, -1, 'pipe', down=None), 
         box(2, 24, 1, 14, 28, 17, 'paint', down=None, up='grille'),
 
         # cabinet and stacked crates on the output side
@@ -709,12 +778,18 @@ def generator(name, paint, build, **lit):
         for on in ('', '_lit') for facing, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270))}})
 
 
-def machine(name, elements, paint=None, extra=None):
-    """With a `paint` it has only that one, otherwise one for each tier."""
+def machine_textures(name, elements, paint=None, extra=None):
     tex = {k: f'{NS}block/machine_{k}' for k in ('metal', 'pipe', 'grille', 'ceramic', 'power', 'port_in', 'port_out', 'fluid_in', 'fluid_out', 'fan', 'coal', 'leaves')}
     tex = {k: v for k, v in tex.items() if any(f['texture'] == '#' + k for e in elements for f in e['faces'].values())}
     tex |= extra or {'window': f'{NS}block/{name}_window'}
-    tex |= {'particle': '#paint', 'paint': f'{NS}block/machine_paint_{paint or 'basic'}'}
+    return tex | {'particle': '#paint', 'paint': f'{NS}block/machine_paint_{paint or 'basic'}'}
+
+
+def machine(name, elements, paint=None, extra=None, moving=()):
+    """With a `paint` it has only that one, otherwise one for each tier and a dark window while it stands still.
+    The `moving` elements are left out of the model of a running machine, because MovingPartsRenderer draws those."""
+    whole = elements + [*moving]
+    tex = machine_textures(name, whole, paint, extra)
     centre = {'rotation': [30, 225, 0], 'translation': [0, -2, 0], 'scale': [0.25, 0.25, 0.25]}
     write(f'models/block/{name}.json', {
         'parent': 'minecraft:block/block', 'ambientocclusion': False, 'textures': tex,
@@ -723,19 +798,37 @@ def machine(name, elements, paint=None, extra=None):
                     'ground': {'translation': [0, 1, 0], 'scale': [0.15, 0.15, 0.15]},
                     'thirdperson_righthand': {'rotation': [75, 45, 0], 'translation': [0, 1, 0], 'scale': [0.18, 0.18, 0.18]},
                     'firstperson_righthand': {'rotation': [0, 45, 0], 'translation': [0, 1, 0], 'scale': [0.2, 0.2, 0.2]}},
-        'elements': elements})
+        'elements': whole})
     if paint:
         return
+    dark = [{k: v for k, v in e.items() if k not in ('light_emission', 'shade')} for e in whole]
+    write(f'models/block/{name}_idle.json', {'parent': f'{NS}block/{name}', 'textures': {'window': f'{NS}block/{name}_window_idle'}, 'elements': dark})
+    write(f'models/block/{name}_lit.json', {'parent': f'{NS}block/{name}', 'elements': elements})
     variants = {}
-    for tier in TIERS:
-        model = f'{NS}block/{name}'
-        if tier != 'basic':
-            write(f'models/block/{name}_{tier}.json',
-                  {'parent': model, 'textures': {'paint': f'{NS}block/machine_paint_{tier}'}})
-            model += f'_{tier}'
-        for facing, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270)):
-            variants[f'facing={facing},tier={tier}'] = {'model': model} | ({'y': y} if y else {})
+    for lit, state in (('false', 'idle'), ('true', 'lit')):
+        for tier in TIERS:
+            model = f'{NS}block/{name}_{state}'
+            if tier != 'basic':
+                write(f'models/block/{name}_{state}_{tier}.json', {'parent': model, 'textures': {'paint': f'{NS}block/machine_paint_{tier}'}})
+                model += f'_{tier}'
+            for facing, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270)):
+                variants[f'facing={facing},lit={lit},tier={tier}'] = {'model': model} | ({'y': y} if y else {})
     write(f'blockstates/{name}.json', {'variants': variants})
+
+
+def moving_part(name, elements):
+    write(f'models/block/{name}.json', {'ambientocclusion': False, 'textures': machine_textures(name, elements, extra={'particle': '#paint'}), 'elements': elements})
+
+
+def with_lamp(name, model, lamp, facing=True, moving=()):
+    """A building of one block with a small light that is on while it runs."""
+    for on in ('', '_lit'):
+        write(f'models/block/{name}{on}.json', model | {
+            'textures': model['textures'] | {'lamp': f'{NS}block/machine_lamp{on}'},
+            'elements': model['elements'] + ([] if on else [*moving]) + [box(*lamp, 'lamp', glow=bool(on))]})
+    turns = (('facing=north,', 0), ('facing=east,', 90), ('facing=south,', 180), ('facing=west,', 270)) if facing else (('', 0),)
+    write(f'blockstates/{name}.json', {'variants': {
+        f'{f}lit={str(bool(on)).lower()}': {'model': f'{NS}block/{name}{on}'} | ({'y': y} if y else {}) for on in ('', '_lit') for f, y in turns}})
 
 
 def junction(name, outputs, paint='basic'):
@@ -843,24 +936,25 @@ def miner(tier, paint):
     guards = [box(x, 2.5, 5.5, x + 1, 8.5, 13.5, 'paint') for x in (0, 15)] if tier != 'mk1' else []
     exhausts = [b for x in (1, 11) for b in (box(x + 0.5, 14, 11.5, x + 3.5, 20, 14.5, 'pipe', down=None),
                                              box(x, 18, 11, x + 4, 19, 15, 'power'))] if tier == 'mk3' else []
-    flights = [box(8 - r, y, 10.5 - r, 8 + r, y + 1, 10.5 + r, 'ceramic', rotation={'origin': [8, y, 10.5], 'axis': 'y', 'angle': a})
-               for y, r, a in ((1, 1.5, 0), (3, 2.5, 22.5), (5, 3, 45), (7, 3, -22.5))]
-    variants = {f'facing={facing}': {'model': f'{NS}block/miner_{tier}'} | ({'y': y} if y else {})
-                for facing, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270))}
-    write(f'blockstates/miner_{tier}.json', {'variants': variants})
-    write(f'models/block/miner_{tier}.json', {'parent': 'minecraft:block/block', 'ambientocclusion': False, 'textures': tex, 'elements': [
+    with_lamp(f'miner_{tier}', {'parent': 'minecraft:block/block', 'ambientocclusion': False, 'textures': tex, 'elements': [
         # output
         box(1, 0, 0, 15, 14, 5, 'metal', north='port_out', south='grille'), box(0, 13, -0.25, 16, 15, 6, 'paint'),
         # frame
         box(0, 0, 5, 2, 2, 16, 'metal'), box(14, 0, 5, 16, 2, 16, 'metal'), box(2, 0, 14, 14, 2, 16, 'metal'),
         box(0.5, 2, 13.5, 2.5, 9, 15.5, 'metal'), box(13.5, 2, 13.5, 15.5, 9, 15.5, 'metal'),
-        # drill
-        box(7, 0, 9.5, 9, 9, 11.5, 'pipe', up=None), *flights, *guards, *exhausts,
+        *guards, *exhausts,
         # motor
         box(5, 8, 7.5, 11, 9, 13.5, 'metal'), box(0, 9, 5, 16, 10, 16, 'power', north=None), box(1, 10, 5, 15, 14, 15, 'paint', north=None),
         box(3, 11, 15, 13, 13, 16, 'grille'),
         # power port
-        box(5, 14, 6, 11, 14.5, 11, 'metal'), box(6, 14.5, 6, 10, 15.25, 10, 'ceramic'), box(7, 15.25, 7, 9, 16, 9, 'metal')]})
+        box(5, 14, 6, 11, 14.5, 11, 'metal'), box(6, 14.5, 6, 10, 15.25, 10, 'ceramic'), box(7, 15.25, 7, 9, 16, 9, 'metal')]}, (12, 15, 1, 14, 16, 3), moving=drill(8, 10.5))
+
+
+def drill(x, z):
+    """Turns around its shaft."""
+    return [box(x - 1, 0, z - 1, x + 1, 9, z + 1, 'pipe', up=None),
+            *[box(x - r, y, z - r, x + r, y + 1, z + r, 'ceramic', rotation={'origin': [x, y, z], 'axis': 'y', 'angle': a})
+              for y, r, a in ((1, 1.5, 0), (3, 2.5, 22.5), (5, 3, 45), (7, 3, -22.5))]]
 
 
 def power_pole(name, paint, arm):
@@ -970,7 +1064,7 @@ def water_extractor():
     """A pump on floats, with a suction pipe that reaches into the water below. The wire ends at the top centre."""
     tex = {k: f'{NS}block/machine_{k}' for k in ('metal', 'pipe', 'grille', 'ceramic', 'power')}
     tex |= {'paint': f'{NS}block/machine_paint_steel', 'particle': '#metal'}
-    write('models/block/fluid_extractor.json', {'parent': 'minecraft:block/block', 'ambientocclusion': False, 'textures': tex, 'elements': [
+    with_lamp('fluid_extractor', {'parent': 'minecraft:block/block', 'ambientocclusion': False, 'textures': tex, 'elements': [
         # floats, deck and suction pipe
         box(0, -1, 0, 4, 3, 16, 'power'), box(12, -1, 0, 16, 3, 16, 'power'), box(4, 1, 1, 12, 3, 15, 'grille'),
         box(5.5, -10, 5.5, 10.5, 1, 10.5, 'pipe', up=None), box(4.5, -12, 4.5, 11.5, -9, 11.5, 'grille'),
@@ -978,24 +1072,22 @@ def water_extractor():
         box(3, 3, 3, 13, 12, 13, 'paint'), box(2.5, 10, 2.5, 13.5, 11, 13.5, 'metal'),
         *[box(*b, 'pipe') for b in ((4, 4, 0, 12, 12, 3), (4, 4, 13, 12, 12, 16), (0, 4, 4, 3, 12, 12), (13, 4, 4, 16, 12, 12))],
         # motor and power port
-        box(4.5, 12, 4.5, 11.5, 14, 11.5, 'grille', up='metal'), box(6, 14, 6, 10, 15, 10, 'ceramic'), box(7, 15, 7, 9, 16, 9, 'metal')]})
-    write('blockstates/fluid_extractor.json', {'variants': {'': {'model': f'{NS}block/fluid_extractor'}}})
+        box(4.5, 12, 4.5, 11.5, 14, 11.5, 'grille', up='metal'), box(6, 14, 6, 10, 15, 10, 'ceramic'), box(7, 15, 7, 9, 16, 9, 'metal')]},
+        (0.75, 3, 0.75, 2.75, 5, 2.75), facing=False)
 
 
 def packager():
     """Belts go in at the back and come out at the front, pipes join the other sides. A canister stands behind glass on top."""
     tex = {k: f'{NS}block/machine_{k}' for k in ('metal', 'pipe', 'grille', 'ceramic', 'power', 'port_in', 'port_out')}
     tex |= {'paint': f'{NS}block/machine_paint_steel', 'particle': '#metal'}
-    write('blockstates/packager.json', {'variants': {f'facing={facing}': {'model': f'{NS}block/packager'} | ({'y': y} if y else {})
-                                                     for facing, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270))}})
-    write('models/block/packager.json', {'parent': 'minecraft:block/block', 'ambientocclusion': False, 'textures': tex, 'elements': [
+    with_lamp('packager', {'parent': 'minecraft:block/block', 'ambientocclusion': False, 'textures': tex, 'elements': [
         box(1, 0, 0, 15, 14, 3, 'metal', north='port_out'), box(1, 0, 13, 15, 14, 16, 'metal', south='port_in'),
         box(2, 0, 3, 14, 13, 13, 'paint', north=None, south=None), box(1.5, 10, 3, 14.5, 11, 13, 'power', north=None, south=None),
         *[box(*b, 'pipe') for b in ((0, 4, 4, 2, 12, 12), (14, 4, 4, 16, 12, 12))],
         box(0, 13, -0.25, 16, 14.2, 16.25, 'paint', up='grille'),
         # the filling head on two posts, with the power port on top
         box(2, 14, 7, 4, 15, 9, 'metal', down=None), box(12, 14, 7, 14, 15, 9, 'metal', down=None),
-        box(5, 14, 5, 11, 15, 11, 'ceramic', down=None), box(7, 15, 7, 9, 16, 9, 'metal', down=None)]})
+        box(5, 14, 5, 11, 15, 11, 'ceramic', down=None), box(7, 15, 7, 9, 16, 9, 'metal', down=None)]}, (12, 14.2, 1, 14, 15.2, 3))
 
 
 def research_bench():
@@ -1072,28 +1164,31 @@ def oil_extractor():
     """A derrick on four legs, with a drill that reaches into the node. The wire ends at the top centre."""
     tex = {k: f'{NS}block/machine_{k}' for k in ('metal', 'pipe', 'grille', 'ceramic', 'power')}
     tex |= {'paint': f'{NS}block/machine_paint_reinforced', 'particle': '#metal'}
-    write('models/block/oil_extractor.json', {'parent': 'minecraft:block/block', 'ambientocclusion': False, 'textures': tex, 'elements': [
+    with_lamp('oil_extractor', {'parent': 'minecraft:block/block', 'ambientocclusion': False, 'textures': tex, 'elements': [
         box(0, 0, 0, 16, 2, 16, 'metal'), box(5, 2, 5, 11, 4, 11, 'power', down=None),
         *[box(x, 2, z, x + 2.5, 12, z + 2.5, 'metal', down=None) for x in (0, 13.5) for z in (0, 13.5)],
         box(3.5, 4, 3.5, 12.5, 12, 12.5, 'paint'),
         *[box(*b, 'pipe') for b in ((4, 4, 0, 12, 12, 3.5), (4, 4, 12.5, 12, 12, 16), (0, 4, 4, 3.5, 12, 12), (12.5, 4, 4, 16, 12, 12))],
         box(0, 12.5, 0, 16, 14, 16, 'paint', up='grille'), box(0, 12, 0, 16, 12.5, 16, 'power'),
-        box(5, 14, 5, 11, 15, 11, 'ceramic', down=None), box(7, 15, 7, 9, 16, 9, 'metal', down=None),
-        *[box(x, 14, z, x + 3, 16, z + 3, 'pipe', down=None) for x, z in ((1, 1), (12, 12))]]})
-    write('blockstates/oil_extractor.json', {'variants': {'': {'model': f'{NS}block/oil_extractor'}}})
+        box(5, 14, 5, 11, 15, 11, 'ceramic', down=None), box(7, 15, 7, 9, 16, 9, 'metal', down=None)]}, (12.5, 14, 1.5, 14.5, 15, 3.5), facing=False, moving=piston(1) + piston(12))
+
+
+def piston(x):
+    """Goes down by up to 1.6, into the derrick."""
+    return [box(x, 12.3, x, x + 3, 16, x + 3, 'pipe', down=None)]
 
 
 if __name__ == '__main__':
     textures()
     machine('smelter', smelter())
-    machine('constructor', constructor())
-    machine('assembler', assembler())
+    machine('constructor', constructor(), moving=ram())
+    machine('assembler', assembler(), moving=forearm(2, 22.5) + forearm(14, -22.5))
     machine('foundry', foundry())
-    machine('manufacturer', manufacturer())
+    machine('manufacturer', manufacturer(), moving=[collar(-1), collar(8)])
     machine('refinery', refinery())
     generator('biomass_burner', 'basic', biomass_burner, fire='coal_generator_fire')
     generator('coal_generator', 'reinforced', coal_generator, fire='coal_generator_fire')
-    generator('fuel_generator', 'steel', fuel_generator, slits='fuel_generator_slits')
+    generator('fuel_generator', 'steel', fuel_generator, slits='fuel_generator_slits', fan='machine_fan')
     junction('splitter', SPLITTER_OUT)
     junction('merger', MERGER_OUT)
     junction('filter_splitter', SPLITTER_OUT, 'steel')
@@ -1115,6 +1210,9 @@ if __name__ == '__main__':
     research_bench()
     dimensional_blocks()
     oil_extractor()
+    for part, elements in (('constructor_ram', ram()), ('assembler_arm', forearm(0, 0)), ('manufacturer_collar', [collar(-1)]),
+                           ('miner_drill', drill(0, 0)), ('oil_extractor_piston', piston(1))):
+        moving_part(part, elements)
     write('blockstates/limestone_block.json', {'variants': {'': {'model': f'{NS}block/limestone_block'}}})
     write('models/block/limestone_block.json', {'parent': 'minecraft:block/cube_all', 'textures': {'all': f'{NS}block/limestone_block'}})
     power_pole('power_pole', 'basic', [])

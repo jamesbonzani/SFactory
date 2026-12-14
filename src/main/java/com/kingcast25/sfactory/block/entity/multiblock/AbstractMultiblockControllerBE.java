@@ -173,7 +173,11 @@ public abstract class AbstractMultiblockControllerBE extends MultiblockBE implem
 
     @Override
     protected void tick(BlockState state) {
-        if (!formed) return;
+        if (formed) running.tick(level, worldPosition, state, work());
+    }
+
+    /** Crafts for a tick if it can, and returns whether it did. */
+    private boolean work() {
         int power = clock.power(powerPerTick * tier.power());
         energyCap.fit(power);
         Transfer.pullEnergy(level, worldPosition, energyCap);
@@ -181,11 +185,11 @@ public abstract class AbstractMultiblockControllerBE extends MultiblockBE implem
         MachineRecipe recipe = currentRecipe();
         if (recipe == null || !hasIngredients(recipe)) {
             if (progress != 0) { progress = 0; setChanged(); }
-            return;
+            return false;
         }
         maxProgress = craftTicks(recipe);
 
-        if (!fits(recipe) || energyCap.getAmountAsInt() < power) return;
+        if (!fits(recipe) || energyCap.getAmountAsInt() < power) return false;
 
         energyCap.set(energyCap.getAmountAsInt() - power);
         progress += clock.work(1);
@@ -194,6 +198,7 @@ public abstract class AbstractMultiblockControllerBE extends MultiblockBE implem
             craft(recipe);
         }
         setChanged();
+        return true;
     }
 
     /** At normal speed. */

@@ -1,5 +1,7 @@
 package com.kingcast25.sfactory.block.multiblock;
 
+import com.kingcast25.sfactory.block.entity.Running;
+import com.kingcast25.sfactory.block.RunningEffects;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import org.jetbrains.annotations.Nullable;
@@ -51,12 +53,13 @@ public abstract class AbstractMultiblockControllerBlock extends BaseEntityBlock 
         this.registerDefaultState(this.stateDefinition.any()
                 .setValue(FACING, Direction.NORTH)
                 .setValue(FORMED, false)
-                .setValue(TIER, MachineTier.BASIC));
+                .setValue(TIER, MachineTier.BASIC)
+                .setValue(Running.LIT, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, FORMED, TIER);
+        builder.add(FACING, FORMED, TIER, Running.LIT);
     }
 
     @Override
@@ -80,7 +83,7 @@ public abstract class AbstractMultiblockControllerBlock extends BaseEntityBlock 
     @Override
     public @Nullable <T extends BlockEntity> BlockEntityTicker<T> getTicker(
             Level level, BlockState state, BlockEntityType<T> type) {
-        if (level.isClientSide()) return null;
+        if (level.isClientSide()) return RunningEffects.ticker(state);
         return (l, p, s, be) ->
                 MultiblockBE.serverTick(l, p, s, (MultiblockBE) be);
     }

@@ -1,5 +1,7 @@
 package com.kingcast25.sfactory.item;
 
+import net.minecraft.sounds.SoundSource;
+import com.kingcast25.sfactory.init.ModSounds;
 import com.kingcast25.sfactory.block.DimensionalStorageBlock;
 import com.kingcast25.sfactory.block.LinkBlock;
 import com.kingcast25.sfactory.Config;
@@ -198,6 +200,7 @@ public class BlueprintItem extends Item {
         blueprint.forEachBlock(at, (pos, state) -> {
             if (state.getBlock() instanceof LinkBlock || state.getBlock() instanceof DimensionalStorageBlock) state.getBlock().setPlacedBy(player.level(), pos, state, player, stack);
         });
+        player.level().playSound(null, at.origin(), ModSounds.BUILD.get(), SoundSource.BLOCKS, 1, 1);
         if (player instanceof ServerPlayer server) CriteriaTriggers.PLACED_BLOCK.trigger(server, at.origin(), stack);
         player.sendOverlayMessage(Component.empty().append(stack.getHoverName()).append(" built"));
         return InteractionResult.SUCCESS;

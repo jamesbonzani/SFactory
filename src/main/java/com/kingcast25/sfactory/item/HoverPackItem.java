@@ -1,5 +1,7 @@
 package com.kingcast25.sfactory.item;
 
+import com.kingcast25.sfactory.SFactory;
+import net.minecraft.resources.Identifier;
 import java.util.List;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -17,6 +19,11 @@ public class HoverPackItem extends PoweredArmorItem {
     private static final double FALL_SPEED = 0.2;
 
     public HoverPackItem(Properties props) { super(props); }
+
+    /** Whether it lets this player fly now. Their client knows it too. */
+    public static boolean nearPole(Player player) {
+        return player.getAttribute(NeoForgeMod.CREATIVE_FLIGHT).hasModifier(Identifier.fromNamespaceAndPath(SFactory.MODID, "hover_pack"));
+    }
 
     static void tick(Player player) {
         ItemStack pack = player.getItemBySlot(EquipmentSlot.CHEST);

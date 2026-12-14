@@ -62,7 +62,6 @@ public class JetpackItem extends Item {
         Vec3 back = Vec3.directionFromRotation(0, player.yBodyRot).scale(-0.35);
         ((ServerLevel) player.level()).sendParticles(ParticleTypes.CLOUD, player.getX() + back.x, player.getY() + 0.6, player.getZ() + back.z, 3, 0.1, 0, 0.1, 0.02);
         player.level().playSound(null, player.blockPosition(), SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 0.15f, 0.6f);
-        if (player.tickCount % 20 == 0) player.sendOverlayMessage(Component.literal("Jetpack: " + fuel(pack) / 20 + " seconds left"));
     }
 
     private static void refuel(Player player, ItemStack pack) {

@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.block.entity.multiblock;
 
+import com.kingcast25.sfactory.block.entity.Running;
 import com.kingcast25.sfactory.block.MachineFrameBlock;
 import com.kingcast25.sfactory.block.MachineTier;
 import net.minecraft.core.BlockPos;
@@ -35,6 +36,7 @@ public abstract class MultiblockBE extends BlockEntity implements MenuProvider {
 
     public final SimpleContainer inventory;
 
+    protected final Running running = new Running();
     private boolean disassembling = false;
     private boolean isChunkUnloading = false;
 

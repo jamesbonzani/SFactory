@@ -1,18 +1,33 @@
 {
   "variants": {
-    "facing=north": {
+    "facing=north,lit=false": {
       "model": "sfactory:block/packager"
     },
-    "facing=east": {
+    "facing=east,lit=false": {
       "model": "sfactory:block/packager",
       "y": 90
     },
-    "facing=south": {
+    "facing=south,lit=false": {
       "model": "sfactory:block/packager",
       "y": 180
     },
-    "facing=west": {
+    "facing=west,lit=false": {
       "model": "sfactory:block/packager",
+      "y": 270
+    },
+    "facing=north,lit=true": {
+      "model": "sfactory:block/packager_lit"
+    },
+    "facing=east,lit=true": {
+      "model": "sfactory:block/packager_lit",
+      "y": 90
+    },
+    "facing=south,lit=true": {
+      "model": "sfactory:block/packager_lit",
+      "y": 180
+    },
+    "facing=west,lit=true": {
+      "model": "sfactory:block/packager_lit",
       "y": 270
     }
   }

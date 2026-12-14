@@ -22,6 +22,6 @@ public class OilExtractorBlock extends FluidExtractorBlock {
 
     @Override
     public @Nullable <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        return level.isClientSide() ? null : createTickerHelper(type, ModBlockEntities.OIL_EXTRACTOR.get(), FluidExtractorBlockEntity::serverTick);
+        return level.isClientSide() ? RunningEffects.ticker(state) : createTickerHelper(type, ModBlockEntities.OIL_EXTRACTOR.get(), FluidExtractorBlockEntity::serverTick);
     }
 }
