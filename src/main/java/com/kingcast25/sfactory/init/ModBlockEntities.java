@@ -94,7 +94,7 @@ public class ModBlockEntities {
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PowerPoleBlockEntity>> POWER_POLE =
             BLOCK_ENTITY_TYPES.register("power_pole", () ->
-                    new BlockEntityType<>(PowerPoleBlockEntity::new, Set.of(ModBlocks.POWER_POLE.get())));
+                    new BlockEntityType<>(PowerPoleBlockEntity::new, Set.of(ModBlocks.POWER_POLE.get(), ModBlocks.POWER_POLE_MK2.get())));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BiomassBurnerBlockEntity>> BIOMASS_BURNER =
             BLOCK_ENTITY_TYPES.register("biomass_burner", () ->

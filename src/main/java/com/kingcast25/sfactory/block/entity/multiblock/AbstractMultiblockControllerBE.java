@@ -1,9 +1,6 @@
 package com.kingcast25.sfactory.block.entity.multiblock;
 
 import com.kingcast25.sfactory.block.entity.Clock;
-import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
-import com.kingcast25.sfactory.block.MachineFrameBlock;
-import com.kingcast25.sfactory.block.MachineTier;
 import com.kingcast25.sfactory.block.entity.PowerBuffer;
 import com.kingcast25.sfactory.block.entity.Transfer;
 import com.kingcast25.sfactory.recipe.MachineRecipe;
@@ -17,22 +14,17 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Prediction;
-import net.minecraft.world.ContainerHelper;
-import net.minecraft.world.MenuProvider;
-import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -42,20 +34,15 @@ import java.util.List;
 /**
  * Base class for the crafting machines (Smelter, Constructor, Assembler, Foundry).
  *
- * Handles crafting, power, the selected recipe, saving, and taking the structure apart.
+ * Handles crafting, power and the selected recipe; {@link MultiblockBE} does the rest.
  * Slots: 0..inputs-1 are ingredients, the last slot is the output.
  * Subclasses supply the recipe type, input count, power draw and menu.
  */
-public abstract class AbstractMultiblockControllerBE extends BlockEntity implements MenuProvider, Clock.Owner {
+public abstract class AbstractMultiblockControllerBE extends MultiblockBE implements Clock.Owner {
 
     /** Synced menu values. Energy and capacity stay last; the screens read them from the end. */
     public static final int DATA_COUNT = 7;
 
-    public boolean formed = false;
-    public List<BlockPos> structurePositions = new ArrayList<>();
-    public MachineTier tier = MachineTier.BASIC;
-
-    public final SimpleContainer inventory;
     public final PowerBuffer energyCap = new PowerBuffer(this::setChanged);
 
     private final Clock clock = new Clock(this::setChanged);
@@ -68,9 +55,6 @@ public abstract class AbstractMultiblockControllerBE extends BlockEntity impleme
     private int maxProgress = 200;
     /** Recipe picked by the player; null until one is needed. */
     private @Nullable Identifier selectedRecipe;
-
-    private boolean disassembling = false;
-    private boolean isChunkUnloading = false;
 
     public final ContainerData containerData = new ContainerData() {
         @Override public int get(int i) {
@@ -92,32 +76,26 @@ public abstract class AbstractMultiblockControllerBE extends BlockEntity impleme
     protected AbstractMultiblockControllerBE(BlockEntityType<?> type, BlockPos pos, BlockState state,
                                              RecipeType<? extends MachineRecipe> recipeType,
                                              int inputs, int powerPerTick) {
-        super(type, pos, state);
+        super(type, pos, state, inputs + 1);
         this.recipeType   = recipeType;
         this.inputs       = inputs;
         this.powerPerTick = powerPerTick;
-        this.inventory = new SimpleContainer(inputs + 1) {
-            @Override
-            public void setChanged() {
-                super.setChanged();
-                AbstractMultiblockControllerBE.this.setChanged();
-            }
-            @Override
-            public boolean canPlaceItem(int slot, ItemStack stack) {
-                return slot < inputs && acceptsInput(slot, stack);
-            }
-        };
     }
+
+    @Override
+    protected boolean accepts(int slot, ItemStack stack) { return slot < inputs && acceptsInput(slot, stack); }
+
+    @Override
+    public SimpleEnergyHandler energy() { return energyCap; }
+
+    @Override
+    protected void dropExtras() { clock.drop(level, worldPosition); }
 
     @Override
     public Clock clock() { return clock; }
 
+    @Override
     public int outputSlot() { return inputs; }
-
-    public boolean isFormed() { return formed; }
-
-    /** The tank behind the machine's fluid ports, if it has any. */
-    public @Nullable FluidStacksResourceHandler tank(boolean output) { return null; }
 
     // -------------------------------------------------------------------------
     // Recipes
@@ -191,28 +169,29 @@ public abstract class AbstractMultiblockControllerBE extends BlockEntity impleme
     // Server tick
     // -------------------------------------------------------------------------
 
-    public static void serverTick(Level level, BlockPos pos, BlockState state, AbstractMultiblockControllerBE be) {
-        if (!be.formed) return;
-        int power = be.clock.power(be.powerPerTick * be.tier.power());
-        be.energyCap.fit(power);
-        Transfer.pullEnergy(level, pos, be.energyCap);
+    @Override
+    protected void tick(BlockState state) {
+        if (!formed) return;
+        int power = clock.power(powerPerTick * tier.power());
+        energyCap.fit(power);
+        Transfer.pullEnergy(level, worldPosition, energyCap);
 
-        MachineRecipe recipe = be.currentRecipe();
-        if (recipe == null || !be.hasIngredients(recipe)) {
-            if (be.progress != 0) { be.progress = 0; be.setChanged(); }
+        MachineRecipe recipe = currentRecipe();
+        if (recipe == null || !hasIngredients(recipe)) {
+            if (progress != 0) { progress = 0; setChanged(); }
             return;
         }
-        be.maxProgress = be.craftTicks(recipe);
+        maxProgress = craftTicks(recipe);
 
-        if (!be.fits(recipe) || be.energyCap.getAmountAsInt() < power) return;
+        if (!fits(recipe) || energyCap.getAmountAsInt() < power) return;
 
-        be.energyCap.set(be.energyCap.getAmountAsInt() - power);
-        be.progress += be.clock.work(1);
-        if (be.progress >= be.maxProgress) {
-            be.progress -= be.maxProgress;
-            be.craft(recipe);
+        energyCap.set(energyCap.getAmountAsInt() - power);
+        progress += clock.work(1);
+        if (progress >= maxProgress) {
+            progress -= maxProgress;
+            craft(recipe);
         }
-        be.setChanged();
+        setChanged();
     }
 
     /** At normal speed. */
@@ -270,6 +249,7 @@ public abstract class AbstractMultiblockControllerBE extends BlockEntity impleme
         return Component.empty().append(getBlockState().getBlock().getName()).append(" - " + tier.displayName());
     }
 
+    @Override
     public void openMenu(Player player) {
         player.openMenu(this, this::writeMenuData);
     }
@@ -286,101 +266,23 @@ public abstract class AbstractMultiblockControllerBE extends BlockEntity impleme
     }
 
     // -------------------------------------------------------------------------
-    // Lifecycle
-    // -------------------------------------------------------------------------
-
-    @Override
-    public void onChunkUnloaded() {
-        isChunkUnloading = true;
-    }
-
-    @Override
-    public void setRemoved() {
-        super.setRemoved();
-        if (level == null || level.isClientSide() || !formed || isChunkUnloading) return;
-        disassemble(level);
-    }
-
-    // -------------------------------------------------------------------------
-    // Disassembly
-    // -------------------------------------------------------------------------
-
-    public void disassemble(Level level) {
-        if (disassembling) return;
-        disassembling = true;
-
-        formed = false;
-        List<BlockPos> posToRemove = structurePositions;
-        structurePositions = new ArrayList<>();
-        setChanged();
-
-        // Drop inventory contents
-        SimpleContainer inv = inventory;
-        for (int i = 0; i < inv.getContainerSize(); i++) {
-            ItemStack stack = inv.getItem(i);
-            if (!stack.isEmpty()) Block.popResource(level, worldPosition, stack);
-        }
-        inv.clearContent();
-        clock.drop(level, worldPosition);
-
-        // Drop and remove frame blocks — use the actual block's item to preserve tier
-        for (BlockPos framePos : posToRemove) {
-            if (level.getBlockState(framePos).getBlock() instanceof MachineFrameBlock) {
-                Block.popResource(level, framePos, new ItemStack(level.getBlockState(framePos).getBlock().asItem()));
-                level.setBlock(framePos, Blocks.AIR.defaultBlockState(), 3);
-            }
-        }
-
-        // Drop controller block if it hasn't already been removed
-        Block machine = getBlockState().getBlock();
-        if (level.getBlockState(worldPosition).is(machine)) {
-            Block.popResource(level, worldPosition, new ItemStack(machine));
-            level.setBlock(worldPosition, Blocks.AIR.defaultBlockState(), 3);
-        }
-    }
-
-    // -------------------------------------------------------------------------
     // NBT persistence
     // -------------------------------------------------------------------------
 
     @Override
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
-        output.putString("tier", tier.serialName());
-        output.putInt("formed", formed ? 1 : 0);
-        output.putInt("frame_count", structurePositions.size());
-        for (int i = 0; i < structurePositions.size(); i++) {
-            BlockPos p = structurePositions.get(i);
-            output.putInt("fx" + i, p.getX());
-            output.putInt("fy" + i, p.getY());
-            output.putInt("fz" + i, p.getZ());
-        }
-        ContainerHelper.saveAllItems(output, inventory.getItems());
         output.putInt("progress", progress);
         if (selectedRecipe != null) output.putString("recipe", selectedRecipe.toString());
-        energyCap.serialize(output);
         clock.save(output);
     }
 
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        tier = MachineTier.fromName(input.getStringOr("tier", "basic"));
-        formed = input.getIntOr("formed", 0) != 0;
-        int count = input.getIntOr("frame_count", 0);
-        structurePositions = new ArrayList<>(count);
-        for (int i = 0; i < count; i++) {
-            structurePositions.add(new BlockPos(
-                    input.getIntOr("fx" + i, 0),
-                    input.getIntOr("fy" + i, 0),
-                    input.getIntOr("fz" + i, 0)
-            ));
-        }
-        ContainerHelper.loadAllItems(input, inventory.getItems());
         progress = input.getIntOr("progress", 0);
         String recipe = input.getStringOr("recipe", "");
         selectedRecipe = recipe.isEmpty() ? null : Identifier.tryParse(recipe);
-        energyCap.deserialize(input);
         clock.load(input);
     }
 }

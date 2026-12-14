@@ -7,7 +7,7 @@ import com.kingcast25.sfactory.block.MachineTier;
 import com.kingcast25.sfactory.block.MachineFrameBlock;
 import com.kingcast25.sfactory.block.MultiblockTemplate;
 import com.kingcast25.sfactory.block.entity.MachineFrameBlockEntity;
-import com.kingcast25.sfactory.block.entity.multiblock.AbstractMultiblockControllerBE;
+import com.kingcast25.sfactory.block.entity.multiblock.MultiblockBE;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionResult;
@@ -72,12 +72,17 @@ public abstract class AbstractMultiblockControllerBlock extends BaseEntityBlock 
 
     public MachineTier getMinTier() { return MachineTier.BASIC; }
 
+    /** Whether it can only be built with the frames of {@link #getMinTier()}. */
+    public boolean hasOneTier() { return false; }
+
+    public boolean canUse(MachineTier tier) { return hasOneTier() ? tier == getMinTier() : tier.ordinal() >= getMinTier().ordinal(); }
+
     @Override
     public @Nullable <T extends BlockEntity> BlockEntityTicker<T> getTicker(
             Level level, BlockState state, BlockEntityType<T> type) {
         if (level.isClientSide()) return null;
         return (l, p, s, be) ->
-                AbstractMultiblockControllerBE.serverTick(l, p, s, (AbstractMultiblockControllerBE) be);
+                MultiblockBE.serverTick(l, p, s, (MultiblockBE) be);
     }
 
     // -------------------------------------------------------------------------
@@ -89,7 +94,7 @@ public abstract class AbstractMultiblockControllerBlock extends BaseEntityBlock 
                                                Player player, BlockHitResult hit) {
         if (!level.isClientSide()) {
             BlockEntity be = level.getBlockEntity(pos);
-            if (be instanceof AbstractMultiblockControllerBE machine && machine.formed) {
+            if (be instanceof MultiblockBE machine && machine.formed) {
                 machine.openMenu(player);
             }
         }
@@ -107,7 +112,7 @@ public abstract class AbstractMultiblockControllerBlock extends BaseEntityBlock 
      * @return true if the structure was successfully formed
      */
     public boolean tryForm(Level level, BlockPos controllerPos, Direction facing,
-                              AbstractMultiblockControllerBE controller) {
+                              MultiblockBE controller) {
         List<MultiblockTemplate.WorldEntry> entries = getTemplate().getWorldEntries(controllerPos, facing);
 
         // First pass: verify every non-controller position is a Machine Frame block
@@ -127,7 +132,7 @@ public abstract class AbstractMultiblockControllerBlock extends BaseEntityBlock 
             else if (frameTier != t) return false; // mixed tiers not allowed
         }
         if (frameTier == null) frameTier = MachineTier.BASIC;
-        if (frameTier.ordinal() < getMinTier().ordinal()) return false; // tier too low
+        if (!canUse(frameTier)) return false;
 
         // Second pass: wire up frame block entities and bake port type into block state
         List<BlockPos> framePosns = new ArrayList<>();

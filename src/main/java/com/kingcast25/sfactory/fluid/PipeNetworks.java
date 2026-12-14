@@ -33,6 +33,8 @@ public final class PipeNetworks {
 
     private final Map<BlockPos, PipeBlockEntity> pipes = new HashMap<>();
     private final Map<BlockPos, PipeNetwork> networks = new HashMap<>();
+    /** How high fluid can rise behind buffers, which join one network to the next. */
+    private final Map<BlockPos, PipeNetwork.Head> heads = new HashMap<>();
     /** Pipes that aren't part of a network yet. */
     private final Set<BlockPos> loose = new HashSet<>();
 
@@ -108,7 +110,7 @@ public final class PipeNetworks {
             }
         }
         if (found.isEmpty()) return;
-        PipeNetwork network = new PipeNetwork(level, found);
+        PipeNetwork network = new PipeNetwork(level, found, heads);
         for (PipeBlockEntity pipe : found) networks.put(pipe.getBlockPos(), network);
     }
 

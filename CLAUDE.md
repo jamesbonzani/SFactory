@@ -128,7 +128,9 @@ The most complex system in the mod. Two-layer hierarchy:
 - `MachineFrameBlock` — the structural block; has `PORT_TYPE` enum property (NONE/INPUT/INPUT2/OUTPUT/POWER_IN/FLUID_IN/FLUID_OUT) and `FORMED` bool baked into block state. Invisible once `FORMED`: the controller's model draws the whole machine
 
 **Block entity layer:**
-- `AbstractMultiblockControllerBE` (`block/entity/multiblock/`) — everything the machines share: crafting tick, inventory, power, selected recipe (saved by ID), tier, menu opening, NBT, and disassembly (drops inventory + frames + controller). Subclasses only give recipe type, input count, power draw and menu
+- `MultiblockBE` (`block/entity/multiblock/`) — everything the Build Gun's buildings share: inventory, tier, frames, menu opening, NBT, and disassembly (drops inventory + frames + controller)
+- `AbstractMultiblockControllerBE` extends it for the crafting machines: crafting tick, power, clock, selected recipe (saved by ID). Subclasses only give recipe type, input count, power draw and menu
+- `AbstractGeneratorBE` extends it for the generators: power and the `burn()` tick. Their block is the shared `GeneratorBlock`, which can only be built from one tier (`hasOneTier()`). Their POWER_IN port gives power instead of taking it
 - `MachineFrameBlockEntity` — stores only `controllerPos`; delegates `WorldlyContainer` to the controller. Both input port types accept any ingredient of the current recipe
 - `Transfer` (`block/entity/`) — the one place that pushes items or moves FE between neighbours; use it instead of looping over directions
 
@@ -173,7 +175,7 @@ Iron, copper, limestone and coal nodes lie on the surface; aurite, quartz, bauxi
 - `ConveyorPlannerItem`: tool for placing conveyors. `ConveyorStops` turns a clicked block into possible belt ends (ports, belts, chests, ground) and `ConveyorRouter` finds the route, with the costs of the chosen `RouteMode`; `plan()` runs both, for the preview and for placing. `ConveyorRoute.lifts` marks the positions that are lifts; the router only lifts to the height of a goal, and only as high as the player has lifts for. A move the router allows must match what `ConveyorBlock.determineShape` produces; `CyclePlannerTierPayload` / `TogglePlannerModePayload` for mode switching
 
 ### Fluid System
-- `PipeNetwork`: all joined pipes, pumps and valves share one network with one fluid. It moves fluid from tanks that give to tanks that take, limited by the slowest block on the way and by lift (10 blocks from a source, more with powered pumps). `describe()` is the text shown when a pipe is clicked. 1 m³ in Satisfactory = 1 bucket
+- `PipeNetwork`: all joined pipes, pumps and valves share one network with one fluid. It moves fluid from tanks that give to tanks that take, limited by the slowest block on the way and by lift (10 blocks from a machine, more with powered pumps). Buffers add no lift, they pass on what they were supplied with (`Head`). `describe()` is the text shown when a pipe is clicked. 1 m³ in Satisfactory = 1 bucket
 - `PipeNetworks`: finds the network of a pipe and rebuilds it after a change. It keeps its own list of pipes, because block entities load before their chunk counts as loaded
 - `PipeBlock`: two pipes are joined only if both sides are open, so lines side by side can stay apart; `joined()` opens every side that fits. `InlinePipeBlock` is the base of `PumpBlock` and `ValveBlock`, which have a direction
 - `FluidBufferBlock`: tank that keeps its contents as an item (`ModDataComponents.FLUID`)
@@ -199,10 +201,10 @@ Iron, copper, limestone and coal nodes lie on the surface; aurite, quartz, bauxi
 `compat/JeiCompat` (recipes; a new machine needs a line in `registerCategories`) and `compat/JadeCompat` (status) are only loaded by those mods; don't use them elsewhere. `Config` scales flow, lift and power. Our items are in the `c:` tags.
 
 ### Mk. Upgrades
-`MarkUpgrade`: clicking a belt, miner, pipe or pump with a higher Mk. swaps it in place, keeps direction and contents, and returns the old block. A new Mk. must be added to `families()`, and has to share its block entity and properties with the others.
+`MarkUpgrade`: clicking a belt, miner, pipe, pump or power pole with a higher Mk. swaps it in place, keeps direction and contents, and returns the old block. A new Mk. must be added to `families()`, and has to share its block entity and properties with the others.
 
 ### Power System
-NeoForge `IEnergyStorage` capability. Machines expose `energyCap` directly. `PowerPoleBlockEntity` stores the wires, so one end of a wire is always a pole; all poles wired together share their power evenly every tick (`share()`), so wires have no limit; it takes from generators, gives to machines, and drops wires whose other end is gone. `WireItem.connectionPoint()` decides what can be wired (any block with the energy capability; machines use their power port). `WireRenderer` draws the wires, and while a wire is held the preview and the outlines of valid ends. `MachineFrameBlockEntity` capability delegates to its controller's energy handler.
+NeoForge `IEnergyStorage` capability. Machines expose `energyCap` directly. `PowerPoleBlockEntity` stores the wires, so one end of a wire is always a pole; a Mk.1 pole takes 4 wires, a Mk.2 8; all poles wired together share their power evenly every tick (`share()`), so wires have no limit; it takes from generators, gives to machines, and drops wires whose other end is gone. `WireItem.connectionPoint()` decides what can be wired (any block with the energy capability; machines use their power port). `WireRenderer` draws the wires, and while a wire is held the preview and the outlines of valid ends. `MachineFrameBlockEntity` capability delegates to its controller's energy handler.
 
 Balance: 5 FE/t is 1 MW in Satisfactory, for machines and generators alike, so a first machine takes 20 FE/t as in other mods. Faster `MachineTier`s need more power per item. `BURN_SPEED` says how much faster than a furnace a generator burns; a piece of coal gives about 50,000 FE in either. A generator stops burning while its buffer is full. `PowerBuffer` is the energy handler of a machine; call `fit()` with what it uses.
 
@@ -256,4 +258,4 @@ Draws every other item, and the layers that ore and node models put over stone. 
 python generate_machine_models.py   # needs Pillow
 ```
 
-Generates the whole-machine models (one model drawn by the controller block), their blockstates and `machine_*` textures, plus the splitter, merger, conveyor, lift, miner, pipe, pump, valve, fluid buffer, Water Extractor, Oil Extractor, Coal Generator, Fuel Generator, oil fluid, limestone block and power pole models and textures. Edit the script, not the JSON. A model reaches at most one block from its controller, so a 3-deep machine has its controller in the centre.
+Generates the whole-machine models (one model drawn by the controller block), their blockstates and `machine_*` textures, plus the splitter, merger, conveyor, lift, miner, pipe, pump, valve, fluid buffer, Water Extractor, Oil Extractor, generator, oil fluid, limestone block and power pole models and textures. Edit the script, not the JSON. A model reaches at most one block from its controller, so a 3-deep machine has its controller in the centre. Faces in the same plane flicker: keep them at least 0.2 apart.

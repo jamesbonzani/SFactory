@@ -29,6 +29,7 @@
     "sfactory:constructor",
     "sfactory:assembler",
     "sfactory:power_pole",
+    "sfactory:power_pole_mk2",
     "sfactory:biomass_burner",
     "sfactory:solar_panel",
     "sfactory:pipe",

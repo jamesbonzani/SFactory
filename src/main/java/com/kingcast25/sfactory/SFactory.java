@@ -15,7 +15,7 @@ import com.kingcast25.sfactory.item.MarkUpgrade;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.NeoForge;
-import com.kingcast25.sfactory.block.entity.multiblock.AbstractMultiblockControllerBE;
+import com.kingcast25.sfactory.block.entity.multiblock.MultiblockBE;
 import com.kingcast25.sfactory.gametest.ModGameTests;
 import com.kingcast25.sfactory.init.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -168,6 +168,7 @@ public class SFactory {
                         output.accept(ModItems.PIPE_PLANNER.get());
                         // --- Power ---
                         output.accept(ModItems.POWER_POLE.get());
+                        output.accept(ModItems.POWER_POLE_MK2.get());
                         output.accept(ModItems.BIOMASS_BURNER.get());
                         output.accept(ModItems.SOLAR_PANEL.get());
                         output.accept(ModItems.POWER_WIRE.get());
@@ -240,7 +241,6 @@ public class SFactory {
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.OIL_EXTRACTOR.get(), (be, side) -> be.energyCap);
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.FUEL_GENERATOR.get(), (be, side) -> be.energyCap);
         event.registerBlockEntity(Capabilities.Fluid.BLOCK, ModBlockEntities.OIL_EXTRACTOR.get(), (be, side) -> be.fluidCap);
-        event.registerBlockEntity(Capabilities.Fluid.BLOCK, ModBlockEntities.FUEL_GENERATOR.get(), (be, side) -> be.fluidCap);
         event.registerBlockEntity(Capabilities.Fluid.BLOCK, ModBlockEntities.MACHINE_FRAME.get(), (be, side) -> be.tank());
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.MINER.get(),          (be, side) -> be.energyCap);
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.POWER_POLE.get(),     (be, side) -> be.energyCap);
@@ -258,13 +258,12 @@ public class SFactory {
                 side != null && side.getAxis() == be.getBlockState().getValue(PackagerBlock.FACING).getAxis() ? null : be.tank);
         event.registerItem(Capabilities.Fluid.ITEM, (stack, access) -> new ItemAccessFluidHandler(access, ModDataComponents.FLUID.get(), CanisterItem.CAPACITY), ModItems.FLUID_CANISTER.get());
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.PUMP.get(),             (be, side) -> be.energyCap);
-        event.registerBlockEntity(Capabilities.Fluid.BLOCK,  ModBlockEntities.COAL_GENERATOR.get(),   (be, side) -> be.fluidCap);
         // Machine frames delegate to their controller's energy handler, so a pole placed
         // against any frame block (including the top of the machine) can deliver power.
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.MACHINE_FRAME.get(), (be, side) -> {
             if (be.controllerPos.equals(net.minecraft.core.BlockPos.ZERO) || be.getLevel() == null) return null;
             BlockEntity ctrl = be.getLevel().getBlockEntity(be.controllerPos);
-            return ctrl instanceof AbstractMultiblockControllerBE mc ? mc.energyCap : null;
+            return ctrl instanceof MultiblockBE building ? building.energy() : null;
         });
     }
 

@@ -1,7 +1,11 @@
 package com.kingcast25.sfactory.init;
 
+import com.kingcast25.sfactory.block.MultiblockTemplates;
+import com.kingcast25.sfactory.block.multiblock.GeneratorBlock;
+import com.kingcast25.sfactory.block.entity.BiomassBurnerBlockEntity;
+import com.kingcast25.sfactory.block.entity.CoalGeneratorBlockEntity;
+import com.kingcast25.sfactory.block.entity.FuelGeneratorBlockEntity;
 import com.kingcast25.sfactory.block.PackagerBlock;
-import com.kingcast25.sfactory.block.FuelGeneratorBlock;
 import com.kingcast25.sfactory.block.OilExtractorBlock;
 import com.kingcast25.sfactory.block.RefineryBlock;
 import com.kingcast25.sfactory.block.FluidBufferBlock;
@@ -12,8 +16,6 @@ import com.kingcast25.sfactory.block.FilterSplitterBlock;
 import com.kingcast25.sfactory.block.FoundryBlock;
 import com.kingcast25.sfactory.block.ManufacturerBlock;
 import com.kingcast25.sfactory.block.LiftBlock;
-import com.kingcast25.sfactory.block.BiomassBurnerBlock;
-import com.kingcast25.sfactory.block.CoalGeneratorBlock;
 import com.kingcast25.sfactory.block.ConveyorBlock;
 import com.kingcast25.sfactory.block.ConstructorBlock;
 import com.kingcast25.sfactory.block.FluidExtractorBlock;
@@ -420,7 +422,7 @@ public class ModBlocks {
     // -------------------------------------------------------------------------
 
     public static final DeferredBlock<PowerPoleBlock> POWER_POLE =
-            BLOCKS.registerBlock("power_pole", PowerPoleBlock::new, () ->
+            BLOCKS.registerBlock("power_pole", props -> new PowerPoleBlock(props, 4), () ->
                     BlockBehaviour.Properties.of()
                             .mapColor(MapColor.WOOD)
                             .requiresCorrectToolForDrops()
@@ -429,13 +431,25 @@ public class ModBlocks {
                             .noOcclusion()
             );
 
-    public static final DeferredBlock<BiomassBurnerBlock> BIOMASS_BURNER =
-            BLOCKS.registerBlock("biomass_burner", BiomassBurnerBlock::new, () ->
+    public static final DeferredBlock<PowerPoleBlock> POWER_POLE_MK2 =
+            BLOCKS.registerBlock("power_pole_mk2", props -> new PowerPoleBlock(props, 8), () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.WOOD)
+                            .requiresCorrectToolForDrops()
+                            .strength(1f)
+                            .sound(SoundType.WOOD)
+                            .noOcclusion()
+            );
+
+    public static final DeferredBlock<GeneratorBlock> BIOMASS_BURNER =
+            BLOCKS.registerBlock("biomass_burner", props -> new GeneratorBlock(props, MultiblockTemplates.BIOMASS_BURNER, MachineTier.BASIC, BiomassBurnerBlockEntity::new), () ->
                     BlockBehaviour.Properties.of()
                             .mapColor(MapColor.METAL)
                             .requiresCorrectToolForDrops()
                             .strength(3f, 8f)
                             .sound(SoundType.METAL)
+                            .noOcclusion()
+                            .lightLevel(s -> s.getValue(GeneratorBlock.LIT) ? 11 : 0)
             );
 
     public static final DeferredBlock<SolarPanelBlock> SOLAR_PANEL =
@@ -545,26 +559,26 @@ public class ModBlocks {
                             .noOcclusion()
             );
 
-    public static final DeferredBlock<FuelGeneratorBlock> FUEL_GENERATOR =
-            BLOCKS.registerBlock("fuel_generator", FuelGeneratorBlock::new, () ->
+    public static final DeferredBlock<GeneratorBlock> FUEL_GENERATOR =
+            BLOCKS.registerBlock("fuel_generator", props -> new GeneratorBlock(props, MultiblockTemplates.FUEL_GENERATOR, MachineTier.STEEL, FuelGeneratorBlockEntity::new), () ->
                     BlockBehaviour.Properties.of()
                             .mapColor(MapColor.METAL)
                             .requiresCorrectToolForDrops()
                             .strength(3f)
                             .sound(SoundType.METAL)
                             .noOcclusion()
-                            .lightLevel(s -> s.getValue(FuelGeneratorBlock.LIT) ? 10 : 0)
+                            .lightLevel(s -> s.getValue(GeneratorBlock.LIT) ? 10 : 0)
             );
 
-    public static final DeferredBlock<CoalGeneratorBlock> COAL_GENERATOR =
-            BLOCKS.registerBlock("coal_generator", CoalGeneratorBlock::new, () ->
+    public static final DeferredBlock<GeneratorBlock> COAL_GENERATOR =
+            BLOCKS.registerBlock("coal_generator", props -> new GeneratorBlock(props, MultiblockTemplates.COAL_GENERATOR, MachineTier.REINFORCED, CoalGeneratorBlockEntity::new), () ->
                     BlockBehaviour.Properties.of()
                             .mapColor(MapColor.METAL)
                             .requiresCorrectToolForDrops()
                             .strength(3f)
                             .sound(SoundType.METAL)
                             .noOcclusion()
-                            .lightLevel(s -> s.getValue(CoalGeneratorBlock.LIT) ? 13 : 0)
+                            .lightLevel(s -> s.getValue(GeneratorBlock.LIT) ? 13 : 0)
             );
 
     // -------------------------------------------------------------------------

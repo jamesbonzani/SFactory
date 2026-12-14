@@ -61,8 +61,12 @@ public class PowerPoleBlock extends BaseEntityBlock {
     // Constructor
     // -------------------------------------------------------------------------
 
-    public PowerPoleBlock(BlockBehaviour.Properties props) {
+    /** How many wires it holds. */
+    public final int maxWires;
+
+    public PowerPoleBlock(BlockBehaviour.Properties props, int maxWires) {
         super(props);
+        this.maxWires = maxWires;
         registerDefaultState(stateDefinition.any().setValue(PART, Part.BOTTOM));
     }
 
@@ -89,7 +93,7 @@ public class PowerPoleBlock extends BaseEntityBlock {
 
     @Override
     public void onPlace(BlockState newState, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
-        if (level.isClientSide() || newState.getValue(PART) != Part.BOTTOM) return;
+        if (level.isClientSide() || newState.getValue(PART) != Part.BOTTOM || oldState.getBlock() instanceof PowerPoleBlock) return;
 
         BlockPos midPos = pos.above(1);
         BlockPos topPos = pos.above(2);
@@ -146,7 +150,7 @@ public class PowerPoleBlock extends BaseEntityBlock {
             Part part = state.getValue(PART);
             if (part == Part.MIDDLE || part == Part.TOP) {
                 Part expectedBelow = (part == Part.MIDDLE) ? Part.BOTTOM : Part.MIDDLE;
-                if (!neighborState.is(this) || neighborState.getValue(PART) != expectedBelow) {
+                if (!(neighborState.getBlock() instanceof PowerPoleBlock) || neighborState.getValue(PART) != expectedBelow) {
                     // Support is gone — dissolve this part (no drop since no loot table)
                     return Blocks.AIR.defaultBlockState();
                 }
@@ -181,7 +185,7 @@ public class PowerPoleBlock extends BaseEntityBlock {
         if (!level.isClientSide() && level.getBlockEntity(bottomPosOf(pos, state.getValue(PART))) instanceof PowerPoleBlockEntity pole) {
             player.sendOverlayMessage(Component.literal("Power: " + pole.energyCap.getAmountAsInt() + " / "
                     + pole.energyCap.getCapacityAsInt() + " FE, wires: " + pole.connections.size() + " / "
-                    + PowerPoleBlockEntity.MAX_CONNECTIONS));
+                    + maxWires));
         }
         return InteractionResult.SUCCESS;
     }

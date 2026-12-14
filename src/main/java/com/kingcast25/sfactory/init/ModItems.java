@@ -372,11 +372,11 @@ public class ModItems {
     public static final DeferredItem<BlockItem> OIL_EXTRACTOR =
             ITEMS.registerSimpleBlockItem("oil_extractor", ModBlocks.OIL_EXTRACTOR);
 
-    public static final DeferredItem<BlockItem> FUEL_GENERATOR =
-            ITEMS.registerSimpleBlockItem("fuel_generator", ModBlocks.FUEL_GENERATOR);
+    public static final DeferredItem<MachineItem> FUEL_GENERATOR =
+            ITEMS.registerItem("fuel_generator", props -> new MachineItem(ModBlocks.FUEL_GENERATOR.get(), props.useBlockDescriptionPrefix()));
 
-    public static final DeferredItem<BlockItem> COAL_GENERATOR =
-            ITEMS.registerSimpleBlockItem("coal_generator", ModBlocks.COAL_GENERATOR);
+    public static final DeferredItem<MachineItem> COAL_GENERATOR =
+            ITEMS.registerItem("coal_generator", props -> new MachineItem(ModBlocks.COAL_GENERATOR.get(), props.useBlockDescriptionPrefix()));
 
     // =========================================================================
     // POWER
@@ -385,8 +385,11 @@ public class ModItems {
     public static final DeferredItem<BlockItem> POWER_POLE =
             ITEMS.registerSimpleBlockItem("power_pole", ModBlocks.POWER_POLE);
 
-    public static final DeferredItem<BlockItem> BIOMASS_BURNER =
-            ITEMS.registerSimpleBlockItem("biomass_burner", ModBlocks.BIOMASS_BURNER);
+    public static final DeferredItem<BlockItem> POWER_POLE_MK2 =
+            ITEMS.registerSimpleBlockItem("power_pole_mk2", ModBlocks.POWER_POLE_MK2);
+
+    public static final DeferredItem<MachineItem> BIOMASS_BURNER =
+            ITEMS.registerItem("biomass_burner", props -> new MachineItem(ModBlocks.BIOMASS_BURNER.get(), props.useBlockDescriptionPrefix()));
 
     public static final DeferredItem<BlockItem> SOLAR_PANEL =
             ITEMS.registerSimpleBlockItem("solar_panel", ModBlocks.SOLAR_PANEL, props -> props.component(DataComponents.LORE,

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "aaa",
+    "RwR",
+    " X "
+  ],
+  "key": {
+    "R": "sfactory:iron_rod",
+    "X": "sfactory:concrete",
+    "a": "sfactory:aurite_wire",
+    "w": "sfactory:power_pole"
+  },
+  "result": {
+    "id": "sfactory:power_pole_mk2",
+    "count": 1
+  }
+}

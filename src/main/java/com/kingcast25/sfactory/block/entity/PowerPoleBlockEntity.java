@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.block.entity;
 
+import com.kingcast25.sfactory.block.PowerPoleBlock;
 import com.kingcast25.sfactory.init.ModBlockEntities;
 import com.kingcast25.sfactory.init.ModItems;
 import net.minecraft.core.BlockPos;
@@ -23,7 +24,6 @@ import java.util.List;
 
 public class PowerPoleBlockEntity extends BlockEntity {
 
-    public static final int MAX_CONNECTIONS = 8;
     public static final int MAX_RANGE_SQ    = 8 * 8; // 8-block max wire length
 
     private static final int MAX_ENERGY = 40_000;
@@ -43,7 +43,9 @@ public class PowerPoleBlockEntity extends BlockEntity {
     // Connection management
     // -------------------------------------------------------------------------
 
-    public boolean isFull() { return connections.size() >= MAX_CONNECTIONS; }
+    public boolean isFull() { return connections.size() >= maxWires(); }
+
+    public int maxWires() { return ((PowerPoleBlock) getBlockState().getBlock()).maxWires; }
 
     public void addConnection(BlockPos other) {
         connections.add(other);

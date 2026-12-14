@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.item;
 
+import com.kingcast25.sfactory.block.PowerPoleBlock;
 import com.kingcast25.sfactory.init.ModBlocks;
 import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
@@ -23,7 +24,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 import java.util.List;
 
-/** Clicking a belt, miner, pipe or pump with a higher Mk. of the same puts that in its place. Sneak to place it beside instead. */
+/** Clicking a belt, miner, pipe, pump or power pole with a higher Mk. of the same puts that in its place. Sneak to place it beside instead. */
 public final class MarkUpgrade {
 
     /** Lowest first. All blocks in a row share their block entity and properties. */
@@ -31,7 +32,8 @@ public final class MarkUpgrade {
         return List.of(List.of(ModBlocks.CONVEYOR_MK1.get(), ModBlocks.CONVEYOR_MK2.get(), ModBlocks.CONVEYOR_MK3.get()),
                 List.of(ModBlocks.MINER_MK1.get(), ModBlocks.MINER_MK2.get(), ModBlocks.MINER_MK3.get()),
                 List.of(ModBlocks.PIPE.get(), ModBlocks.PIPE_MK2.get()),
-                List.of(ModBlocks.PUMP.get(), ModBlocks.PUMP_MK2.get()));
+                List.of(ModBlocks.PUMP.get(), ModBlocks.PUMP_MK2.get()),
+                List.of(ModBlocks.POWER_POLE.get(), ModBlocks.POWER_POLE_MK2.get()));
     }
 
     /** An event, because otherwise a click on a miner opens its menu. */
@@ -42,6 +44,8 @@ public final class MarkUpgrade {
     }
 
     public static boolean tryUpgrade(Player player, ItemStack stack, Level level, BlockPos pos) {
+        BlockState clicked = level.getBlockState(pos);
+        if (clicked.getBlock() instanceof PowerPoleBlock) pos = PowerPoleBlock.bottomPosOf(pos, clicked.getValue(PowerPoleBlock.PART));
         if (player.isShiftKeyDown() || !player.mayBuild() || !(stack.getItem() instanceof BlockItem item)) return false;
         BlockState old = level.getBlockState(pos);
         if (families().stream().noneMatch(family -> family.contains(old.getBlock())
@@ -53,6 +57,10 @@ public final class MarkUpgrade {
         CompoundTag contents = before == null ? new CompoundTag() : before.saveWithoutMetadata(level.registryAccess());
         BlockState upgraded = item.getBlock().withPropertiesOf(old);
         level.setBlock(pos, upgraded, Block.UPDATE_ALL | Block.UPDATE_SKIP_BLOCK_ENTITY_SIDEEFFECTS); // the contents stay, so don't drop them
+        if (upgraded.getBlock() instanceof PowerPoleBlock) { // three blocks high
+            level.setBlock(pos.above(), upgraded.setValue(PowerPoleBlock.PART, PowerPoleBlock.Part.MIDDLE), Block.UPDATE_ALL);
+            level.setBlock(pos.above(2), upgraded.setValue(PowerPoleBlock.PART, PowerPoleBlock.Part.TOP), Block.UPDATE_ALL);
+        }
         if (level.getBlockEntity(pos) instanceof BlockEntity after) {
             after.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), contents));
             after.setChanged();

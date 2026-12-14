@@ -18,5 +18,10 @@
     },
     "title": "Going Underground",
     "description": "Make Aurite Wire from Aurite Ingots. Aurite, quartz and bauxite nodes lie on the floors of caves"
+  },
+  "rewards": {
+    "recipes": [
+      "sfactory:craft_power_pole_mk2"
+    ]
   }
 }

@@ -1,28 +1,20 @@
 package com.kingcast25.sfactory.block.entity;
 
-import com.kingcast25.sfactory.Config;
-import net.minecraft.world.Containers;
 import com.kingcast25.sfactory.init.ModBlockEntities;
 import com.kingcast25.sfactory.screen.BiomassBurnerMenu;
+import com.kingcast25.sfactory.block.entity.multiblock.AbstractGeneratorBE;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.ContainerHelper;
-import net.minecraft.world.MenuProvider;
-import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
 
-public class BiomassBurnerBlockEntity extends BlockEntity implements MenuProvider {
+public class BiomassBurnerBlockEntity extends AbstractGeneratorBE {
 
     public static final int FE_PER_TICK = 150;
     /** How many times faster than a furnace it burns; a bit more per fuel and the Coal Generator would not be worth it. */
@@ -32,19 +24,6 @@ public class BiomassBurnerBlockEntity extends BlockEntity implements MenuProvide
 
     private int burnTime    = 0;
     private int maxBurnTime = 0;
-
-    public final SimpleContainer inventory = new SimpleContainer(1) {
-        @Override
-        public void setChanged() {
-            super.setChanged();
-            BiomassBurnerBlockEntity.this.setChanged();
-        }
-    };
-
-    /** Exposed to capability system — output only (no external insert). */
-    public final SimpleEnergyHandler energyCap = new SimpleEnergyHandler(MAX_ENERGY, 0, MAX_ENERGY) {
-        @Override protected void onEnergyChanged(int previousAmount) { setChanged(); }
-    };
 
     public final ContainerData containerData = new ContainerData() {
         @Override public int get(int i) {
@@ -67,56 +46,32 @@ public class BiomassBurnerBlockEntity extends BlockEntity implements MenuProvide
     };
 
     public BiomassBurnerBlockEntity(BlockPos pos, BlockState state) {
-        super(ModBlockEntities.BIOMASS_BURNER.get(), pos, state);
+        super(ModBlockEntities.BIOMASS_BURNER.get(), pos, state, 1, FE_PER_TICK, MAX_ENERGY);
     }
 
     // -------------------------------------------------------------------------
     // Server tick
     // -------------------------------------------------------------------------
 
-    public static void serverTick(Level level, BlockPos pos, BlockState state, BiomassBurnerBlockEntity be) {
-        boolean changed = false;
+    /** Belts bring fuel only. */
+    @Override
+    protected boolean accepts(int slot, ItemStack stack) { return level instanceof ServerLevel server && FuelBurnTime.of(server, this, inventory, stack) > 0; }
 
-        // The fire waits while nothing uses the power
-        int made = Config.powerMade(FE_PER_TICK);
-        boolean room = be.energyCap.getAmountAsInt() + made <= MAX_ENERGY;
-        if (be.burnTime > 0) {
-            if (room) {
-                be.burnTime--;
-                be.energyCap.set(be.energyCap.getAmountAsInt() + made);
-                changed = true;
-            }
+    @Override
+    protected boolean burn() {
+        if (!hasRoom()) return burnTime > 0; // the fire waits while nothing uses the power
+        if (burnTime > 0) {
+            burnTime--;
+            makePower();
         } else {
-            // Try to ignite next item
-            ItemStack fuel = be.inventory.getItem(0);
-            int duration = FuelBurnTime.of((ServerLevel) level, be, be.inventory, fuel);
-            if (duration > 0 && room) {
-                fuel.shrink(1);
-                be.burnTime = be.maxBurnTime = Math.max(1, duration / BURN_SPEED);
-                changed = true;
-            }
+            ItemStack fuel = inventory.getItem(0);
+            int duration = FuelBurnTime.of((ServerLevel) level, this, inventory, fuel);
+            if (duration <= 0) return false;
+            fuel.shrink(1);
+            burnTime = maxBurnTime = Math.max(1, duration / BURN_SPEED);
+            setChanged();
         }
-
-        // Push FE to adjacent IEnergyStorage (poles or machines)
-        Transfer.pushEnergy(level, pos, be.energyCap);
-
-        if (changed) be.setChanged();
-    }
-
-    /** Drop stored fuel when the block is broken. */
-    @Override
-    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
-        super.preRemoveSideEffects(pos, state);
-        if (level != null) Containers.dropContents(level, pos, inventory);
-    }
-
-    // -------------------------------------------------------------------------
-    // MenuProvider
-    // -------------------------------------------------------------------------
-
-    @Override
-    public Component getDisplayName() {
-        return Component.translatable("menu.sfactory.biomass_burner");
+        return burnTime > 0;
     }
 
     @Override
@@ -131,8 +86,6 @@ public class BiomassBurnerBlockEntity extends BlockEntity implements MenuProvide
     @Override
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
-        ContainerHelper.saveAllItems(output, inventory.getItems());
-        energyCap.serialize(output);
         output.putInt("burn_time", burnTime);
         output.putInt("max_burn",  maxBurnTime);
     }
@@ -140,8 +93,6 @@ public class BiomassBurnerBlockEntity extends BlockEntity implements MenuProvide
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        ContainerHelper.loadAllItems(input, inventory.getItems());
-        energyCap.deserialize(input);
         burnTime    = input.getIntOr("burn_time", 0);
         maxBurnTime = input.getIntOr("max_burn",  0);
     }

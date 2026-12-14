@@ -116,7 +116,7 @@ public class WireItem extends Item {
         String problem = poles.isEmpty() ? "You need a Power Pole to place one here"
                 : spot == null ? "Not enough room for a Power Pole"
                 : start != null && !inRange(start, spot) ? "Too far, 8 blocks at most"
-                : start != null && pole(level, start) instanceof PowerPoleBlockEntity pole && pole.isFull() ? FULL : null;
+                : start != null && pole(level, start) instanceof PowerPoleBlockEntity pole && pole.isFull() ? full(pole) : null;
         if (problem != null) {
             player.sendOverlayMessage(Component.literal(problem));
             return InteractionResult.FAIL;
@@ -136,15 +136,17 @@ public class WireItem extends Item {
         return spot;
     }
 
-    /** The Power Poles the player carries. In creative there is always one. */
+    /** The first Power Poles of any Mk. that the player carries. In creative there is always one. */
     public static ItemStack poles(Player player) {
-        Item pole = ModItems.POWER_POLE.get();
-        if (player.hasInfiniteMaterials()) return new ItemStack(pole);
-        for (ItemStack stack : player.getInventory().getNonEquipmentItems()) if (stack.is(pole)) return stack;
-        return ItemStack.EMPTY;
+        for (ItemStack stack : player.getInventory().getNonEquipmentItems()) {
+            if (stack.getItem() instanceof BlockItem item && item.getBlock() instanceof PowerPoleBlock) return stack;
+        }
+        return player.hasInfiniteMaterials() ? new ItemStack(ModItems.POWER_POLE.get()) : ItemStack.EMPTY;
     }
 
-    private static final String FULL = "A Power Pole can hold " + PowerPoleBlockEntity.MAX_CONNECTIONS + " wires at most";
+    private static String full(PowerPoleBlockEntity pole) {
+        return "This pole holds " + pole.maxWires() + " wires at most" + (pole.maxWires() < 8 ? ", click it with a Power Pole Mk.2 to upgrade it" : "");
+    }
 
     private static Component removeAll(Level level, Player player, ItemStack stack, BlockPos point) {
         setStart(stack, null);
@@ -195,9 +197,8 @@ public class WireItem extends Item {
             giveBack(player, 1);
             return Component.literal("Removed the wire between ").append(names);
         }
-        if (a != null && a.isFull() || b != null && b.isFull()) {
-            return Component.literal(FULL);
-        }
+        if (a != null && a.isFull()) return Component.literal(full(a));
+        if (b != null && b.isFull()) return Component.literal(full(b));
         if (a != null) a.addConnection(point);
         if (b != null) b.addConnection(start);
         stack.consume(1, player);

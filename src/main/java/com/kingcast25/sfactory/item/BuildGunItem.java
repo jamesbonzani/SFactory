@@ -2,6 +2,7 @@ package com.kingcast25.sfactory.item;
 
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.world.level.block.LiquidBlock;
 import com.kingcast25.sfactory.recipe.RecipeInfo;
 import com.kingcast25.sfactory.SFactory;
@@ -13,6 +14,7 @@ import com.kingcast25.sfactory.block.ResourceNodeBlock;
 import com.kingcast25.sfactory.block.entity.BeltBlockEntity;
 import com.kingcast25.sfactory.block.entity.MachineFrameBlockEntity;
 import com.kingcast25.sfactory.block.entity.multiblock.AbstractMultiblockControllerBE;
+import com.kingcast25.sfactory.block.entity.multiblock.MultiblockBE;
 import com.kingcast25.sfactory.block.multiblock.AbstractMultiblockControllerBlock;
 import com.kingcast25.sfactory.init.ModBlocks;
 import com.kingcast25.sfactory.init.ModItems;
@@ -108,12 +110,13 @@ public class BuildGunItem extends Item {
         if (gun.isEmpty()) return;
         Level level = player.level();
         if (level.getBlockEntity(pos) instanceof MachineFrameBlockEntity frame) pos = frame.controllerPos;
-        if (!(level.getBlockEntity(pos) instanceof AbstractMultiblockControllerBE machine) || !machine.isFormed()) return;
+        if (!(level.getBlockEntity(pos) instanceof MultiblockBE building) || !building.isFormed()) return;
 
-        MultiblockTemplate template = ((AbstractMultiblockControllerBlock) machine.getBlockState().getBlock()).getTemplate();
-        select(gun, MultiblockTemplates.ALL.indexOf(template), machine.tier.ordinal());
-        MachineRecipe recipe = machine.currentRecipe();
-        Identifier recipeId = machine.getSelectedRecipe();
+        MultiblockTemplate template = ((AbstractMultiblockControllerBlock) building.getBlockState().getBlock()).getTemplate();
+        select(gun, MultiblockTemplates.ALL.indexOf(template), building.tier.ordinal());
+        AbstractMultiblockControllerBE machine = building instanceof AbstractMultiblockControllerBE m ? m : null;
+        MachineRecipe recipe = machine == null ? null : machine.currentRecipe();
+        Identifier recipeId = machine == null ? null : machine.getSelectedRecipe();
         CustomData.update(DataComponents.CUSTOM_DATA, gun, tag -> {
             tag.remove(TAG_RECIPE);
             tag.remove(TAG_RECIPE_RESULT);
@@ -138,7 +141,7 @@ public class BuildGunItem extends Item {
      */
     private static @Nullable BlockPos dismantleTarget(Level level, BlockPos pos) {
         if (level.getBlockEntity(pos) instanceof MachineFrameBlockEntity frame
-                && level.getBlockEntity(frame.controllerPos) instanceof AbstractMultiblockControllerBE) return frame.controllerPos;
+                && level.getBlockEntity(frame.controllerPos) instanceof MultiblockBE) return frame.controllerPos;
         BlockState state = level.getBlockState(pos);
         Block block = state.getBlock();
         if (block instanceof PowerPoleBlock) return PowerPoleBlock.bottomPosOf(pos, state.getValue(PowerPoleBlock.PART));
@@ -183,8 +186,9 @@ public class BuildGunItem extends Item {
 
     /** e.g. "Steel Constructor (Iron Plate)" */
     public static Component describe(ItemStack gun) {
-        MutableComponent text = Component.literal(MachineTier.fromIndex(getTierIndex(gun)).displayName() + " "
-                + displayName(MultiblockTemplates.ALL.get(getTemplateIndex(gun))));
+        MultiblockTemplate template = MultiblockTemplates.ALL.get(getTemplateIndex(gun));
+        String tier = machineBlock(template).hasOneTier() ? "" : MachineTier.fromIndex(getTierIndex(gun)).displayName() + " ";
+        MutableComponent text = Component.literal(tier + displayName(template));
         ItemStack result = getRecipeResult(gun);
         return result.isEmpty() ? text : text.append(" (").append(result.getHoverName()).append(")");
     }
@@ -227,9 +231,9 @@ public class BuildGunItem extends Item {
         List<MultiblockTemplate.WorldEntry> entries = template.getWorldEntries(controllerPos, facing);
 
         AbstractMultiblockControllerBlock machineBlock = machineBlock(template);
-        if (tier.ordinal() < machineBlock.getMinTier().ordinal()) {
+        if (!machineBlock.canUse(tier)) {
             player.sendOverlayMessage(Component.literal(
-                    displayName(template) + " needs " + machineBlock.getMinTier().displayName() + " tier or better"));
+                    displayName(template) + " needs " + machineBlock.getMinTier().displayName() + " tier" + (machineBlock.hasOneTier() ? "" : " or better")));
             return InteractionResult.FAIL;
         }
 
@@ -272,12 +276,13 @@ public class BuildGunItem extends Item {
         }
 
         // Wire up block entities
-        if (level.getBlockEntity(controllerPos) instanceof AbstractMultiblockControllerBE machine) {
-            machineBlock.tryForm(level, controllerPos, facing, machine);
+        if (level.getBlockEntity(controllerPos) instanceof MultiblockBE building) {
+            machineBlock.tryForm(level, controllerPos, facing, building);
             Identifier recipe = Identifier.tryParse(data(stack).getStringOr(TAG_RECIPE, ""));
-            if (recipe != null) machine.selectRecipe(recipe);
+            if (recipe != null && building instanceof AbstractMultiblockControllerBE machine) machine.selectRecipe(recipe);
         }
 
+        if (player instanceof ServerPlayer server) CriteriaTriggers.PLACED_BLOCK.trigger(server, controllerPos, stack);
         player.sendOverlayMessage(
                 Component.empty().append(describe(stack)).append(" built"));
         return InteractionResult.SUCCESS;
@@ -311,6 +316,9 @@ public class BuildGunItem extends Item {
         if (template == MultiblockTemplates.FOUNDRY)       return ModItems.FOUNDRY.get();
         if (template == MultiblockTemplates.MANUFACTURER)       return ModItems.MANUFACTURER.get();
         if (template == MultiblockTemplates.REFINERY)       return ModItems.REFINERY.get();
+        if (template == MultiblockTemplates.BIOMASS_BURNER) return ModItems.BIOMASS_BURNER.get();
+        if (template == MultiblockTemplates.COAL_GENERATOR) return ModItems.COAL_GENERATOR.get();
+        if (template == MultiblockTemplates.FUEL_GENERATOR) return ModItems.FUEL_GENERATOR.get();
         return null;
     }
 

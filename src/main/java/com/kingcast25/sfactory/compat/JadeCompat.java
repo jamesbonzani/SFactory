@@ -9,6 +9,7 @@ import com.kingcast25.sfactory.block.entity.MachineFrameBlockEntity;
 import com.kingcast25.sfactory.block.entity.MinerBlockEntity;
 import com.kingcast25.sfactory.block.entity.PipeBlockEntity;
 import com.kingcast25.sfactory.block.entity.multiblock.AbstractMultiblockControllerBE;
+import com.kingcast25.sfactory.block.entity.multiblock.MultiblockBE;
 import com.kingcast25.sfactory.block.multiblock.AbstractMultiblockControllerBlock;
 import com.kingcast25.sfactory.fluid.PipeNetworks;
 import com.kingcast25.sfactory.recipe.RecipeInfo;
@@ -44,7 +45,7 @@ public class JadeCompat implements IWailaPlugin {
 
     @Override
     public void register(IWailaCommonRegistration registration) {
-        for (Class<?> type : List.of(AbstractMultiblockControllerBE.class, MachineFrameBlockEntity.class, MinerBlockEntity.class, PipeBlockEntity.class)) {
+        for (Class<?> type : List.of(MultiblockBE.class, MachineFrameBlockEntity.class, MinerBlockEntity.class, PipeBlockEntity.class)) {
             registration.registerBlockDataProvider(STATUS, type);
         }
     }
@@ -65,9 +66,9 @@ public class JadeCompat implements IWailaPlugin {
         public List<Component> streamData(BlockAccessor accessor) {
             BlockEntity be = accessor.getBlockEntity();
             List<Component> lines = new ArrayList<>();
-            if (be instanceof MachineFrameBlockEntity frame && accessor.getLevel().getBlockEntity(frame.controllerPos) instanceof AbstractMultiblockControllerBE machine) {
-                lines.add(machine.getDisplayName()); // the player sees the machine, not its frames
-                be = machine;
+            if (be instanceof MachineFrameBlockEntity frame && accessor.getLevel().getBlockEntity(frame.controllerPos) instanceof MultiblockBE building) {
+                lines.add(building.getDisplayName()); // the player sees the machine, not its frames
+                be = building;
             }
             if (be instanceof PipeBlockEntity pipe) lines.add(PipeNetworks.describe(pipe));
             if (be instanceof MinerBlockEntity miner) lines.add(Component.literal(RecipeInfo.perMinute(1, (double) miner.containerData.get(1) * Clock.NORMAL / miner.clock().speed()) + "/min"));

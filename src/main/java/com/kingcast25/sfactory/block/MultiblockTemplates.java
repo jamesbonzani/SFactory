@@ -52,8 +52,8 @@ public final class MultiblockTemplates {
     );
 
     /**
-     * Refinery — items go through the front row as in the Smelter, fluids through the back row: in on the left (U),
-     * out on the right (V). The controller is in the middle of the second layer, so the model can be three blocks high.
+     * Refinery — everything goes in on the left and comes out on the right: items at the front as in the Smelter,
+     * fluids at the back (U in, V out). The controller is in the middle of the second layer, so the model can be three blocks high.
      */
     public static final MultiblockTemplate REFINERY = MultiblockTemplate.fromLayers(
             "refinery",
@@ -62,8 +62,31 @@ public final class MultiblockTemplates {
             new String[]{"   ", "   ", "FPF"}
     );
 
+    /** Biomass Burner — 2 wide, 2 deep, 2 tall. Fuel goes in on the left, the wire connects on top at the back. */
+    public static final MultiblockTemplate BIOMASS_BURNER = MultiblockTemplate.fromLayers(
+            "Biomass Burner",
+            new String[]{"CI", "FF"},
+            new String[]{"FF", "PF"}
+    );
+
+    /** Coal Generator — the Assembler's size. Coal goes in on the left at the front, water at the back. */
+    public static final MultiblockTemplate COAL_GENERATOR = MultiblockTemplate.fromLayers(
+            "Coal Generator",
+            new String[]{"FFI", "FCF", "FFU"},
+            new String[]{"FFF", "FFF", "FPF"}
+    );
+
+    /** Fuel Generator — the Refinery's size, with one fluid port in the middle of the left side. */
+    public static final MultiblockTemplate FUEL_GENERATOR = MultiblockTemplate.fromLayers(
+            "Fuel Generator",
+            new String[]{"FFF", "FFU", "FFF"},
+            new String[]{"FFF", "FCF", "FFF"},
+            new String[]{"   ", "   ", "FPF"}
+    );
+
     /** All registered templates — used by Build Gun for cycling. */
-    public static final List<MultiblockTemplate> ALL = List.of(SMELTER, CONSTRUCTOR, ASSEMBLER, FOUNDRY, MANUFACTURER, REFINERY);
+    public static final List<MultiblockTemplate> ALL = List.of(SMELTER, CONSTRUCTOR, ASSEMBLER, FOUNDRY, MANUFACTURER, REFINERY,
+            BIOMASS_BURNER, COAL_GENERATOR, FUEL_GENERATOR);
 
     private MultiblockTemplates() {}
 }

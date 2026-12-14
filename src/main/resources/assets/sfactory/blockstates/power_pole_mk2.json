@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "part=bottom": {
+      "model": "sfactory:block/power_pole_mk2_bottom"
+    },
+    "part=middle": {
+      "model": "sfactory:block/power_pole_mk2_middle"
+    },
+    "part=top": {
+      "model": "sfactory:block/power_pole_mk2_top"
+    }
+  }
+}

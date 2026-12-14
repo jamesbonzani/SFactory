@@ -13,7 +13,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.LiquidBlock;
 import com.kingcast25.sfactory.block.entity.FuelGeneratorBlockEntity;
 import com.kingcast25.sfactory.block.entity.RefineryBlockEntity;
-import com.kingcast25.sfactory.block.FuelGeneratorBlock;
 import com.kingcast25.sfactory.recipe.RefineryRecipe;
 import com.kingcast25.sfactory.init.ModFluids;
 import com.kingcast25.sfactory.Config;
@@ -63,6 +62,8 @@ import com.kingcast25.sfactory.block.entity.SmelterBlockEntity;
 import com.kingcast25.sfactory.block.entity.Transfer;
 import com.kingcast25.sfactory.block.entity.multiblock.AbstractMultiblockControllerBE;
 import com.kingcast25.sfactory.block.multiblock.AbstractMultiblockControllerBlock;
+import com.kingcast25.sfactory.block.multiblock.GeneratorBlock;
+import com.kingcast25.sfactory.block.entity.multiblock.MultiblockBE;
 import com.kingcast25.sfactory.init.ModBlocks;
 import com.kingcast25.sfactory.init.ModItems;
 import com.kingcast25.sfactory.init.ModRecipeTypes;
@@ -161,6 +162,9 @@ public class ModGameTests {
         FUNCTIONS.register("planner_modes", () -> ModGameTests::plannerModes);
         FUNCTIONS.register("pipes_carry_their_rate", () -> ModGameTests::pipesCarryTheirRate);
         FUNCTIONS.register("pumps_lift_fluid", () -> ModGameTests::pumpsLiftFluid);
+        FUNCTIONS.register("buffers_add_no_lift", () -> ModGameTests::buffersAddNoLift);
+        FUNCTIONS.register("poles_upgrade", () -> ModGameTests::polesUpgrade);
+        FUNCTIONS.register("gun_builds_generators", () -> ModGameTests::gunBuildsGenerators);
         FUNCTIONS.register("valves_limit_and_point", () -> ModGameTests::valvesLimitAndPoint);
         FUNCTIONS.register("two_fluids_stop_the_line", () -> ModGameTests::twoFluidsStopTheLine);
         FUNCTIONS.register("buffers_level_out_and_keep_contents", () -> ModGameTests::buffersLevelOutAndKeepContents);
@@ -221,12 +225,12 @@ public class ModGameTests {
     }
 
     /** Places frames and controller the way the Build Gun does, then forms the machine. Faces north. */
-    private static <T extends AbstractMultiblockControllerBE> T build(
+    private static <T extends MultiblockBE> T build(
             GameTestHelper helper, AbstractMultiblockControllerBlock block, MachineTier tier, BlockPos controller, Class<T> type) {
         return build(helper, block, tier, controller, Direction.NORTH, type);
     }
 
-    private static <T extends AbstractMultiblockControllerBE> T build(
+    private static <T extends MultiblockBE> T build(
             GameTestHelper helper, AbstractMultiblockControllerBlock block, MachineTier tier, BlockPos controller,
             Direction facing, Class<T> type) {
         for (MultiblockTemplate.WorldEntry entry : block.getTemplate().getWorldEntries(controller, facing)) {
@@ -240,12 +244,16 @@ public class ModGameTests {
         return machine;
     }
 
+    private static BiomassBurnerBlockEntity burner(GameTestHelper helper, BlockPos pos) {
+        return build(helper, ModBlocks.BIOMASS_BURNER.get(), MachineTier.BASIC, pos, BiomassBurnerBlockEntity.class);
+    }
+
     /** Burner → pole → pole → miner and smelter, wired by clicking. */
     private static void wiresCarryPower(GameTestHelper helper) {
         BlockPos source = new BlockPos(0, 1, 0), poleA = new BlockPos(2, 1, 0), poleB = new BlockPos(8, 1, 0);
         BlockPos minerPos = new BlockPos(11, 1, 0), smelterPos = new BlockPos(8, 1, 4);
         for (BlockPos pos : BlockPos.betweenClosed(0, 1, 0, 11, 3, 5)) helper.setBlock(pos, Blocks.AIR);
-        helper.setBlock(source, ModBlocks.BIOMASS_BURNER.get());
+        BiomassBurnerBlockEntity burner = burner(helper, source);
         helper.setBlock(poleA, ModBlocks.POWER_POLE.get());
         helper.setBlock(poleB, ModBlocks.POWER_POLE.get());
         helper.setBlock(minerPos, ModBlocks.MINER_MK1.get());
@@ -264,7 +272,7 @@ public class ModGameTests {
         helper.assertTrue(pole.connections.size() == 2, "wiring the same pair again should remove the wire");
         wire(helper, player, poleB, minerPos);
 
-        helper.getBlockEntity(source, BiomassBurnerBlockEntity.class).energyCap.set(10_000);
+        burner.energyCap.set(10_000);
         helper.startSequence()
                 .thenWaitUntil(() -> helper.assertTrue(miner.energyCap.getAmountAsInt() > 0
                         && smelter.energyCap.getAmountAsInt() > 0, "no power yet"))
@@ -633,16 +641,15 @@ public class ModGameTests {
 
     /** Oil Extractor, Refinery and Fuel Generator in a row. The pipes are there before the Refinery, and must join it once it is built. */
     private static void oilBecomesPower(GameTestHelper helper) {
-        BlockPos pos = new BlockPos(0, 3, 2), in = new BlockPos(2, 2, 3), out = new BlockPos(-2, 2, 3);
+        BlockPos pos = new BlockPos(3, 3, 2), in = new BlockPos(5, 2, 3), out = new BlockPos(1, 2, 3), power = new BlockPos(-1, 3, 3);
         helper.setBlock(in.east().below(), ModBlocks.OIL_RESOURCE_NODE.get());
         helper.setBlock(in.east(), ModBlocks.OIL_EXTRACTOR.get());
-        helper.setBlock(out.west(), ModBlocks.FUEL_GENERATOR.get());
         pipe(helper, in, ModBlocks.PIPE.get(), Direction.EAST);
         pipe(helper, out, ModBlocks.PIPE.get(), Direction.EAST);
         RefineryBlockEntity refinery = build(helper, ModBlocks.REFINERY.get(), MachineTier.STEEL, pos, RefineryBlockEntity.class);
         refinery.selectRecipe(Identifier.fromNamespaceAndPath(SFactory.MODID, "refine_fuel"));
         FluidExtractorBlockEntity extractor = helper.getBlockEntity(in.east(), FluidExtractorBlockEntity.class);
-        FuelGeneratorBlockEntity generator = helper.getBlockEntity(out.west(), FuelGeneratorBlockEntity.class);
+        FuelGeneratorBlockEntity generator = build(helper, ModBlocks.FUEL_GENERATOR.get(), MachineTier.STEEL, power, FuelGeneratorBlockEntity.class);
         helper.onEachTick(() -> {
             extractor.energyCap.set(2000);
             refinery.energyCap.set(2000);
@@ -650,7 +657,7 @@ public class ModGameTests {
         helper.succeedWhen(() -> {
             helper.assertTrue(generator.energyCap.getAmountAsInt() >= 10 * FuelGeneratorBlockEntity.FE_PER_TICK, "no fuel power");
             helper.assertTrue(refinery.inventory.getItem(1).is(ModItems.POLYMER_RESIN.get()), "no resin");
-            helper.assertBlockProperty(out.west(), FuelGeneratorBlock.LIT, true);
+            helper.assertBlockProperty(power, GeneratorBlock.LIT, true);
         });
     }
 
@@ -844,6 +851,13 @@ public class ModGameTests {
         return buffer;
     }
 
+    /** Gives water as a machine does, with lift. */
+    private static void source(GameTestHelper helper, BlockPos pos) {
+        helper.setBlock(pos, ModBlocks.FLUID_EXTRACTOR.get());
+        FluidExtractorBlockEntity extractor = helper.getBlockEntity(pos, FluidExtractorBlockEntity.class);
+        helper.onEachTick(() -> { if (!extractor.isRemoved()) extractor.fluidCap.set(0, FluidResource.of(Fluids.WATER), 1000); });
+    }
+
     private static int stored(FluidBufferBlockEntity buffer) { return buffer.tank.getAmountAsInt(0); }
 
     private static void pipesCarryTheirRate(GameTestHelper helper) {
@@ -875,7 +889,7 @@ public class ModGameTests {
         for (Object[] line : lines) {
             BlockPos bottom = new BlockPos(targets.size() * 2, 1, 0);
             int height = (int) line[0];
-            buffer(helper, bottom, Fluids.WATER, 400);
+            source(helper, bottom);
             targets.add(buffer(helper, bottom.above(height), Fluids.WATER, 0));
             for (int y = 1; y < height; y++) {
                 pipe(helper, bottom.above(y), y == 3 && (boolean) line[1] ? ModBlocks.PUMP.get() : ModBlocks.PIPE.get(), (Direction) line[3]);
@@ -890,6 +904,35 @@ public class ModGameTests {
             helper.assertTrue(pump.energyCap.getAmountAsInt() < 1000, "pump is free");
             String problem = PipeNetworks.describe(helper.getBlockEntity(new BlockPos(2, 11, 0), PipeBlockEntity.class)).getString();
             helper.assertTrue(problem.contains("can rise 0 more"), problem);
+            helper.succeed();
+        });
+    }
+
+    /** Water rises 10 blocks from its source, however many buffers it goes through, and a pump behind a buffer still helps. */
+    private static void buffersAddNoLift(GameTestHelper helper) {
+        // height, pump, arrives
+        Object[][] lines = {{10, false, true}, {11, false, false}, {14, true, true}};
+        List<FluidBufferBlockEntity> targets = new ArrayList<>();
+        for (Object[] line : lines) {
+            BlockPos bottom = new BlockPos(targets.size() * 2, 1, 0);
+            int height = (int) line[0];
+            source(helper, bottom);
+            for (int y = 1; y < height; y++) {
+                if (y == 3 || y == 6) buffer(helper, bottom.above(y), Fluids.WATER, 0);
+                else pipe(helper, bottom.above(y), y == 8 && (boolean) line[1] ? ModBlocks.PUMP.get() : ModBlocks.PIPE.get(), Direction.UP);
+            }
+            if ((boolean) line[1]) helper.getBlockEntity(bottom.above(8), PumpBlockEntity.class).energyCap.set(1000);
+            targets.add(buffer(helper, bottom.above(height), Fluids.WATER, 0));
+        }
+        helper.runAfterDelay(100, () -> {
+            for (int i = 0; i < lines.length; i++) {
+                helper.assertTrue(stored(targets.get(i)) > 0 == (boolean) lines[i][2], "line " + i + " has " + stored(targets.get(i)) + " mB");
+            }
+            helper.setBlock(new BlockPos(2, 1, 0), Blocks.AIR);
+        });
+        helper.runAfterDelay(400, () -> { // what is left in the buffers doesn't rise by itself
+            String text = PipeNetworks.describe(helper.getBlockEntity(new BlockPos(2, 8, 0), PipeBlockEntity.class)).getString();
+            helper.assertTrue(text.contains("can't rise this high"), text);
             helper.succeed();
         });
     }
@@ -946,9 +989,12 @@ public class ModGameTests {
         for (BlockPos pos : BlockPos.betweenClosed(0, 1, 0, 2, 1, 2)) helper.setBlock(pos, Blocks.WATER);
         helper.setBlock(extractor, ModBlocks.FLUID_EXTRACTOR.get());
         FluidExtractorBlockEntity pump = helper.getBlockEntity(extractor, FluidExtractorBlockEntity.class);
-        helper.setBlock(new BlockPos(5, 2, 1), ModBlocks.COAL_GENERATOR.get());
-        CoalGeneratorBlockEntity generator = helper.getBlockEntity(new BlockPos(5, 2, 1), CoalGeneratorBlockEntity.class);
-        generator.inventory.setItem(0, new ItemStack(Items.COAL));
+        CoalGeneratorBlockEntity generator = build(helper, ModBlocks.COAL_GENERATOR.get(), MachineTier.REINFORCED, new BlockPos(6, 2, 2),
+                Direction.SOUTH, CoalGeneratorBlockEntity.class);
+        BlockPos belt = new BlockPos(4, 2, 3);
+        belt(helper, belt, Direction.EAST);
+        Transfer.pushItem(helper.getLevel(), helper.absolutePos(belt), Direction.EAST, new ItemStack(Items.COAL));
+        helper.assertFalse(Transfer.pushItem(helper.getLevel(), helper.absolutePos(belt.east()), Direction.EAST, new ItemStack(Items.COBBLESTONE)), "takes what doesn't burn");
         for (int x = 2; x < 5; x++) pipe(helper, new BlockPos(x, 2, 1), ModBlocks.PIPE.get(), Direction.EAST);
         helper.onEachTick(() -> pump.energyCap.set(2000));
         helper.succeedWhen(() -> helper.assertTrue(generator.energyCap.getAmountAsInt() >= 20 * CoalGeneratorBlockEntity.FE_PER_TICK, "no coal power"));
@@ -959,7 +1005,7 @@ public class ModGameTests {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         player.getInventory().setItem(10, new ItemStack(ModItems.PIPE.get(), 64));
         List<FluidBufferBlockEntity> targets = new ArrayList<>();
-        helper.setBlock(new BlockPos(3, 2, 1), Blocks.STONE);
+        for (int y = 2; y < 4; y++) helper.setBlock(new BlockPos(3, y, 1), Blocks.STONE); // not over it, a buffer has no lift
         for (int z = 0; z < 2; z++) {
             BlockPos from = new BlockPos(0, 2, z), to = new BlockPos(6, 2, z);
             buffer(helper, from, z == 0 ? Fluids.WATER : Fluids.LAVA, 40);
@@ -1011,6 +1057,56 @@ public class ModGameTests {
         helper.assertTrue(helper.getBlockEntity(new BlockPos(0, 2, 2), BeltBlockEntity.class).getItem(0).is(Items.COAL), "belt lost its item");
         helper.assertTrue(helper.getBlockEntity(new BlockPos(0, 2, 4), PumpBlockEntity.class).energyCap.getAmountAsInt() == 500, "pump lost its power");
         helper.assertItemEntityNotPresent(Items.RAW_IRON, new BlockPos(0, 2, 0), 5);
+        helper.succeed();
+    }
+
+    /** A Mk.1 pole takes four wires. A Mk.2 in its place keeps them and takes more. */
+    private static void polesUpgrade(GameTestHelper helper) {
+        BlockPos middle = new BlockPos(3, 1, 3);
+        List<BlockPos> others = List.of(new BlockPos(0, 1, 0), new BlockPos(6, 1, 0), new BlockPos(0, 1, 6), new BlockPos(6, 1, 6), new BlockPos(3, 1, 0));
+        for (BlockPos pos : BlockPos.betweenClosed(0, 0, 0, 6, 3, 6)) helper.setBlock(pos, pos.getY() == 0 ? Blocks.STONE : Blocks.AIR);
+        helper.setBlock(middle, ModBlocks.POWER_POLE.get());
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.POWER_WIRE.get(), 9));
+        for (BlockPos other : others) {
+            helper.setBlock(other, ModBlocks.POWER_POLE.get());
+            wire(helper, player, middle, other);
+        }
+        assertHas(helper, player, ModItems.POWER_WIRE.get(), 5); // the fifth didn't fit
+        ItemStack better = new ItemStack(ModItems.POWER_POLE_MK2.get());
+        helper.assertTrue(MarkUpgrade.tryUpgrade(player, better, helper.getLevel(), helper.absolutePos(middle.above(2))), "was not upgraded");
+        for (int y = 0; y < 3; y++) helper.assertBlockPresent(ModBlocks.POWER_POLE_MK2.get(), middle.above(y));
+        assertHas(helper, player, ModItems.POWER_POLE.get(), 1);
+        wire(helper, player, middle, others.getLast());
+        assertHas(helper, player, ModItems.POWER_WIRE.get(), 4);
+        helper.assertTrue(helper.getBlockEntity(middle, PowerPoleBlockEntity.class).connections.size() == 5, "lost its wires");
+        helper.assertTrue(helper.getBlockEntity(others.getFirst(), PowerPoleBlockEntity.class).connections.size() == 1, "the other end lost its wire");
+        helper.succeed();
+    }
+
+    /** Each generator from its own tier of frames only. Building one counts as placing it, for the advancement. */
+    private static void gunBuildsGenerators(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel(); // creative
+        BlockPos floor = new BlockPos(2, 0, 2);
+        helper.setBlock(floor, Blocks.STONE);
+        for (MultiblockTemplate template : List.of(MultiblockTemplates.BIOMASS_BURNER, MultiblockTemplates.COAL_GENERATOR, MultiblockTemplates.FUEL_GENERATOR)) {
+            BlockPos controller = template.controllerPosFor(floor.above(), player.getDirection().getOpposite());
+            AbstractMultiblockControllerBlock block = BuildGunItem.machineBlock(template);
+            ItemStack gun = new ItemStack(ModItems.BUILD_GUN.get());
+            for (MachineTier tier : MachineTier.values()) {
+                BuildGunItem.select(gun, MultiblockTemplates.ALL.indexOf(template), tier.ordinal());
+                place(helper, player, gun, floor, Direction.UP);
+                helper.assertTrue(helper.getBlockState(controller).is(block) == (tier == block.getMinTier()), template.name() + " and " + tier);
+                if (tier != block.getMinTier()) continue;
+                BuildGunItem.copy(player, helper.absolutePos(controller.above()));
+                helper.assertTrue(BuildGunItem.describe(player.getMainHandItem()).getString().equals(template.name()), "copied something else");
+                BuildGunItem.dismantle(player, helper.absolutePos(controller));
+                helper.assertBlockPresent(Blocks.AIR, controller.above());
+            }
+        }
+        AdvancementHolder power = helper.getLevel().getServer().getAdvancements().get(Identifier.fromNamespaceAndPath(SFactory.MODID, "power"));
+        helper.assertTrue(player.getAdvancements().getOrStartProgress(power).isDone(), "no advancement for the burner");
+        helper.getLevel().getServer().getPlayerList().remove(player);
         helper.succeed();
     }
 
@@ -1083,7 +1179,7 @@ public class ModGameTests {
         for (BlockPos pos : List.of(poleA, poleB, burner)) helper.setBlock(pos.below(), Blocks.STONE);
         helper.setBlock(poleA, ModBlocks.POWER_POLE.get());
         helper.setBlock(poleB, ModBlocks.POWER_POLE.get());
-        helper.setBlock(burner, ModBlocks.BIOMASS_BURNER.get());
+        burner(helper, burner);
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(wire, 5));
 
@@ -1108,7 +1204,7 @@ public class ModGameTests {
 
         // breaking drops them on the ground
         helper.setBlock(poleA, ModBlocks.POWER_POLE.get());
-        helper.setBlock(burner, ModBlocks.BIOMASS_BURNER.get());
+        burner(helper, burner);
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(wire, 2));
         wire(helper, player, poleA, poleB, poleB, burner);
         helper.setBlock(burner, Blocks.AIR);
@@ -1125,7 +1221,7 @@ public class ModGameTests {
     private static void wirePlacesPoles(GameTestHelper helper) {
         for (BlockPos pos : BlockPos.betweenClosed(0, 0, 0, 14, 5, 0)) helper.setBlock(pos, pos.getY() == 0 ? Blocks.STONE : Blocks.AIR);
         BlockPos burner = new BlockPos(0, 1, 0), poleA = new BlockPos(4, 1, 0), poleB = new BlockPos(10, 1, 0);
-        helper.setBlock(burner, ModBlocks.BIOMASS_BURNER.get());
+        burner(helper, burner);
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.POWER_WIRE.get(), 3));
         ItemStack wires = player.getMainHandItem();
@@ -1141,7 +1237,7 @@ public class ModGameTests {
         assertHas(helper, player, ModItems.POWER_POLE.get(), 0);
         assertHas(helper, player, ModItems.POWER_WIRE.get(), 1);
         helper.assertTrue(helper.getBlockEntity(poleA, PowerPoleBlockEntity.class).connections.equals(
-                List.of(helper.absolutePos(burner), helper.absolutePos(poleB))), "first pole is not wired to the burner and the second pole");
+                List.of(helper.absolutePos(burner.offset(0, 1, 1)), helper.absolutePos(poleB))), "first pole is not wired to the burner and the second pole");
         helper.succeed();
     }
 
@@ -1658,13 +1754,23 @@ public class ModGameTests {
 
     private static void brokenBurnerDropsFuel(GameTestHelper helper) {
         BlockPos pos = new BlockPos(0, 1, 0);
-        helper.setBlock(pos, ModBlocks.BIOMASS_BURNER.get());
-        BiomassBurnerBlockEntity burner = helper.getBlockEntity(pos, BiomassBurnerBlockEntity.class);
+        BiomassBurnerBlockEntity burner = burner(helper, pos);
         burner.inventory.setItem(0, new ItemStack(Items.COAL, 5));
         helper.getLevel().destroyBlock(helper.absolutePos(pos), true);
         helper.assertItemEntityPresent(Items.COAL, pos, 2);
-        helper.assertItemEntityPresent(ModItems.BIOMASS_BURNER.get(), pos, 2);
-        helper.succeed();
+        helper.assertItemEntityCountIs(ModItems.BIOMASS_BURNER.get(), pos, 4, 1);
+        helper.assertItemEntityCountIs(ModItems.MACHINE_FRAME.get(), pos, 4, 7);
+
+        // one from before generators had frames hands itself back
+        BlockPos old = new BlockPos(8, 1, 0);
+        helper.setBlock(old.below(), Blocks.STONE);
+        helper.setBlock(old, ModBlocks.COAL_GENERATOR.get());
+        helper.getBlockEntity(old, CoalGeneratorBlockEntity.class).inventory.setItem(0, new ItemStack(Items.CHARCOAL, 3));
+        helper.succeedWhen(() -> {
+            helper.assertBlockPresent(Blocks.AIR, old);
+            helper.assertItemEntityCountIs(ModItems.COAL_GENERATOR.get(), old, 4, 1);
+            helper.assertItemEntityCountIs(Items.CHARCOAL, old, 4, 3);
+        });
     }
 
     /** Every block except resource nodes (permanent) and power poles (dropped by code) has a working loot table. */
@@ -1709,8 +1815,7 @@ public class ModGameTests {
 
     private static void burnerMakesPower(GameTestHelper helper) {
         BlockPos pos = new BlockPos(0, 1, 0);
-        helper.setBlock(pos, ModBlocks.BIOMASS_BURNER.get());
-        BiomassBurnerBlockEntity burner = helper.getBlockEntity(pos, BiomassBurnerBlockEntity.class);
+        BiomassBurnerBlockEntity burner = burner(helper, pos);
         burner.inventory.setItem(0, new ItemStack(Items.OAK_PLANKS));
         // Planks burn for 300 ticks in a furnace, so this also checks the fuel value is the vanilla one.
         helper.startSequence()

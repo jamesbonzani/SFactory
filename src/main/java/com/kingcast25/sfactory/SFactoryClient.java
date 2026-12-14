@@ -153,10 +153,10 @@ public class SFactoryClient {
     /** The next unlocked tier that can build the selected machine. */
     private static int nextTier(ItemStack gun) {
         int now = BuildGunItem.getTierIndex(gun), count = MachineTier.values().length;
-        int lowest = BuildGunItem.machineBlock(MultiblockTemplates.ALL.get(BuildGunItem.getTemplateIndex(gun))).getMinTier().ordinal();
+        AbstractMultiblockControllerBlock machine = BuildGunItem.machineBlock(MultiblockTemplates.ALL.get(BuildGunItem.getTemplateIndex(gun)));
         for (int step = 1; step < count; step++) {
             int tier = (now + step) % count;
-            if (tier >= lowest && isUnlocked(MachineTier.fromIndex(tier))) return tier;
+            if (machine.canUse(MachineTier.fromIndex(tier)) && isUnlocked(MachineTier.fromIndex(tier))) return tier;
         }
         return now;
     }

@@ -21,8 +21,8 @@ import java.util.List;
 /** The Build Gun's menu: pick a tier, then click a machine to start placing it. */
 public class BuildGunScreen extends Screen {
 
-    private static final int WIDTH = 276, HEIGHT = 230, PAD = 8;
-    private static final int TIER_Y = 22, ROW_Y = 46, ROW_H = 21, LINES_Y = 176;
+    private static final int WIDTH = 276, HEIGHT = 238, PAD = 8;
+    private static final int TIER_Y = 22, ROW_Y = 46, ROW_H = 19, LINES_Y = 184;
 
     private final ItemStack gun;
     private final int template;
@@ -93,7 +93,7 @@ public class BuildGunScreen extends Screen {
 
     /** Whether the tier that is shown is good enough for this machine. */
     private boolean canBuild(int machine) {
-        return tier >= BuildGunItem.machineBlock(MultiblockTemplates.ALL.get(machine)).getMinTier().ordinal();
+        return BuildGunItem.machineBlock(MultiblockTemplates.ALL.get(machine)).canUse(MachineTier.fromIndex(tier));
     }
 
     @Override
@@ -119,7 +119,7 @@ public class BuildGunScreen extends Screen {
 
     private void paintMachine(GuiGraphicsExtractor g, ThemeButton row, MultiblockTemplate machine) {
         ItemStack icon = new ItemStack(BuildGunItem.machineBlock(machine));
-        int y = row.getY() + 2, right = row.getX() + row.getWidth() - 4;
+        int y = row.getY() + 1, right = row.getX() + row.getWidth() - 4;
         g.item(icon, row.getX() + 5, y);
         g.text(font, BuildGunItem.displayName(machine), row.getX() + 26, y + 4, Theme.TEXT);
         cost(g, new ItemStack(ModItems.frameItemForTier(MachineTier.fromIndex(tier))), machine.entries().size() - 1, right - 54, y);

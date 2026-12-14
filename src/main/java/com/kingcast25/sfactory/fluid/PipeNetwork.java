@@ -32,7 +32,8 @@ import java.util.Queue;
  * every {@link PipeNetworks#INTERVAL} ticks it goes straight from one tank to another, along a route on which every pipe
  * has its own flow limit. A line carries one fluid at a time.
  *
- * <p>Fluid rises {@link #SOURCE_LIFT} blocks above the tank it comes from; a pump takes it higher.
+ * <p>Fluid rises {@link #SOURCE_LIFT} blocks above the machine it comes from; a pump takes it higher. Storage adds
+ * nothing: what leaves it rises as high as what comes in, see {@link Head}.
  */
 public final class PipeNetwork {
 
@@ -53,6 +54,15 @@ public final class PipeNetwork {
 
     private static final int NOWHERE = Integer.MIN_VALUE;
 
+    /**
+     * The level to which fluid can rise behind a tank that only stores it, and when a machine or pump last supplied that.
+     * The time travels along, so that tanks in a circle can't keep up each other's level.
+     */
+    record Head(int level, long suppliedAt) {}
+
+    /** In ticks, longer than a slow source takes to give something again. */
+    private static final int HEAD_LASTS = 200;
+
     private final ServerLevel level;
     private final List<PipeBlockEntity> pipes;
     private final Map<BlockPos, Integer> index = new HashMap<>();
@@ -60,6 +70,11 @@ public final class PipeNetwork {
     /** What is at each end in this pass, if anything. */
     private final List<@Nullable ResourceHandler<FluidResource>> tanks = new ArrayList<>();
     private final Reach[] reaches;
+    /** The level that each reach was worked out for. */
+    private final int[] reachedFrom;
+    /** Which ends both take and give, like a buffer and unlike a machine. */
+    private boolean[] storage;
+    private final Map<BlockPos, Head> heads;
     /** The pass in which each tank last had something to give. */
     private final int[] lastOffer;
 
@@ -71,8 +86,9 @@ public final class PipeNetwork {
     private Fluid fluid = Fluids.EMPTY;
     private @Nullable Fluid second;
 
-    PipeNetwork(ServerLevel level, List<PipeBlockEntity> pipes) {
+    PipeNetwork(ServerLevel level, List<PipeBlockEntity> pipes, Map<BlockPos, Head> heads) {
         this.level = level;
+        this.heads = heads;
         this.pipes = pipes;
         for (int i = 0; i < pipes.size(); i++) index.put(pipes.get(i).getBlockPos(), i);
         for (int i = 0; i < pipes.size(); i++) {
@@ -84,6 +100,8 @@ public final class PipeNetwork {
             }
         }
         reaches = new Reach[ends.size()];
+        reachedFrom = new int[ends.size()];
+        storage = new boolean[ends.size()];
         lastOffer = new int[ends.size()];
         used = new int[pipes.size()];
         average = new float[pipes.size()];
@@ -102,12 +120,12 @@ public final class PipeNetwork {
         List<Integer> sources = findSources();
         if (second == null && !sources.isEmpty()) {
             FluidResource resource = FluidResource.of(fluid);
-            boolean[] storage = new boolean[ends.size()];
             for (int i = 0; i < ends.size(); i++) storage[i] = isStorage(tanks.get(i), resource, null);
+            for (int from : sources) passOnHead(from);
 
             // machines first, then what is left goes into storage; storage only fills up the machines, and levels out
-            for (int from : sources) if (!storage[from]) { give(from, resource, storage, false); give(from, resource, storage, true); }
-            for (int from : sources) if (storage[from]) { give(from, resource, storage, false); give(from, resource, storage, true); }
+            for (int from : sources) if (!storage[from]) { give(from, resource, false); give(from, resource, true); }
+            for (int from : sources) if (storage[from]) { give(from, resource, false); give(from, resource, true); }
         }
         for (int i = 0; i < used.length; i++) {
             average[i] += (used[i] - average[i]) / 4;
@@ -193,7 +211,7 @@ public final class PipeNetwork {
         }
     }
 
-    private void give(int from, FluidResource resource, boolean[] storage, boolean toStorage) {
+    private void give(int from, FluidResource resource, boolean toStorage) {
         ResourceHandler<FluidResource> source = tanks.get(from);
         List<Route> routes = reach(from).routes;
         for (int n = 0; n < routes.size(); n++) {
@@ -242,22 +260,50 @@ public final class PipeNetwork {
     // ---------------------------------------------------------------- routes
 
     private Reach reach(int from) {
-        if (reaches[from] == null) reaches[from] = search(from);
+        int level = headOf(from).level;
+        if (reaches[from] == null || reachedFrom[from] != level) {
+            reaches[from] = search(from, level);
+            reachedFrom[from] = level;
+        }
         return reaches[from];
+    }
+
+    /** How high fluid from this end rises before it meets a pump. */
+    private Head headOf(int end) {
+        BlockPos pos = ends.get(end).pos;
+        long now = level.getGameTime();
+        if (!Config.PUMPS_NEEDED.get()) return new Head(Integer.MAX_VALUE, now);
+        if (!storage[end]) return new Head(pos.getY() + Config.lift(SOURCE_LIFT), now);
+        Head supplied = heads.get(pos);
+        if (supplied != null && now - supplied.suppliedAt <= HEAD_LASTS && supplied.level > pos.getY()) return supplied;
+        heads.remove(pos);
+        return new Head(pos.getY(), now);
+    }
+
+    /** Tells the storage behind this source how high its fluid can rise. */
+    private void passOnHead(int from) {
+        Head own = headOf(from);
+        long now = this.level.getGameTime();
+        for (Route route : reach(from).routes) {
+            if (!storage[route.to]) continue;
+            int level = reaches[from].head[route.path[route.path.length - 1]];
+            Head head = new Head(level, level > own.level ? now : own.suppliedAt); // higher means that a pump did it
+            heads.merge(ends.get(route.to).pos, head, (old, next) -> next.level > old.level || now - old.suppliedAt > HEAD_LASTS
+                    || next.level == old.level && next.suppliedAt > old.suppliedAt ? next : old);
+        }
     }
 
     /** One way to get to a pipe. The same pipe can be reached again with more lift, for example behind a pump. */
     private record Step(int node, int head, @Nullable Step before, int length) {}
 
     // ponytail: one fixed route per pair of tanks, so two parallel pipes don't carry twice as much; spread over several routes if that matters
-    private Reach search(int from) {
+    private Reach search(int from, int level) {
         int[] best = new int[pipes.size()];
         Arrays.fill(best, NOWHERE);
         Map<Integer, Route> routes = new HashMap<>();
         End source = ends.get(from);
         Queue<Step> queue = new ArrayDeque<>();
-        boolean free = !Config.PUMPS_NEEDED.get();
-        visit(queue, best, source.node, source.side.getOpposite(), free ? Integer.MAX_VALUE : source.pos.getY() + Config.lift(SOURCE_LIFT), null);
+        visit(queue, best, source.node, source.side.getOpposite(), level, null);
         while (!queue.isEmpty()) {
             Step step = queue.remove();
             PipeBlockEntity pipe = pipes.get(step.node);
@@ -317,7 +363,7 @@ public final class PipeNetwork {
         for (int i = 0; i < ends.size(); i++) {
             if (!isActive(i)) continue;
             head = Math.max(head, reach(i).head[node]);
-            highest = Math.max(highest, Arrays.stream(reach(i).head).max().orElse(NOWHERE));
+            highest = Math.max(highest, Math.max(headOf(i).level, Arrays.stream(reach(i).head).max().orElse(NOWHERE)));
             lowest = Math.min(lowest, ends.get(i).pos.getY());
         }
         if (lowest == Integer.MAX_VALUE) return Component.literal("Empty, nothing supplies this line");

@@ -100,11 +100,11 @@
   "item.sfactory.pipe_planner": "Pipe Planner",
   "key.sfactory.rotate": "Rotate Before Placing",
   "key.sfactory.toggle_planner_mode": "Change Planner Route Mode",
-  "block.sfactory.power_pole": "Power Pole",
+  "block.sfactory.power_pole": "Power Pole Mk.1",
+  "block.sfactory.power_pole_mk2": "Power Pole Mk.2",
   "block.sfactory.biomass_burner": "Biomass Burner",
   "block.sfactory.solar_panel": "Solar Panel",
   "item.sfactory.power_wire": "Power Wire",
-  "menu.sfactory.biomass_burner": "Biomass Burner",
   "block.sfactory.coal_generator": "Coal Generator",
   "block.sfactory.fluid_extractor": "Water Extractor",
   "block.sfactory.oil_extractor": "Oil Extractor",
@@ -124,6 +124,5 @@
   "block.sfactory.machine_frame_reinforced": "Reinforced Machine Frame",
   "block.sfactory.machine_frame_steel": "Steel Machine Frame",
   "block.sfactory.machine_frame_aluminum": "Aluminum Machine Frame",
-  "menu.sfactory.coal_generator": "Coal Generator",
   "menu.sfactory.fluid_extractor": "Water Extractor"
 }
