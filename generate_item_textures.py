@@ -590,6 +590,26 @@ ALUMINUM_CASING = art(
     '................',
 )
 
+# torn offcuts in a heap
+ALUMINUM_SCRAP = art(
+    '................',
+    '......aaa.......',
+    '.....aWWzaa.....',
+    '....aWWzzxxa....',
+    '....azzzxxwa....',
+    '..aaaazxxwaaaa..',
+    '.aWWWzaawaWzzxa.',
+    '.aWWzzxaaWWzxxa.',
+    '..azzxxaWWzxxwa.',
+    '..aaxxwaazxxwa..',
+    '.aWWaaaWWaawwaa.',
+    'aWWzzxaWWzzaaWza',
+    'azzzxxazzzxxaxxa',
+    'aazxxwazxxxwaxwa',
+    '..aawvaaxxwvavva',
+    '....aa..aaaaaaa.',
+)
+
 # an aluminum sheet on a copper one
 ALCLAD_SHEET = art(
     '................',
@@ -814,7 +834,7 @@ TEXTURES = {
     'raw_quartz': made_of('quartz', LUMP), 'quartz_crystal': made_of('quartz', CRYSTALS), 'silica': silica(),
     'crystal_oscillator': CRYSTAL_OSCILLATOR,
     'circuit_board': CIRCUIT_BOARD, 'ai_limiter': AI_LIMITER, 'computer': COMPUTER, 'high_speed_connector': HIGH_SPEED_CONNECTOR,
-    'raw_bauxite': made_of('bauxite', LUMP), 'aluminum_ingot': made_of('aluminum', INGOT),
+    'raw_bauxite': made_of('bauxite', LUMP), 'aluminum_scrap': ALUMINUM_SCRAP, 'aluminum_ingot': made_of('aluminum', INGOT),
     'aluminum_casing': ALUMINUM_CASING, 'alclad_aluminum_sheet': ALCLAD_SHEET,
     'sulfur_crystal': made_of('sulfur', CRYSTALS),
     'fluid_canister': CANISTER, 'fluid_canister_window': CANISTER_WINDOW, 'jetpack': JETPACK,

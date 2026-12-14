@@ -207,9 +207,11 @@ public class ModItems {
             ITEMS.registerSimpleItem("computer");
 
     // =========================================================================
-    // ALUMINUM CHAIN  (raw bauxite → aluminum ingot → alclad sheet / casing)
+    // ALUMINUM CHAIN  (raw bauxite → alumina solution → aluminum scrap → aluminum ingot → alclad sheet / casing)
     // =========================================================================
 
+    public static final DeferredItem<Item> ALUMINUM_SCRAP =
+            ITEMS.registerSimpleItem("aluminum_scrap");
     public static final DeferredItem<Item> ALUMINUM_INGOT =
             ITEMS.registerSimpleItem("aluminum_ingot");
     public static final DeferredItem<Item> ALCLAD_ALUMINUM_SHEET =

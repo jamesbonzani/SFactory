@@ -7,6 +7,10 @@
     "sfactory:power_shard",
     "sfactory:compacted_coal",
     "sfactory:turbofuel_bucket",
+    "sfactory:alumina_solution_bucket",
+    "sfactory:aluminum_scrap",
+    "sfactory:aluminum_ingot",
+    "sfactory:aluminum_casing",
     "sfactory:machine_frame_aluminum"
   ]
 }

@@ -1,0 +1,12 @@
+{
+  "type": "sfactory:constructor",
+  "ingredient": {
+    "ingredient": "#c:ingots/aluminum",
+    "count": 3
+  },
+  "result": {
+    "id": "sfactory:aluminum_casing",
+    "count": 1
+  },
+  "duration": 40
+}

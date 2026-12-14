@@ -191,6 +191,7 @@ public class ModGameTests {
         FUNCTIONS.register("constructor_filters_and_saves", () -> ModGameTests::constructorFiltersAndSaves);
         FUNCTIONS.register("constructor_menu_and_recipe_change", () -> ModGameTests::constructorMenuAndRecipeChange);
         FUNCTIONS.register("oil_becomes_power", () -> ModGameTests::oilBecomesPower);
+        FUNCTIONS.register("bauxite_becomes_casing", () -> ModGameTests::bauxiteBecomesCasing);
         FUNCTIONS.register("byproduct_blocks_refinery", () -> ModGameTests::byproductBlocksRefinery);
         FUNCTIONS.register("advancements_unlock_tiers", () -> ModGameTests::advancementsUnlockTiers);
         FUNCTIONS.register("pipes_accept_pushes", () -> ModGameTests::pipesAcceptPushes);
@@ -334,11 +335,10 @@ public class ModGameTests {
                 if (needs.stream().allMatch(i -> i.items().anyMatch(o -> have.contains(o.value())))) have.add(result);
             }
         }
-        List<Item> waiting = List.of(ModItems.MACHINE_FRAME_ALUMINUM.get()); // needs aluminum
         for (Item item : BuiltInRegistries.ITEM) {
             Block block = Block.byItem(item);
             boolean building = isOurs(item) && block != Blocks.AIR && block.getClass() != Block.class && !(block instanceof ResourceNodeBlock);
-            if (building && !waiting.contains(item)) helper.assertTrue(have.contains(item), "no way to get " + item);
+            if (building) helper.assertTrue(have.contains(item), "no way to get " + item);
         }
         for (ModFluids.Oil oil : ModFluids.ALL) helper.assertTrue(fluids.contains(oil.get()), "no way to get " + oil.still().getId());
         for (Item tool : List.of(ModItems.JETPACK.get(), ModItems.BUILD_GUN.get(), ModItems.CONVEYOR_PLANNER.get(), ModItems.PIPE_PLANNER.get(), ModItems.POWER_WIRE.get(), ModItems.NODE_SCANNER.get(), ModItems.ITEM_MAGNET.get())) {
@@ -365,8 +365,7 @@ public class ModGameTests {
         }
         for (RecipeHolder<?> holder : recipes) {
             if (holder.value() instanceof ShapedRecipe && holder.id().identifier().getNamespace().equals(SFactory.MODID)) {
-                boolean locked = waiting.stream().anyMatch(i -> holder.id().identifier().getPath().equals("craft_" + BuiltInRegistries.ITEM.getKey(i).getPath()));
-                helper.assertTrue(unlocked.remove(holder.id()) || locked, "no advancement unlocks " + holder.id().identifier());
+                helper.assertTrue(unlocked.remove(holder.id()), "no advancement unlocks " + holder.id().identifier());
             }
         }
         helper.assertTrue(unlocked.isEmpty(), "advancements unlock unknown recipes " + unlocked);
@@ -658,6 +657,31 @@ public class ModGameTests {
             helper.assertTrue(generator.energyCap.getAmountAsInt() >= 10 * FuelGeneratorBlockEntity.FE_PER_TICK, "no fuel power");
             helper.assertTrue(refinery.inventory.getItem(1).is(ModItems.POLYMER_RESIN.get()), "no resin");
             helper.assertBlockProperty(power, GeneratorBlock.LIT, true);
+        });
+    }
+
+    /** The first Refinery pipes its solution into the second, and what comes out is enough for the other machines. */
+    private static void bauxiteBecomesCasing(GameTestHelper helper) {
+        RefineryBlockEntity solution = build(helper, ModBlocks.REFINERY.get(), MachineTier.STEEL, new BlockPos(3, 3, 2), RefineryBlockEntity.class);
+        pipe(helper, new BlockPos(1, 2, 3), ModBlocks.PIPE.get(), Direction.EAST);
+        RefineryBlockEntity scrap = build(helper, ModBlocks.REFINERY.get(), MachineTier.STEEL, new BlockPos(-1, 3, 2), RefineryBlockEntity.class);
+        FoundryBlockEntity foundry = build(helper, ModBlocks.FOUNDRY.get(), MachineTier.STEEL, new BlockPos(8, 2, 2), FoundryBlockEntity.class);
+        ConstructorBlockEntity constructor = build(helper, ModBlocks.CONSTRUCTOR_MK1.get(), MachineTier.STEEL, new BlockPos(12, 2, 2), ConstructorBlockEntity.class);
+        var machines = java.util.Map.of(solution, "refine_alumina_solution", scrap, "refine_aluminum_scrap", foundry, "found_aluminum_ingot", constructor, "construct_aluminum_casing");
+        machines.forEach((machine, recipe) -> machine.selectRecipe(Identifier.fromNamespaceAndPath(SFactory.MODID, recipe)));
+        solution.inventory.setItem(0, new ItemStack(ModItems.RAW_BAUXITE.get(), 10));
+        solution.tank(false).set(0, FluidResource.of(Fluids.WATER), 15_000);
+        scrap.inventory.setItem(0, new ItemStack(Items.COAL, 4));
+        foundry.inventory.setItem(1, new ItemStack(ModItems.SILICA.get(), 5));
+        helper.onEachTick(() -> {
+            machines.keySet().forEach(machine -> machine.energyCap.set(2000));
+            if (scrap.inventory.getItem(1).getCount() == 6) foundry.inventory.setItem(0, scrap.inventory.removeItemNoUpdate(1));
+            if (foundry.inventory.getItem(2).getCount() == 8) constructor.inventory.setItem(0, foundry.inventory.removeItemNoUpdate(2));
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(constructor.inventory.getItem(1).is(ModItems.ALUMINUM_CASING.get()) && constructor.inventory.getItem(1).getCount() == 2, "no casings");
+            helper.assertTrue(solution.inventory.getItem(1).is(ModItems.SILICA.get()), "no silica");
+            helper.assertTrue(scrap.tank(true).getResource(0).is(Fluids.WATER) && scrap.tank(true).getAmountAsInt(0) == 4_000, "gave no water back");
         });
     }
 

@@ -184,6 +184,7 @@ Iron, copper, limestone and coal nodes lie on the surface; aurite, quartz, bauxi
 - `ModFluids`: the oils, each with still and flowing fluid, block and bucket; they share one pale texture and differ in tint. Add a new one with `register()`, plus blockstate, bucket `items/` file, `c:` fluid tag and lang
 - `OilExtractorBlockEntity` extends the Water Extractor's `FluidExtractorBlockEntity`; with the Fuel Generator they share `FluidExtractorMenu` and its screen
 - `RefineryBlockEntity`: `tank(output)` gives the tanks, which `MachineFrameBlockEntity` offers at the FLUID_IN and FLUID_OUT ports. `Config.BYPRODUCTS_BLOCK` says if a full byproduct stops it
+- Aluminum: a Refinery makes alumina solution from bauxite and water, a second one makes scrap from it and gives water back, then Foundry and Constructor. Alclad sheets have no recipe until something uses them
 - Fuel Generator: what burns and how fast is the fluid data map `data_maps/fluid/generator_fuel.json` (buckets per minute, tags allowed)
 
 - `PipeInlet`: lets other mods push fluid into a pipe; it goes straight on to the tanks of the line (`PipeNetwork.push()`), because pipes hold nothing
@@ -195,7 +196,7 @@ Iron, copper, limestone and coal nodes lie on the surface; aurite, quartz, bauxi
 `Clock` holds the speed and Power Shards of a machine, miner, extractor or Packager: implement `Clock.Owner`, count progress with `work()` (exact over time) and use `power()`, and save, load and drop it. Speeds are in hundredths of a percent. The screen's `rate()` is what the player can type. A menu that extends `ClockedMenu` and calls `addClock()` last gets the panel on the left. Shards come from umbrite ore.
 
 ### Build Gun tiers
-`MachineTier` names the advancement that unlocks it. `BuildGunItem.isUnlocked()` checks on the server, `SFactoryClient.isUnlocked()` on the client. Aluminum names one that doesn't exist yet.
+`MachineTier` names the advancement that unlocks it. `BuildGunItem.isUnlocked()` checks on the server, `SFactoryClient.isUnlocked()` on the client.
 
 ### Other mods
 `compat/JeiCompat` (recipes; a new machine needs a line in `registerCategories`) and `compat/JadeCompat` (status) are only loaded by those mods; don't use them elsewhere. `Config` scales flow, lift and power. Our items are in the `c:` tags.

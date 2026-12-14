@@ -1,0 +1,16 @@
+{
+  "type": "sfactory:foundry",
+  "ingredient1": {
+    "ingredient": "sfactory:aluminum_scrap",
+    "count": 6
+  },
+  "ingredient2": {
+    "ingredient": "sfactory:silica",
+    "count": 5
+  },
+  "result": {
+    "id": "sfactory:aluminum_ingot",
+    "count": 8
+  },
+  "duration": 160
+}

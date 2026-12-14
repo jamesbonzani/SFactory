@@ -129,6 +129,7 @@ public class SFactory {
                         output.accept(ModItems.HIGH_SPEED_CONNECTOR.get());
                         output.accept(ModItems.COMPUTER.get());
                         // --- Aluminum Chain ---
+                        output.accept(ModItems.ALUMINUM_SCRAP.get());
                         output.accept(ModItems.ALUMINUM_INGOT.get());
                         output.accept(ModItems.ALCLAD_ALUMINUM_SHEET.get());
                         output.accept(ModItems.ALUMINUM_CASING.get());

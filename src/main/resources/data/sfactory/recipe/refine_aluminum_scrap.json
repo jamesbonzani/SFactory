@@ -1,0 +1,20 @@
+{
+  "type": "sfactory:refinery",
+  "ingredient": {
+    "ingredient": "minecraft:coal",
+    "count": 2
+  },
+  "fluid_ingredient": {
+    "ingredient": "#c:alumina_solution",
+    "amount": 4000
+  },
+  "result": {
+    "id": "sfactory:aluminum_scrap",
+    "count": 3
+  },
+  "fluid_result": {
+    "id": "minecraft:water",
+    "amount": 2000
+  },
+  "duration": 60
+}

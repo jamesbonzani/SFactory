@@ -1,0 +1,21 @@
+{
+  "type": "sfactory:refinery",
+  "ingredient": {
+    "ingredient": "sfactory:raw_bauxite",
+    "count": 10
+  },
+  "fluid_ingredient": {
+    "ingredient": "minecraft:water",
+    "amount": 15000
+  },
+  "result": {
+    "id": "sfactory:silica",
+    "count": 2
+  },
+  "fluid_result": {
+    "id": "sfactory:alumina_solution",
+    "amount": 10000
+  },
+  "fluid_is_main": true,
+  "duration": 300
+}

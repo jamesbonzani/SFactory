@@ -1,0 +1,22 @@
+{
+  "parent": "sfactory:refinery",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sfactory:aluminum_ingot"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "sfactory:aluminum_ingot"
+    },
+    "title": "Lighter Than Steel",
+    "description": "Make an Aluminum Ingot. Two Refineries turn bauxite and water into scrap, and a Foundry melts it with Silica. Bauxite nodes lie on the floors of caves"
+  }
+}

@@ -23,7 +23,7 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 import java.util.List;
 
-/** Crude oil and what the Refinery makes from it. Each has a source and a flowing fluid, a block and a bucket. */
+/** Crude oil and what the Refinery makes. Each has a source and a flowing fluid, a block and a bucket. */
 public class ModFluids {
 
     public static final DeferredRegister<FluidType> FLUID_TYPES = DeferredRegister.create(NeoForgeRegistries.Keys.FLUID_TYPES, SFactory.MODID);
@@ -39,8 +39,9 @@ public class ModFluids {
     public static final Oil HEAVY_OIL_RESIDUE = register("heavy_oil_residue", 0xFF9A48A8, MapColor.COLOR_PURPLE, 4000);
     public static final Oil FUEL = register("fuel", 0xFFF0A020, MapColor.COLOR_ORANGE, 1000);
     public static final Oil TURBOFUEL = register("turbofuel", 0xFFE03A28, MapColor.COLOR_RED, 1000);
+    public static final Oil ALUMINA_SOLUTION = register("alumina_solution", 0xFFD3E3EA, MapColor.ICE, 1500);
 
-    public static final List<Oil> ALL = List.of(CRUDE_OIL, HEAVY_OIL_RESIDUE, FUEL, TURBOFUEL);
+    public static final List<Oil> ALL = List.of(CRUDE_OIL, HEAVY_OIL_RESIDUE, FUEL, TURBOFUEL, ALUMINA_SOLUTION);
 
     /** Thicker fluids (water is 1000) spread more slowly and less far. */
     private static Oil register(String name, int color, MapColor mapColor, int viscosity) {

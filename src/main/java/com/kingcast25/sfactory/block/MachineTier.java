@@ -9,8 +9,7 @@ public enum MachineTier implements StringRepresentable {
     BASIC(1f, 1f, "", ""),
     REINFORCED(1.5f, 1.75f, "reinforced_iron_plate", "Make a Reinforced Iron Plate to unlock this tier"),
     STEEL(3f, 4f, "steel_beam", "Make a Steel Beam to unlock this tier"),
-    // ponytail: there is no such advancement until aluminum can be made, so this tier stays locked outside creative
-    ALUMINUM(5f, 7.5f, "aluminum_casing", "Needs aluminum, which can't be made yet");
+    ALUMINUM(5f, 7.5f, "aluminum_casing", "Make an Aluminum Casing to unlock this tier");
 
     private final float speed;
     private final float power;

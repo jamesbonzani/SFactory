@@ -1,0 +1,27 @@
+{
+  "parent": "sfactory:aluminum_ingot",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sfactory:aluminum_casing"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "sfactory:aluminum_casing"
+    },
+    "title": "Case Closed",
+    "description": "Make an Aluminum Casing. This opens up Aluminum Machine Frames, the fastest there are"
+  },
+  "rewards": {
+    "recipes": [
+      "sfactory:craft_machine_frame_aluminum"
+    ]
+  }
+}
