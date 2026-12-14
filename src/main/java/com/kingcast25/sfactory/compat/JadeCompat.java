@@ -1,5 +1,10 @@
 package com.kingcast25.sfactory.compat;
 
+import net.minecraft.world.item.ItemStack;
+import com.kingcast25.sfactory.block.MarketBlock;
+import com.kingcast25.sfactory.block.FactoryBeaconBlock;
+import com.kingcast25.sfactory.block.entity.MarketBlockEntity;
+import com.kingcast25.sfactory.block.entity.FactoryBeaconBlockEntity;
 import com.kingcast25.sfactory.block.DimensionalStorageBlock;
 import com.kingcast25.sfactory.block.LinkBlock;
 import com.kingcast25.sfactory.block.entity.DimensionalStorageBlockEntity;
@@ -54,14 +59,16 @@ public class JadeCompat implements IWailaPlugin {
     @Override
     public void register(IWailaCommonRegistration registration) {
         for (Class<?> type : List.of(MultiblockBE.class, MachineFrameBlockEntity.class, MinerBlockEntity.class, PipeBlockEntity.class,
-                LinkBlockEntity.class, PowerLinkBlockEntity.class, HypertubeGateBlockEntity.class, DimensionalStorageBlockEntity.class)) {
+                LinkBlockEntity.class, PowerLinkBlockEntity.class, HypertubeGateBlockEntity.class, DimensionalStorageBlockEntity.class,
+                FactoryBeaconBlockEntity.class, MarketBlockEntity.class)) {
             registration.registerBlockDataProvider(STATUS, type);
         }
     }
 
     @Override
     public void registerClient(IWailaClientRegistration registration) {
-        for (var type : List.of(AbstractMultiblockControllerBlock.class, MachineFrameBlock.class, MinerBlock.class, AbstractPipeBlock.class, LinkBlock.class, DimensionalStorageBlock.class)) {
+        for (var type : List.of(AbstractMultiblockControllerBlock.class, MachineFrameBlock.class, MinerBlock.class, AbstractPipeBlock.class, LinkBlock.class, DimensionalStorageBlock.class,
+                FactoryBeaconBlock.class, MarketBlock.class)) {
             registration.registerBlockComponent(TOOLTIP, type);
         }
     }
@@ -81,6 +88,11 @@ public class JadeCompat implements IWailaPlugin {
             }
             if (be instanceof LinkEnd) lines.add(LinkBlock.describe((ServerLevel) accessor.getLevel(), be.getBlockPos()));
             if (be instanceof DimensionalStorageBlockEntity storage && storage.problem() != null) lines.add(Component.literal(storage.problem()).withStyle(ChatFormatting.RED));
+            if (be instanceof FactoryBeaconBlockEntity beacon) lines.add(Component.literal(beacon.describe()).withStyle(beacon.problem() == null ? ChatFormatting.GRAY : ChatFormatting.RED));
+            if (be instanceof MarketBlockEntity market) {
+                if (market.buying() != null) lines.add(Component.literal("Buys ").append(new ItemStack(market.buying()).getHoverName()));
+                if (market.problem() != MarketBlockEntity.Problem.NONE) lines.add(Component.literal(market.problem().text).withStyle(ChatFormatting.RED));
+            }
             if (be instanceof PipeBlockEntity pipe) lines.add(PipeNetworks.describe(pipe));
             if (be instanceof MinerBlockEntity miner) lines.add(Component.literal(RecipeInfo.perMinute(1, (double) miner.containerData.get(1) * Clock.NORMAL / miner.clock().speed()) + "/min"));
             if (be instanceof AbstractMultiblockControllerBE machine) {

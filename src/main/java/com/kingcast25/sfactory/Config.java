@@ -38,6 +38,16 @@ public class Config {
             .comment("The same, for players who unlocked the Aluminum tier")
             .defineInRange("blueprintSizeAluminum", 32, 1, 64);
 
+    public static final ModConfigSpec.IntValue BEACONS = BUILDER
+            .comment("How many Factory Beacons of one player work at the same time. Each keeps 5 by 5 chunks loaded")
+            .defineInRange("beacons", 4, 0, 1000);
+    public static final ModConfigSpec.DoubleValue MARKET_PRICE = BUILDER
+            .comment("How many times more the Market asks for a part than it pays for it. Below 2, making things of bought parts and selling them can pay off")
+            .defineInRange("marketPrice", 3.0, 1, 100);
+    public static final ModConfigSpec.IntValue MARKET_SPEED = BUILDER
+            .comment("How many parts per minute a Market hands out")
+            .defineInRange("marketSpeed", 15, 1, 1200);
+
     public static int lift(int blocks) { return Math.max(1, (int) (blocks * PIPE_LIFT.get())); }
 
     public static int powerUse(double fe) { return (int) Math.ceil(fe * POWER_USE.get()); }

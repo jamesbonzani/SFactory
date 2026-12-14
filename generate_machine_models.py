@@ -1090,6 +1090,31 @@ def packager():
         box(5, 14, 5, 11, 15, 11, 'ceramic', down=None), box(7, 15, 7, 9, 16, 9, 'metal', down=None)]}, (12, 14.2, 1, 14, 15.2, 3))
 
 
+def market():
+    """Belts go in at the back and sides and come out at the front."""
+    tex = {k: f'{NS}block/machine_{k}' for k in ('metal', 'pipe', 'grille', 'ceramic', 'power', 'port_in', 'port_out')}
+    tex |= {'paint': f'{NS}block/machine_paint_basic', 'screen': f'{NS}block/research_window', 'particle': '#metal'}
+    screen = box(3, 15, 4, 10, 15.7, 10, 'pipe', down=None)
+    screen['faces']['up'] = {'texture': '#screen', 'uv': [0, 0, 6, 4]}
+    with_lamp('market', {'parent': 'minecraft:block/block', 'ambientocclusion': False, 'textures': tex, 'elements': [
+        box(1, 0, 0, 15, 13, 16, 'metal', north='port_out', south='port_in', east=None, west=None),
+        box(0, 0, 1, 16, 13, 15, 'metal', east='port_in', west='port_in', north=None, south=None, down=None),
+        box(0.4, 0, 0.4, 15.6, 13, 15.6, 'paint', up=None, down=None),
+        box(-0.25, 13, -0.25, 16.25, 14, 16.25, 'power'), box(0.5, 14, 0.5, 15.5, 15, 15.5, 'paint', down=None),
+        screen, box(11, 15, 9, 14, 15.6, 12, 'ceramic', down=None), box(11.7, 15.6, 9.7, 13.3, 16, 11.3, 'metal', down=None)]}, (11.5, 15, 4, 13.5, 15.7, 6))
+
+
+def factory_beacon():
+    """A mast with a light that can be seen from all sides while it works."""
+    tex = {k: f'{NS}block/machine_{k}' for k in ('metal', 'pipe', 'grille', 'ceramic', 'power')}
+    tex |= {'paint': f'{NS}block/machine_paint_steel', 'particle': '#metal'}
+    with_lamp('factory_beacon', {'parent': 'minecraft:block/block', 'ambientocclusion': False, 'textures': tex, 'elements': [
+        box(0.5, 0, 0.5, 15.5, 3, 15.5, 'metal'), box(1.5, 3, 1.5, 14.5, 4, 14.5, 'power', down=None), box(2.5, 4, 2.5, 13.5, 6, 13.5, 'paint', down=None, up='grille'),
+        *[box(x, 6, z, x + 1.5, 13, z + 1.5, 'paint', down=None, up=None) for x in (3, 11.5) for z in (3, 11.5)],
+        box(2.5, 13, 2.5, 13.5, 14.5, 13.5, 'paint'), box(5, 14.5, 5, 11, 15.2, 11, 'ceramic', down=None), box(7, 15.2, 7, 9, 16, 9, 'metal', down=None)]},
+        (5, 6, 5, 11, 13, 11), facing=False)
+
+
 def research_bench():
     """A desk with a screen on it and a bay for Hard Drives below. The screen faces north."""
     tex = {k: f'{NS}block/machine_{k}' for k in ('metal', 'pipe', 'grille', 'ceramic', 'power')}
@@ -1207,6 +1232,8 @@ if __name__ == '__main__':
     fluid_buffer('large_fluid_buffer', 'steel', (4.5, 7.5, 10.5))
     water_extractor()
     packager()
+    market()
+    factory_beacon()
     research_bench()
     dimensional_blocks()
     oil_extractor()

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "sfactory:block/factory_beacon"
+    },
+    "lit=true": {
+      "model": "sfactory:block/factory_beacon_lit"
+    }
+  }
+}

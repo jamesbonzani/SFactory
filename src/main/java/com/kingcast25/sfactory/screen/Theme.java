@@ -9,7 +9,7 @@ public final class Theme {
     public static final int TEXT = 0xFFFFFFFF, DIM = 0xFFA0A4AB, GOOD = 0xFF78F096, BAD = 0xFFFF6A5A;
     public static final int INPUT = 0xFF34C4E0, OUTPUT = 0xFFF08224, POWER = 0xFFFFCE28, ALTERNATE = 0xFFD88CFF;
     public static final int WATER = 0xFF3C8CFF, FUEL = 0xFFFF5A28;
-    public static final int BUTTON = 0xFF343840, BUTTON_HOVER = 0xFF464C57, WELL = 0xFF121417;
+    public static final int BUTTON = 0xFF343840, BUTTON_HOVER = 0xFF464C57, WELL = 0xFF121417, VEIL = 0xB0121417;
 
     public static void panel(GuiGraphicsExtractor g, int x, int y, int w, int h) {
         g.fill(x, y, x + w, y + h, PANEL);

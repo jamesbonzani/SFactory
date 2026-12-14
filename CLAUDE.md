@@ -201,6 +201,11 @@ Iron, copper, limestone and coal nodes lie on the surface; aurite, quartz and ba
 - `FluidRendering.fluidColor()`: one colour per fluid, from its texture and tint, also for fluids of other mods
 - `JetpackItem.tick()` runs on both sides; fuel and how long it lasts come from the `generator_fuel` data map
 
+### Market and Factory Beacon
+- `Market` (`world/`): what each item is worth. Raw ones and Refinery products have a value in the data map `data_maps/item/market_value.json` (`for_sale: false` for ores and umbrite), all others get one from their cheapest machine recipe. So a new machine recipe needs nothing, but a new raw material or Refinery product needs a value; a game test checks that, and that making things of bought parts doesn't pay. Power Shards have none on purpose
+- `MarketBlockEntity`: sells what comes in at once, buys one kind slowly (`Config.MARKET_SPEED`, `MARKET_PRICE`). Credits and what was delivered before are in `DimensionalStorage.Store`, so teams share them. `MarketMenu` sends them as 16 bit numbers
+- `FactoryBeaconBlockEntity`: holds 5 by 5 chunks with a `TicketController`, which the game saves. It goes on for 10 seconds without power. `Config.BEACONS` limits how many of a player work; they are only counted while they work, so nothing is saved about them
+
 ### Dimensional (late game)
 Opened by the `umbrite_fluctuator` advancement; everything here needs fluctuators and alclad sheets.
 - `DimensionalStorage` (`world/`): saved data with one store per player, or per team. Its size comes from the storage blocks their owners placed (`setBlock()`); breaking one loses no items. Items that can't be read are kept. `onPlayerTick()` sends the store to whoever carries a bag or has `StorageMenu` open, so `DimensionalStorage.client` is only right for them
@@ -232,7 +237,7 @@ Opened by the `umbrite_fluctuator` advancement; everything here needs fluctuator
 `ModBuilding` registers all decorative blocks (classes in `block/building/`) and `generate_building_blocks.py` writes everything else for them: textures, models, recipes, tags, loot and names. Both list the same blocks, which a game test checks. Painted kinds exist in all 16 colours; `Painting` repaints a clicked block with a dye, which isn't used up. `BeltWallBlock` is a Mk.3 belt in a wall that never bends. `RailingBlock` holds up to four railings, so it costs and drops as many (`count()`). Wrecks and the Engineer's houses are made of these blocks.
 
 ### Mk. Upgrades
-`MarkUpgrade`: clicking a belt, miner, pipe, pump or power pole with a higher Mk. swaps it in place, keeps direction and contents, and returns the old block. A new Mk. must be added to `families()`, and has to share its block entity and properties with the others.
+`MarkUpgrade`: clicking a belt, miner, pipe, pump or power pole with a higher Mk. swaps it in place, keeps direction and contents, and returns the old block. A new Mk. must be added to `families()`, and has to share its block entity and properties with the others. The same click with the Build Gun set to a better tier of a machine runs `BuildGunItem.tryUpgrade()`, which swaps its frames and forms it again.
 
 ### Power System
 NeoForge `IEnergyStorage` capability. Machines expose `energyCap` directly. `PowerPoleBlockEntity` stores the wires, so one end of a wire is always a pole; a Mk.1 pole takes 4 wires, a Mk.2 8; all poles wired together share their power evenly every tick (`share()`), so wires have no limit; it takes from generators, gives to machines, and drops wires whose other end is gone. `WireItem.connectionPoint()` decides what can be wired (any block with the energy capability; machines use their power port). `WireRenderer` draws the wires, and while a wire is held the preview and the outlines of valid ends. `MachineFrameBlockEntity` capability delegates to its controller's energy handler.
@@ -242,6 +247,7 @@ Balance: 5 FE/t is 1 MW in Satisfactory, for machines and generators alike, so a
 ### Screens
 - `Theme`: every colour plus the panel, slot, gauge and arrow drawing. Don't put colours in a screen
 - `ThemedContainerScreen`: base for screens with slots. It draws the panel, title and all the menu's slots; implement `drawMachine()`
+- `GridScreen`: a searchable, scrolling grid of things that aren't slots (Dimensional Storage, Market)
 - `ThemeButton`: flat button with custom contents and a selected state
 - `MachineScreen`: every crafting machine, including the recipe grid. `RecipeInfo` carries the recipes to the client. The grid is grouped and ordered by the item tags `sfactory:recipe_tier/1` to `5`; a game test checks that every new product is in one (a fluid by its bucket)
 

@@ -1,5 +1,11 @@
 package com.kingcast25.sfactory.gametest;
 
+import net.minecraft.world.level.ChunkPos;
+import java.util.OptionalInt;
+import com.kingcast25.sfactory.screen.MarketMenu;
+import com.kingcast25.sfactory.world.Market;
+import com.kingcast25.sfactory.block.entity.MarketBlockEntity;
+import com.kingcast25.sfactory.block.entity.FactoryBeaconBlockEntity;
 import com.kingcast25.sfactory.block.entity.Running;
 import net.minecraft.world.Container;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
@@ -281,6 +287,10 @@ public class ModGameTests {
         FUNCTIONS.register("links_reach_other_dimensions", () -> ModGameTests::linksReachOtherDimensions);
         FUNCTIONS.register("gates_send_players", () -> ModGameTests::gatesSendPlayers);
         FUNCTIONS.register("powered_gear_works", () -> ModGameTests::poweredGearWorks);
+        FUNCTIONS.register("gun_upgrades_machines", () -> ModGameTests::gunUpgradesMachines);
+        FUNCTIONS.register("beacons_hold_chunks", () -> ModGameTests::beaconsHoldChunks);
+        FUNCTIONS.register("market_trades", () -> ModGameTests::marketTrades);
+        FUNCTIONS.register("market_prices_add_up", () -> ModGameTests::marketPricesAddUp);
     }
 
     public static void register(IEventBus modBus) {
@@ -2606,5 +2616,179 @@ public class ModGameTests {
                 helper.succeed();
             });
         });
+    }
+
+    private static void gunUpgradesMachines(GameTestHelper helper) {
+        BlockPos at = new BlockPos(2, 1, 2), poleAt = new BlockPos(6, 1, 2);
+        ConstructorBlockEntity machine = build(helper, ModBlocks.CONSTRUCTOR_MK1.get(), MachineTier.BASIC, at, ConstructorBlockEntity.class);
+        helper.setBlock(poleAt, ModBlocks.POWER_POLE.get());
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.POWER_WIRE.get(), 16));
+        wire(helper, player, poleAt, at);
+        Identifier cable = Identifier.fromNamespaceAndPath(SFactory.MODID, "construct_cable");
+        machine.selectRecipe(cable);
+        machine.inventory.setItem(0, new ItemStack(ModItems.WIRE.get(), 9));
+        machine.clock().shards.setItem(0, new ItemStack(ModItems.POWER_SHARD.get(), 1));
+        machine.clock().set(150_00);
+
+        player.getInventory().clearContent();
+        ItemStack gun = new ItemStack(ModItems.BUILD_GUN.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, gun);
+        BlockPos clicked = helper.absolutePos(at.east()); // one of its frames
+        int constructor = MultiblockTemplates.ALL.indexOf(MultiblockTemplates.CONSTRUCTOR), frames = MultiblockTemplates.CONSTRUCTOR.entries().size() - 1;
+        BuildGunItem.select(gun, constructor, MachineTier.BASIC.ordinal());
+        helper.assertTrue(!BuildGunItem.tryUpgrade(player, gun, helper.getLevel(), clicked), "upgraded to the same tier");
+        BuildGunItem.select(gun, MultiblockTemplates.ALL.indexOf(MultiblockTemplates.SMELTER), MachineTier.STEEL.ordinal());
+        helper.assertTrue(!BuildGunItem.tryUpgrade(player, gun, helper.getLevel(), clicked), "upgraded to another machine");
+        BuildGunItem.select(gun, constructor, MachineTier.STEEL.ordinal());
+        player.getInventory().setItem(5, new ItemStack(ModItems.MACHINE_FRAME_STEEL.get(), frames - 1));
+        BuildGunItem.tryUpgrade(player, gun, helper.getLevel(), clicked);
+        helper.assertTrue(machine.tier == MachineTier.BASIC && machine.isFormed(), "upgraded without enough frames");
+        assertHas(helper, player, ModItems.MACHINE_FRAME_STEEL.get(), frames - 1);
+
+        player.getInventory().setItem(5, new ItemStack(ModItems.MACHINE_FRAME_STEEL.get(), frames + 2));
+        helper.assertTrue(BuildGunItem.tryUpgrade(player, gun, helper.getLevel(), clicked), "not upgraded");
+        assertHas(helper, player, ModItems.MACHINE_FRAME_STEEL.get(), 2);
+        assertHas(helper, player, ModItems.MACHINE_FRAME.get(), frames);
+        helper.assertTrue(helper.getBlockEntity(at, ConstructorBlockEntity.class) == machine && machine.isFormed() && machine.tier == MachineTier.STEEL, "the machine is gone or has the old tier");
+        helper.assertTrue(cable.equals(machine.getSelectedRecipe()) && machine.inventory.countItem(ModItems.WIRE.get()) == 9 && machine.clock().speed() == 150_00, "it lost its recipe, contents or speed");
+        helper.assertTrue(helper.getBlockState(at).getValue(AbstractMultiblockControllerBlock.TIER) == MachineTier.STEEL, "looks like the old tier");
+        helper.getBlockEntity(poleAt, PowerPoleBlockEntity.class).energyCap.set(5_000);
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(machine.inventory.getItem(machine.outputSlot()).is(ModItems.CABLE.get()), "it does not work, or lost its wire"))
+                .thenExecute(() -> {
+                    helper.assertItemEntityNotPresent(ModItems.MACHINE_FRAME.get(), at, 6);
+                    player.getInventory().clearContent();
+                    player.setItemInHand(InteractionHand.MAIN_HAND, gun);
+                    BuildGunItem.dismantle(player, clicked);
+                    assertHas(helper, player, ModItems.MACHINE_FRAME_STEEL.get(), frames);
+                    assertHas(helper, player, ModItems.POWER_SHARD.get(), 1);
+                })
+                .thenSucceed();
+    }
+
+    /** Places a beacon that belongs to {@code player}, with some power. */
+    private static FactoryBeaconBlockEntity beacon(GameTestHelper helper, BlockPos pos, Player player, int power) {
+        placeAs(helper, helper.getLevel(), helper.absolutePos(pos), ModBlocks.FACTORY_BEACON.get(), Direction.NORTH, player);
+        FactoryBeaconBlockEntity beacon = helper.getBlockEntity(pos, FactoryBeaconBlockEntity.class);
+        beacon.energyCap.set(power);
+        return beacon;
+    }
+
+    private static void beaconsHoldChunks(GameTestHelper helper) {
+        ServerPlayer player = builder(helper);
+        player.setUUID(UUID.randomUUID());
+        ServerLevel level = helper.getLevel();
+        int most = Config.BEACONS.get(), radius = FactoryBeaconBlockEntity.RADIUS;
+        ChunkPos corner = ChunkPos.containing(helper.absolutePos(BlockPos.ZERO).offset(16 * radius, 0, 16 * radius));
+        BlockPos first = BlockPos.ZERO.above();
+        beacon(helper, first, player, 300);
+        helper.runAfterDelay(5, () -> {
+            helper.assertBlockProperty(first, Running.LIT, true);
+            helper.assertTrue(holds(level, helper.absolutePos(first), corner), "does not hold the chunk in the corner");
+            // one more than allowed
+            for (int i = 1; i <= most; i++) beacon(helper, first.east(i), player, 2_000);
+        });
+        helper.runAfterDelay(10, () -> {
+            for (int i = 0; i <= most; i++) helper.assertBlockProperty(first.east(i), Running.LIT, i < most);
+            helper.assertTrue(helper.getBlockEntity(first.east(most), FactoryBeaconBlockEntity.class).energyCap.getAmountAsInt() == 2_000, "uses power although it may not work");
+        });
+        // the first runs out of power, goes on for a while, and then makes room for the last
+        helper.runAfterDelay(150, () -> helper.assertBlockProperty(first, Running.LIT, true));
+        helper.runAfterDelay(230, () -> {
+            helper.assertBlockProperty(first, Running.LIT, false);
+            helper.assertTrue(!holds(level, helper.absolutePos(first), corner), "still holds chunks without power");
+            helper.assertBlockProperty(first.east(most), Running.LIT, true);
+            helper.destroyBlock(first.east(most));
+            helper.assertTrue(!holds(level, helper.absolutePos(first.east(most)), corner), "still holds chunks although it was broken");
+            for (int i = 0; i < most; i++) helper.destroyBlock(first.east(i));
+            helper.succeed();
+        });
+    }
+
+    private static boolean holds(ServerLevel level, BlockPos beacon, ChunkPos chunk) {
+        // letting go says whether there was something to let go of
+        boolean held = FactoryBeaconBlockEntity.TICKETS.forceChunk(level, beacon, chunk.x(), chunk.z(), false, false);
+        if (held) FactoryBeaconBlockEntity.TICKETS.forceChunk(level, beacon, chunk.x(), chunk.z(), true, false);
+        return held;
+    }
+
+    private static void marketTrades(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = builder(helper);
+        player.setUUID(UUID.randomUUID());
+        BlockPos at = new BlockPos(3, 1, 3), chest = at.north(2);
+        placeAs(helper, level, helper.absolutePos(at), ModBlocks.MARKET.get(), Direction.NORTH, player);
+        belt(helper, at.north(), Direction.NORTH);
+        helper.setBlock(chest, Blocks.CHEST);
+        belt(helper, at.south(), Direction.NORTH);
+        belt(helper, at.east(), Direction.WEST);
+        MarketBlockEntity market = helper.getBlockEntity(at, MarketBlockEntity.class);
+        DimensionalStorage.Store store = DimensionalStorage.of(player);
+        Item screw = ModItems.SCREW.get(), rotor = ModItems.ROTOR.get();
+        Market.Offer screws = Market.offers(level).get(screw), rotors = Market.offers(level).get(rotor);
+        helper.getBlockEntity(at.south(), ConveyorBlockEntity.class).setItem(0, new ItemStack(screw));
+        helper.getBlockEntity(at.east(), ConveyorBlockEntity.class).setItem(0, new ItemStack(rotor));
+        MarketMenu menu = new MarketMenu(1, player.getInventory(), market, List.copyOf(Market.offers(level).values()));
+        int button = menu.offers.indexOf(screws) + 1;
+        helper.assertTrue(!menu.clickMenuButton(player, button), "sells what was never delivered");
+        helper.runAfterDelay(60, () -> {
+            helper.assertTrue(store.credits() == 0 && market.problem() == MarketBlockEntity.Problem.POWER, "works without power");
+            market.energyCap.set(2_000);
+        });
+        helper.runAfterDelay(110, () -> {
+            helper.assertTrue(store.credits() == screws.value() + rotors.value() && store.hasDelivered(screw) && store.hasDelivered(rotor), "wrong credits: " + store.credits());
+            helper.assertTrue(menu.credits() == store.credits(), "the menu shows other credits");
+            ItemStack named = new ItemStack(screw);
+            named.set(DataComponents.CUSTOM_NAME, Component.literal("Lucky"));
+            helper.assertTrue(!market.canPlaceItem(0, named) && !market.canPlaceItem(0, new ItemStack(Items.DIRT)) && !market.canPlaceItem(0, new ItemStack(ModItems.POWER_SHARD.get())), "takes what it should not");
+            store.deliver(Items.RAW_IRON);
+            helper.assertTrue(!menu.clickMenuButton(player, menu.offers.indexOf(Market.offers(level).get(Items.RAW_IRON)) + 1), "sells raw ore");
+            // enough for exactly two
+            store.addCredits(2L * screws.price() - store.credits());
+            market.energyCap.set(2_000);
+            helper.assertTrue(menu.clickMenuButton(player, button) && market.buying() == screw && menu.buying() == screws, "does not buy");
+        });
+        for (int delay = 115; delay < 400; delay += 5) helper.runAfterDelay(delay, () -> market.energyCap.set(2_000));
+        helper.runAfterDelay(150, () -> helper.assertTrue(store.credits() == 2 * screws.price(), "delivers too fast"));
+        helper.runAfterDelay(400, () -> {
+            helper.assertTrue(store.credits() == 0 && count(helper, chest, screw) == 2, "bought " + count(helper, chest, screw) + ", left " + store.credits());
+            helper.assertTrue(market.problem() == MarketBlockEntity.Problem.CREDITS, "does not say what is missing");
+
+            store.addCredits(100_000);
+            helper.assertTrue(menu.credits() == 100_000, "large numbers arrive wrong: " + menu.credits());
+            DimensionalStorage.Store loaded = DimensionalStorage.copyForTest(level.getServer()).storeOf(player.getUUID());
+            helper.assertTrue(loaded.credits() == 100_000 && loaded.hasDelivered(screw) && !loaded.hasDelivered(Items.COAL), "credits are not saved");
+            PlayerTeam team = level.getScoreboard().addPlayerTeam("market_test");
+            level.getScoreboard().addPlayerToTeam(player.getScoreboardName(), team);
+            helper.assertTrue(market.store() != store && market.store().credits() == 100_000 && market.store().hasDelivered(rotor) && store.credits() == 0, "a team does not share credits");
+            level.getScoreboard().removePlayerTeam(team);
+            helper.succeed();
+        });
+    }
+
+    private static void marketPricesAddUp(GameTestHelper helper) {
+        var offers = Market.offers(helper.getLevel());
+        for (Item item : List.of(ModItems.UMBRITE_FRAGMENT.get(), ModItems.UMBRITE_FLUCTUATOR.get(), Items.RAW_IRON, Items.COAL)) {
+            helper.assertTrue(offers.containsKey(item) && !offers.get(item).forSale(), item + " should be taken but not sold");
+        }
+        helper.assertTrue(!offers.containsKey(ModItems.POWER_SHARD.get()), "takes Power Shards");
+        for (RecipeHolder<?> holder : helper.getLevel().recipeAccess().recipeMap().values()) {
+            if (!(holder.value() instanceof MachineRecipe recipe) || recipe.result() == null || !isOurs(recipe.result().create().getItem())) continue;
+            ItemStack made = recipe.result().create();
+            helper.assertTrue(offers.containsKey(made.getItem()), "no value for " + made.getItem());
+            if (recipe instanceof RefineryRecipe) continue; // the fluid is not bought
+            // making something of bought parts must not pay
+            long cost = 0;
+            boolean buyable = true;
+            for (SizedIngredient needed : recipe.ingredients()) {
+                OptionalInt cheapest = needed.ingredient().items().map(i -> offers.get(i.value())).filter(o -> o != null && o.forSale()).mapToInt(Market.Offer::price).min();
+                buyable &= cheapest.isPresent();
+                cost += (long) needed.count() * cheapest.orElse(0);
+            }
+            long pays = (long) made.getCount() * offers.get(made.getItem()).value();
+            helper.assertTrue(!buyable || pays * 2 < cost, holder.id().identifier() + " makes credits: " + cost + " for " + pays);
+        }
+        helper.succeed();
     }
 }

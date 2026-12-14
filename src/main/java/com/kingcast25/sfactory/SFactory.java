@@ -1,5 +1,7 @@
 package com.kingcast25.sfactory;
 
+import com.kingcast25.sfactory.block.entity.FactoryBeaconBlockEntity;
+import net.neoforged.neoforge.common.world.chunk.RegisterTicketControllersEvent;
 import com.kingcast25.sfactory.init.ModSounds;
 import java.util.List;
 import net.minecraft.world.item.Item;
@@ -192,6 +194,8 @@ public class SFactory {
                         output.accept(ModItems.STEEL_REBAR.get());
                         output.accept(ModItems.EXPLOSIVE_REBAR.get());
                         output.accept(ModItems.PACKAGER.get());
+                        output.accept(ModItems.FACTORY_BEACON.get());
+                        output.accept(ModItems.MARKET.get());
                         output.accept(ModItems.RESEARCH_BENCH.get());
                         output.accept(ModItems.HARD_DRIVE.get());
                         output.accept(ModItems.FLUID_CANISTER.get());
@@ -266,6 +270,8 @@ public class SFactory {
         ModFluids.FLUID_TYPES.register(modEventBus);
         ModFluids.FLUIDS.register(modEventBus);
         modEventBus.addListener((RegisterDataMapTypesEvent event) -> event.register(ModDataMaps.GENERATOR_FUEL));
+        modEventBus.addListener((RegisterDataMapTypesEvent event) -> event.register(ModDataMaps.MARKET_VALUE));
+        modEventBus.addListener((RegisterTicketControllersEvent event) -> event.register(FactoryBeaconBlockEntity.TICKETS));
         ModDataComponents.DATA_COMPONENT_TYPES.register(modEventBus);
         ModBlockEntities.BLOCK_ENTITY_TYPES.register(modEventBus);
         ModEntities.ENTITY_TYPES.register(modEventBus);
@@ -316,6 +322,8 @@ public class SFactory {
         event.registerBlockEntity(Capabilities.Fluid.BLOCK, ModBlockEntities.PIPE.get(),              (be, side) -> be.inlet(side));
         event.registerBlockEntity(Capabilities.Fluid.BLOCK, ModBlockEntities.PUMP.get(),              (be, side) -> be.inlet(side));
         event.registerBlockEntity(Capabilities.Fluid.BLOCK, ModBlockEntities.VALVE.get(),             (be, side) -> be.inlet(side));
+        event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.FACTORY_BEACON.get(), (be, side) -> be.energyCap);
+        event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.MARKET.get(), (be, side) -> be.energyCap);
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.PACKAGER.get(),         (be, side) -> be.energyCap);
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.RESEARCH_BENCH.get(),   (be, side) -> be.energyCap);
         event.registerBlockEntity(Capabilities.Fluid.BLOCK,  ModBlockEntities.PACKAGER.get(),         (be, side) ->

@@ -277,6 +277,51 @@ public class BuildGunItem extends Item {
         return InteractionResult.SUCCESS;
     }
 
+    /** The machine at {@code pos} if the gun is set to a better tier of the same one, otherwise null. */
+    public static @Nullable MultiblockBE upgradeTarget(Level level, BlockPos pos, ItemStack gun) {
+        if (!(gun.getItem() instanceof BuildGunItem)) return null;
+        if (level.getBlockEntity(pos) instanceof MachineFrameBlockEntity frame) pos = frame.controllerPos;
+        if (!(level.getBlockEntity(pos) instanceof MultiblockBE building)
+                || !(building.getBlockState().getBlock() instanceof AbstractMultiblockControllerBlock block)
+                || !building.getBlockState().getValue(AbstractMultiblockControllerBlock.FORMED)) return null;
+        MachineTier tier = MachineTier.fromIndex(getTierIndex(gun));
+        return block.getTemplate() == MultiblockTemplates.ALL.get(getTemplateIndex(gun)) && block.canUse(tier)
+                && tier.ordinal() > building.getBlockState().getValue(AbstractMultiblockControllerBlock.TIER).ordinal() ? building : null;
+    }
+
+    /** Swaps the frames of a machine for better ones. It keeps its recipe, contents, speed and wires. Returns whether the click was meant for this. */
+    public static boolean tryUpgrade(Player player, ItemStack gun, Level level, BlockPos pos) {
+        MultiblockBE building = player.isShiftKeyDown() || !player.mayBuild() ? null : upgradeTarget(level, pos, gun);
+        if (building == null) return false;
+        if (!(level instanceof ServerLevel server)) return true;
+        BlockPos controller = building.getBlockPos();
+        if (!player.mayInteract(server, controller)) return false;
+
+        AbstractMultiblockControllerBlock block = (AbstractMultiblockControllerBlock) building.getBlockState().getBlock();
+        MachineTier tier = MachineTier.fromIndex(getTierIndex(gun)), old = building.tier;
+        List<BlockPos> frames = List.copyOf(building.structurePositions);
+        Item frame = ModItems.frameItemForTier(tier);
+        if (!isUnlocked(player, tier)) {
+            player.sendOverlayMessage(Component.literal(tier.hint));
+            return true;
+        }
+        if (!player.isCreative()) {
+            if (BuildingStock.count(player, frame) < frames.size()) {
+                player.sendOverlayMessage(Component.literal("The upgrade needs " + frames.size() + " " + tier.displayName() + " Machine Frames!"));
+                return true;
+            }
+            BuildingStock.take(player, frame, frames.size());
+            player.getInventory().placeItemBackInInventory(new ItemStack(ModItems.frameItemForTier(old), frames.size()), Prediction.SERVER_ONLY);
+        }
+        building.formed = false; // or it would come apart without its old frames
+        for (BlockPos at : frames) MarkUpgrade.swap(level, at, ModBlocks.frameBlockForTier(tier));
+        block.tryForm(level, controller, building.getBlockState().getValue(AbstractMultiblockControllerBlock.FACING), building);
+        level.playSound(null, controller, ModSounds.BUILD.get(), SoundSource.BLOCKS, 1, 1);
+        if (player instanceof ServerPlayer serverPlayer) CriteriaTriggers.PLACED_BLOCK.trigger(serverPlayer, controller, gun);
+        player.sendOverlayMessage(Component.literal("Upgraded to " + tier.displayName()));
+        return true;
+    }
+
     /** Places the blocks of a machine and forms it. */
     static void assemble(Level level, AbstractMultiblockControllerBlock machineBlock, BlockPos controllerPos, Direction facing, MachineTier tier) {
         for (MultiblockTemplate.WorldEntry entry : machineBlock.getTemplate().getWorldEntries(controllerPos, facing)) {
@@ -337,6 +382,7 @@ public class BuildGunItem extends Item {
         tooltipAdder.accept(Component.empty().append(keyHint("key.sfactory.build_menu", "Build menu  "))
                 .append(keyHint("key.sfactory.cycle_machine_tier", "Cycle tier  "))
                 .append(keyHint("key.sfactory.rotate", "Rotate")).withStyle(ChatFormatting.DARK_GRAY));
+        tooltipAdder.accept(Component.literal("Click the same machine of a lower tier to upgrade it").withStyle(ChatFormatting.DARK_GRAY));
         tooltipAdder.accept(keyHint("key.pickItem", COPY_HINT).withStyle(ChatFormatting.DARK_GRAY));
         tooltipAdder.accept(keyHint("key.sfactory.dismantle", "Hold to dismantle").withStyle(ChatFormatting.DARK_GRAY));
     }

@@ -1,5 +1,7 @@
 package com.kingcast25.sfactory.init;
 
+import com.kingcast25.sfactory.block.MarketBlock;
+import com.kingcast25.sfactory.block.FactoryBeaconBlock;
 import com.kingcast25.sfactory.block.entity.Running;
 import com.kingcast25.sfactory.block.entity.PowerLinkBlockEntity;
 import com.kingcast25.sfactory.block.entity.PipeLinkBlockEntity;
@@ -591,6 +593,27 @@ public class ModBlocks {
 
     public static final DeferredBlock<PackagerBlock> PACKAGER =
             BLOCKS.registerBlock("packager", PackagerBlock::new, () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .requiresCorrectToolForDrops()
+                            .strength(3f)
+                            .sound(SoundType.METAL)
+                            .noOcclusion()
+            );
+
+    public static final DeferredBlock<FactoryBeaconBlock> FACTORY_BEACON =
+            BLOCKS.registerBlock("factory_beacon", FactoryBeaconBlock::new, () ->
+                    BlockBehaviour.Properties.of()
+                            .lightLevel(state -> state.getValue(Running.LIT) ? 12 : 0)
+                            .mapColor(MapColor.METAL)
+                            .requiresCorrectToolForDrops()
+                            .strength(3f)
+                            .sound(SoundType.METAL)
+                            .noOcclusion()
+            );
+
+    public static final DeferredBlock<MarketBlock> MARKET =
+            BLOCKS.registerBlock("market", MarketBlock::new, () ->
                     BlockBehaviour.Properties.of()
                             .mapColor(MapColor.METAL)
                             .requiresCorrectToolForDrops()

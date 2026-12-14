@@ -1,0 +1,55 @@
+{
+  "values": {
+    "minecraft:raw_iron": {
+      "value": 20,
+      "for_sale": false
+    },
+    "minecraft:raw_copper": {
+      "value": 20,
+      "for_sale": false
+    },
+    "minecraft:coal": {
+      "value": 20,
+      "for_sale": false
+    },
+    "sfactory:limestone": {
+      "value": 4,
+      "for_sale": false
+    },
+    "sfactory:raw_aurite": {
+      "value": 30,
+      "for_sale": false
+    },
+    "sfactory:raw_quartz": {
+      "value": 20,
+      "for_sale": false
+    },
+    "sfactory:raw_bauxite": {
+      "value": 25,
+      "for_sale": false
+    },
+    "sfactory:sulfur_crystal": {
+      "value": 40,
+      "for_sale": false
+    },
+    "sfactory:umbrite_fragment": {
+      "value": 100,
+      "for_sale": false
+    },
+    "sfactory:umbrite_fluctuator": {
+      "for_sale": false
+    },
+    "sfactory:polymer_resin": {
+      "value": 50
+    },
+    "sfactory:plastic": {
+      "value": 120
+    },
+    "sfactory:rubber": {
+      "value": 120
+    },
+    "sfactory:aluminum_scrap": {
+      "value": 90
+    }
+  }
+}

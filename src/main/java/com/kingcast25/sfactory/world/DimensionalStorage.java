@@ -1,5 +1,9 @@
 package com.kingcast25.sfactory.world;
 
+import net.minecraft.world.item.Item;
+import net.minecraft.core.registries.BuiltInRegistries;
+import java.util.Set;
+import java.util.HashSet;
 import com.kingcast25.sfactory.SFactory;
 import com.kingcast25.sfactory.init.ModItems;
 import com.kingcast25.sfactory.item.DimensionalBagItem;
@@ -38,7 +42,7 @@ import net.neoforged.neoforge.transfer.item.ItemResource;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * What players keep in Dimensional Storage. There is one store per player, and one per team for players on a team, whose own store
+ * What players keep in Dimensional Storage, and what they have at the {@link Market}. There is one store per player, and one per team for players on a team, whose own store
  * is added to it. How many kinds of items fit depends on their storage blocks, but nothing is lost when one is broken.
  */
 public class DimensionalStorage extends SavedData {
@@ -53,6 +57,13 @@ public class DimensionalStorage extends SavedData {
                 ItemResource.STREAM_CODEC, Entry::item, ByteBufCodecs.VAR_INT, Entry::count, Entry::new);
     }
 
+    /** What a player or team has at the Market: credits, and the items they have delivered at least once. */
+    private record Account(int credits, List<Identifier> delivered) {
+        private static final Codec<Account> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.INT.fieldOf("credits").forGetter(Account::credits),
+                Identifier.CODEC.listOf().fieldOf("delivered").forGetter(Account::delivered)).apply(i, Account::new));
+    }
+
     /** One player's or one team's items. */
     public class Store {
         private final Map<ItemResource, Integer> items = new LinkedHashMap<>();
@@ -60,8 +71,21 @@ public class DimensionalStorage extends SavedData {
         private final List<Dynamic<?>> unknown = new ArrayList<>();
         /** Changes with the contents, so that players are only told about news. */
         private int version;
+        private int credits;
+        private final Set<Identifier> delivered = new HashSet<>();
 
         private Store() {}
+
+        public int credits() { return credits; }
+
+        public void addCredits(long more) {
+            credits = Math.clamp(credits + more, 0, Integer.MAX_VALUE);
+            setDirty();
+        }
+
+        public boolean hasDelivered(Item item) { return delivered.contains(BuiltInRegistries.ITEM.getKey(item)); }
+
+        public void deliver(Item item) { if (delivered.add(BuiltInRegistries.ITEM.getKey(item))) setDirty(); }
 
         private Store(List<Either<Entry, Dynamic<?>>> saved) {
             for (var entry : saved) entry.ifLeft(e -> items.merge(e.item, e.count, Integer::sum)).ifRight(unknown::add);
@@ -115,6 +139,12 @@ public class DimensionalStorage extends SavedData {
         }
 
         private void takeAll(Store other) {
+            if (other.credits > 0 || !other.delivered.isEmpty()) {
+                addCredits(other.credits);
+                delivered.addAll(other.delivered);
+                other.credits = 0;
+                other.delivered.clear();
+            }
             if (other.items.isEmpty() && other.unknown.isEmpty()) return;
             other.items.forEach((item, count) -> items.merge(item, count, Integer::sum));
             unknown.addAll(other.unknown);
@@ -144,17 +174,27 @@ public class DimensionalStorage extends SavedData {
                 return saved;
             }),
             Block.CODEC.listOf().fieldOf("blocks").forGetter(s -> s.blocks.entrySet().stream().map(e -> new Block(e.getKey(), e.getValue())).toList()),
-            Codec.unboundedMap(UUIDUtil.STRING_CODEC, Codec.STRING).fieldOf("names").forGetter(s -> s.names)).apply(i, DimensionalStorage::new));
+            Codec.unboundedMap(UUIDUtil.STRING_CODEC, Codec.STRING).fieldOf("names").forGetter(s -> s.names),
+            Codec.unboundedMap(Codec.STRING, Account.CODEC).optionalFieldOf("accounts", Map.of()).forGetter(s -> {
+                Map<String, Account> saved = new HashMap<>();
+                s.stores.forEach((name, store) -> saved.put(name, new Account(store.credits, List.copyOf(store.delivered))));
+                return saved;
+            })).apply(i, DimensionalStorage::new));
 
     private static final SavedDataType<DimensionalStorage> TYPE = new SavedDataType<>(
             Identifier.fromNamespaceAndPath(SFactory.MODID, "dimensional_storage"), DimensionalStorage::new, CODEC);
 
     private DimensionalStorage() {}
 
-    private DimensionalStorage(Map<String, List<Either<Entry, Dynamic<?>>>> stores, List<Block> blocks, Map<UUID, String> names) {
+    private DimensionalStorage(Map<String, List<Either<Entry, Dynamic<?>>>> stores, List<Block> blocks, Map<UUID, String> names, Map<String, Account> accounts) {
         stores.forEach((name, saved) -> this.stores.put(name, new Store(saved)));
         blocks.forEach(block -> this.blocks.put(block.pos, block.owner));
         this.names.putAll(names);
+        accounts.forEach((name, account) -> {
+            Store store = this.stores.computeIfAbsent(name, id -> new Store());
+            store.credits = account.credits;
+            store.delivered.addAll(account.delivered);
+        });
     }
 
     private static DimensionalStorage get(MinecraftServer server) {

@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory;
 
+import com.kingcast25.sfactory.screen.MarketScreen;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
@@ -287,6 +288,7 @@ public class SFactoryClient {
         event.register(ModMenuTypes.REFINERY_MENU.get(), RefineryScreen::new);
         event.register(ModMenuTypes.BIOMASS_BURNER_MENU.get(), BiomassBurnerScreen::new);
         event.register(ModMenuTypes.COAL_GENERATOR_MENU.get(), CoalGeneratorScreen::new);
+        event.register(ModMenuTypes.MARKET_MENU.get(), MarketScreen::new);
         event.register(ModMenuTypes.PACKAGER_MENU.get(), PackagerScreen::new);
         event.register(ModMenuTypes.RESEARCH_BENCH_MENU.get(), ResearchBenchScreen::new);
         event.register(ModMenuTypes.VALVE_MENU.get(), ValveScreen::new);

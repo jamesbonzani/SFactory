@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.client.renderer;
 
+import com.kingcast25.sfactory.block.entity.multiblock.MultiblockBE;
 import com.kingcast25.sfactory.item.PowerDrillItem;
 import com.kingcast25.sfactory.SFactoryClient;
 import com.kingcast25.sfactory.block.BeltJunctionBlock;
@@ -78,6 +79,19 @@ public class ClientEvents {
             for (BlockPos pos : PowerDrillItem.around(player, hit.getBlockPos())) {
                 submitOutline(pose, collector, pos, player.level().getBlockState(pos).getShape(player.level(), pos), camPos, 0x66000000, 2.0f);
             }
+            return;
+        }
+
+        // Build Gun on a machine it can upgrade: green box around that
+        if (!player.isShiftKeyDown() && Minecraft.getInstance().hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK
+                && BuildGunItem.upgradeTarget(player.level(), hit.getBlockPos(), held) instanceof MultiblockBE building) {
+            AABB bounds = new AABB(building.getBlockPos());
+            Direction facing = building.getBlockState().getValue(AbstractMultiblockControllerBlock.FACING);
+            for (MultiblockTemplate.Entry entry : MultiblockTemplates.ALL.get(BuildGunItem.getTemplateIndex(held)).entries()) {
+                bounds = bounds.minmax(new AABB(building.getBlockPos().offset(MultiblockTemplate.rotateOffset(entry.offset(), facing))));
+            }
+            submitOutline(pose, collector, BlockPos.containing(bounds.getMinPosition()),
+                    Shapes.box(0, 0, 0, bounds.getXsize(), bounds.getYsize(), bounds.getZsize()), camPos, Theme.GOOD, 3.0f);
             return;
         }
 

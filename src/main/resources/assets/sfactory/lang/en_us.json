@@ -355,5 +355,17 @@
   "subtitles.sfactory.machine_pump": "Pump works",
   "subtitles.sfactory.machine_engine": "Engine runs",
   "subtitles.sfactory.machine_bubbles": "Fluid bubbles",
-  "sfactory.configuration.machineVolume": "Machine Volume"
+  "sfactory.configuration.machineVolume": "Machine Volume",
+  "block.sfactory.market": "Market",
+  "block.sfactory.factory_beacon": "Factory Beacon",
+  "sfactory.configuration.beacons": "Factory Beacons per Player",
+  "sfactory.configuration.marketPrice": "Market Price",
+  "sfactory.configuration.marketSpeed": "Market Speed",
+  "sfactory.configuration.byproductsBlock": "Full Byproducts Stop Refineries",
+  "sfactory.configuration.pipeFlow": "Pipe Flow",
+  "sfactory.configuration.pipeLift": "Pipe Lift",
+  "sfactory.configuration.powerUse": "Power Used",
+  "sfactory.configuration.powerMade": "Power Made",
+  "sfactory.configuration.blueprintSize": "Blueprint Size",
+  "sfactory.configuration.blueprintSizeAluminum": "Blueprint Size, Aluminum Tier"
 }

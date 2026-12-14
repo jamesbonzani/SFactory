@@ -1,5 +1,7 @@
 package com.kingcast25.sfactory.init;
 
+import com.kingcast25.sfactory.block.entity.MarketBlockEntity;
+import com.kingcast25.sfactory.block.entity.FactoryBeaconBlockEntity;
 import com.kingcast25.sfactory.block.entity.HypertubeGateBlockEntity;
 import com.kingcast25.sfactory.block.entity.PowerLinkBlockEntity;
 import com.kingcast25.sfactory.block.entity.PipeLinkBlockEntity;
@@ -120,6 +122,14 @@ public class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<RefineryBlockEntity>> REFINERY =
             BLOCK_ENTITY_TYPES.register("refinery", () ->
                     new BlockEntityType<>(RefineryBlockEntity::new, Set.of(ModBlocks.REFINERY.get())));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FactoryBeaconBlockEntity>> FACTORY_BEACON =
+            BLOCK_ENTITY_TYPES.register("factory_beacon", () ->
+                    new BlockEntityType<>(FactoryBeaconBlockEntity::new, Set.of(ModBlocks.FACTORY_BEACON.get())));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MarketBlockEntity>> MARKET =
+            BLOCK_ENTITY_TYPES.register("market", () ->
+                    new BlockEntityType<>(MarketBlockEntity::new, Set.of(ModBlocks.MARKET.get())));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PackagerBlockEntity>> PACKAGER =
             BLOCK_ENTITY_TYPES.register("packager", () ->

@@ -403,6 +403,12 @@ public class ModItems {
     public static final DeferredItem<BlockItem> FLUID_EXTRACTOR =
             ITEMS.registerItem("fluid_extractor", p -> new WaterExtractorItem(ModBlocks.FLUID_EXTRACTOR.get(), p.useBlockDescriptionPrefix()));
 
+    public static final DeferredItem<BlockItem> FACTORY_BEACON =
+            ITEMS.registerSimpleBlockItem("factory_beacon", ModBlocks.FACTORY_BEACON);
+
+    public static final DeferredItem<BlockItem> MARKET =
+            ITEMS.registerSimpleBlockItem("market", ModBlocks.MARKET);
+
     public static final DeferredItem<BlockItem> PACKAGER =
             ITEMS.registerSimpleBlockItem("packager", ModBlocks.PACKAGER);
 

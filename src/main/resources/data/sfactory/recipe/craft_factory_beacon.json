@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "EcE",
+    "MOM",
+    "EcE"
+  ],
+  "key": {
+    "E": "sfactory:encased_industrial_beam",
+    "c": "sfactory:cable",
+    "M": "sfactory:motor",
+    "O": "sfactory:crystal_oscillator"
+  },
+  "result": {
+    "id": "sfactory:factory_beacon",
+    "count": 1
+  }
+}

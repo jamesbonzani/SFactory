@@ -1,0 +1,22 @@
+{
+  "parent": "sfactory:motor",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sfactory:market"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "sfactory:market"
+    },
+    "title": "Open for Business",
+    "description": "Craft a Market. It pays credits for your parts, and sells you any part you have delivered before"
+  }
+}

@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.routing;
 
+import com.kingcast25.sfactory.block.MarketBlock;
 import com.kingcast25.sfactory.block.LinkBlock;
 import com.kingcast25.sfactory.init.ModBlocks;
 import com.kingcast25.sfactory.block.BeltJunctionBlock;
@@ -55,6 +56,12 @@ public final class ConveyorStops {
         }
         if (state.getBlock() instanceof MinerBlock) {
             if (out) stops.add(beside(pos, state.getValue(MinerBlock.FACING), true));
+            return stops;
+        }
+        if (state.getBlock() instanceof MarketBlock) {
+            Direction front = state.getValue(MarketBlock.FACING);
+            if (face.getAxis().isHorizontal() && (face == front) == out) return List.of(beside(pos, face, out));
+            for (Direction side : Direction.Plane.HORIZONTAL) if ((side == front) == out) stops.add(beside(pos, side, out));
             return stops;
         }
         if (state.is(ModBlocks.BELT_LINK)) {

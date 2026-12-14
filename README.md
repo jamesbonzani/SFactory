@@ -10,13 +10,14 @@ It is a fan project and has nothing to do with Coffee Stain Studios.
 2. Craft a **Build Gun**. Press **N** to pick a machine, then click the ground. It uses the frames and parts you carry. Machines can only be built this way.
 3. A **Biomass Burner** makes the first power. Join machines with **Power Poles** and wire.
 4. Join machines with **belts**, or let the **Conveyor Planner** find the way between two clicks. Blue ports take items in, orange ones give them out.
-5. The advancements show what comes next and unlock better tiers of machines.
+5. Too much of something, or a part that is a bother to make? A **Market** pays credits for parts and sells those you have delivered before. A **Factory Beacon** keeps a factory running while you are away.
+6. The advancements show what comes next and unlock better tiers of machines.
 
 JEI shows every recipe and Jade what a machine is doing. Neither is required.
 
 ## Settings
 
-In the game's mod list, or in `config/sfactory-*.toml`: how much power, flow and lift there is, whether pipes need pumps, the size of blueprints and how loud machines are. How rare nodes are and what generators burn can be changed with a datapack.
+In the game's mod list, or in `config/sfactory-*.toml`: how much power, flow and lift there is, whether pipes need pumps, the size of blueprints and how loud machines are, how many Factory Beacons a player can run, and the prices and speed of the Market. How rare nodes are and what generators burn and what parts are worth can be changed with a datapack.
 
 ## Building
 

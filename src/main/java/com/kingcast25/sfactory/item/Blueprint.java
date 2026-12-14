@@ -94,7 +94,7 @@ public record Blueprint(Vec3i size, Direction facing, List<BlockState> palette, 
     // Saving
     // -------------------------------------------------------------------------
 
-    private static final Set<String> SETTINGS = Set.of("recipe", "speed", "filters", "limit", "emptying"), SIGN_SETTINGS = Set.of("front_text", "back_text");
+    private static final Set<String> SETTINGS = Set.of("recipe", "speed", "filters", "limit", "emptying", "buying"), SIGN_SETTINGS = Set.of("front_text", "back_text");
 
     /** How many of the item such a block stands for. */
     private static final List<IntegerProperty> AMOUNTS = List.of(BlockStateProperties.LAYERS, BlockStateProperties.CANDLES, BlockStateProperties.PICKLES,

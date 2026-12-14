@@ -38,7 +38,8 @@ public final class MarkUpgrade {
 
     /** An event, because otherwise a click on a miner opens its menu. */
     public static void onClickBlock(PlayerInteractEvent.RightClickBlock event) {
-        if (!tryUpgrade(event.getEntity(), event.getItemStack(), event.getLevel(), event.getPos())) return;
+        if (!tryUpgrade(event.getEntity(), event.getItemStack(), event.getLevel(), event.getPos())
+                && !BuildGunItem.tryUpgrade(event.getEntity(), event.getItemStack(), event.getLevel(), event.getPos())) return;
         event.setCancellationResult(InteractionResult.SUCCESS);
         event.setCanceled(true);
     }

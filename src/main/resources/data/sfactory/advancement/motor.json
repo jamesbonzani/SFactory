@@ -21,7 +21,8 @@
   },
   "rewards": {
     "recipes": [
-      "sfactory:craft_pump_mk2"
+      "sfactory:craft_pump_mk2",
+      "sfactory:craft_market"
     ]
   }
 }

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RcR",
+    "MCM",
+    "RcR"
+  ],
+  "key": {
+    "R": "sfactory:reinforced_iron_plate",
+    "c": "sfactory:cable",
+    "M": "sfactory:motor",
+    "C": "#c:chests/wooden"
+  },
+  "result": {
+    "id": "sfactory:market",
+    "count": 1
+  }
+}

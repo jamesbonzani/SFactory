@@ -93,6 +93,10 @@ public final class RunningEffects {
             if (t % 4 == 0) particle(level, pos, state, ParticleTypes.SPLASH, random.nextBoolean() ? -2 : 18, 1, 16 * random.nextDouble(), 0);
             if (stroke == 0) sound(level, pos, ModSounds.PUMP, 1);
             if (t == HIT) sound(level, pos, ModSounds.BUBBLES, 1);
+        } else if (block == ModBlocks.FACTORY_BEACON.get()) {
+            if (t == 0) sound(level, pos, ModSounds.HUM, 1.8f);
+        } else if (block == ModBlocks.MARKET.get()) {
+            if (t == 0) sound(level, pos, ModSounds.ARM, 0.8f);
         } else if (block == ModBlocks.PACKAGER.get()) {
             if (t % 20 == 0) sound(level, pos, ModSounds.PUMP, 1.6f);
         }
