@@ -38,7 +38,10 @@ public abstract class AbstractMachineMenu extends ClockedMenu {
 
     /** Client side: the server sends the position and the recipes. */
     protected AbstractMachineMenu(MenuType<?> type, int id, Inventory playerInv, RegistryFriendlyByteBuf buf, int[][] slots) {
-        this(type, id, playerInv, buf.readBlockPos(), new SimpleContainer(slots.length),
+        this(type, id, playerInv, buf.readBlockPos(), new SimpleContainer(slots.length) {
+                    // a copy of what the server sends, which has already decided how many fit
+                    @Override public int getMaxStackSize(ItemStack stack) { return getMaxStackSize(); }
+                },
                 new SimpleContainerData(AbstractMultiblockControllerBE.DATA_COUNT), slots);
         this.recipes = RecipeInfo.STREAM_CODEC.apply(ByteBufCodecs.list()).decode(buf);
         this.locked = buf.readBitSet();
@@ -58,6 +61,7 @@ public abstract class AbstractMachineMenu extends ClockedMenu {
                 @Override public boolean mayPlace(ItemStack s) {
                     return !output && AbstractMachineMenu.this.mayPlace(container, getContainerSlot(), s);
                 }
+                @Override public int getMaxStackSize(ItemStack s) { return stackLimit(container, s); }
             });
         }
         for (int row = 0; row < 3; row++)
@@ -71,6 +75,9 @@ public abstract class AbstractMachineMenu extends ClockedMenu {
 
     /** Whether the player may put this into an input slot. */
     protected boolean mayPlace(Container container, int slot, ItemStack stack) { return container.canPlaceItem(slot, stack); }
+
+    /** How many of an item a machine slot holds; the client's copy of the container doesn't know the machine's own limit. */
+    protected int stackLimit(Container container, ItemStack stack) { return Math.min(container.getMaxStackSize(), stack.getMaxStackSize()); }
 
     @Override
     public ItemStack quickMoveStack(Player player, int index) {

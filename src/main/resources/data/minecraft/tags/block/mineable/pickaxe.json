@@ -62,6 +62,7 @@
     "sfactory:refinery",
     "sfactory:greenhouse",
     "sfactory:block_cutter",
+    "sfactory:blender",
     "sfactory:oil_extractor",
     "sfactory:fuel_generator",
     "sfactory:oil_resource_node",

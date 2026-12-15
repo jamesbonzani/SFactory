@@ -261,7 +261,7 @@ public abstract class AbstractMultiblockControllerBE extends MultiblockBE implem
         ItemStack output = inventory.getItem(outputSlot());
         FluidStacksResourceHandler tank = tank(true);
         double fluid = tank == null ? 0 : (double) tank.getAmountAsInt(0) / tank.getCapacityAsInt(0, FluidResource.EMPTY);
-        return strength(Math.max(fluid, (double) output.getCount() / output.getMaxStackSize()));
+        return strength(Math.max(fluid, (double) output.getCount() / inventory.getMaxStackSize(output)));
     }
 
     /** Whether there is room for what one craft makes. */
@@ -269,16 +269,16 @@ public abstract class AbstractMultiblockControllerBE extends MultiblockBE implem
 
     protected final boolean itemFits(MachineRecipe recipe) {
         if (recipe.result() == null) return true;
-        ItemStack result = recipe.result().create(), output = inventory.getItem(outputSlot());
+        ItemStack result = MachineRecipe.create(recipe.result()), output = inventory.getItem(outputSlot());
         return output.isEmpty() || (ItemStack.isSameItemSameComponents(output, result)
-                && output.getCount() + result.getCount() <= output.getMaxStackSize());
+                && output.getCount() + result.getCount() <= inventory.getMaxStackSize(output));
     }
 
     /** Uses the ingredients and adds the result, as far as there is room for it. */
     protected void craft(MachineRecipe recipe) {
         for (int slot = 0; slot < recipe.ingredients().size(); slot++) inventory.removeItem(slot, recipe.ingredients().get(slot).count());
         if (recipe.result() == null || !itemFits(recipe)) return;
-        ItemStack result = recipe.result().create();
+        ItemStack result = MachineRecipe.create(recipe.result());
         inventory.setItem(outputSlot(), result.copyWithCount(inventory.getItem(outputSlot()).getCount() + result.getCount()));
     }
 

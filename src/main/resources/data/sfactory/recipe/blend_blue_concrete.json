@@ -1,0 +1,14 @@
+{
+  "type": "sfactory:blender",
+  "ingredients": [
+    "minecraft:blue_concrete_powder"
+  ],
+  "fluid_ingredient": {
+    "ingredient": "minecraft:water",
+    "amount": 50
+  },
+  "result": {
+    "id": "minecraft:blue_concrete"
+  },
+  "duration": 20
+}

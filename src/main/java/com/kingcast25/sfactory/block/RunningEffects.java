@@ -63,6 +63,9 @@ public final class RunningEffects {
         } else if (block == ModBlocks.BLOCK_CUTTER.get()) {
             if (t % 3 == 0) particle(level, pos, state, ParticleTypes.CRIT, 8, 15, 4 + random.nextInt(4), 0.08);
             if (t % 20 == 0) sound(level, pos, ModSounds.SAW, 0.9f + 0.2f * random.nextFloat());
+        } else if (block == ModBlocks.BLENDER.get()) {
+            if (t % 4 == 0) particle(level, pos, state, ParticleTypes.SPLASH, -2 + 20 * random.nextInt(2) + 4 * random.nextDouble(), 28, 2, 0.05);
+            if (t % 20 == 0) sound(level, pos, ModSounds.BUBBLES, 0.9f + 0.2f * random.nextFloat());
         } else if (block == ModBlocks.ASSEMBLER_MK1.get()) {
             if (stroke != 0 && stroke != HIT) return;
             for (int i = 0; i < 3; i++) particle(level, pos, state, ParticleTypes.ELECTRIC_SPARK, 8, 15.5, -3, 0);

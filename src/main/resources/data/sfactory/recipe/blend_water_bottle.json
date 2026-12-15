@@ -1,0 +1,19 @@
+{
+  "type": "sfactory:blender",
+  "ingredients": [
+    "minecraft:glass_bottle"
+  ],
+  "fluid_ingredient": {
+    "ingredient": "minecraft:water",
+    "amount": 250
+  },
+  "result": {
+    "id": "minecraft:potion",
+    "components": {
+      "minecraft:potion_contents": {
+        "potion": "minecraft:water"
+      }
+    }
+  },
+  "duration": 20
+}

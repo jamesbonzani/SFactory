@@ -195,6 +195,7 @@ public class SFactory {
                         output.accept(ModItems.REFINERY.get());
                         output.accept(ModItems.GREENHOUSE.get());
                         output.accept(ModItems.BLOCK_CUTTER.get());
+                        output.accept(ModItems.BLENDER.get());
                         output.accept(ModItems.BUILD_GUN.get());
                         output.accept(ModItems.BLUEPRINT.get());
                         output.accept(ModItems.NODE_SCANNER.get());
@@ -333,6 +334,7 @@ public class SFactory {
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.REFINERY.get(), (be, side) -> be.energyCap);
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.GREENHOUSE.get(), (be, side) -> be.energyCap);
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.BLOCK_CUTTER.get(), (be, side) -> be.energyCap);
+        event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.BLENDER.get(), (be, side) -> be.energyCap);
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.OIL_EXTRACTOR.get(), (be, side) -> be.energyCap);
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.FUEL_GENERATOR.get(), (be, side) -> be.energyCap);
         event.registerBlockEntity(Capabilities.Fluid.BLOCK, ModBlockEntities.OIL_EXTRACTOR.get(), (be, side) -> be.fluidCap);

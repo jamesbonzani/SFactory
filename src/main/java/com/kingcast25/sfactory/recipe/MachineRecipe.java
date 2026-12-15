@@ -2,6 +2,7 @@ package com.kingcast25.sfactory.recipe;
 
 import org.jetbrains.annotations.Nullable;
 import com.mojang.serialization.Codec;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
@@ -20,4 +21,9 @@ public interface MachineRecipe extends Recipe<SingleRecipeInput> {
     @Nullable ItemStackTemplate result();
     /** Ticks to craft at basic tier. */
     int duration();
+
+    /** The stack a template makes, also when it is more than a stack of that item: the Blender brews three potions at once. */
+    static ItemStack create(ItemStackTemplate template) {
+        return new ItemStack(template.item(), template.count(), template.components());
+    }
 }

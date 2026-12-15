@@ -320,6 +320,10 @@ public class ModItems {
             ITEMS.registerItem("block_cutter",
                     props -> new MachineItem(ModBlocks.BLOCK_CUTTER.get(), props.useBlockDescriptionPrefix()));
 
+    public static final DeferredItem<MachineItem> BLENDER =
+            ITEMS.registerItem("blender",
+                    props -> new MachineItem(ModBlocks.BLENDER.get(), props.useBlockDescriptionPrefix()));
+
     public static final DeferredItem<BuildGunItem> BUILD_GUN =
             ITEMS.registerItem("build_gun", BuildGunItem::new);
 

@@ -55,12 +55,17 @@ public abstract class MultiblockBE extends BlockEntity implements MenuProvider {
             }
             @Override
             public boolean canPlaceItem(int slot, ItemStack stack) { return accepts(slot, stack); }
+            @Override
+            public int getMaxStackSize(ItemStack stack) { return stackLimit(stack); }
         };
     }
 
     public Running running() { return running; }
 
     public boolean isFormed() { return formed; }
+
+    /** How many of an item one slot holds. */
+    protected int stackLimit(ItemStack stack) { return Math.min(inventory.getMaxStackSize(), stack.getMaxStackSize()); }
 
     /** Whether belts may put this item into this slot. */
     protected abstract boolean accepts(int slot, ItemStack stack);

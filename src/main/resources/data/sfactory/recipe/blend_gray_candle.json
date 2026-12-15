@@ -1,0 +1,12 @@
+{
+  "type": "sfactory:blender",
+  "ingredients": [
+    "#minecraft:candles",
+    "#c:dyes/gray"
+  ],
+  "result": {
+    "id": "minecraft:gray_candle",
+    "count": 1
+  },
+  "duration": 20
+}

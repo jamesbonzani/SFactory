@@ -94,7 +94,8 @@ public class JeiCompat implements IModPlugin {
                 Machine.of("foundry", ModBlocks.FOUNDRY.get(), ModRecipeTypes.FOUNDRY.get(), ModMenuTypes.FOUNDRY_MENU.get()),
                 Machine.of("manufacturer", ModBlocks.MANUFACTURER.get(), ModRecipeTypes.MANUFACTURER.get(), ModMenuTypes.MANUFACTURER_MENU.get()),
                 Machine.of("refinery", ModBlocks.REFINERY.get(), ModRecipeTypes.REFINERY.get(), ModMenuTypes.REFINERY_MENU.get()),
-                Machine.of("greenhouse", ModBlocks.GREENHOUSE.get(), ModRecipeTypes.GREENHOUSE.get(), ModMenuTypes.GREENHOUSE_MENU.get()));
+                Machine.of("greenhouse", ModBlocks.GREENHOUSE.get(), ModRecipeTypes.GREENHOUSE.get(), ModMenuTypes.GREENHOUSE_MENU.get()),
+                Machine.of("blender", ModBlocks.BLENDER.get(), ModRecipeTypes.BLENDER.get(), ModMenuTypes.BLENDER_MENU.get()));
         IGuiHelper gui = registration.getJeiHelpers().getGuiHelper();
         for (Machine machine : machines) registration.addRecipeCategories(new Category(machine.type, machine.block, gui));
         registration.addRecipeCategories(new Category(MINER, ModBlocks.MINER_MK1.get(), gui), new Category(PACKAGER, ModBlocks.PACKAGER.get(), gui));
@@ -107,6 +108,7 @@ public class JeiCompat implements IModPlugin {
         registration.addCraftingStation(PACKAGER, ModBlocks.PACKAGER.get());
         registration.addCraftingStation(mezz.jei.api.constants.RecipeTypes.STONECUTTING, ModBlocks.BLOCK_CUTTER.get());
         registration.addCraftingStation(mezz.jei.api.constants.RecipeTypes.SMELTING, ModBlocks.SMELTER_MK1.get());
+        registration.addCraftingStation(mezz.jei.api.constants.RecipeTypes.BREWING, ModBlocks.BLENDER.get());
     }
 
     @Override

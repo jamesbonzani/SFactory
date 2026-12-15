@@ -1,0 +1,15 @@
+{
+  "type": "sfactory:blender",
+  "ingredients": [
+    {
+      "ingredient": "#minecraft:wool_carpets",
+      "count": 8
+    },
+    "#c:dyes/orange"
+  ],
+  "result": {
+    "id": "minecraft:orange_carpet",
+    "count": 8
+  },
+  "duration": 40
+}

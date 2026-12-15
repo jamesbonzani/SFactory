@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.init;
 
+import com.kingcast25.sfactory.recipe.BlenderRecipe;
 import com.kingcast25.sfactory.recipe.RefineryRecipe;
 import com.kingcast25.sfactory.SFactory;
 import com.kingcast25.sfactory.recipe.AssemblerRecipe;
@@ -49,4 +50,8 @@ public class ModRecipeSerializers {
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<RefineryRecipe>> GREENHOUSE =
             RECIPE_SERIALIZERS.register("greenhouse",
                     () -> new RecipeSerializer<>(RefineryRecipe.GREENHOUSE_CODEC, RefineryRecipe.STREAM_CODEC));
+
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<BlenderRecipe>> BLENDER =
+            RECIPE_SERIALIZERS.register("blender",
+                    () -> new RecipeSerializer<>(BlenderRecipe.CODEC, BlenderRecipe.STREAM_CODEC));
 }

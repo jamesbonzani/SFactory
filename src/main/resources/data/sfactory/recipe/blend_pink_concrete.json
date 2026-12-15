@@ -1,0 +1,14 @@
+{
+  "type": "sfactory:blender",
+  "ingredients": [
+    "minecraft:pink_concrete_powder"
+  ],
+  "fluid_ingredient": {
+    "ingredient": "minecraft:water",
+    "amount": 50
+  },
+  "result": {
+    "id": "minecraft:pink_concrete"
+  },
+  "duration": 20
+}

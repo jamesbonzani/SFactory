@@ -50,6 +50,8 @@ import com.kingcast25.sfactory.block.entity.BeltLinkBlockEntity;
 import com.kingcast25.sfactory.block.entity.PowerLinkBlockEntity;
 import com.kingcast25.sfactory.block.entity.PipeLinkBlockEntity;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.scores.PlayerTeam;
 import com.kingcast25.sfactory.network.StorageClickPayload;
 import com.kingcast25.sfactory.screen.StorageMenu;
@@ -130,6 +132,8 @@ import com.kingcast25.sfactory.block.entity.Clock;
 import com.kingcast25.sfactory.block.entity.MinerBlockEntity;
 import com.kingcast25.sfactory.block.entity.PowerPoleBlockEntity;
 import com.kingcast25.sfactory.block.entity.SmelterBlockEntity;
+import com.kingcast25.sfactory.block.entity.BlenderBlockEntity;
+import com.kingcast25.sfactory.recipe.BlenderRecipe;
 import com.kingcast25.sfactory.block.entity.Transfer;
 import com.kingcast25.sfactory.block.entity.multiblock.AbstractMultiblockControllerBE;
 import com.kingcast25.sfactory.block.multiblock.AbstractMultiblockControllerBlock;
@@ -259,6 +263,7 @@ public class ModGameTests {
         FUNCTIONS.register("transmission_lines", () -> ModGameTests::transmissionLines);
         FUNCTIONS.register("construction_tool_places", () -> ModGameTests::constructionToolPlaces);
         FUNCTIONS.register("block_cutter_cuts", () -> ModGameTests::blockCutterCuts);
+        FUNCTIONS.register("blender_mixes_and_brews", () -> ModGameTests::blenderMixesAndBrews);
         FUNCTIONS.register("smelter_smelts_like_a_furnace", () -> ModGameTests::smelterSmeltsLikeAFurnace);
         FUNCTIONS.register("gun_builds_generators", () -> ModGameTests::gunBuildsGenerators);
         FUNCTIONS.register("valves_limit_and_point", () -> ModGameTests::valvesLimitAndPoint);
@@ -566,6 +571,37 @@ public class ModGameTests {
                 .thenIdle(VanillaRecipe.CUT_TICKS * 3 + 20)
                 .thenExecute(() -> helper.assertTrue(cutter.inventory.getItem(1).is(Items.STONE_BRICKS) && cutter.inventory.getItem(1).getCount() == 3,
                         "cut " + cutter.inventory.getItem(1)))
+                .thenSucceed();
+    }
+
+    /**
+     * The Blender makes whatever its inputs fit: concrete from powder and water, and potions by the game's brewing
+     * recipes, with stacks of potions in its slots.
+     */
+    private static void blenderMixesAndBrews(GameTestHelper helper) {
+        BlenderBlockEntity concrete = build(helper, ModBlocks.BLENDER.get(), MachineTier.BASIC, new BlockPos(2, 2, 2), BlenderBlockEntity.class);
+        BlenderBlockEntity brewer = build(helper, ModBlocks.BLENDER.get(), MachineTier.BASIC, new BlockPos(8, 2, 2), BlenderBlockEntity.class);
+        helper.assertTrue(concrete.currentRecipe() == null, "has a recipe while empty");
+        helper.assertTrue(concrete.inventory.canPlaceItem(0, new ItemStack(Items.CONCRETE_POWDER.red())) && !concrete.inventory.canPlaceItem(0, new ItemStack(Items.STONE)), "takes the wrong items");
+        concrete.inventory.setItem(0, new ItemStack(Items.CONCRETE_POWDER.red(), 3));
+        concrete.tank(false).set(0, FluidResource.of(Fluids.WATER), 1000);
+
+        ItemStack water = PotionContents.createItemStack(Items.POTION, Potions.WATER);
+        helper.assertTrue(brewer.inventory.canPlaceItem(1, new ItemStack(Items.NETHER_WART)), "doesn't take nether wart");
+        brewer.inventory.setItem(0, water.copyWithCount(6));
+        helper.assertTrue(brewer.inventory.canPlaceItem(1, new ItemStack(Items.NETHER_WART)) && !brewer.inventory.canPlaceItem(1, new ItemStack(Items.DIRT)), "takes the wrong reagent");
+        helper.assertTrue(brewer.inventory.getMaxStackSize(water) == 64, "potions don't stack in it");
+        brewer.inventory.setItem(1, new ItemStack(Items.NETHER_WART, 2));
+        helper.onEachTick(() -> { concrete.energyCap.set(2000); brewer.energyCap.set(2000); });
+        helper.startSequence()
+                .thenIdle(2 * BlenderRecipe.BREW_TICKS + 20)
+                .thenExecute(() -> {
+                    helper.assertTrue(concrete.inventory.getItem(2).is(Items.CONCRETE.red()) && concrete.inventory.getItem(2).getCount() == 3, "made " + concrete.inventory.getItem(2));
+                    helper.assertTrue(concrete.tank(false).getAmountAsInt(0) == 850, "used " + (1000 - concrete.tank(false).getAmountAsInt(0)) + " mB");
+                    ItemStack made = brewer.inventory.getItem(2);
+                    helper.assertTrue(made.getCount() == 6 && made.get(DataComponents.POTION_CONTENTS).is(Potions.AWKWARD), "brewed " + made);
+                    helper.assertTrue(brewer.inventory.getItem(0).isEmpty() && brewer.inventory.getItem(1).isEmpty(), "left " + brewer.inventory.getItem(0) + brewer.inventory.getItem(1));
+                })
                 .thenSucceed();
     }
 
@@ -2218,7 +2254,7 @@ public class ModGameTests {
         helper.assertTrue(shown.resultStack().is(ModItems.IRON_PLATE.get()) && shown.ingredientIcon(0).is(Items.IRON_INGOT),
                 "the menu shows a different recipe from the one selected");
         for (var holder : helper.getLevel().recipeAccess().getRecipes()) {
-            if (!(holder.value() instanceof MachineRecipe recipe) || recipe instanceof SmelterRecipe) continue;
+            if (!(holder.value() instanceof MachineRecipe recipe) || recipe instanceof SmelterRecipe || recipe instanceof BlenderRecipe) continue;
             helper.assertTrue(RecipeInfo.of(recipe, 1).tierName().startsWith("Tier"), holder.id().identifier() + " is in no tier of the recipe list");
         }
         helper.assertTrue(RecipeInfo.perMinute(2, 80).equals("30") && RecipeInfo.perMinute(1, 160).equals("7.5"), "wrong rate");

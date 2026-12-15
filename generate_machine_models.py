@@ -206,6 +206,17 @@ COLUMN_SCREEN = [
     'dddddddddddddddd',
 ]
 
+# Blender: two parts and water make one
+BLEND_SCREEN = [
+    'dddddddddddddddd',
+    'dkcckkkkkkkkkkkd',
+    'dkcckggggkkoookd',
+    'dkkkkgbbgkkoookd',
+    'dkyykggggkkoookd',
+    'dkyykkkkkkkkkkkd',
+    'dddddddddddddddd',
+]
+
 # Research Bench: one recipe branches into three
 RESEARCH_SCREEN = [
     'dddddddddddd',
@@ -261,7 +272,7 @@ def textures():
 
     screen = {'d': (44, 46, 52), 'k': (12, 34, 42), 'c': (70, 214, 236), 'g': (120, 240, 150), 'o': (248, 150, 50)}
     for name, rows, colours in (('constructor', SCREEN, screen), ('block_cutter', SCREEN, screen), ('assembler', ASSEMBLY_SCREEN, screen), ('manufacturer', ORDER_SCREEN, screen),
-                                ('refinery', COLUMN_SCREEN, screen | {'y': (176, 92, 196)})):
+                                ('refinery', COLUMN_SCREEN, screen | {'y': (176, 92, 196)}), ('blender', BLEND_SCREEN, screen | {'y': (240, 200, 60), 'b': (60, 120, 236)})):
         busy_screen(f'{name}_window', rows, colours)
         pixels(f'{name}_window_idle', rows, switched_off(colours))
     pixels('research_window', RESEARCH_SCREEN, screen)
@@ -750,6 +761,25 @@ def greenhouse():
         # water tank and the pipe to the beds
         box(-14, -13, 17, -5, 5, 29, 'paint', down=None), box(-14.5, -2, 16.5, -4.5, 0, 29.5, 'power'), box(-13, 5, 18, -6, 7, 28, 'metal', down=None),
         box(-5, -8, 21, -1, -5, 25, 'pipe', east=None, west=None),
+        # what the wire stands on
+        box(2, 15, 20, 14, 23, 29, 'metal', down=None, south='grille'),
+    ]
+
+
+def blender():
+    """A low housing with a window in front, two mixing drums with their motors on top, and the water pipe at the back.
+    The Greenhouse's shape, so the controller block is in the middle."""
+    def drum(x0):
+        return [box(x0, 6, -7, x0 + 14, 22, 11, 'pipe', down=None), box(x0 + 2, 6, -9, x0 + 12, 22, 13, 'pipe', down=None),
+                *[b for y in (9, 17) for b in (box(x0 - 0.5, y, -7.5, x0 + 14.5, y + 2, 11.5, 'power'), box(x0 + 1.5, y, -9.5, x0 + 12.5, y + 2, 13.5, 'power'))],
+                box(x0 + 3, 22, -4, x0 + 11, 25, 8, 'metal', down=None), box(x0 + 5, 25, -2, x0 + 9, 28, 6, 'paint', down=None)]
+    return lower(floor(-15, 8) + floor(8, 31) + port_in(-16) + port_in(0) + fluid_port(16, 'fluid_in') + port_out(-16)) + power() + drum(-9) + drum(11) + [
+        # housing, with the window in front and a walkway around the top
+        *[b for x0, x1 in ((-12, 8), (8, 28)) for b in (box(x0, -13, -12, x1, 4, 16, 'paint', down=None), box(x0 - (x0 < 0) * 0.5, 4, -12.5, x1 + (x1 > 16) * 0.5, 6, 16.5, 'metal'))],
+        box(-2, -10, -12.6, 18, -1, -12, 'metal', north='window', glow=True, south=None),
+        # the water pipe from the back into the housing
+        box(-12, -13, 18, 8, -5, 28, 'metal', down=None), box(8, -13, 18, 28, -5, 28, 'metal', down=None), box(-6, -9, 16, -2, -5, 18, 'pipe', north=None, south=None),
+        box(18, -5, 20, 26, 8, 26, 'pipe', down=None), box(17, 8, 19, 27, 10, 27, 'power'),
         # what the wire stands on
         box(2, 15, 20, 14, 23, 29, 'metal', down=None, south='grille'),
     ]
@@ -1311,6 +1341,7 @@ if __name__ == '__main__':
     machine('refinery', refinery())
     machine('greenhouse', greenhouse())
     machine('block_cutter', block_cutter())
+    machine('blender', blender())
     generator('biomass_burner', 'basic', biomass_burner, fire='coal_generator_fire')
     generator('coal_generator', 'reinforced', coal_generator, fire='coal_generator_fire')
     generator('fuel_generator', 'steel', fuel_generator, slits='fuel_generator_slits', fan='machine_fan')

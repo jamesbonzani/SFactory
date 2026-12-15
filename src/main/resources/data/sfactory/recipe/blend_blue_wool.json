@@ -1,0 +1,15 @@
+{
+  "type": "sfactory:blender",
+  "ingredients": [
+    {
+      "ingredient": "#minecraft:wool",
+      "count": 8
+    },
+    "#c:dyes/blue"
+  ],
+  "result": {
+    "id": "minecraft:blue_wool",
+    "count": 8
+  },
+  "duration": 40
+}

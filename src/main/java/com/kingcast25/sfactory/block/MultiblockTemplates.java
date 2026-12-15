@@ -71,6 +71,14 @@ public final class MultiblockTemplates {
     );
 
     /** Block Cutter — the Constructor's size: blocks go in on the right and come out cut on the left. */
+    /** Blender — the Greenhouse's shape: two inputs and water at the front corner, the output at the other. */
+    public static final MultiblockTemplate BLENDER = MultiblockTemplate.fromLayers(
+            "blender",
+            new String[]{"OFI", "FFJ", "FFU"},
+            new String[]{"FFF", "FCF", "FFF"},
+            new String[]{"   ", "   ", "FPF"}
+    );
+
     public static final MultiblockTemplate BLOCK_CUTTER = MultiblockTemplate.fromLayers(
             "Block Cutter",
             new String[]{"OCI", "FFF"},
@@ -100,7 +108,7 @@ public final class MultiblockTemplates {
     );
 
     /** All registered templates — used by Build Gun for cycling. */
-    public static final List<MultiblockTemplate> ALL = List.of(SMELTER, CONSTRUCTOR, ASSEMBLER, FOUNDRY, MANUFACTURER, REFINERY, GREENHOUSE, BLOCK_CUTTER,
+    public static final List<MultiblockTemplate> ALL = List.of(SMELTER, CONSTRUCTOR, ASSEMBLER, FOUNDRY, MANUFACTURER, REFINERY, GREENHOUSE, BLOCK_CUTTER, BLENDER,
             BIOMASS_BURNER, COAL_GENERATOR, FUEL_GENERATOR);
 
     private MultiblockTemplates() {}

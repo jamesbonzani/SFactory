@@ -1,0 +1,15 @@
+{
+  "type": "sfactory:blender",
+  "ingredients": [
+    {
+      "ingredient": "#c:glass_panes",
+      "count": 8
+    },
+    "#c:dyes/white"
+  ],
+  "result": {
+    "id": "minecraft:white_stained_glass_pane",
+    "count": 8
+  },
+  "duration": 40
+}

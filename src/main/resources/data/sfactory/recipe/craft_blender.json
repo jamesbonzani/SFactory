@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "NcN",
+    "RCR"
+  ],
+  "key": {
+    "N": "sfactory:reinforced_iron_plate",
+    "c": "minecraft:cauldron",
+    "R": "sfactory:iron_rod",
+    "C": "sfactory:cable"
+  },
+  "result": {
+    "id": "sfactory:blender",
+    "count": 1
+  }
+}

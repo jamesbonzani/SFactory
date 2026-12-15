@@ -1,0 +1,124 @@
+{
+  "variants": {
+    "facing=north,lit=false,tier=basic": {
+      "model": "sfactory:block/blender_idle"
+    },
+    "facing=east,lit=false,tier=basic": {
+      "model": "sfactory:block/blender_idle",
+      "y": 90
+    },
+    "facing=south,lit=false,tier=basic": {
+      "model": "sfactory:block/blender_idle",
+      "y": 180
+    },
+    "facing=west,lit=false,tier=basic": {
+      "model": "sfactory:block/blender_idle",
+      "y": 270
+    },
+    "facing=north,lit=false,tier=reinforced": {
+      "model": "sfactory:block/blender_idle_reinforced"
+    },
+    "facing=east,lit=false,tier=reinforced": {
+      "model": "sfactory:block/blender_idle_reinforced",
+      "y": 90
+    },
+    "facing=south,lit=false,tier=reinforced": {
+      "model": "sfactory:block/blender_idle_reinforced",
+      "y": 180
+    },
+    "facing=west,lit=false,tier=reinforced": {
+      "model": "sfactory:block/blender_idle_reinforced",
+      "y": 270
+    },
+    "facing=north,lit=false,tier=steel": {
+      "model": "sfactory:block/blender_idle_steel"
+    },
+    "facing=east,lit=false,tier=steel": {
+      "model": "sfactory:block/blender_idle_steel",
+      "y": 90
+    },
+    "facing=south,lit=false,tier=steel": {
+      "model": "sfactory:block/blender_idle_steel",
+      "y": 180
+    },
+    "facing=west,lit=false,tier=steel": {
+      "model": "sfactory:block/blender_idle_steel",
+      "y": 270
+    },
+    "facing=north,lit=false,tier=aluminum": {
+      "model": "sfactory:block/blender_idle_aluminum"
+    },
+    "facing=east,lit=false,tier=aluminum": {
+      "model": "sfactory:block/blender_idle_aluminum",
+      "y": 90
+    },
+    "facing=south,lit=false,tier=aluminum": {
+      "model": "sfactory:block/blender_idle_aluminum",
+      "y": 180
+    },
+    "facing=west,lit=false,tier=aluminum": {
+      "model": "sfactory:block/blender_idle_aluminum",
+      "y": 270
+    },
+    "facing=north,lit=true,tier=basic": {
+      "model": "sfactory:block/blender_lit"
+    },
+    "facing=east,lit=true,tier=basic": {
+      "model": "sfactory:block/blender_lit",
+      "y": 90
+    },
+    "facing=south,lit=true,tier=basic": {
+      "model": "sfactory:block/blender_lit",
+      "y": 180
+    },
+    "facing=west,lit=true,tier=basic": {
+      "model": "sfactory:block/blender_lit",
+      "y": 270
+    },
+    "facing=north,lit=true,tier=reinforced": {
+      "model": "sfactory:block/blender_lit_reinforced"
+    },
+    "facing=east,lit=true,tier=reinforced": {
+      "model": "sfactory:block/blender_lit_reinforced",
+      "y": 90
+    },
+    "facing=south,lit=true,tier=reinforced": {
+      "model": "sfactory:block/blender_lit_reinforced",
+      "y": 180
+    },
+    "facing=west,lit=true,tier=reinforced": {
+      "model": "sfactory:block/blender_lit_reinforced",
+      "y": 270
+    },
+    "facing=north,lit=true,tier=steel": {
+      "model": "sfactory:block/blender_lit_steel"
+    },
+    "facing=east,lit=true,tier=steel": {
+      "model": "sfactory:block/blender_lit_steel",
+      "y": 90
+    },
+    "facing=south,lit=true,tier=steel": {
+      "model": "sfactory:block/blender_lit_steel",
+      "y": 180
+    },
+    "facing=west,lit=true,tier=steel": {
+      "model": "sfactory:block/blender_lit_steel",
+      "y": 270
+    },
+    "facing=north,lit=true,tier=aluminum": {
+      "model": "sfactory:block/blender_lit_aluminum"
+    },
+    "facing=east,lit=true,tier=aluminum": {
+      "model": "sfactory:block/blender_lit_aluminum",
+      "y": 90
+    },
+    "facing=south,lit=true,tier=aluminum": {
+      "model": "sfactory:block/blender_lit_aluminum",
+      "y": 180
+    },
+    "facing=west,lit=true,tier=aluminum": {
+      "model": "sfactory:block/blender_lit_aluminum",
+      "y": 270
+    }
+  }
+}

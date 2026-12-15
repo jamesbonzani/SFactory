@@ -67,6 +67,7 @@ public record RecipeInfo(List<SizedIngredient> ingredients, Optional<ItemStackTe
 
     public static RecipeInfo of(MachineRecipe recipe, int ticks) {
         Optional<ItemStackTemplate> result = Optional.ofNullable(recipe.result());
+        if (recipe instanceof BlenderRecipe b) return new RecipeInfo(recipe.ingredients(), result, ticks, b.fluidIngredient(), Optional.empty(), false, Optional.empty(), false);
         return recipe instanceof RefineryRecipe r
                 ? new RecipeInfo(recipe.ingredients(), result, ticks, r.fluidIngredient(), r.fluidResult(), r.fluidIsMain(), Optional.empty(), r.grows())
                 : new RecipeInfo(recipe.ingredients(), result, ticks, Optional.empty(), Optional.empty(), false, Optional.empty(), false);
@@ -137,7 +138,7 @@ public record RecipeInfo(List<SizedIngredient> ingredients, Optional<ItemStackTe
         return new ItemStack(items.get((int) (System.currentTimeMillis() / 1000 % items.size())), ingredients.get(i).count());
     }
 
-    public ItemStack resultStack() { return result.map(ItemStackTemplate::create).orElse(ItemStack.EMPTY); }
+    public ItemStack resultStack() { return result.map(MachineRecipe::create).orElse(ItemStack.EMPTY); }
 
     /** What the recipe is for: its item, or the bucket of its fluid. */
     public ItemStack icon() {

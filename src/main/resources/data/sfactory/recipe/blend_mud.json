@@ -1,0 +1,14 @@
+{
+  "type": "sfactory:blender",
+  "ingredients": [
+    "minecraft:dirt"
+  ],
+  "fluid_ingredient": {
+    "ingredient": "minecraft:water",
+    "amount": 50
+  },
+  "result": {
+    "id": "minecraft:mud"
+  },
+  "duration": 20
+}

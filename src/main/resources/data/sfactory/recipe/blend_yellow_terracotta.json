@@ -1,0 +1,15 @@
+{
+  "type": "sfactory:blender",
+  "ingredients": [
+    {
+      "ingredient": "#minecraft:terracotta",
+      "count": 8
+    },
+    "#c:dyes/yellow"
+  ],
+  "result": {
+    "id": "minecraft:yellow_terracotta",
+    "count": 8
+  },
+  "duration": 40
+}

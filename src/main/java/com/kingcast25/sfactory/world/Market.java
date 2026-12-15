@@ -3,6 +3,7 @@ package com.kingcast25.sfactory.world;
 import com.kingcast25.sfactory.Config;
 import com.kingcast25.sfactory.init.ModDataMaps;
 import com.kingcast25.sfactory.recipe.MachineRecipe;
+import com.kingcast25.sfactory.recipe.BlenderRecipe;
 import com.kingcast25.sfactory.recipe.RefineryRecipe;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -68,7 +69,7 @@ public final class Market {
         for (int step = 0; changed && step < MAX_STEPS; step++) {
             changed = false;
             for (RecipeHolder<?> holder : recipes.values()) {
-                if (!(holder.value() instanceof MachineRecipe recipe) || recipe instanceof RefineryRecipe || recipe.result() == null) continue;
+                if (!(holder.value() instanceof MachineRecipe recipe) || recipe instanceof RefineryRecipe || recipe instanceof BlenderRecipe || recipe.result() == null) continue;
                 ItemStack made = recipe.result().create();
                 Item item = made.getItem();
                 if (!made.getComponentsPatch().isEmpty() || given.containsKey(item) && given.get(item).value().isPresent()) continue;

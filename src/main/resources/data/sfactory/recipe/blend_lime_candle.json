@@ -1,0 +1,12 @@
+{
+  "type": "sfactory:blender",
+  "ingredients": [
+    "#minecraft:candles",
+    "#c:dyes/lime"
+  ],
+  "result": {
+    "id": "minecraft:lime_candle",
+    "count": 1
+  },
+  "duration": 20
+}

@@ -147,7 +147,7 @@ The most complex system in the mod. Two-layer hierarchy:
 6. Add its model to `generate_machine_models.py` (writes the blockstate, models and textures), then loot table, item model, `items/` definition, lang entries
 
 ### Custom Recipe System
-Recipes use `MapCodec` + `StreamCodec` (no `CompoundTag`). Types: `smelter`, `constructor`, `assembler`, `foundry`, `manufacturer`, `refinery`, `miner`. JSON format:
+Recipes use `MapCodec` + `StreamCodec` (no `CompoundTag`). Types: `smelter`, `constructor`, `assembler`, `foundry`, `manufacturer`, `refinery`, `miner`, `blender`. JSON format:
 ```json
 { "type": "sfactory:smelter", "ingredient": "minecraft:raw_iron", "result": {"id": "...", "count": 1}, "duration": 40 }
 ```
@@ -208,6 +208,12 @@ Iron, copper, limestone and coal nodes lie on the surface; aurite, quartz and ba
 
 ### Block Cutter
 `BlockCutterBlockEntity` runs the game's own Stonecutter recipes, wrapped as `VanillaRecipe` (`recipe/`, which the Smelter also uses for furnace recipes), so those of other mods and datapacks work too and nothing is copied. It overrides `recipes()` and `currentRecipe()`, the only two places that read the machine's recipe type, and does nothing until a recipe is picked. `BlockCutterMenu` lets the player put in anything (`AbstractMachineMenu.mayPlace()`), and `BlockCutterScreen` lists only the recipes for what is in the input slot, rebuilt when it changes (`MachineScreen.shows()`). The Market doesn't price these, and JEI shows the cutter in the Stonecutter's category.
+
+### Smelter and Blender
+- The Smelter also runs the game's smelting recipes (`VanillaRecipe`, five times as fast as a furnace); its own recipes come first, so they win where both take the same item
+- `BlenderBlockEntity`: two items and water. Its recipes are the `blender` type (`ingredients`, a list of one or two, and an optional `fluid_ingredient`) plus the game's brewing recipes, which `BlenderRecipe.all()` turns into blender recipes (3 potions and the reagent make 3 potions). Like the Smelter it has no picker: `BlenderRecipe.pick()` finds the recipe from the inputs, on the server and in `BlenderMenu`; a slot the recipe doesn't use must be empty
+- Its slots hold 64 of anything, so potions stack in it: `MultiblockBE.stackLimit()` for the inventory (belts, `Transfer`, the output check) and `AbstractMachineMenu.stackLimit()` for the menu's slots. A result may be more than a stack of its item, so machines make results with `MachineRecipe.create()`, never `ItemStackTemplate.create()`, which returns nothing for those
+- The Market doesn't price blender recipes, and the recipe list's tiers don't apply to them
 
 ### Market and Factory Beacon
 - `Market` (`world/`): what each item is worth. Raw ones and Refinery products have a value in the data map `data_maps/item/market_value.json` (`for_sale: false` for ores and umbrite), all others get one from their cheapest machine recipe. So a new machine recipe needs nothing, but a new raw material or Refinery product needs a value; a game test checks that, and that making things of bought parts doesn't pay. Power Shards have none on purpose. Crops have none either, because villagers already trade them

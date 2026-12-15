@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.init;
 
+import com.kingcast25.sfactory.recipe.BlenderRecipe;
 import com.kingcast25.sfactory.recipe.RefineryRecipe;
 import com.kingcast25.sfactory.SFactory;
 import com.kingcast25.sfactory.recipe.AssemblerRecipe;
@@ -41,4 +42,7 @@ public class ModRecipeTypes {
 
     public static final DeferredHolder<RecipeType<?>, RecipeType<RefineryRecipe>> GREENHOUSE =
             RECIPE_TYPES.register("greenhouse", RecipeType::simple);
+
+    public static final DeferredHolder<RecipeType<?>, RecipeType<BlenderRecipe>> BLENDER =
+            RECIPE_TYPES.register("blender", RecipeType::simple);
 }

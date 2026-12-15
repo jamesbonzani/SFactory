@@ -1,0 +1,15 @@
+{
+  "type": "sfactory:blender",
+  "ingredients": [
+    {
+      "ingredient": "#minecraft:terracotta",
+      "count": 8
+    },
+    "#c:dyes/pink"
+  ],
+  "result": {
+    "id": "minecraft:pink_terracotta",
+    "count": 8
+  },
+  "duration": 40
+}

@@ -1,0 +1,12 @@
+{
+  "type": "sfactory:blender",
+  "ingredients": [
+    "#minecraft:candles",
+    "#c:dyes/pink"
+  ],
+  "result": {
+    "id": "minecraft:pink_candle",
+    "count": 1
+  },
+  "duration": 20
+}

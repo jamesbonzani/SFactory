@@ -44,7 +44,7 @@ public final class Transfer {
             ItemStack dest = container.getItem(slot);
             if (dest.isEmpty()) {
                 container.setItem(slot, stack.copyWithCount(1));
-            } else if (ItemStack.isSameItemSameComponents(dest, stack) && dest.getCount() < dest.getMaxStackSize()) {
+            } else if (ItemStack.isSameItemSameComponents(dest, stack) && dest.getCount() < container.getMaxStackSize(dest)) {
                 container.setItem(slot, dest.copyWithCount(dest.getCount() + 1));
             } else {
                 continue;
