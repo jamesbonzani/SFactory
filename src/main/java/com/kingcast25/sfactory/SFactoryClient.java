@@ -72,6 +72,7 @@ import com.kingcast25.sfactory.network.TogglePlannerModePayload;
 import com.kingcast25.sfactory.screen.AssemblerMenu;
 import com.kingcast25.sfactory.screen.BiomassBurnerScreen;
 import com.kingcast25.sfactory.screen.BlueprintScreen;
+import com.kingcast25.sfactory.screen.ConstructionToolScreen;
 import com.kingcast25.sfactory.screen.BuildGunScreen;
 import com.kingcast25.sfactory.screen.CoalGeneratorScreen;
 import com.kingcast25.sfactory.screen.ConstructorMenu;
@@ -283,8 +284,9 @@ public class SFactoryClient {
                 ClientPacketDistributor.sendToServer(new TogglePlannerModePayload());
             }
         }
-        if (main.getItem() instanceof ConstructionToolItem && TOGGLE_PLANNER_MODE_KEY.consumeClick()) {
-            ClientPacketDistributor.sendToServer(new TogglePlannerModePayload());
+        if (main.getItem() instanceof ConstructionToolItem) {
+            if (TOGGLE_PLANNER_MODE_KEY.consumeClick()) ClientPacketDistributor.sendToServer(new TogglePlannerModePayload());
+            if (BUILD_MENU_KEY.consumeClick()) mc.gui.setScreen(new ConstructionToolScreen(main));
         }
     }
 

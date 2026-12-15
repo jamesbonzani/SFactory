@@ -50,8 +50,7 @@ public class ConstructionToolItem extends Item {
     }
 
     public static final TagKey<Block> BUILDING = TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(SFactory.MODID, "building"));
-    public static final int MOST_LINE = 16;
-    private static final String TAG_MODE = "mode", TAG_START = "start";
+    private static final String TAG_MODE = "mode", TAG_START = "start", TAG_LENGTH = "length";
 
     public ConstructionToolItem(Properties props) { super(props.stacksTo(1)); }
 
@@ -65,6 +64,16 @@ public class ConstructionToolItem extends Item {
         int next = (mode(tool).ordinal() + 1) % Mode.values().length;
         CustomData.update(DataComponents.CUSTOM_DATA, tool, tag -> {
             tag.putInt(TAG_MODE, next);
+            tag.remove(TAG_START);
+        });
+    }
+
+    /** How long a line is, or 0 to end it where the player looks. */
+    public static int length(ItemStack tool) { return Math.clamp(data(tool).getIntOr(TAG_LENGTH, 0), 0, Config.CONSTRUCTION_TOOL_LINE.get()); }
+
+    public static void setLength(ItemStack tool, int length) {
+        CustomData.update(DataComponents.CUSTOM_DATA, tool, tag -> {
+            tag.putInt(TAG_LENGTH, Math.clamp(length, 0, Config.CONSTRUCTION_TOOL_LINE.get()));
             tag.remove(TAG_START);
         });
     }
@@ -94,20 +103,28 @@ public class ConstructionToolItem extends Item {
 
     // ---------------------------------------------------------------- where blocks go (also the preview)
 
-    /** The free spaces that a click with this aim fills, nearest first. Empty if it does nothing. */
+    /** The free spaces that a click with this aim fills, nearest first, no more than one click may place. Empty if it does nothing. */
     public static List<BlockPos> targets(Player player, ItemStack tool, @Nullable HitResult aim) {
+        List<BlockPos> all = spaces(player, tool, aim);
+        return all.subList(0, Math.min(all.size(), Config.CONSTRUCTION_TOOL_BLOCKS.get()));
+    }
+
+    private static List<BlockPos> spaces(Player player, ItemStack tool, @Nullable HitResult aim) {
         Level level = player.level();
         BlockPos start = start(tool);
         Mode mode = mode(tool);
         if (mode == Mode.DEFAULT) {
             return aim instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK ? layer(level, hit.getBlockPos(), hit.getDirection()) : List.of();
         }
-        if (start == null) {
+        Vec3 look = player.getLookAngle();
+        int length = length(tool);
+        if (start == null || length > 0) {
             BlockPos spot = aim instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK ? spot(level, hit) : null;
-            return spot == null ? List.of() : List.of(spot);
+            if (spot == null || length == 0) return spot == null ? List.of() : List.of(spot);
+            start = spot;
         }
-        Direction axis = mode == Mode.VERTICAL ? Direction.UP : Direction.getApproximateNearest(player.getLookAngle().x, 0, player.getLookAngle().z);
-        int along = reach(start, axis, player.getEyePosition(), player.getLookAngle());
+        Direction axis = mode == Mode.VERTICAL ? Direction.UP : Direction.getApproximateNearest(look.x, 0, look.z);
+        int along = length > 0 ? (mode == Mode.VERTICAL && look.y < 0 ? 1 - length : length - 1) : reach(start, axis, player.getEyePosition(), look);
         List<BlockPos> line = new ArrayList<>();
         for (int i = 0; i <= Math.abs(along); i++) {
             BlockPos pos = start.relative(axis, Integer.signum(along) * i);
@@ -141,13 +158,14 @@ public class ConstructionToolItem extends Item {
         return spaces;
     }
 
-    /** How many blocks along {@code axis} from {@code start} the look ray passes closest, at most {@link #MOST_LINE} - 1 either way. */
+    /** How many blocks along {@code axis} from {@code start} the look ray passes closest, within the longest line either way. */
     static int reach(BlockPos start, Direction axis, Vec3 eye, Vec3 look) {
         Vec3 d = Vec3.atLowerCornerOf(axis.getUnitVec3i()), w = Vec3.atCenterOf(start).subtract(eye);
         double b = d.dot(look), denominator = 1 - b * b;
         if (denominator < 1e-6) return 0; // looking along the line
         double t = (b * look.dot(w) - d.dot(w)) / denominator;
-        return (int) Math.clamp(Math.round(t), -(MOST_LINE - 1), MOST_LINE - 1);
+        int most = Config.CONSTRUCTION_TOOL_LINE.get() - 1;
+        return (int) Math.clamp(Math.round(t), -most, most);
     }
 
     // ---------------------------------------------------------------- clicking
@@ -162,7 +180,7 @@ public class ConstructionToolItem extends Item {
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack tool = player.getItemInHand(hand);
-        if (mode(tool) == Mode.DEFAULT || start(tool) == null) return InteractionResult.PASS;
+        if (mode(tool) == Mode.DEFAULT || start(tool) == null || length(tool) > 0) return InteractionResult.PASS;
         return click(player, tool, null);
     }
 
@@ -173,7 +191,7 @@ public class ConstructionToolItem extends Item {
             player.sendOverlayMessage(Component.literal("Hold a building block in your off hand"));
             return InteractionResult.FAIL;
         }
-        if (mode(tool) != Mode.DEFAULT && start(tool) == null) {
+        if (mode(tool) != Mode.DEFAULT && length(tool) == 0 && start(tool) == null) {
             BlockPos spot = hit == null ? null : spot(player.level(), hit);
             if (spot == null) return InteractionResult.FAIL;
             setStart(tool, spot);

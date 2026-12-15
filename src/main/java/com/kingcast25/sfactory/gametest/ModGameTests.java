@@ -1550,6 +1550,17 @@ public class ModGameTests {
         for (int y = 4; y <= 7; y++) helper.assertBlockPresent(foundation, new BlockPos(5, y, 0));
         helper.assertTrue(player.getOffhandItem().getCount() == 64 - 9 - 6 - 4, "used " + (64 - player.getOffhandItem().getCount()));
 
+        ConstructionToolItem.setLength(tool, 5); // a set length takes one click, and looking down turns it down
+        player.lookAt(EntityAnchorArgument.Anchor.EYES, helper.absoluteVec(new Vec3(7.5, 1, 4.5)));
+        tool.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(
+                helper.absoluteVec(new Vec3(7, 9.5, 4.5)), Direction.WEST, helper.absolutePos(new BlockPos(7, 9, 4)), false)));
+        for (int y = 5; y <= 9; y++) helper.assertBlockPresent(foundation, new BlockPos(7, y, 4));
+        helper.assertBlockPresent(Blocks.AIR, new BlockPos(7, 4, 4));
+        ConstructionToolItem.setLength(tool, 0);
+
+        Undo.press(player);
+        Undo.press(player);
+        helper.assertBlockPresent(Blocks.AIR, new BlockPos(7, 9, 4));
         Undo.press(player);
         Undo.press(player);
         helper.assertBlockPresent(Blocks.AIR, new BlockPos(5, 7, 0));

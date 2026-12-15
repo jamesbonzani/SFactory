@@ -35,8 +35,12 @@ public class Config {
             .defineInRange("poleCapacity", 1.0, 0.1, 100);
 
     public static final ModConfigSpec.IntValue CONSTRUCTION_TOOL_BLOCKS = BUILDER
-            .comment("How many blocks the Construction Tool places at most in its Default mode")
+            .comment("How many blocks the Construction Tool places at most with one click")
             .defineInRange("constructionToolBlocks", 64, 1, 128);
+
+    public static final ModConfigSpec.IntValue CONSTRUCTION_TOOL_LINE = BUILDER
+            .comment("How long a line of the Construction Tool's Zoop and Vertical modes can be")
+            .defineInRange("constructionToolLine", 16, 1, 64);
 
     public static final ModConfigSpec.IntValue BLUEPRINT_SIZE = BUILDER
             .comment("How many blocks a blueprint can be wide, high and deep")

@@ -3,6 +3,7 @@ package com.kingcast25.sfactory;
 import com.kingcast25.sfactory.item.ChainsawItem;
 import com.kingcast25.sfactory.item.Undo;
 import com.kingcast25.sfactory.network.MarkPayload;
+import com.kingcast25.sfactory.network.ToolLengthPayload;
 import com.kingcast25.sfactory.network.UndoPayload;
 import guideme.Guides;
 import com.kingcast25.sfactory.network.OverviewRequestPayload;
@@ -423,6 +424,10 @@ public class SFactory {
                 TogglePlannerModePayload.TYPE,
                 TogglePlannerModePayload.CODEC,
                 TogglePlannerModePayload::handle);
+        registrar.playToServer(
+                ToolLengthPayload.TYPE,
+                ToolLengthPayload.CODEC,
+                ToolLengthPayload::handle);
         registrar.playToServer(
                 UndoPayload.TYPE,
                 UndoPayload.CODEC,

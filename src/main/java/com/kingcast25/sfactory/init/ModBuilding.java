@@ -54,6 +54,7 @@ public final class ModBuilding {
         painted("foundation_slab", colour -> SlabBlock::new);
         painted("foundation_stairs", colour -> props -> new StairBlock(foundations.get(colour).get().defaultBlockState(), props));
         painted("foundation_ramp", colour -> ModBuilding::ramp);
+        for (String top : List.of("brick", "stone_brick", "tiled", "smooth", "plated")) painted(top + "_foundation", colour -> Block::new);
         for (String floor : List.of("concrete_foundation", "polished_concrete", "asphalt", "grip_metal")) {
             SoundType sound = floor.equals("grip_metal") ? SoundType.METAL : SoundType.STONE;
             family(floor, sound);
@@ -73,6 +74,9 @@ public final class ModBuilding {
         block("steel_girder", props -> new BeamBlock(props, 12), SoundType.METAL);
         block("steel_pillar", props -> new BeamBlock(props, 10), SoundType.METAL);
         block("concrete_pillar", props -> new BeamBlock(props, 12), SoundType.STONE);
+        open("frame_pillar", props -> new BeamBlock(props, 12));
+        block("small_metal_pillar", props -> new BeamBlock(props, 6), SoundType.METAL);
+        block("brick_pillar", props -> new BeamBlock(props, 12), SoundType.STONE);
         block("girder_brace", props -> new TurnedBlock(props, TurnedBlock.BRACE), SoundType.METAL);
         open("steel_scaffold", TransparentBlock::new);
 

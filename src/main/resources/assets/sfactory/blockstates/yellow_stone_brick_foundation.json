@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "sfactory:block/building/yellow_stone_brick_foundation"
+    }
+  }
+}

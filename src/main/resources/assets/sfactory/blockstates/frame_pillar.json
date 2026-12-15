@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "sfactory:block/building/frame_pillar"
+    },
+    "axis=z": {
+      "model": "sfactory:block/building/frame_pillar",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "sfactory:block/building/frame_pillar",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

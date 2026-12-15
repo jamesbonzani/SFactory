@@ -18,6 +18,8 @@ Press <KeyBind id="key.sfactory.toggle_planner_mode" /> to change its mode:
 * **Zoop:** click where a line starts, then look where it should end and click again. It runs flat along the ground, up to 16 blocks.
 * **Vertical:** the same, but up or down, for pillars and walls.
 
+Press <KeyBind id="key.sfactory.build_menu" /> to set how long a line is, up to <Value of="construction_line" n="16" /> blocks. With a length set, one click places the whole line from the block you click: Zoop the way you face, Vertical up, or down while you look down. **Auto** goes back to two clicks. One click never places more than <Value of="construction" n="64" /> blocks.
+
 Outlines show where the blocks go: green if you have enough of them, red if not. Each block is placed as if you placed it by hand, so stairs and ramps face your way. Press <KeyBind id="key.sfactory.undo" /> twice to take the last placing back.
 
 <RecipeFor id="construction_tool" />

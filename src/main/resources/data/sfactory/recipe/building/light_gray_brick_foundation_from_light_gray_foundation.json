@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "sfactory:light_gray_foundation",
+  "result": {
+    "id": "sfactory:light_gray_brick_foundation",
+    "count": 1
+  }
+}

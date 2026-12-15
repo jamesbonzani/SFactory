@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "dyed_tiled_foundation",
+  "pattern": [
+    "###",
+    "#d#",
+    "###"
+  ],
+  "key": {
+    "#": "#sfactory:painted/tiled_foundation",
+    "d": "#c:dyes/brown"
+  },
+  "result": {
+    "id": "sfactory:brown_tiled_foundation",
+    "count": 8
+  }
+}

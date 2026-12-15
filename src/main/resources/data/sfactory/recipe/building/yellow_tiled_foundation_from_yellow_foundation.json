@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "sfactory:yellow_foundation",
+  "result": {
+    "id": "sfactory:yellow_tiled_foundation",
+    "count": 1
+  }
+}

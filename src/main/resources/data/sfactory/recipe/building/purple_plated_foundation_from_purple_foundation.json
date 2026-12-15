@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "sfactory:purple_foundation",
+  "result": {
+    "id": "sfactory:purple_plated_foundation",
+    "count": 1
+  }
+}

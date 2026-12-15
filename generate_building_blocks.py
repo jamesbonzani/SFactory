@@ -85,11 +85,20 @@ def mix(a, b, f):
 def draw_textures():
     # foundations: a worn steel deck with a painted edge
     texture('foundation_top', lambda x, y: shade((136, 139, 143), 0.84 if 15 in (x, y) else 1.07 if 0 in (x, y) else 0.93 if 7 in (x % 8, y % 8) else 1), 0.035)
+    # other tops of the painted foundations
+    texture('brick_foundation_top', lambda x, y: shade((176, 170, 160), 0.9 if 15 in (x, y) else 1) if y % 4 == 3 else (176, 170, 160) if (x + 4 * (y // 4 % 2)) % 8 == 7
+            else shade((156, 72, 54), (1.12 if y % 4 == 0 else 0.9 if y % 4 == 2 else 1) * (0.86 if 15 in (x, y) else 1)), 0.06)
+    texture('stone_brick_foundation_top', lambda x, y: (78, 78, 76) if y % 8 == 7 or (x + 8 * (y // 8 % 2)) % 16 == 15
+            else shade((128, 128, 124), 1.1 if y % 8 == 0 or x % 16 == 0 else 0.92 if y % 8 == 6 else 1), 0.07)
+    texture('tiled_foundation_top', lambda x, y: (118, 120, 122) if x % 8 == 7 or y % 8 == 7 else shade((206, 208, 204), 1.06 if x % 8 == 0 or y % 8 == 0 else 1), 0.02)
+    bolts = {(2, 2): 0.68, (13, 2): 0.68, (2, 13): 0.68, (13, 13): 0.68, (3, 3): 1.29, (14, 3): 1.29, (3, 14): 1.29, (14, 14): 1.29}
+    texture('plated_foundation_top', lambda x, y: shade((132, 136, 142), 0.82 if 15 in (x, y) else 1.1 if 0 in (x, y) else bolts.get((x, y), 1)), 0.015)
     texture('foundation_bottom', lambda x, y: shade((84, 87, 92), 0.75 if x % 8 == 7 or y % 8 == 7 else 1), 0.04)
     side = [1.16, 1] + [None] * 5 + [0.6] + [1.05] + [0.95] * 6 + [0.7]
     for c, rgb in COLOURS.items():
         texture(f'{c}_foundation_side', lambda x, y: shade((150, 153, 156), side[y]) if y < 2 else shade(rgb, 1.12 if y == 2 else 0.86 if y == 6 else 1) if y < 7
                 else shade((92, 95, 100), side[y] * (0.8 if x % 8 == 7 else 1)), 0.035)
+        texture(f'{c}_smooth_foundation_top', lambda x, y: shade(rgb, 0.8 if 15 in (x, y) else 1.12 if 0 in (x, y) else 1), 0.02)
         texture(f'{c}_wall_panel', lambda x, y: shade(rgb, (1.15 if y == 0 else 0.8 if y == 10 else 1) * (0.84 if x == 15 else 1.06 if x == 0 else 1) * (1.25 if (x, y) in ((2, 2), (13, 2)) else 1))
                 if y < 11 else shade((148, 151, 154), {11: 0.55, 12: 1.12, 15: 0.66}.get(y, 1) * (0.86 if x == 15 else 1)), 0.03)
         texture(f'{c}_corrugated_steel', lambda x, y: shade(rgb, (1.18, 1.02, 0.72, 0.88)[x % 4] * (0.8 if y == 15 else 1)), 0.025)
@@ -107,6 +116,7 @@ def draw_textures():
 
     texture('steel', lambda x, y: STEEL, 0.05)
     texture('steel_pillar', lambda x, y: shade(STEEL, 0.62 if x in (5, 10) else 0.85 if 5 < x < 10 else 1.3 if (x in (4, 11)) and y % 8 == 3 else 1.15 if x == 3 else 1) if y % 16 != 15 else shade(STEEL, 0.7), 0.04)
+    texture('small_metal_pillar', lambda x, y: shade(STEEL, (0.7, 0.9, 1.15, 1.25, 1.05, 0.8)[x % 6] * (0.75 if y % 16 == 15 else 1)), 0.03)
     texture('concrete_pillar', lambda x, y: shade(CONCRETE, (1.1 if x == 2 else 0.8 if x == 13 else 1) * (0.72 if y == 15 else 1.1 if y == 0 else 1)), 0.045)
     texture('steel_scaffold', lambda x, y: shade(STEEL, 1.2 if x == 0 or y == 0 else 0.75 if x == 15 or y == 15 else 1) if x < 2 or y < 2 or x > 13 or y > 13
             else shade(STEEL, 0.9) if x == y or x == 15 - y or x == y + 1 or x == 16 - y else CLEAR, 0.04)
@@ -220,6 +230,7 @@ def state(name, variants):
     write(ASSETS / f'blockstates/{name}.json', {'multipart': variants} if isinstance(variants, list) else {'variants': variants})
 
 
+TOPS = ('brick_foundation', 'stone_brick_foundation', 'tiled_foundation', 'smooth_foundation', 'plated_foundation')  # painted foundations with another top
 SIDES = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
 
 
@@ -370,6 +381,11 @@ def draw_blocks():
         if 'hull' not in name:
             ramp(name + '_ramp', text + ' Ramp', textures)
 
+    for kind in TOPS:
+        for c in COLOURS:
+            top = f'{c}_{kind}_top' if kind == 'smooth_foundation' else f'{kind}_top'
+            cube(f'{c}_{kind}', f'{title(c)} {kind.replace("_", " ").title()}', (top, f'{c}_foundation_side', 'foundation_bottom'), f'{NS}painted/{kind}')
+
     for c in COLOURS:
         cube(f'{c}_wall_panel', f'{title(c)} Wall Panel', f'{c}_wall_panel')
         cube(f'{c}_corrugated_steel', f'{title(c)} Corrugated Steel', f'{c}_corrugated_steel')
@@ -384,6 +400,12 @@ def draw_blocks():
     beam('steel_girder', 'Steel Girder', [box(2, 0, 2, 14, 16, 4, 's'), box(2, 0, 12, 14, 16, 14, 's'), box(7, 0, 4, 9, 16, 12, 's', 'east west up down')], {'s': 'steel'})
     beam('steel_pillar', 'Steel Pillar', [box(3, 0, 3, 13, 16, 13, {'up': 'end', 'down': 'end', '*': 's'})], {'s': 'steel_pillar', 'end': 'steel'})
     beam('concrete_pillar', 'Concrete Pillar', [box(2, 0, 2, 14, 16, 14, 's')], {'s': 'concrete_pillar'})
+    posts = [box(x, 0, z, x + 2, 16, z + 2, 's') for x in (2, 12) for z in (2, 12)]
+    bars = [box(4, y, 2.2, 12, y + 1.5, 3.8, 's', 'north south up down') for y in (0.5, 7.25, 14)] + [box(4, y, 12.2, 12, y + 1.5, 13.8, 's', 'north south up down') for y in (0.5, 7.25, 14)] \
+         + [box(2.2, y, 4, 3.8, y + 1.5, 12, 's', 'east west up down') for y in (3.75, 10.75)] + [box(12.2, y, 4, 13.8, y + 1.5, 12, 's', 'east west up down') for y in (3.75, 10.75)]
+    beam('frame_pillar', 'Frame Pillar', posts + bars, {'s': 'steel'})
+    beam('small_metal_pillar', 'Small Metal Pillar', [box(5, 0, 5, 11, 16, 11, {'up': 'end', 'down': 'end', '*': 's'})], {'s': 'small_metal_pillar', 'end': 'steel'})
+    beam('brick_pillar', 'Brick Pillar', [box(2, 0, 2, 14, 16, 14, 's')], {'s': 'brick_foundation_top'})
     model('girder_brace', [box(6, 6, round(8 - SLOPE, 3), 10, 10, round(8 + SLOPE, 3), 's', angle=-45, uv=[0, 0, 4, 16])], {'s': 'steel'})
     to_four_sides('girder_brace', 'Girder Brace')
     cube('steel_scaffold', 'Steel Scaffold', 'steel_scaffold')
@@ -500,12 +522,12 @@ def recipes():
     for floor in floors:
         cut(floor, (floor + '_slab', 2), floor + '_stairs', *([floor + '_ramp'] if 'hull' not in floor else []))
     for c, dye in ((c, f'#c:dyes/{c}') for c in COLOURS):
-        cut(f'{c}_foundation', f'{c}_wall_panel', f'{c}_corrugated_steel')
+        cut(f'{c}_foundation', f'{c}_wall_panel', f'{c}_corrugated_steel', *(f'{c}_{kind}' for kind in TOPS))
         shaped(f'{c}_belt_wall', 1, ['#B'], group='belt_wall', **{'#': f'{c}_wall_panel', 'B': 'conveyor_lift'})
-        for kind in ('foundation', 'foundation_slab', 'foundation_stairs', 'foundation_ramp', 'wall_panel', 'corrugated_steel', 'belt_wall'):
+        for kind in ('foundation', 'foundation_slab', 'foundation_stairs', 'foundation_ramp', 'wall_panel', 'corrugated_steel', 'belt_wall', *TOPS):
             shaped(f'{c}_{kind}', 8, ['###', '#d#', '###'], f'dye/{c}_{kind}', 'dyed_' + kind, **{'#': f'#sfactory:painted/{kind}', 'd': dye})
-    cut('concrete_foundation', 'polished_concrete', 'concrete_wall', 'concrete_pillar')
-    cut('steel_girder', 'steel_pillar', 'girder_brace', 'steel_scaffold')
+    cut('concrete_foundation', 'polished_concrete', 'concrete_wall', 'concrete_pillar', 'brick_pillar')
+    cut('steel_girder', 'steel_pillar', 'frame_pillar', ('small_metal_pillar', 2), 'girder_brace', 'steel_scaffold')
     cut('catwalk', 'catwalk_stairs', ('railing', 2), ('industrial_ladder', 2))
     for glass_ in ('factory_window', 'reinforced_glass', 'broken_window'):
         cut(glass_, (glass_ + '_pane', 2))

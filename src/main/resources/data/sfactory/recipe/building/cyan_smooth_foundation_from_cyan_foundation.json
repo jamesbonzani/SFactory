@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "sfactory:cyan_foundation",
+  "result": {
+    "id": "sfactory:cyan_smooth_foundation",
+    "count": 1
+  }
+}

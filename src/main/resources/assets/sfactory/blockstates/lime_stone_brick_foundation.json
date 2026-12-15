@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "sfactory:block/building/lime_stone_brick_foundation"
+    }
+  }
+}

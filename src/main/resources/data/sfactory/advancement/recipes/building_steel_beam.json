@@ -14,7 +14,9 @@
   "parent": "minecraft:recipes/root",
   "rewards": {
     "recipes": [
+      "sfactory:building/frame_pillar_from_steel_girder",
       "sfactory:building/girder_brace_from_steel_girder",
+      "sfactory:building/small_metal_pillar_from_steel_girder",
       "sfactory:building/steel_girder",
       "sfactory:building/steel_pillar_from_steel_girder",
       "sfactory:building/steel_scaffold_from_steel_girder"

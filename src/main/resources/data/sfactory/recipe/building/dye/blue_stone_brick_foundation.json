@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "dyed_stone_brick_foundation",
+  "pattern": [
+    "###",
+    "#d#",
+    "###"
+  ],
+  "key": {
+    "#": "#sfactory:painted/stone_brick_foundation",
+    "d": "#c:dyes/blue"
+  },
+  "result": {
+    "id": "sfactory:blue_stone_brick_foundation",
+    "count": 8
+  }
+}
