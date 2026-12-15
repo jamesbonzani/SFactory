@@ -101,7 +101,7 @@ def draw_textures():
         texture(f'{c}_foundation_side', lambda x, y: shade((150, 153, 156), side[y]) if y < 2 else shade(rgb, 1.12 if y == 2 else 0.86 if y == 6 else 1) if y < 7
                 else shade((92, 95, 100), side[y] * (0.8 if x % 8 == 7 else 1)), 0.035)
         pillar = lambda x: 1.15 if x == 3 else 0.8 if x == 12 else 1
-        texture(f'{c}_banded_pillar', lambda x, y: shade(rgb, pillar(x) * (1.12 if y == 6 else 0.82 if y == 9 else 1)) if 6 <= y <= 9
+        texture(f'{c}_banded_pillar', lambda x, y: shade(rgb, pillar(x) * (1.12 if y == 0 else 0.82 if y == 3 else 1)) if y < 4
                 else shade(STEEL, pillar(x) * (0.7 if y == 15 else 1)), 0.03)
         texture(f'{c}_striped_pillar', lambda x, y: shade((42, 43, 48) if (x + y) // 3 % 2 else rgb, pillar(x)) if y < 4
                 else shade(STEEL, pillar(x) * (0.7 if y == 15 else 1)), 0.03)
