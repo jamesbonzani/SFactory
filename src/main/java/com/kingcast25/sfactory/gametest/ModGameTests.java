@@ -8,7 +8,7 @@ import java.util.Comparator;
 import com.kingcast25.sfactory.item.Undo;
 import com.kingcast25.sfactory.block.entity.BlockCutterBlockEntity;
 import com.kingcast25.sfactory.screen.BlockCutterMenu;
-import com.kingcast25.sfactory.recipe.Cutting;
+import com.kingcast25.sfactory.recipe.VanillaRecipe;
 import com.kingcast25.sfactory.item.ConstructionToolItem;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.world.level.block.state.properties.BedPart;
@@ -259,6 +259,7 @@ public class ModGameTests {
         FUNCTIONS.register("transmission_lines", () -> ModGameTests::transmissionLines);
         FUNCTIONS.register("construction_tool_places", () -> ModGameTests::constructionToolPlaces);
         FUNCTIONS.register("block_cutter_cuts", () -> ModGameTests::blockCutterCuts);
+        FUNCTIONS.register("smelter_smelts_like_a_furnace", () -> ModGameTests::smelterSmeltsLikeAFurnace);
         FUNCTIONS.register("gun_builds_generators", () -> ModGameTests::gunBuildsGenerators);
         FUNCTIONS.register("valves_limit_and_point", () -> ModGameTests::valvesLimitAndPoint);
         FUNCTIONS.register("two_fluids_stop_the_line", () -> ModGameTests::twoFluidsStopTheLine);
@@ -562,9 +563,21 @@ public class ModGameTests {
         cutter.inventory.setItem(0, new ItemStack(Items.STONE, 3));
         helper.onEachTick(() -> cutter.energyCap.set(2000));
         helper.startSequence()
-                .thenIdle(Cutting.TICKS * 3 + 20)
+                .thenIdle(VanillaRecipe.CUT_TICKS * 3 + 20)
                 .thenExecute(() -> helper.assertTrue(cutter.inventory.getItem(1).is(Items.STONE_BRICKS) && cutter.inventory.getItem(1).getCount() == 3,
                         "cut " + cutter.inventory.getItem(1)))
+                .thenSucceed();
+    }
+
+    /** The Smelter also smelts everything a furnace does, five times as fast, and takes nothing a furnace can't smelt. */
+    private static void smelterSmeltsLikeAFurnace(GameTestHelper helper) {
+        SmelterBlockEntity smelter = build(helper, ModBlocks.SMELTER_MK1.get(), MachineTier.BASIC, new BlockPos(0, 1, 0), SmelterBlockEntity.class);
+        helper.assertTrue(smelter.inventory.canPlaceItem(0, new ItemStack(Items.SAND)) && !smelter.inventory.canPlaceItem(0, new ItemStack(Items.DIRT)), "takes what it can't smelt");
+        smelter.inventory.setItem(0, new ItemStack(Items.SAND, 2));
+        helper.onEachTick(() -> smelter.energyCap.set(2000));
+        helper.startSequence()
+                .thenIdle(2 * 200 / VanillaRecipe.FURNACE_SPEED + 20)
+                .thenExecute(() -> helper.assertTrue(smelter.inventory.getItem(1).is(Items.GLASS) && smelter.inventory.getItem(1).getCount() == 2, "smelted " + smelter.inventory.getItem(1)))
                 .thenSucceed();
     }
 

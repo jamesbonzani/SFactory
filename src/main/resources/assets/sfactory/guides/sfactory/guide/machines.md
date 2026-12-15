@@ -32,7 +32,7 @@ Every machine works the same way: parts go in on one side, the product comes out
 
 | Machine | Takes | Power (FE/t) | Makes |
 | --- | --- | --- | --- |
-| Smelter | 1 part | <Value of="use" n="20" /> | Ingots |
+| Smelter | 1 part | <Value of="use" n="20" /> | Ingots, and all a furnace smelts: glass, bricks, smooth stone, food, five times as fast. It needs no recipe chosen |
 | Constructor | 1 part | <Value of="use" n="20" /> | Plates, rods, screws, wire, concrete |
 | Assembler | 2 parts | <Value of="use" n="75" /> | Reinforced Iron Plates, Rotors, Modular Frames |
 | Foundry | 2 parts | <Value of="use" n="80" /> | Steel and aluminum ingots |

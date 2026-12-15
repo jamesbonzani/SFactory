@@ -4,6 +4,12 @@ import com.kingcast25.sfactory.block.entity.multiblock.AbstractMultiblockControl
 import com.kingcast25.sfactory.init.ModBlockEntities;
 import com.kingcast25.sfactory.init.ModRecipeTypes;
 import com.kingcast25.sfactory.recipe.MachineRecipe;
+import com.kingcast25.sfactory.recipe.VanillaRecipe;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeType;
+import java.util.ArrayList;
+import java.util.List;
 import com.kingcast25.sfactory.screen.SmelterMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Inventory;
@@ -20,6 +26,15 @@ public class SmelterBlockEntity extends AbstractMultiblockControllerBE {
 
     public SmelterBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.SMELTER.get(), pos, state, ModRecipeTypes.SMELTER.get(), INPUTS, POWER_PER_TICK);
+    }
+
+    /** Its own recipes, then everything a furnace smelts; where both take the same item, its own one wins. */
+    @Override
+    protected List<? extends RecipeHolder<? extends MachineRecipe>> recipes() {
+        if (!(level instanceof ServerLevel server)) return List.of();
+        List<RecipeHolder<? extends MachineRecipe>> all = new ArrayList<>(super.recipes());
+        all.addAll(VanillaRecipe.all(server, RecipeType.SMELTING));
+        return all;
     }
 
     /** The Smelter has no recipe picker: it smelts whatever is in the input slot. */

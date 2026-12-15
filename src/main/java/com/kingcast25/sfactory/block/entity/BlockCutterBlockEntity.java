@@ -3,7 +3,7 @@ package com.kingcast25.sfactory.block.entity;
 import com.kingcast25.sfactory.block.entity.multiblock.AbstractMultiblockControllerBE;
 import com.kingcast25.sfactory.init.ModBlockEntities;
 import com.kingcast25.sfactory.init.ModRecipeTypes;
-import com.kingcast25.sfactory.recipe.Cutting;
+import com.kingcast25.sfactory.recipe.VanillaRecipe;
 import com.kingcast25.sfactory.recipe.MachineRecipe;
 import com.kingcast25.sfactory.screen.BlockCutterMenu;
 import net.minecraft.core.BlockPos;
@@ -13,6 +13,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
@@ -29,14 +30,14 @@ public class BlockCutterBlockEntity extends AbstractMultiblockControllerBE {
     }
 
     @Override
-    protected List<RecipeHolder<Cutting>> recipes() {
-        return level instanceof ServerLevel server ? Cutting.all(server) : List.of();
+    protected List<RecipeHolder<VanillaRecipe>> recipes() {
+        return level instanceof ServerLevel server ? VanillaRecipe.all(server, RecipeType.STONECUTTING) : List.of();
     }
 
     @Override
     public @Nullable MachineRecipe currentRecipe() {
         Identifier picked = getSelectedRecipe();
-        return picked != null && level instanceof ServerLevel server ? Cutting.find(server, picked) : null;
+        return picked != null && level instanceof ServerLevel server ? VanillaRecipe.find(server, RecipeType.STONECUTTING, picked) : null;
     }
 
     @Override
