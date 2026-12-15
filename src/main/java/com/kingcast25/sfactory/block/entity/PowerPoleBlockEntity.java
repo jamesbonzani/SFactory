@@ -8,6 +8,7 @@ import com.kingcast25.sfactory.world.Overview;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import com.kingcast25.sfactory.block.PowerPoleBlock;
 import com.kingcast25.sfactory.init.ModBlockEntities;
+import com.kingcast25.sfactory.Config;
 import com.kingcast25.sfactory.init.ModItems;
 import com.kingcast25.sfactory.item.WireItem;
 import net.minecraft.core.BlockPos;
@@ -50,7 +51,7 @@ public class PowerPoleBlockEntity extends BlockEntity {
         Buffer() { super(OTHER_CAPACITY, OTHER_CAPACITY, OTHER_CAPACITY); }
 
         private void fit(BlockState state) {
-            capacity = maxInsert = maxExtract = state.getBlock() instanceof PowerPoleBlock pole ? pole.capacity : OTHER_CAPACITY;
+            capacity = maxInsert = maxExtract = Config.poleCapacity(state.getBlock() instanceof PowerPoleBlock pole ? pole.capacity : OTHER_CAPACITY);
             energy = Math.min(energy, capacity);
         }
 

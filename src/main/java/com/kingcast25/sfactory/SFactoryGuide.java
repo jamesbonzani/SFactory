@@ -41,6 +41,7 @@ final class SFactoryGuide {
             String text = switch (of) {
                 case "use" -> String.format("%,d", Config.powerUse(n));
                 case "made" -> String.format("%,d", Config.powerMade(n));
+                case "pole" -> String.format("%,d", Config.poleCapacity(n));
                 case "lift" -> "" + Config.lift(n);
                 case "flow" -> "" + Math.round(n * Config.PIPE_FLOW.get());
                 case "blueprint" -> Config.BLUEPRINT_SIZE.get().toString();

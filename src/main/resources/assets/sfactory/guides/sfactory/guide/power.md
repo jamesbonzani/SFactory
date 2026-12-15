@@ -30,7 +30,7 @@ A wire reaches 8 blocks, and one end of it is always a pole. With poles in your 
 
 A Mk.1 pole takes 4 wires, a Mk.2 takes 8 and a Mk.3 12. Click a pole with one of a higher Mk. to swap it, wires and all. All poles that are wired together share their power, so it doesn't matter how long the line is.
 
-Poles only pass power on: a Mk.1 holds 1,000 FE, a Mk.2 5,000 and a Mk.3 20,000, and a pole can't take more in a tick than it holds. A Mk.1 is enough for a few small generators; where big ones feed a line, use a higher Mk.
+Poles only pass power on: a Mk.1 holds <Value of="pole" n="1000" /> FE, a Mk.2 <Value of="pole" n="5000" /> and a Mk.3 <Value of="pole" n="20000" />, and a pole can't take more in a tick than it holds. A Mk.1 is enough for a few small generators; where big ones feed a line, use a higher Mk.
 
 Click any pole with an empty hand to open the [Factory Overview](overview.md).
 

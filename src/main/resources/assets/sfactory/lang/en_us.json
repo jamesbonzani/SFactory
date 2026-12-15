@@ -380,6 +380,7 @@
   "sfactory.configuration.pipeLift": "Pipe Lift",
   "sfactory.configuration.powerUse": "Power Used",
   "sfactory.configuration.powerMade": "Power Made",
+  "sfactory.configuration.poleCapacity": "Pole Capacity",
   "sfactory.configuration.blueprintSize": "Blueprint Size",
   "sfactory.configuration.blueprintSizeAluminum": "Blueprint Size, Aluminum Tier"
 }

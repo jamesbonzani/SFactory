@@ -30,6 +30,10 @@ public class Config {
             .comment("How much power generators and solar panels make, compared to normal")
             .defineInRange("powerMade", 1.0, 0.1, 10);
 
+    private static final ModConfigSpec.DoubleValue POLE_CAPACITY = BUILDER
+            .comment("How much power poles, towers and Transformers hold, compared to normal. A pole can't take in more in a tick than it holds")
+            .defineInRange("poleCapacity", 1.0, 0.1, 100);
+
     public static final ModConfigSpec.IntValue BLUEPRINT_SIZE = BUILDER
             .comment("How many blocks a blueprint can be wide, high and deep")
             .defineInRange("blueprintSize", 16, 1, 64);
@@ -53,6 +57,8 @@ public class Config {
     public static int powerUse(double fe) { return (int) Math.ceil(fe * POWER_USE.get()); }
 
     public static int powerMade(int fe) { return (int) Math.ceil(fe * POWER_MADE.get()); }
+
+    public static int poleCapacity(int fe) { return (int) Math.ceil(fe * POLE_CAPACITY.get()); }
 
     static final ModConfigSpec SPEC = BUILDER.build();
 
