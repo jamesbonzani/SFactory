@@ -6,6 +6,9 @@ import net.minecraft.world.level.block.LeavesBlock;
 import com.kingcast25.sfactory.item.ChainsawItem;
 import java.util.Comparator;
 import com.kingcast25.sfactory.item.Undo;
+import com.kingcast25.sfactory.block.entity.BlockCutterBlockEntity;
+import com.kingcast25.sfactory.screen.BlockCutterMenu;
+import com.kingcast25.sfactory.recipe.Cutting;
 import com.kingcast25.sfactory.item.ConstructionToolItem;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.world.level.block.state.properties.BedPart;
@@ -255,6 +258,7 @@ public class ModGameTests {
         FUNCTIONS.register("poles_upgrade", () -> ModGameTests::polesUpgrade);
         FUNCTIONS.register("transmission_lines", () -> ModGameTests::transmissionLines);
         FUNCTIONS.register("construction_tool_places", () -> ModGameTests::constructionToolPlaces);
+        FUNCTIONS.register("block_cutter_cuts", () -> ModGameTests::blockCutterCuts);
         FUNCTIONS.register("gun_builds_generators", () -> ModGameTests::gunBuildsGenerators);
         FUNCTIONS.register("valves_limit_and_point", () -> ModGameTests::valvesLimitAndPoint);
         FUNCTIONS.register("two_fluids_stop_the_line", () -> ModGameTests::twoFluidsStopTheLine);
@@ -531,6 +535,37 @@ public class ModGameTests {
         }
         helper.assertTrue(compared >= 6, "compared only " + compared + " parts");
         helper.succeed();
+    }
+
+    /**
+     * The Block Cutter knows every Stonecutter recipe, vanilla and ours. Until one is picked it does nothing and belts can't fill it;
+     * then it takes only what that recipe cuts.
+     */
+    private static void blockCutterCuts(GameTestHelper helper) {
+        BlockCutterBlockEntity cutter = build(helper, ModBlocks.BLOCK_CUTTER.get(), MachineTier.BASIC, new BlockPos(0, 1, 0), BlockCutterBlockEntity.class);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        helper.assertTrue(cutter.currentRecipe() == null && !cutter.inventory.canPlaceItem(0, new ItemStack(Items.STONE)), "works before a recipe is picked");
+
+        RegistryFriendlyByteBuf data = new RegistryFriendlyByteBuf(Unpooled.buffer(), helper.getLevel().registryAccess());
+        cutter.writeMenuData(data, player);
+        List<RecipeInfo> recipes = new BlockCutterMenu(0, player.getInventory(), data).recipes;
+        int bricks = -1, polished = -1;
+        for (int i = 0; i < recipes.size(); i++) {
+            ItemStack in = recipes.get(i).shownIngredient(0), out = recipes.get(i).resultStack();
+            if (in.is(Items.STONE) && out.is(Items.STONE_BRICKS)) bricks = i;
+            if (in.is(BuiltInRegistries.ITEM.getValue(Identifier.parse("sfactory:concrete_foundation"))) && out.is(BuiltInRegistries.ITEM.getValue(Identifier.parse("sfactory:polished_concrete")))) polished = i;
+        }
+        helper.assertTrue(bricks >= 0 && polished >= 0, "missing Stonecutter recipes: stone bricks " + bricks + ", polished concrete " + polished);
+
+        cutter.pickRecipe(bricks, player);
+        helper.assertTrue(cutter.inventory.canPlaceItem(0, new ItemStack(Items.STONE)) && !cutter.inventory.canPlaceItem(0, new ItemStack(Items.DIRT)), "takes what the recipe doesn't cut");
+        cutter.inventory.setItem(0, new ItemStack(Items.STONE, 3));
+        helper.onEachTick(() -> cutter.energyCap.set(2000));
+        helper.startSequence()
+                .thenIdle(Cutting.TICKS * 3 + 20)
+                .thenExecute(() -> helper.assertTrue(cutter.inventory.getItem(1).is(Items.STONE_BRICKS) && cutter.inventory.getItem(1).getCount() == 3,
+                        "cut " + cutter.inventory.getItem(1)))
+                .thenSucceed();
     }
 
     /** Three ingots make one plate: two are not enough, and a craft takes exactly three. */

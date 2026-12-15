@@ -206,6 +206,9 @@ Iron, copper, limestone and coal nodes lie on the surface; aurite, quartz and ba
 - Crops have no Market value because the Market skips `RefineryRecipe`s; Biomass has one in the data map
 - Biomass and Solid Biofuel are furnace fuel through `ModItems.fuel()`
 
+### Block Cutter
+`BlockCutterBlockEntity` runs the game's own Stonecutter recipes, wrapped as `Cutting` (`recipe/`), so those of other mods and datapacks work too and nothing is copied. It overrides `recipes()` and `currentRecipe()`, the only two places that read the machine's recipe type, and does nothing until a recipe is picked. `BlockCutterMenu` lets the player put in anything (`AbstractMachineMenu.mayPlace()`), and `BlockCutterScreen` lists only the recipes for what is in the input slot, rebuilt when it changes (`MachineScreen.shows()`). The Market doesn't price these, and JEI shows the cutter in the Stonecutter's category.
+
 ### Market and Factory Beacon
 - `Market` (`world/`): what each item is worth. Raw ones and Refinery products have a value in the data map `data_maps/item/market_value.json` (`for_sale: false` for ores and umbrite), all others get one from their cheapest machine recipe. So a new machine recipe needs nothing, but a new raw material or Refinery product needs a value; a game test checks that, and that making things of bought parts doesn't pay. Power Shards have none on purpose. Crops have none either, because villagers already trade them
 - `MarketBlockEntity`: sells what comes in at once, buys one kind slowly (`Config.MARKET_SPEED`, `MARKET_PRICE`). Credits and what was delivered before are in `DimensionalStorage.Store`, so teams share them. `MarketMenu` sends them as 16 bit numbers

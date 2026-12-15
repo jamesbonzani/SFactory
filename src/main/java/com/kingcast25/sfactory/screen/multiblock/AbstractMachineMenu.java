@@ -56,7 +56,7 @@ public abstract class AbstractMachineMenu extends ClockedMenu {
             boolean output = i == slots.length - 1;
             addSlot(new Slot(container, i, slots[i][0], slots[i][1]) {
                 @Override public boolean mayPlace(ItemStack s) {
-                    return !output && container.canPlaceItem(getContainerSlot(), s);
+                    return !output && AbstractMachineMenu.this.mayPlace(container, getContainerSlot(), s);
                 }
             });
         }
@@ -68,6 +68,9 @@ public abstract class AbstractMachineMenu extends ClockedMenu {
         addDataSlots(data);
         addClock(playerInv, blockPos);
     }
+
+    /** Whether the player may put this into an input slot. */
+    protected boolean mayPlace(Container container, int slot, ItemStack stack) { return container.canPlaceItem(slot, stack); }
 
     @Override
     public ItemStack quickMoveStack(Player player, int index) {

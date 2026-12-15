@@ -97,5 +97,15 @@
         "pitch": 1
       }
     ]
+  },
+  "machine_saw": {
+    "subtitle": "subtitles.sfactory.machine_saw",
+    "sounds": [
+      {
+        "name": "minecraft:ui.stonecutter.take_result",
+        "type": "event",
+        "volume": 0.4
+      }
+    ]
   }
 }

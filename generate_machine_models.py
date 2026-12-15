@@ -260,7 +260,7 @@ def textures():
         pixels(f'{name}_window_idle', rows, switched_off(glow))
 
     screen = {'d': (44, 46, 52), 'k': (12, 34, 42), 'c': (70, 214, 236), 'g': (120, 240, 150), 'o': (248, 150, 50)}
-    for name, rows, colours in (('constructor', SCREEN, screen), ('assembler', ASSEMBLY_SCREEN, screen), ('manufacturer', ORDER_SCREEN, screen),
+    for name, rows, colours in (('constructor', SCREEN, screen), ('block_cutter', SCREEN, screen), ('assembler', ASSEMBLY_SCREEN, screen), ('manufacturer', ORDER_SCREEN, screen),
                                 ('refinery', COLUMN_SCREEN, screen | {'y': (176, 92, 196)})):
         busy_screen(f'{name}_window', rows, colours)
         pixels(f'{name}_window_idle', rows, switched_off(colours))
@@ -541,6 +541,32 @@ def smelter():
         # cooling unit on the other side
         box(21, 3, 18, 30, 15, 29, 'metal', down=None, east='grille', south='grille'),
         box(22, 15, 19, 29, 17, 28, 'paint', down=None), box(18, 8, 21, 21, 12, 25, 'pipe', east=None, west=None),
+    ]
+
+
+def block_cutter():
+    """A saw table: a round blade sticking up through the table under a hood, a block on the feed rollers, and the motor housing behind."""
+    blade = [box(7.5, 7, 3, 8.5, 19, 15, 'ceramic', rotation={'origin': [8, 13, 9], 'axis': 'x', 'angle': a}) for a in (0, 45)]
+    return floor(15, 31) + port_in() + port_out() + power() + blade + [
+        box(-3, 0, 1, 19, 3, 15, 'metal', south=None),
+
+        # table on four legs, with a slot for the blade and rollers on both sides
+        box(-3, 3, 1, 0, 9, 4, 'metal'), box(16, 3, 1, 19, 9, 4, 'metal'),
+        box(-3, 9, 0, 6.5, 11, 15, 'paint'), box(9.5, 9, 0, 19, 11, 15, 'paint'), box(6.5, 9, 0, 9.5, 10, 15, 'metal', up=None),
+        box(11, 11, 6, 17, 17, 12, 'pipe'),
+
+        # hood over the blade on an arm from the housing
+        box(5, 19, 9, 11, 22, 15, 'paint'), box(7, 22, 11, 9, 24, 16, 'metal'),
+
+        # motor housing behind, with the screen
+        box(-2, 3, 15, 18, 23, 28, 'paint', down=None, north='grille'),
+        box(-1, 23, 14, 17, 25, 27, 'metal', down=None),
+        box(2, 13, 14, 14, 21, 15, 'metal', north='window', glow=True),
+        box(-3, 3, 26, 0, 22, 29, 'metal'), box(16, 3, 26, 19, 22, 29, 'metal'),
+
+        # a bin of cut blocks on the output side, a stack of blocks on the input side
+        box(-14, 3, 18, -5, 11, 29, 'metal', down=None, west='grille', south='grille'),
+        box(21, 3, 18, 30, 15, 29, 'ceramic', down=None),
     ]
 
 
@@ -1284,6 +1310,7 @@ if __name__ == '__main__':
     machine('manufacturer', manufacturer(), moving=[collar(-1), collar(8)])
     machine('refinery', refinery())
     machine('greenhouse', greenhouse())
+    machine('block_cutter', block_cutter())
     generator('biomass_burner', 'basic', biomass_burner, fire='coal_generator_fire')
     generator('coal_generator', 'reinforced', coal_generator, fire='coal_generator_fire')
     generator('fuel_generator', 'steel', fuel_generator, slits='fuel_generator_slits', fan='machine_fan')

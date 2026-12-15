@@ -49,7 +49,7 @@ public class MachineScreen<M extends AbstractMachineMenu> extends ThemedContaine
         headers.clear();
         // ponytail: the list gets longer with every row; add scrolling if a machine ever needs more than 9
         int y = GRID_Y - CELL, column = 0;
-        for (int index : IntStream.range(0, menu.recipes.size()).filter(i -> !menu.locked.get(i)).boxed().sorted(Comparator.comparingInt(i -> menu.recipes.get(i).order())).toList()) {
+        for (int index : IntStream.range(0, menu.recipes.size()).filter(this::shows).boxed().sorted(Comparator.comparingInt(i -> menu.recipes.get(i).order())).toList()) {
             RecipeInfo recipe = menu.recipes.get(index);
             if (!headers.containsValue(recipe.tierName())) {
                 headers.put(y + CELL, recipe.tierName());
@@ -73,6 +73,9 @@ public class MachineScreen<M extends AbstractMachineMenu> extends ThemedContaine
         }
         listHeight = Math.max(HEIGHT, y + CELL + PAD - 1);
     }
+
+    /** Whether the list shows this recipe. */
+    protected boolean shows(int index) { return !menu.locked.get(index); }
 
     static List<Component> describe(RecipeInfo recipe) {
         ItemStack result = recipe.resultStack();

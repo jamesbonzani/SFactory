@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PCP",
+    "RtR"
+  ],
+  "key": {
+    "C": "sfactory:cable",
+    "P": "sfactory:iron_plate",
+    "R": "sfactory:iron_rod",
+    "t": "minecraft:stonecutter"
+  },
+  "result": {
+    "id": "sfactory:block_cutter",
+    "count": 1
+  }
+}

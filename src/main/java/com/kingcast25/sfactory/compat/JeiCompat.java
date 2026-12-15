@@ -105,6 +105,7 @@ public class JeiCompat implements IModPlugin {
         for (Machine machine : machines) registration.addCraftingStation(machine.type, machine.block);
         registration.addCraftingStation(MINER, ModBlocks.MINER_MK1.get(), ModBlocks.MINER_MK2.get(), ModBlocks.MINER_MK3.get());
         registration.addCraftingStation(PACKAGER, ModBlocks.PACKAGER.get());
+        registration.addCraftingStation(mezz.jei.api.constants.RecipeTypes.STONECUTTING, ModBlocks.BLOCK_CUTTER.get());
     }
 
     @Override

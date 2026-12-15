@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory;
 
+import com.kingcast25.sfactory.screen.BlockCutterScreen;
 import com.kingcast25.sfactory.screen.GreenhouseScreen;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.world.phys.AABB;
@@ -358,6 +359,7 @@ public class SFactoryClient {
         event.register(ModMenuTypes.MANUFACTURER_MENU.get(), MachineScreen<ManufacturerMenu>::new);
         event.register(ModMenuTypes.REFINERY_MENU.get(), RefineryScreen::new);
         event.register(ModMenuTypes.GREENHOUSE_MENU.get(), GreenhouseScreen::new);
+        event.register(ModMenuTypes.BLOCK_CUTTER_MENU.get(), BlockCutterScreen::new);
         event.register(ModMenuTypes.BIOMASS_BURNER_MENU.get(), BiomassBurnerScreen::new);
         event.register(ModMenuTypes.COAL_GENERATOR_MENU.get(), CoalGeneratorScreen::new);
         event.register(ModMenuTypes.MARKET_MENU.get(), MarketScreen::new);

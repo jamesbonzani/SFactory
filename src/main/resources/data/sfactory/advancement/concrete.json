@@ -17,12 +17,13 @@
       "id": "sfactory:concrete"
     },
     "title": "Set in Stone",
-    "description": "Make Concrete from Limestone in a Constructor. The Foundry and the Construction Tool need it"
+    "description": "Make Concrete from Limestone in a Constructor. The Foundry, the Construction Tool and the Block Cutter need it"
   },
   "rewards": {
     "recipes": [
       "sfactory:craft_foundry",
-      "sfactory:craft_construction_tool"
+      "sfactory:craft_construction_tool",
+      "sfactory:craft_block_cutter"
     ]
   }
 }

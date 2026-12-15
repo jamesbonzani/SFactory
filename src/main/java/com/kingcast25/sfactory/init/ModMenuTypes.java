@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.init;
 
+import com.kingcast25.sfactory.screen.BlockCutterMenu;
 import com.kingcast25.sfactory.screen.GreenhouseMenu;
 import com.kingcast25.sfactory.screen.MarketMenu;
 import com.kingcast25.sfactory.screen.StorageMenu;
@@ -51,6 +52,10 @@ public class ModMenuTypes {
     public static final DeferredHolder<MenuType<?>, MenuType<RefineryMenu>> REFINERY_MENU =
             MENU_TYPES.register("refinery", () ->
                     IMenuTypeExtension.create(RefineryMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<BlockCutterMenu>> BLOCK_CUTTER_MENU =
+            MENU_TYPES.register("block_cutter", () ->
+                    IMenuTypeExtension.create(BlockCutterMenu::new));
 
     public static final DeferredHolder<MenuType<?>, MenuType<GreenhouseMenu>> GREENHOUSE_MENU =
             MENU_TYPES.register("greenhouse", () ->
