@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.init;
 
+import com.kingcast25.sfactory.entity.BlastCharge;
 import com.kingcast25.sfactory.SFactory;
 import com.kingcast25.sfactory.entity.Rebar;
 import net.minecraft.world.entity.EntityType;
@@ -14,4 +15,8 @@ public class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<Rebar>> REBAR =
             ENTITY_TYPES.registerEntityType("rebar", Rebar::new, MobCategory.MISC,
                     builder -> builder.noLootTable().sized(0.5f, 0.5f).eyeHeight(0.13f).clientTrackingRange(4).updateInterval(20));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<BlastCharge>> BLAST_CHARGE =
+            ENTITY_TYPES.registerEntityType("blast_charge", BlastCharge::new, MobCategory.MISC,
+                    builder -> builder.noLootTable().sized(0.25f, 0.25f).clientTrackingRange(8).updateInterval(10));
 }

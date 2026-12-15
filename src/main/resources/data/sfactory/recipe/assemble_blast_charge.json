@@ -1,0 +1,16 @@
+{
+  "type": "sfactory:assembler",
+  "ingredient1": {
+    "ingredient": "sfactory:black_powder",
+    "count": 2
+  },
+  "ingredient2": {
+    "ingredient": "sfactory:steel_pipe",
+    "count": 1
+  },
+  "result": {
+    "id": "sfactory:blast_charge",
+    "count": 1
+  },
+  "duration": 120
+}

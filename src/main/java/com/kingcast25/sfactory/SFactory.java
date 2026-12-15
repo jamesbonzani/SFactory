@@ -152,6 +152,7 @@ public class SFactory {
                         output.accept(ModItems.RUBBER.get());
                         output.accept(ModItems.POLYMER_RESIN.get());
                         output.accept(ModItems.COMPACTED_COAL.get());
+                        output.accept(ModItems.BLACK_POWDER.get());
                         output.accept(ModItems.CRYSTAL_OSCILLATOR.get());
                         // --- Electronics ---
                         output.accept(ModItems.CIRCUIT_BOARD.get());
@@ -196,6 +197,8 @@ public class SFactory {
                         output.accept(ModItems.JETPACK.get());
                         output.accept(ModItems.POWER_DRILL.get());
                         output.accept(ModItems.CHAINSAW.get());
+                        output.accept(ModItems.BLAST_CHARGE.get());
+                        output.accept(ModItems.DETONATOR.get());
                         ItemStack charged = new ItemStack(ModItems.POWER_DRILL.get());
                         charged.set(ModDataComponents.ENERGY.get(), PowerDrillItem.CAPACITY);
                         output.accept(charged);

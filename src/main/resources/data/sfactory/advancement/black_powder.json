@@ -1,0 +1,27 @@
+{
+  "parent": "sfactory:assembler",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sfactory:black_powder"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "sfactory:blast_charge"
+    },
+    "title": "Fire in the Hole",
+    "description": "Assemble Black Powder from coal and Sulfur, which comes from the Nether. With Steel Pipes it makes Blast Charges"
+  },
+  "rewards": {
+    "recipes": [
+      "sfactory:craft_detonator"
+    ]
+  }
+}

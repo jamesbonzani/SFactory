@@ -7,6 +7,8 @@ navigation:
 item_ids:
   - power_drill
   - chainsaw
+  - blast_charge
+  - detonator
   - rebar_gun
   - steel_rebar
   - explosive_rebar
@@ -22,6 +24,7 @@ Everything with a battery charges by itself while you are within 8 blocks of a p
 
 * <ItemLink id="power_drill" />: digs 3 by 3 blocks, or one while you sneak. A full one digs 2,000 blocks.
 * <ItemLink id="chainsaw" />: fells a whole tree from the log you cut, or one log while you sneak. It leaves alone logs that have no leaves on them, such as your house. To fill it, pick up coal, wood or anything else a furnace burns in your inventory and right-click the Chainsaw with it; a piece of coal is enough for 32 logs.
+* <ItemLink id="blast_charge" />: throw it and it sticks where it lands. Throw as many as you like, then use the <ItemLink id="detonator" /> to set off all of yours within 64 blocks at once. Every block they break drops, as if dug with an iron pickaxe; what that can't dig, such as obsidian, stays. So do machines, chests and anything else that holds something. They also hurt whoever is near. The Assembler makes them from Black Powder, which needs Sulfur from the Nether, and Steel Pipes.
 * <ItemLink id="rebar_gun" />: shoots what is in your other hand, or else the first rods you carry. An Iron Rod does 8 damage and <ItemLink id="steel_rebar" /> 14. <ItemLink id="explosive_rebar" /> hurts everything around and breaks no blocks.
 * <ItemLink id="item_magnet" />: pulls in items from 8 blocks around. Use it to switch it on or off.
 * <ItemLink id="jetpack" />: hold <KeyBind id="key.jump" /> to fly. A full one lasts a minute, and refills from canisters of Fuel or Turbofuel that you carry.
@@ -31,6 +34,7 @@ Everything with a battery charges by itself while you are within 8 blocks of a p
 <Row>
   <RecipeFor id="power_drill" />
   <RecipeFor id="chainsaw" />
+  <RecipeFor id="detonator" />
   <RecipeFor id="rebar_gun" />
   <RecipeFor id="item_magnet" />
 </Row>

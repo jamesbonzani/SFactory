@@ -853,6 +853,44 @@ def polymer_resin():
 
 
 # a pressed block of coal with sulfur in it
+BLACK_POWDER = art(
+    '................',
+    '................',
+    '................',
+    '................',
+    '................',
+    '.......aa.......',
+    '.....aaLlaa.....',
+    '....aLl{lLKa....',
+    '...aLLlLLLKka...',
+    '..aLl{LLlL]Kka..',
+    '..aLLLlLLLLKka..',
+    '.aLlL]LLL{LKKka.',
+    '.aKLLLLlLLKKkka.',
+    '..akKKKKKKKkka..',
+    '...aaaaaaaaaa...',
+    '................',
+)
+
+DETONATOR = art(
+    '........a.......',
+    '.......a4a......',
+    '.......a3a......',
+    '.......a3a......',
+    '....aaaa2aaaa...',
+    '...afeeeeeedca..',
+    '...aeaaaaaadca..',
+    '...aeaWzWadbca..',
+    '...aeazWxadbca..',
+    '...aeaxxvadbca..',
+    '...aeaaaaaadca..',
+    '...aedddddddca..',
+    '...aed3ddd4dca..',
+    '...adcccccccba..',
+    '....aaaaaaaaa...',
+    '................',
+)
+
 COMPACTED_COAL = art(
     '................',
     '................',
@@ -949,6 +987,18 @@ def rebar_gun():
         if -9 <= a <= 7 and abs(c) <= 2: return 'b' if a in (-3, -2, 4, 5) else 'feedc'[c + 2]
         if -9 <= a <= -6 and 2 < c <= 8: return 'b' if a < -7 else 'c'
         if -2 <= a <= 3 and 2 < c <= 4: return 'd' if c == 3 else 'b'
+    return along(f)
+
+
+def blast_charge():
+    """A short steel pipe packed with black powder, a sulfur light at one end and a spike at the other."""
+    def f(a, c):
+        if -6 <= a <= 5 and abs(c) <= 3:
+            if a in (-6, 5): return 'm'
+            if -1 <= a <= 1: return 'kKLLLKk'[c + 3]
+            return 'nqrsrqn'[c + 3]
+        if 6 <= a <= 8 and abs(c) <= 2: return '~}{]['[c + 2] if a < 8 else '}'
+        if -10 <= a < -6 and abs(c) <= (0 if a < -8 else 1): return 'q'
     return along(f)
 
 
@@ -1051,7 +1101,7 @@ TEXTURES = {
     'fluid_canister': CANISTER, 'fluid_canister_window': CANISTER_WINDOW, 'jetpack': JETPACK, 'dimensional_bag': DIMENSIONAL_BAG, 'blade_runners': BLADE_RUNNERS, 'hover_pack': HOVER_PACK,
     'umbrite_fragment': made_of('umbrite', LUMP), 'umbrite_fluctuator': umbrite_fluctuator(), 'power_shard': power_shard(),
     'plastic': PLASTIC, 'rubber': rubber(), 'polymer_resin': polymer_resin(), 'compacted_coal': COMPACTED_COAL, 'pipe_planner': outline(PIPE_PLANNER), 'build_gun': BUILD_GUN, 'conveyor_planner': outline(CONVEYOR_PLANNER), 'node_scanner': NODE_SCANNER, 'item_magnet': ITEM_MAGNET,
-    'power_drill': power_drill(), 'chainsaw': chainsaw(), 'rebar_gun': rebar_gun(), 'steel_rebar': rebar(), 'explosive_rebar': rebar(charge=True),
+    'power_drill': power_drill(), 'chainsaw': chainsaw(), 'black_powder': BLACK_POWDER, 'detonator': DETONATOR, 'blast_charge': blast_charge(), 'rebar_gun': rebar_gun(), 'steel_rebar': rebar(), 'explosive_rebar': rebar(charge=True),
     'hard_drive': hard_drive(),
 }
 

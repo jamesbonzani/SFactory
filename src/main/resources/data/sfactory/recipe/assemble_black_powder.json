@@ -1,0 +1,16 @@
+{
+  "type": "sfactory:assembler",
+  "ingredient1": {
+    "ingredient": "minecraft:coal",
+    "count": 1
+  },
+  "ingredient2": {
+    "ingredient": "sfactory:sulfur_crystal",
+    "count": 1
+  },
+  "result": {
+    "id": "sfactory:black_powder",
+    "count": 2
+  },
+  "duration": 80
+}

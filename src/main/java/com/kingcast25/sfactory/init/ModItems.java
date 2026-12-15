@@ -1,5 +1,7 @@
 package com.kingcast25.sfactory.init;
 
+import com.kingcast25.sfactory.item.DetonatorItem;
+import com.kingcast25.sfactory.item.BlastChargeItem;
 import com.kingcast25.sfactory.item.ChainsawItem;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -357,6 +359,13 @@ public class ModItems {
     public static final DeferredItem<ChainsawItem> CHAINSAW =
             ITEMS.registerItem("chainsaw", ChainsawItem::new, p -> p.stacksTo(1).enchantable(14).component(DataComponents.TOOL, new Tool(List.of(
                     Tool.Rule.minesAndDrops(BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.BLOCK).getOrThrow(BlockTags.MINEABLE_WITH_AXE), 8)), 1, 0, true)));
+
+    public static final DeferredItem<Item> BLACK_POWDER =
+            ITEMS.registerSimpleItem("black_powder");
+    public static final DeferredItem<BlastChargeItem> BLAST_CHARGE =
+            ITEMS.registerItem("blast_charge", BlastChargeItem::new, p -> p.stacksTo(16));
+    public static final DeferredItem<DetonatorItem> DETONATOR =
+            ITEMS.registerItem("detonator", DetonatorItem::new, p -> p.stacksTo(1));
 
     public static final DeferredItem<RebarGunItem> REBAR_GUN =
             ITEMS.registerItem("rebar_gun", RebarGunItem::new, p -> p.stacksTo(1));

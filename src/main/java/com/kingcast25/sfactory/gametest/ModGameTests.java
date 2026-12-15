@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.gametest;
 
+import com.kingcast25.sfactory.entity.BlastCharge;
 import net.minecraft.world.level.block.LeavesBlock;
 import com.kingcast25.sfactory.item.ChainsawItem;
 import java.util.Comparator;
@@ -323,6 +324,7 @@ public class ModGameTests {
         FUNCTIONS.register("comparators_read_buildings", () -> ModGameTests::comparatorsReadBuildings);
         FUNCTIONS.register("undo_takes_down_builds", () -> ModGameTests::undoTakesDownBuilds);
         FUNCTIONS.register("chainsaw_fells_trees", () -> ModGameTests::chainsawFellsTrees);
+        FUNCTIONS.register("blast_charges_mine", () -> ModGameTests::blastChargesMine);
         FUNCTIONS.register("guide_is_complete", () -> ModGameTests::guideIsComplete);
     }
 
@@ -474,8 +476,8 @@ public class ModGameTests {
             helper.assertTrue(have.contains(tool), "no way to get " + tool);
         }
 
-        // no dead ends: every part that can be made goes into something else, or is shot
-        Set<Item> used = new HashSet<>(Set.of(ModItems.EXPLOSIVE_REBAR.get()));
+        // no dead ends: every part that can be made goes into something else, or is shot or thrown
+        Set<Item> used = new HashSet<>(Set.of(ModItems.EXPLOSIVE_REBAR.get(), ModItems.BLAST_CHARGE.get()));
         for (RecipeHolder<?> holder : recipes) {
             List<Ingredient> needs = holder.value() instanceof MachineRecipe recipe ? recipe.ingredients().stream().map(SizedIngredient::ingredient).toList()
                     : holder.value() instanceof ShapedRecipe recipe ? recipe.getIngredients().stream().flatMap(Optional::stream).toList() : List.of();
@@ -3213,6 +3215,39 @@ public class ModGameTests {
         player.gameMode.destroyBlock(helper.absolutePos(new BlockPos(2, 1, 2)));
         helper.assertBlockPresent(Blocks.AIR, new BlockPos(2, 1, 2));
         helper.succeed();
+    }
+
+    /** Thrown charges wait for the Detonator, then break what is around them; everything drops, machines and chests stay. */
+    private static void blastChargesMine(GameTestHelper helper) {
+        tickEntities(helper);
+        for (BlockPos pos : BlockPos.betweenClosed(0, 1, 0, 8, 8, 8)) helper.setBlock(pos, pos.getY() <= 6 ? Blocks.STONE : Blocks.AIR);
+        BlockPos ore = new BlockPos(4, 5, 4), chest = new BlockPos(5, 5, 4), obsidian = new BlockPos(3, 5, 4), bedrock = new BlockPos(4, 5, 5);
+        helper.setBlock(ore, Blocks.DIAMOND_ORE);
+        helper.setBlock(chest, Blocks.CHEST);
+        helper.setBlock(obsidian, Blocks.OBSIDIAN);
+        helper.setBlock(bedrock, Blocks.BEDROCK);
+
+        ServerPlayer player = builder(helper);
+        player.snapTo(helper.absoluteVec(new Vec3(4.5, 9, 4.5)), 0, 90); // looking straight down
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.BLAST_CHARGE.get(), 2));
+        player.getMainHandItem().use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+        helper.assertTrue(player.getMainHandItem().getCount() == 1, "not thrown");
+        helper.runAfterDelay(30, () -> {
+            List<BlastCharge> charges = helper.getLevel().getEntitiesOfClass(BlastCharge.class, new AABB(helper.absolutePos(BlockPos.ZERO)).inflate(12));
+            helper.assertTrue(charges.size() == 1 && charges.getFirst().getDeltaMovement().equals(Vec3.ZERO), "does not stick: " + charges);
+            helper.assertBlockPresent(Blocks.STONE, new BlockPos(4, 6, 4)); // waits
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.DETONATOR.get()));
+            player.getMainHandItem().use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+            helper.assertTrue(charges.getFirst().isRemoved(), "did not go off");
+            helper.assertBlockPresent(Blocks.AIR, new BlockPos(4, 6, 4));
+            helper.assertBlockPresent(Blocks.AIR, ore);
+            for (BlockPos stays : List.of(chest, obsidian, bedrock)) helper.assertTrue(!helper.getBlockState(stays).isAir(), stays + " was broken");
+            AABB around = new AABB(helper.absolutePos(ore)).inflate(6);
+            int cobble = helper.getLevel().getEntitiesOfClass(ItemEntity.class, around, e -> e.getItem().is(Items.COBBLESTONE)).stream().mapToInt(e -> e.getItem().getCount()).sum();
+            helper.assertTrue(cobble > 20, "only " + cobble + " cobblestone dropped");
+            helper.assertTrue(!helper.getLevel().getEntitiesOfClass(ItemEntity.class, around, e -> e.getItem().is(Items.DIAMOND)).isEmpty(), "no diamond");
+            helper.succeed();
+        });
     }
 
     /** Everything that does something has a page in the guide, and what the pages name exists. A wrong name only shows as red text in the game. */

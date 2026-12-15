@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory;
 
+import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.world.phys.AABB;
 import com.kingcast25.sfactory.network.UndoPayload;
 import com.kingcast25.sfactory.item.Undo;
@@ -370,6 +371,7 @@ public class SFactoryClient {
         event.registerBlockEntityRenderer(ModBlockEntities.MINER.get(), MovingPartsRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.OIL_EXTRACTOR.get(), MovingPartsRenderer::new);
         event.registerEntityRenderer(ModEntities.REBAR.get(), RebarRenderer::new);
+        event.registerEntityRenderer(ModEntities.BLAST_CHARGE.get(), ThrownItemRenderer::new);
     }
 
     @SubscribeEvent
