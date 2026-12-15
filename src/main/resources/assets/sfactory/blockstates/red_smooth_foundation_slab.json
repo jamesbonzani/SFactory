@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "sfactory:block/building/red_smooth_foundation_slab"
+    },
+    "type=top": {
+      "model": "sfactory:block/building/red_smooth_foundation_slab_top"
+    },
+    "type=double": {
+      "model": "sfactory:block/building/red_smooth_foundation"
+    }
+  }
+}

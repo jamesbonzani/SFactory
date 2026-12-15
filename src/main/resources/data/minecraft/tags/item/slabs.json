@@ -22,6 +22,26 @@
     "sfactory:grip_metal_slab",
     "sfactory:dented_hull_slab",
     "sfactory:scorched_hull_slab",
-    "sfactory:rusted_hull_slab"
+    "sfactory:rusted_hull_slab",
+    "sfactory:brick_foundation_slab",
+    "sfactory:stone_brick_foundation_slab",
+    "sfactory:tiled_foundation_slab",
+    "sfactory:plated_foundation_slab",
+    "sfactory:orange_smooth_foundation_slab",
+    "sfactory:white_smooth_foundation_slab",
+    "sfactory:magenta_smooth_foundation_slab",
+    "sfactory:light_blue_smooth_foundation_slab",
+    "sfactory:yellow_smooth_foundation_slab",
+    "sfactory:lime_smooth_foundation_slab",
+    "sfactory:pink_smooth_foundation_slab",
+    "sfactory:gray_smooth_foundation_slab",
+    "sfactory:light_gray_smooth_foundation_slab",
+    "sfactory:cyan_smooth_foundation_slab",
+    "sfactory:purple_smooth_foundation_slab",
+    "sfactory:blue_smooth_foundation_slab",
+    "sfactory:brown_smooth_foundation_slab",
+    "sfactory:green_smooth_foundation_slab",
+    "sfactory:red_smooth_foundation_slab",
+    "sfactory:black_smooth_foundation_slab"
   ]
 }

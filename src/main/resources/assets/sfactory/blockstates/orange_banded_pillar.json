@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "sfactory:block/building/orange_banded_pillar"
+    },
+    "axis=z": {
+      "model": "sfactory:block/building/orange_banded_pillar",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "sfactory:block/building/orange_banded_pillar",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

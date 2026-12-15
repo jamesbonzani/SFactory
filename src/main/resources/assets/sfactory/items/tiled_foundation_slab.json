@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "sfactory:block/building/tiled_foundation_slab"
+  }
+}

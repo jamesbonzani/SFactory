@@ -95,9 +95,16 @@ def draw_textures():
     texture('plated_foundation_top', lambda x, y: shade((132, 136, 142), 0.82 if 15 in (x, y) else 1.1 if 0 in (x, y) else bolts.get((x, y), 1)), 0.015)
     texture('foundation_bottom', lambda x, y: shade((84, 87, 92), 0.75 if x % 8 == 7 or y % 8 == 7 else 1), 0.04)
     side = [1.16, 1] + [None] * 5 + [0.6] + [1.05] + [0.95] * 6 + [0.7]
+    texture('plain_foundation_side', lambda x, y: shade((150, 153, 156), side[y] or (0.9 if y == 6 else 1)) if y < 7
+            else shade((92, 95, 100), side[y] * (0.8 if x % 8 == 7 else 1)), 0.035)
     for c, rgb in COLOURS.items():
         texture(f'{c}_foundation_side', lambda x, y: shade((150, 153, 156), side[y]) if y < 2 else shade(rgb, 1.12 if y == 2 else 0.86 if y == 6 else 1) if y < 7
                 else shade((92, 95, 100), side[y] * (0.8 if x % 8 == 7 else 1)), 0.035)
+        pillar = lambda x: 1.15 if x == 3 else 0.8 if x == 12 else 1
+        texture(f'{c}_banded_pillar', lambda x, y: shade(rgb, pillar(x) * (1.12 if y == 6 else 0.82 if y == 9 else 1)) if 6 <= y <= 9
+                else shade(STEEL, pillar(x) * (0.7 if y == 15 else 1)), 0.03)
+        texture(f'{c}_striped_pillar', lambda x, y: shade((42, 43, 48) if (x + y) // 3 % 2 else rgb, pillar(x)) if y < 4
+                else shade(STEEL, pillar(x) * (0.7 if y == 15 else 1)), 0.03)
         texture(f'{c}_smooth_foundation_top', lambda x, y: shade(rgb, 0.8 if 15 in (x, y) else 1.12 if 0 in (x, y) else 1), 0.02)
         texture(f'{c}_wall_panel', lambda x, y: shade(rgb, (1.15 if y == 0 else 0.8 if y == 10 else 1) * (0.84 if x == 15 else 1.06 if x == 0 else 1) * (1.25 if (x, y) in ((2, 2), (13, 2)) else 1))
                 if y < 11 else shade((148, 151, 154), {11: 0.55, 12: 1.12, 15: 0.66}.get(y, 1) * (0.86 if x == 15 else 1)), 0.03)
@@ -386,6 +393,15 @@ def draw_blocks():
             top = f'{c}_{kind}_top' if kind == 'smooth_foundation' else f'{kind}_top'
             cube(f'{c}_{kind}', f'{title(c)} {kind.replace("_", " ").title()}', (top, f'{c}_foundation_side', 'foundation_bottom'), f'{NS}painted/{kind}')
 
+    for kind in ('brick', 'stone_brick', 'tiled', 'plated'):
+        textures = (f'{kind}_foundation_top', 'plain_foundation_side', 'foundation_bottom')
+        model(f'{kind}_foundation_slab_double', None, dict(zip(('top', 'side', 'bottom'), textures)), 'minecraft:block/cube_bottom_top')
+        slab(f'{kind}_foundation_slab', f'{kind.replace("_", " ").title()} Foundation Slab', f'{kind}_foundation_slab_double', textures)
+    for c in COLOURS:
+        slab(f'{c}_smooth_foundation_slab', f'{title(c)} Smooth Foundation Slab', f'{c}_smooth_foundation', (f'{c}_smooth_foundation_top', 'plain_foundation_side', 'foundation_bottom'))
+        for kind in ('banded_pillar', 'striped_pillar'):
+            beam(f'{c}_{kind}', f'{title(c)} {kind.replace("_", " ").title()}', [box(3, 0, 3, 13, 16, 13, {'up': 'end', 'down': 'end', '*': 's'})], {'s': f'{c}_{kind}', 'end': 'steel'})
+
     for c in COLOURS:
         cube(f'{c}_wall_panel', f'{title(c)} Wall Panel', f'{c}_wall_panel')
         cube(f'{c}_corrugated_steel', f'{title(c)} Corrugated Steel', f'{c}_corrugated_steel')
@@ -523,10 +539,14 @@ def recipes():
         cut(floor, (floor + '_slab', 2), floor + '_stairs', *([floor + '_ramp'] if 'hull' not in floor else []))
     for c, dye in ((c, f'#c:dyes/{c}') for c in COLOURS):
         cut(f'{c}_foundation', f'{c}_wall_panel', f'{c}_corrugated_steel', *(f'{c}_{kind}' for kind in TOPS))
+        cut(f'{c}_smooth_foundation', (f'{c}_smooth_foundation_slab', 2))
+        for kind in ('brick', 'stone_brick', 'tiled', 'plated'):
+            cut(f'{c}_{kind}_foundation', (f'{kind}_foundation_slab', 2))
         shaped(f'{c}_belt_wall', 1, ['#B'], group='belt_wall', **{'#': f'{c}_wall_panel', 'B': 'conveyor_lift'})
-        for kind in ('foundation', 'foundation_slab', 'foundation_stairs', 'foundation_ramp', 'wall_panel', 'corrugated_steel', 'belt_wall', *TOPS):
+        for kind in ('foundation', 'foundation_slab', 'foundation_stairs', 'foundation_ramp', 'wall_panel', 'corrugated_steel', 'belt_wall', *TOPS, 'smooth_foundation_slab', 'banded_pillar', 'striped_pillar'):
             shaped(f'{c}_{kind}', 8, ['###', '#d#', '###'], f'dye/{c}_{kind}', 'dyed_' + kind, **{'#': f'#sfactory:painted/{kind}', 'd': dye})
     cut('concrete_foundation', 'polished_concrete', 'concrete_wall', 'concrete_pillar', 'brick_pillar')
+    cut('steel_pillar', 'orange_banded_pillar', 'orange_striped_pillar')
     cut('steel_girder', 'steel_pillar', 'frame_pillar', ('small_metal_pillar', 2), 'girder_brace', 'steel_scaffold')
     cut('catwalk', 'catwalk_stairs', ('railing', 2), ('industrial_ladder', 2))
     for glass_ in ('factory_window', 'reinforced_glass', 'broken_window'):
@@ -568,7 +588,7 @@ def finish():
     for name, item in icons.items():
         write(ASSETS / f'items/{name}.json', {'model': {'type': 'minecraft:model', 'model': item}})
     for c in COLOURS:
-        for kind in ('foundation_slab', 'foundation_stairs', 'foundation_ramp', 'wall_panel', 'corrugated_steel', 'belt_wall'):
+        for kind in ('foundation_slab', 'foundation_stairs', 'foundation_ramp', 'wall_panel', 'corrugated_steel', 'belt_wall', 'smooth_foundation_slab', 'banded_pillar', 'striped_pillar'):
             tags.setdefault(f'sfactory:painted/{kind}', []).append(f'{NS}{c}_{kind}')
     for tag, blocks in tags.items():
         space, path = tag.split(':')

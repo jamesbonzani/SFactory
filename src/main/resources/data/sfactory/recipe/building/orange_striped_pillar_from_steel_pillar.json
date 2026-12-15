@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "sfactory:steel_pillar",
+  "result": {
+    "id": "sfactory:orange_striped_pillar",
+    "count": 1
+  }
+}

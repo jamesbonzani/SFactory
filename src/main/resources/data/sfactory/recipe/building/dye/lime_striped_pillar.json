@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "dyed_striped_pillar",
+  "pattern": [
+    "###",
+    "#d#",
+    "###"
+  ],
+  "key": {
+    "#": "#sfactory:painted/striped_pillar",
+    "d": "#c:dyes/lime"
+  },
+  "result": {
+    "id": "sfactory:lime_striped_pillar",
+    "count": 8
+  }
+}

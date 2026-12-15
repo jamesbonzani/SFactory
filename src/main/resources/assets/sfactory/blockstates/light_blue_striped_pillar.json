@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "sfactory:block/building/light_blue_striped_pillar"
+    },
+    "axis=z": {
+      "model": "sfactory:block/building/light_blue_striped_pillar",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "sfactory:block/building/light_blue_striped_pillar",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

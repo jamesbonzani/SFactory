@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "sfactory:red_stone_brick_foundation",
+  "result": {
+    "id": "sfactory:stone_brick_foundation_slab",
+    "count": 2
+  }
+}

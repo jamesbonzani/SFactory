@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "dyed_banded_pillar",
+  "pattern": [
+    "###",
+    "#d#",
+    "###"
+  ],
+  "key": {
+    "#": "#sfactory:painted/banded_pillar",
+    "d": "#c:dyes/brown"
+  },
+  "result": {
+    "id": "sfactory:brown_banded_pillar",
+    "count": 8
+  }
+}

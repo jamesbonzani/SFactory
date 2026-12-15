@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "sfactory:gray_smooth_foundation",
+  "result": {
+    "id": "sfactory:gray_smooth_foundation_slab",
+    "count": 2
+  }
+}
