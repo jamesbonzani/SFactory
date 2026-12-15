@@ -64,10 +64,15 @@ public class PowerPoleBlock extends BaseEntityBlock {
 
     /** How many wires it holds. */
     public final int maxWires;
+    /** Whether it is a Transmission Tower, whose wires are longer but only go to towers and Transformers. */
+    public final boolean tower;
 
-    public PowerPoleBlock(BlockBehaviour.Properties props, int maxWires) {
+    public PowerPoleBlock(BlockBehaviour.Properties props, int maxWires) { this(props, maxWires, false); }
+
+    public PowerPoleBlock(BlockBehaviour.Properties props, int maxWires, boolean tower) {
         super(props);
         this.maxWires = maxWires;
+        this.tower = tower;
         registerDefaultState(stateDefinition.any().setValue(PART, Part.BOTTOM));
     }
 

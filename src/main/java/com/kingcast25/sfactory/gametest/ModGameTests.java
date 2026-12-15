@@ -251,6 +251,7 @@ public class ModGameTests {
         FUNCTIONS.register("pumps_lift_fluid", () -> ModGameTests::pumpsLiftFluid);
         FUNCTIONS.register("buffers_add_no_lift", () -> ModGameTests::buffersAddNoLift);
         FUNCTIONS.register("poles_upgrade", () -> ModGameTests::polesUpgrade);
+        FUNCTIONS.register("transmission_lines", () -> ModGameTests::transmissionLines);
         FUNCTIONS.register("gun_builds_generators", () -> ModGameTests::gunBuildsGenerators);
         FUNCTIONS.register("valves_limit_and_point", () -> ModGameTests::valvesLimitAndPoint);
         FUNCTIONS.register("two_fluids_stop_the_line", () -> ModGameTests::twoFluidsStopTheLine);
@@ -1477,6 +1478,35 @@ public class ModGameTests {
         helper.assertTrue(helper.getBlockEntity(new BlockPos(0, 2, 4), PumpBlockEntity.class).energyCap.getAmountAsInt() == 500, "pump lost its power");
         helper.assertItemEntityNotPresent(Items.RAW_IRON, new BlockPos(0, 2, 0), 5);
         helper.succeed();
+    }
+
+    /**
+     * Towers wire 32 blocks, for a Power Wire every 8, but only to towers and to a Transformer, which takes one of their wires.
+     * Power goes from a tower line through the Transformer to an ordinary pole. High up, because the line is longer than the space of a test.
+     */
+    private static void transmissionLines(GameTestHelper helper) {
+        BlockPos a = new BlockPos(0, 120, 0), b = new BlockPos(30, 120, 0), transformer = new BlockPos(30, 120, 20), pole = new BlockPos(30, 120, 26);
+        BlockPos near = new BlockPos(2, 120, 0), other = new BlockPos(30, 120, 40);
+        for (BlockPos pos : List.of(a, b, other)) helper.setBlock(pos, ModBlocks.TRANSMISSION_TOWER.get());
+        helper.setBlock(transformer, ModBlocks.TRANSFORMER.get());
+        for (BlockPos pos : List.of(pole, near)) helper.setBlock(pos, ModBlocks.POWER_POLE.get());
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.POWER_WIRE.get(), 20));
+        wire(helper, player, a, b, b, transformer, transformer, pole);
+        assertHas(helper, player, ModItems.POWER_WIRE.get(), 20 - 4 - 3 - 1);
+        wire(helper, player, a, near, a, other, transformer);
+        assertHas(helper, player, ModItems.POWER_WIRE.get(), 12);
+        PowerPoleBlockEntity first = helper.getBlockEntity(a, PowerPoleBlockEntity.class), last = helper.getBlockEntity(pole, PowerPoleBlockEntity.class);
+        helper.assertTrue(first.connections.size() == 1 && helper.getBlockEntity(transformer, PowerPoleBlockEntity.class).connections.size() == 2,
+                "wrong wires: " + first.connections + " " + helper.getBlockEntity(transformer, PowerPoleBlockEntity.class).connections);
+        helper.onEachTick(() -> first.energyCap.set(10_000));
+        helper.runAfterDelay(10, () -> {
+            helper.assertTrue(last.energyCap.getAmountAsInt() > 1_000, "the pole got " + last.energyCap.getAmountAsInt() + " FE");
+            player.setShiftKeyDown(true);
+            wire(helper, player, b);
+            assertHas(helper, player, ModItems.POWER_WIRE.get(), 12 + 4 + 3);
+            helper.succeed();
+        });
     }
 
     /** A Mk.1 pole takes four wires. A Mk.2 in its place keeps them and takes more. */

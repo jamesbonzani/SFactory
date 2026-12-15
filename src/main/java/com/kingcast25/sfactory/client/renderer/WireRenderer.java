@@ -33,7 +33,7 @@ public class WireRenderer {
     private static final int SEGMENTS   = 24;
     private static final float SAG_FACTOR = 0.15f;
 
-    private static final int COPPER = 0xFFCC8820;
+    private static final int COPPER = 0xFFCC8820, STEEL = 0xFF2E3238;
     private static final int HINT_RANGE = 16;
     private static final VoxelShape POLE_BOX = Shapes.box(0.25, 0, 0.25, 0.75, 3, 0.75);
 
@@ -81,7 +81,8 @@ public class WireRenderer {
                     for (BlockPos connPos : conns) {
                         if (!drawn.add(WirePair.of(polePos, connPos))) continue;
 
-                        submitWire(event, anchor(level, polePos).subtract(cam), anchor(level, connPos).subtract(cam), COPPER);
+                        boolean high = WireItem.isHighVoltage(level, polePos, connPos);
+                        submitWire(event, anchor(level, polePos).subtract(cam), anchor(level, connPos).subtract(cam), high ? STEEL : COPPER, high);
                     }
                 }
             }
@@ -107,9 +108,10 @@ public class WireRenderer {
         if (mc.hitResult == null) return;
         if (start != null && WireItem.connectionPoint(mc.level, start) == null) start = null;
         if (mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK && hit.getDirection() == Direction.UP
-                && WireItem.connectionPoint(mc.level, hit.getBlockPos()) == null && !WireItem.poles(mc.player).isEmpty()
+                && WireItem.connectionPoint(mc.level, hit.getBlockPos()) == null && !WireItem.poles(mc.player, mc.level, start).isEmpty()
                 && WireItem.poleSpot(mc.level, hit.getBlockPos()) instanceof BlockPos spot) {
-            int color = start == null || WireItem.inRange(start, spot) ? Theme.GOOD : Theme.BAD;
+            int range = WireItem.placeRange(mc.level, start, WireItem.poles(mc.player, mc.level, start));
+            int color = start == null || start.distSqr(spot) <= range * range ? Theme.GOOD : Theme.BAD;
             ClientEvents.submitOutline(event.getPoseStack(), event.getSubmitNodeCollector(), spot, POLE_BOX, cam, color, 2.0f);
             if (start != null) submitWire(event, anchor(mc.level, start).subtract(cam), Vec3.atLowerCornerWithOffset(spot, 0.5, 3, 0.5).subtract(cam), color);
             return;
@@ -137,9 +139,12 @@ public class WireRenderer {
         return Vec3.atLowerCornerWithOffset(pos, 0.5, shape.isEmpty() ? 1 : shape.max(Direction.Axis.Y), 0.5);
     }
 
-    private static void submitWire(SubmitCustomGeometryEvent event, Vec3 a, Vec3 b, int color) {
+    private static void submitWire(SubmitCustomGeometryEvent event, Vec3 a, Vec3 b, int color) { submitWire(event, a, b, color, false); }
+
+    /** A high voltage wire is thicker and, as it is long, sags less for its length. */
+    private static void submitWire(SubmitCustomGeometryEvent event, Vec3 a, Vec3 b, int color, boolean high) {
         event.getSubmitNodeCollector().submitCustomGeometry(event.getPoseStack(), RenderTypes.lines(),
-                (poseEntry, vc) -> drawCatenary(poseEntry, vc, a.x, a.y, a.z, b.x, b.y, b.z, color));
+                (poseEntry, vc) -> drawCatenary(poseEntry, vc, a.x, a.y, a.z, b.x, b.y, b.z, color, high));
     }
 
     /** Pixels wide that a cable this far from the camera (in blocks) would look, so that far wires get thin. */
@@ -149,10 +154,11 @@ public class WireRenderer {
 
     private static void drawCatenary(PoseStack.Pose pose, VertexConsumer vc,
                                      double x1, double y1, double z1,
-                                     double x2, double y2, double z2, int color) {
+                                     double x2, double y2, double z2, int color, boolean high) {
         double dx = x2 - x1, dy = y2 - y1, dz = z2 - z1;
         double hDist = Math.sqrt(dx * dx + dz * dz);
-        double sag   = hDist * SAG_FACTOR;
+        double sag   = hDist * (high ? SAG_FACTOR / 2.5 : SAG_FACTOR);
+        float thick  = high ? 2 : 1;
 
 
         double px = x1, py = y1, pz = z1;
@@ -170,11 +176,11 @@ public class WireRenderer {
             vc.addVertex(pose, (float) px, (float) py, (float) pz)
               .setColor(color)
               .setNormal(pose, (float) sdx, (float) sdy, (float) sdz)
-              .setLineWidth(width(px, py, pz));
+              .setLineWidth(thick * width(px, py, pz));
             vc.addVertex(pose, (float) nx, (float) ny, (float) nz)
               .setColor(color)
               .setNormal(pose, (float) sdx, (float) sdy, (float) sdz)
-              .setLineWidth(width(nx, ny, nz));
+              .setLineWidth(thick * width(nx, ny, nz));
 
             px = nx; py = ny; pz = nz;
         }

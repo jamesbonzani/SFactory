@@ -226,6 +226,11 @@ public record Blueprint(Vec3i size, Direction facing, List<BlockState> palette, 
 
     private static int index(Vec3i size, int x, int y, int z) { return x + size.getX() * (z + size.getZ() * y); }
 
+    /** The position of a block in the box, from its {@link #index}. */
+    private BlockPos relative(int index) {
+        return new BlockPos(index % size.getX(), index / (size.getX() * size.getZ()), index / size.getX() % size.getZ());
+    }
+
     private BlockPos worldPos(int index, Placement at) {
         int layer = size.getX() * size.getZ();
         return new BlockPos(index % size.getX(), index / layer, index % layer / size.getX()).rotate(at.rotation).offset(at.origin);
@@ -282,7 +287,9 @@ public record Blueprint(Vec3i size, Direction facing, List<BlockState> palette, 
             }
             addParts(state, parts);
         }
-        if (!wires.isEmpty()) parts.put(ModItems.POWER_WIRE.get(), wires.size() / 2);
+        int wire = 0;
+        for (int i = 0; i < wires.size(); i += 2) wire += WireItem.cost(relative(wires.getInt(i)), relative(wires.getInt(i + 1)));
+        if (wire > 0) parts.put(ModItems.POWER_WIRE.get(), wire);
         Map<Item, Integer> sorted = new LinkedHashMap<>();
         parts.entrySet().stream().sorted(Map.Entry.<Item, Integer>comparingByValue().reversed()).forEach(e -> sorted.put(e.getKey(), e.getValue()));
         return sorted;

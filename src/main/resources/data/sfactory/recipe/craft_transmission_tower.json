@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CSC",
+    " S ",
+    "SXS"
+  ],
+  "key": {
+    "C": "sfactory:cable",
+    "S": "sfactory:steel_beam",
+    "X": "sfactory:concrete"
+  },
+  "result": {
+    "id": "sfactory:transmission_tower",
+    "count": 1
+  }
+}

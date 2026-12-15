@@ -466,6 +466,12 @@ public class ModItems {
     public static final DeferredItem<BlockItem> POWER_POLE_MK2 =
             ITEMS.registerSimpleBlockItem("power_pole_mk2", ModBlocks.POWER_POLE_MK2);
 
+    public static final DeferredItem<BlockItem> TRANSMISSION_TOWER =
+            ITEMS.registerSimpleBlockItem("transmission_tower", ModBlocks.TRANSMISSION_TOWER);
+
+    public static final DeferredItem<BlockItem> TRANSFORMER =
+            ITEMS.registerSimpleBlockItem("transformer", ModBlocks.TRANSFORMER);
+
     public static final DeferredItem<MachineItem> BIOMASS_BURNER =
             ITEMS.registerItem("biomass_burner", props -> new MachineItem(ModBlocks.BIOMASS_BURNER.get(), props.useBlockDescriptionPrefix()));
 

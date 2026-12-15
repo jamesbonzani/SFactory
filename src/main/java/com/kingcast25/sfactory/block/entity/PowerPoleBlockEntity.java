@@ -9,6 +9,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import com.kingcast25.sfactory.block.PowerPoleBlock;
 import com.kingcast25.sfactory.init.ModBlockEntities;
 import com.kingcast25.sfactory.init.ModItems;
+import com.kingcast25.sfactory.item.WireItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -32,7 +33,9 @@ import java.util.Map;
 
 public class PowerPoleBlockEntity extends BlockEntity {
 
-    public static final int MAX_RANGE_SQ    = 8 * 8; // 8-block max wire length
+    public static final int RANGE = 8, MAX_RANGE_SQ = RANGE * RANGE; // 8-block max wire length
+    /** Between Transmission Towers, and from one to a Transformer. */
+    public static final int TOWER_RANGE = 32;
 
     private static final int MAX_ENERGY = 10_000; // what eight Fuel Generators make in a tick: poles pass power on, they aren't batteries
 
@@ -143,7 +146,7 @@ public class PowerPoleBlockEntity extends BlockEntity {
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
         super.preRemoveSideEffects(pos, state);
         if (connections.isEmpty()) return;
-        Block.popResource(level, pos, new ItemStack(ModItems.POWER_WIRE.get(), connections.size()));
+        Block.popResource(level, pos, new ItemStack(ModItems.POWER_WIRE.get(), connections.stream().mapToInt(other -> WireItem.cost(pos, other)).sum()));
         for (BlockPos other : connections) {
             if (level.isLoaded(other) && level.getBlockEntity(other) instanceof PowerPoleBlockEntity pole) pole.removeConnection(pos);
         }
@@ -206,7 +209,7 @@ public class PowerPoleBlockEntity extends BlockEntity {
             PowerPoleBlockEntity pole = level.getBlockEntity(connPos) instanceof PowerPoleBlockEntity p ? p : null;
             if (other == null || pole != null && !pole.connections.contains(pos)) {
                 be.removeConnection(connPos); // whatever was wired here is gone
-                if (pole == null) Block.popResource(level, connPos, new ItemStack(ModItems.POWER_WIRE.get()));
+                if (pole == null) Block.popResource(level, connPos, new ItemStack(ModItems.POWER_WIRE.get(), WireItem.cost(pos, connPos)));
             } else if (pole == null) {
                 be.exchange(connPos, other);
             }

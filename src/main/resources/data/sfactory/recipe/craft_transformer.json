@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "aaa",
+    "PMP",
+    "PPP"
+  ],
+  "key": {
+    "a": "sfactory:aurite_wire",
+    "P": "sfactory:steel_pipe",
+    "M": "sfactory:motor"
+  },
+  "result": {
+    "id": "sfactory:transformer",
+    "count": 1
+  }
+}

@@ -34,6 +34,8 @@
     "sfactory:assembler",
     "sfactory:power_pole",
     "sfactory:power_pole_mk2",
+    "sfactory:transmission_tower",
+    "sfactory:transformer",
     "sfactory:biomass_burner",
     "sfactory:solar_panel",
     "sfactory:pipe",

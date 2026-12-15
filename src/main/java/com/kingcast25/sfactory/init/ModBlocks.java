@@ -36,6 +36,7 @@ import com.kingcast25.sfactory.block.MergerBlock;
 import com.kingcast25.sfactory.block.MinerBlock;
 import com.kingcast25.sfactory.block.PipeBlock;
 import com.kingcast25.sfactory.block.PowerInterfaceBlock;
+import com.kingcast25.sfactory.block.TransformerBlock;
 import com.kingcast25.sfactory.block.PowerPoleBlock;
 import com.kingcast25.sfactory.block.PumpBlock;
 import com.kingcast25.sfactory.block.ResourceNodeBlock;
@@ -503,6 +504,26 @@ public class ModBlocks {
                             .requiresCorrectToolForDrops()
                             .strength(1f)
                             .sound(SoundType.WOOD)
+                            .noOcclusion()
+            );
+
+    public static final DeferredBlock<PowerPoleBlock> TRANSMISSION_TOWER =
+            BLOCKS.registerBlock("transmission_tower", props -> new PowerPoleBlock(props, 2, true), () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .requiresCorrectToolForDrops()
+                            .strength(2f)
+                            .sound(SoundType.METAL)
+                            .noOcclusion()
+            );
+
+    public static final DeferredBlock<TransformerBlock> TRANSFORMER =
+            BLOCKS.registerBlock("transformer", TransformerBlock::new, () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .requiresCorrectToolForDrops()
+                            .strength(2f)
+                            .sound(SoundType.METAL)
                             .noOcclusion()
             );
 

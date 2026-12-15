@@ -11,6 +11,8 @@ item_ids:
   - power_pole
   - power_pole_mk2
   - power_wire
+  - transmission_tower
+  - transformer
 ---
 
 # Power
@@ -28,6 +30,14 @@ A wire reaches 8 blocks, and one end of it is always a pole. With poles in your 
 A Mk.1 pole takes 4 wires, a Mk.2 takes 8. All poles that are wired together share their power, so it doesn't matter how long the line is.
 
 Click any pole with an empty hand to open the [Factory Overview](overview.md).
+
+## Transmission lines
+
+For power that has to go far, build a line of <ItemLink id="transmission_tower" />s. Their wires reach 32 blocks and take a Power Wire for every 8 blocks, so a long wire costs 4. A tower takes 2 wires and only wires to other towers and to a <ItemLink id="transformer" />.
+
+The Transformer is where a tower line meets ordinary poles: it takes one wire from a tower and 4 to poles. Put one at each end of the line.
+
+Power doesn't go through chunks that aren't loaded. A factory far away needs a <ItemLink id="factory_beacon" /> to keep working while you are gone.
 
 ## Generators
 
@@ -74,6 +84,10 @@ The extractor and the Miner need power themselves. If the line ever runs empty, 
   <RecipeFor id="power_pole" />
   <RecipeFor id="power_pole_mk2" />
   <RecipeFor id="power_wire" />
+</Row>
+<Row>
+  <RecipeFor id="transmission_tower" />
+  <RecipeFor id="transformer" />
 </Row>
 <Row>
   <RecipeFor id="biomass_burner" />

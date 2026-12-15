@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "part=bottom": {
+      "model": "sfactory:block/transmission_tower_bottom"
+    },
+    "part=middle": {
+      "model": "sfactory:block/transmission_tower_middle"
+    },
+    "part=top": {
+      "model": "sfactory:block/transmission_tower_top"
+    }
+  }
+}

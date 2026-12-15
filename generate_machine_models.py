@@ -985,9 +985,9 @@ def drill(x, z):
               for y, r, a in ((1, 1.5, 0), (3, 2.5, 22.5), (5, 3, 45), (7, 3, -22.5))]]
 
 
-def power_pole(name, paint, arm):
+def power_pole(name, paint, arm, parts=None):
     """Three blocks high. Wires end at the top centre, like on the machines' power ports."""
-    parts = {
+    parts = parts or {
         'bottom': [box(3, 0, 3, 13, 2, 13, 'metal'), box(5, 2, 5, 11, 5, 11, 'paint'), box(6.5, 5, 6.5, 9.5, 16, 9.5, 'pipe', down=None, up=None)],
         'middle': [box(6.5, 0, 6.5, 9.5, 16, 9.5, 'pipe', down=None, up=None),
                    box(5, 2, 4, 11, 11, 9, 'metal'), box(6, 3, 3, 10, 6, 4, 'power')],
@@ -1006,13 +1006,45 @@ def power_pole(name, paint, arm):
         write(f'models/block/{name}_{part}.json', {'parent': 'minecraft:block/block', 'textures': tex, 'elements': parts[part]})
         for e in parts[part]:
             (x0, y0, z0), (x1, y1, z1) = e['from'], e['to']
-            whole.append(e | {'from': [x0, y0 + lift, z0], 'to': [x1, y1 + lift, z1]})
+            if y1 + lift <= 32:  # a model can't reach higher, so the item has no mast
+                whole.append(e | {'from': [x0, y0 + lift, z0], 'to': [x1, y1 + lift, z1]})
     write(f'models/block/{name}.json', {'parent': 'minecraft:block/block', 'textures': tex, 'display': {
         'gui': {'rotation': [30, 225, 0], 'scale': [0.36, 0.36, 0.36]},
         'fixed': {'scale': [0.35, 0.35, 0.35]},
         'ground': {'translation': [0, 3, 0], 'scale': [0.2, 0.2, 0.2]},
         'thirdperson_righthand': {'rotation': [75, 45, 0], 'translation': [0, 2.5, 0], 'scale': [0.25, 0.25, 0.25]},
         'firstperson_righthand': {'rotation': [0, 45, 0], 'scale': [0.3, 0.3, 0.3]}}, 'elements': whole})
+
+
+def transmission_tower():
+    """A steel lattice that narrows going up, with a wide arm and a mast. Wires end at the top centre, at the insulators round the mast."""
+    def legs(lo, hi, y0, y1):
+        return [box(x, y0, z, x + 2, y1, z + 2, 'metal') for x in (lo, hi) for z in (lo, hi)]
+    def braces(lo, hi, y):
+        return [box(lo + 2, y, lo + 0.5, hi, y + 1, lo + 1.5, 'paint'), box(lo + 2, y, hi + 0.5, hi, y + 1, hi + 1.5, 'paint'),
+                box(lo + 0.5, y, lo + 2, lo + 1.5, y + 1, hi, 'paint'), box(hi + 0.5, y, lo + 2, hi + 1.5, y + 1, hi, 'paint')]
+    parts = {
+        'bottom': [box(0, 0, 0, 16, 1, 16, 'metal', up='grille'), *legs(1, 13, 1, 16), *braces(1, 13, 6), *braces(1, 13, 13)],
+        'middle': [box(1, 0, 1, 15, 1, 15, 'paint', up=None, down=None), *legs(3, 11, 1, 16), *braces(3, 11, 7), *braces(3, 11, 14)],
+        'top': [box(3, 0, 3, 13, 1, 13, 'paint', up=None, down=None), *legs(5, 9, 1, 12), *braces(5, 9, 6),
+                box(4, 12, 4, 12, 13, 12, 'metal'), box(-6, 12.5, 7, 22, 14, 9, 'metal'),
+                *[box(x, 9.5, 6.5, x + 3, 12.5, 9.5, 'ceramic') for x in (-5, 18)],
+                box(6, 13, 6, 10, 14, 10, 'ceramic'), box(6.5, 14, 6.5, 9.5, 15, 9.5, 'ceramic'), box(6, 15, 6, 10, 16, 10, 'ceramic'),
+                box(7.25, 16, 7.25, 8.75, 26, 8.75, 'pipe'), box(7, 26, 7, 9, 27, 9, 'power')],
+    }
+    power_pole('transmission_tower', 'steel', [], parts)
+
+
+def transformer():
+    """A tank with cooling fins and three bushings. Wires end at the middle one."""
+    tex = {k: f'{NS}block/machine_{k}' for k in ('metal', 'grille', 'ceramic', 'power')}
+    tex |= {'paint': f'{NS}block/machine_paint_steel', 'particle': '#metal'}
+    write('models/block/transformer.json', {'parent': 'minecraft:block/block', 'textures': tex, 'elements': [
+        box(1, 0, 1, 15, 2, 15, 'metal'), box(2.5, 2, 3, 13.5, 12, 13, 'paint', down=None), box(2, 9, 2.5, 14, 10, 13.5, 'power', down=None),
+        *[box(x, 3, z, x + 1.5, 11, z + 1, 'grille', down=None) for x in (1, 13.5) for z in (4, 7.5, 11)],
+        box(6.5, 12, 6.5, 9.5, 14, 9.5, 'ceramic', down=None), box(7.25, 14, 7.25, 8.75, 14.5, 8.75, 'metal', down=None),
+        *[box(x, 12, 7, x + 2, 13.5, 9, 'ceramic', down=None) for x in (3.5, 10.5)]]})
+    write('blockstates/transformer.json', {'variants': {'': {'model': f'{NS}block/transformer'}}})
 
 
 # from a model that looks north, y turns to the east
@@ -1285,6 +1317,8 @@ if __name__ == '__main__':
     write('models/block/limestone_block.json', {'parent': 'minecraft:block/cube_all', 'textures': {'all': f'{NS}block/limestone_block'}})
     power_pole('power_pole', 'basic', [])
     power_interface()
+    transmission_tower()
+    transformer()
     # a second arm, across the first
     power_pole('power_pole_mk2', 'steel', [box(7, 6, 1, 9, 8, 15, 'metal')] + [b for z in (1, 12) for b in (
         box(6.5, 8, z, 9.5, 9, z + 3, 'ceramic'), box(7, 9, z + 0.5, 9, 10, z + 2.5, 'ceramic'), box(6.5, 10, z, 9.5, 11, z + 3, 'ceramic'))])

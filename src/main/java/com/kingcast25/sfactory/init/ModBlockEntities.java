@@ -5,6 +5,7 @@ import com.kingcast25.sfactory.block.entity.MarketBlockEntity;
 import com.kingcast25.sfactory.block.entity.FactoryBeaconBlockEntity;
 import com.kingcast25.sfactory.block.entity.HypertubeGateBlockEntity;
 import com.kingcast25.sfactory.block.entity.PowerInterfaceBlockEntity;
+import com.kingcast25.sfactory.block.entity.TransformerBlockEntity;
 import com.kingcast25.sfactory.block.entity.PowerLinkBlockEntity;
 import com.kingcast25.sfactory.block.entity.PipeLinkBlockEntity;
 import com.kingcast25.sfactory.block.entity.BeltLinkBlockEntity;
@@ -107,7 +108,7 @@ public class ModBlockEntities {
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PowerPoleBlockEntity>> POWER_POLE =
             BLOCK_ENTITY_TYPES.register("power_pole", () ->
-                    new BlockEntityType<>(PowerPoleBlockEntity::new, Set.of(ModBlocks.POWER_POLE.get(), ModBlocks.POWER_POLE_MK2.get())));
+                    new BlockEntityType<>(PowerPoleBlockEntity::new, Set.of(ModBlocks.POWER_POLE.get(), ModBlocks.POWER_POLE_MK2.get(), ModBlocks.TRANSMISSION_TOWER.get())));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BiomassBurnerBlockEntity>> BIOMASS_BURNER =
             BLOCK_ENTITY_TYPES.register("biomass_burner", () ->
@@ -184,6 +185,10 @@ public class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PipeLinkBlockEntity>> PIPE_LINK =
             BLOCK_ENTITY_TYPES.register("pipe_link", () ->
                     new BlockEntityType<>(PipeLinkBlockEntity::new, Set.of(ModBlocks.PIPE_LINK.get())));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TransformerBlockEntity>> TRANSFORMER =
+            BLOCK_ENTITY_TYPES.register("transformer", () ->
+                    new BlockEntityType<>(TransformerBlockEntity::new, Set.of(ModBlocks.TRANSFORMER.get())));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PowerInterfaceBlockEntity>> POWER_INTERFACE =
             BLOCK_ENTITY_TYPES.register("power_interface", () ->
