@@ -1,0 +1,13 @@
+{
+  "type": "sfactory:greenhouse",
+  "ingredient": "minecraft:potato",
+  "fluid_ingredient": {
+    "ingredient": "minecraft:water",
+    "amount": 5000
+  },
+  "result": {
+    "id": "minecraft:potato",
+    "count": 3
+  },
+  "duration": 600
+}

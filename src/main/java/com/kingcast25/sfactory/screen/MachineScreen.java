@@ -28,6 +28,12 @@ public class MachineScreen<M extends AbstractMachineMenu> extends ThemedContaine
     private static final int GRID_WIDTH = COLUMNS * CELL + 2 * PAD;
     private static final int GHOST_SHADE = 0xB0121417;
 
+    /** A faded picture of what belongs in a slot. */
+    protected void ghost(GuiGraphicsExtractor g, ItemStack stack, int x, int y) {
+        g.item(stack, x, y);
+        g.fill(x, y, x + 16, y + 16, GHOST_SHADE);
+    }
+
     /** Names of the tiers in the recipe list, by how far down they are. */
     private final Map<Integer, String> headers = new LinkedHashMap<>();
     private int listHeight;
@@ -77,7 +83,7 @@ public class MachineScreen<M extends AbstractMachineMenu> extends ThemedContaine
         for (int i = 0; i < recipe.ingredients().size(); i++) {
             ItemStack needed = recipe.ingredientIcon(i);
             lines.add(Component.literal("In: " + needed.getCount() + " ").append(needed.getHoverName())
-                    .append(", " + recipe.rate(needed.getCount()) + RecipeInfo.unit(false)).withStyle(ChatFormatting.AQUA));
+                    .append(recipe.grows() ? ", stays in the machine" : ", " + recipe.rate(needed.getCount()) + RecipeInfo.unit(false)).withStyle(ChatFormatting.AQUA));
         }
         if (!fluidIn.isEmpty()) lines.add(describe("In: ", fluidIn, recipe).withStyle(ChatFormatting.AQUA));
         if (!result.isEmpty()) lines.add(Component.literal("Out: " + result.getCount() + " ").append(result.getHoverName())
@@ -134,6 +140,7 @@ public class MachineScreen<M extends AbstractMachineMenu> extends ThemedContaine
                         g.text(font, count, x + 17 - font.width(count), y + 9, Theme.DIM);
                     }
                 }
+                if (!output && recipe.grows()) continue; // the seed stays
                 g.centeredText(font, recipe.rate(perCraft.getCount()) + RecipeInfo.unit(false),
                         x + 8, y + 19, output ? Theme.OUTPUT : Theme.INPUT);
             }

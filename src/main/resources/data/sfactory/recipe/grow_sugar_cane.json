@@ -1,0 +1,13 @@
+{
+  "type": "sfactory:greenhouse",
+  "ingredient": "minecraft:sugar_cane",
+  "fluid_ingredient": {
+    "ingredient": "minecraft:water",
+    "amount": 5000
+  },
+  "result": {
+    "id": "minecraft:sugar_cane",
+    "count": 3
+  },
+  "duration": 600
+}

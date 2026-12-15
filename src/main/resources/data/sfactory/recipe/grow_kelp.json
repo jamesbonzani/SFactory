@@ -1,0 +1,13 @@
+{
+  "type": "sfactory:greenhouse",
+  "ingredient": "minecraft:kelp",
+  "fluid_ingredient": {
+    "ingredient": "minecraft:water",
+    "amount": 5000
+  },
+  "result": {
+    "id": "minecraft:kelp",
+    "count": 3
+  },
+  "duration": 600
+}

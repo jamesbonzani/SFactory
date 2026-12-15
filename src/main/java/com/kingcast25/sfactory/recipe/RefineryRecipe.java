@@ -22,10 +22,11 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import java.util.Optional;
 
-/** Takes a fluid, an item or both, and gives a fluid, an item or both. With both, the fluid is the byproduct unless {@code fluidIsMain}. */
+/** Takes a fluid, an item or both, and gives a fluid, an item or both. With both, the fluid is the byproduct unless {@code fluidIsMain}.
+ *  A Greenhouse recipe ({@code grows}) is written the same way; its item is the seed, which stays in the machine. */
 public record RefineryRecipe(Optional<SizedIngredient> ingredient, Optional<SizedFluidIngredient> fluidIngredient,
                              Optional<ItemStackTemplate> itemResult, Optional<FluidStackTemplate> fluidResult,
-                             boolean fluidIsMain, int duration) implements MachineRecipe {
+                             boolean fluidIsMain, int duration, boolean grows) implements MachineRecipe {
 
     public static final MapCodec<RefineryRecipe> CODEC = RecordCodecBuilder.<RefineryRecipe>mapCodec(inst -> inst.group(
             SIZED.optionalFieldOf("ingredient").forGetter(RefineryRecipe::ingredient),
@@ -34,7 +35,7 @@ public record RefineryRecipe(Optional<SizedIngredient> ingredient, Optional<Size
             FluidStackTemplate.CODEC.optionalFieldOf("fluid_result").forGetter(RefineryRecipe::fluidResult),
             Codec.BOOL.optionalFieldOf("fluid_is_main", false).forGetter(RefineryRecipe::fluidIsMain),
             Codec.INT.optionalFieldOf("duration", 360).forGetter(RefineryRecipe::duration)
-    ).apply(inst, RefineryRecipe::new)).validate(r -> (r.ingredient.isEmpty() && r.fluidIngredient.isEmpty()) || (r.itemResult.isEmpty() && r.fluidResult.isEmpty())
+    ).apply(inst, (ingredient, fluid, item, fluidResult, fluidIsMain, duration) -> new RefineryRecipe(ingredient, fluid, item, fluidResult, fluidIsMain, duration, false))).validate(r -> (r.ingredient.isEmpty() && r.fluidIngredient.isEmpty()) || (r.itemResult.isEmpty() && r.fluidResult.isEmpty())
             ? DataResult.error(() -> "A refinery recipe needs something to take and something to make") : DataResult.success(r));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, RefineryRecipe> STREAM_CODEC = StreamCodec.composite(
@@ -44,7 +45,11 @@ public record RefineryRecipe(Optional<SizedIngredient> ingredient, Optional<Size
             ByteBufCodecs.optional(FluidStackTemplate.STREAM_CODEC), RefineryRecipe::fluidResult,
             ByteBufCodecs.BOOL, RefineryRecipe::fluidIsMain,
             ByteBufCodecs.INT, RefineryRecipe::duration,
+            ByteBufCodecs.BOOL, RefineryRecipe::grows,
             RefineryRecipe::new);
+
+    public static final MapCodec<RefineryRecipe> GREENHOUSE_CODEC = CODEC.xmap(
+            r -> new RefineryRecipe(r.ingredient, r.fluidIngredient, r.itemResult, r.fluidResult, r.fluidIsMain, r.duration, true), r -> r);
 
     @Override
     public List<SizedIngredient> ingredients() { return ingredient.stream().toList(); }
@@ -65,10 +70,10 @@ public record RefineryRecipe(Optional<SizedIngredient> ingredient, Optional<Size
     public String group() { return ""; }
 
     @Override
-    public RecipeSerializer<? extends Recipe<SingleRecipeInput>> getSerializer() { return ModRecipeSerializers.REFINERY.get(); }
+    public RecipeSerializer<? extends Recipe<SingleRecipeInput>> getSerializer() { return grows ? ModRecipeSerializers.GREENHOUSE.get() : ModRecipeSerializers.REFINERY.get(); }
 
     @Override
-    public RecipeType<? extends Recipe<SingleRecipeInput>> getType() { return ModRecipeTypes.REFINERY.get(); }
+    public RecipeType<? extends Recipe<SingleRecipeInput>> getType() { return grows ? ModRecipeTypes.GREENHOUSE.get() : ModRecipeTypes.REFINERY.get(); }
 
     @Override
     public PlacementInfo placementInfo() { return PlacementInfo.NOT_PLACEABLE; }

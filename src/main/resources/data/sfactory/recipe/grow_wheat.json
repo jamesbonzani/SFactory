@@ -1,0 +1,13 @@
+{
+  "type": "sfactory:greenhouse",
+  "ingredient": "minecraft:wheat_seeds",
+  "fluid_ingredient": {
+    "ingredient": "minecraft:water",
+    "amount": 5000
+  },
+  "result": {
+    "id": "minecraft:wheat",
+    "count": 2
+  },
+  "duration": 600
+}

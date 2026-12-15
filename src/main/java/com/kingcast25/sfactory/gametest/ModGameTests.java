@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.gametest;
 
+import com.kingcast25.sfactory.block.entity.GreenhouseBlockEntity;
 import com.kingcast25.sfactory.entity.BlastCharge;
 import net.minecraft.world.level.block.LeavesBlock;
 import com.kingcast25.sfactory.item.ChainsawItem;
@@ -325,6 +326,7 @@ public class ModGameTests {
         FUNCTIONS.register("undo_takes_down_builds", () -> ModGameTests::undoTakesDownBuilds);
         FUNCTIONS.register("chainsaw_fells_trees", () -> ModGameTests::chainsawFellsTrees);
         FUNCTIONS.register("blast_charges_mine", () -> ModGameTests::blastChargesMine);
+        FUNCTIONS.register("greenhouse_grows", () -> ModGameTests::greenhouseGrows);
         FUNCTIONS.register("guide_is_complete", () -> ModGameTests::guideIsComplete);
     }
 
@@ -432,7 +434,9 @@ public class ModGameTests {
                     result = recipe.result().create().getItem();
                 } else if (holder.value() instanceof RefineryRecipe recipe) {
                     boolean piped = recipe.fluidIngredient().map(i -> i.ingredient().fluids().stream().anyMatch(f -> fluids.contains(f.value()))).orElse(true);
-                    if (!piped || !have.contains(ModItems.REFINERY.get()) || !have.contains(ModItems.MACHINE_FRAME_STEEL.get())) continue;
+                    boolean machine = recipe.grows() ? have.contains(ModItems.GREENHOUSE.get()) && have.contains(ModItems.MACHINE_FRAME.get())
+                            : have.contains(ModItems.REFINERY.get()) && have.contains(ModItems.MACHINE_FRAME_STEEL.get());
+                    if (!piped || !machine) continue;
                     needs = recipe.ingredients().stream().map(SizedIngredient::ingredient).toList();
                     if (recipe.fluidResult().isPresent() && needs.stream().allMatch(i -> i.items().anyMatch(o -> have.contains(o.value())))) {
                         fluids.add(recipe.fluidResult().get().fluid().value());
@@ -3246,6 +3250,24 @@ public class ModGameTests {
             int cobble = helper.getLevel().getEntitiesOfClass(ItemEntity.class, around, e -> e.getItem().is(Items.COBBLESTONE)).stream().mapToInt(e -> e.getItem().getCount()).sum();
             helper.assertTrue(cobble > 20, "only " + cobble + " cobblestone dropped");
             helper.assertTrue(!helper.getLevel().getEntitiesOfClass(ItemEntity.class, around, e -> e.getItem().is(Items.DIAMOND)).isEmpty(), "no diamond");
+            helper.succeed();
+        });
+    }
+
+    /** The seed stays, water and power are used, and bone meal doubles a harvest. */
+    private static void greenhouseGrows(GameTestHelper helper) {
+        GreenhouseBlockEntity greenhouse = build(helper, ModBlocks.GREENHOUSE.get(), MachineTier.BASIC, new BlockPos(2, 2, 2), GreenhouseBlockEntity.class);
+        greenhouse.selectRecipe(Identifier.fromNamespaceAndPath(SFactory.MODID, "grow_wheat"));
+        greenhouse.inventory.setItem(GreenhouseBlockEntity.SEED, new ItemStack(Items.WHEAT_SEEDS));
+        greenhouse.inventory.setItem(GreenhouseBlockEntity.FERTILIZER, new ItemStack(Items.BONE_MEAL));
+        greenhouse.tank(false).set(0, FluidResource.of(Fluids.WATER), 7_000);
+        helper.onEachTick(() -> greenhouse.energyCap.set(1000));
+        helper.runAfterDelay(650, () -> { // one harvest at basic speed takes 600 ticks
+            helper.assertTrue(greenhouse.inventory.getItem(GreenhouseBlockEntity.SEED).is(Items.WHEAT_SEEDS), "the seed was used up");
+            helper.assertTrue(greenhouse.inventory.getItem(GreenhouseBlockEntity.FERTILIZER).isEmpty(), "bone meal not used");
+            helper.assertTrue(greenhouse.inventory.getItem(greenhouse.outputSlot()).getCount() == 4, "made " + greenhouse.inventory.getItem(greenhouse.outputSlot()));
+            helper.assertTrue(greenhouse.tank(false).getAmountAsInt(0) == 2_000, "water left: " + greenhouse.tank(false).getAmountAsInt(0));
+            helper.assertTrue(Running.Stop.INGREDIENTS.text.equals(greenhouse.problem()), "grows without water: " + greenhouse.problem());
             helper.succeed();
         });
     }

@@ -1,0 +1,13 @@
+{
+  "type": "sfactory:greenhouse",
+  "ingredient": "minecraft:melon_seeds",
+  "fluid_ingredient": {
+    "ingredient": "minecraft:water",
+    "amount": 5000
+  },
+  "result": {
+    "id": "minecraft:melon_slice",
+    "count": 7
+  },
+  "duration": 600
+}

@@ -57,6 +57,7 @@
     "sfactory:foundry",
     "sfactory:manufacturer",
     "sfactory:refinery",
+    "sfactory:greenhouse",
     "sfactory:oil_extractor",
     "sfactory:fuel_generator",
     "sfactory:oil_resource_node",

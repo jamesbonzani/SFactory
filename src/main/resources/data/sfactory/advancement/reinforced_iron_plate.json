@@ -26,7 +26,8 @@
       "sfactory:craft_conveyor_mk2",
       "sfactory:craft_conveyor_lift",
       "sfactory:craft_rebar_gun",
-      "sfactory:craft_chainsaw"
+      "sfactory:craft_chainsaw",
+      "sfactory:craft_greenhouse"
     ]
   }
 }

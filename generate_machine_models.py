@@ -164,6 +164,13 @@ SCREEN = [
     'dkkkkkggggkd',
     'dddddddddddd',
 ]
+# Greenhouse: grow lights, pink and white
+GROW_LIGHTS = [
+    'dddddddddddd',
+    'dpwppwppwppd',
+    'dppwppwppwpd',
+    'dddddddddddd',
+]
 # Assembler: two parts in, one out
 ASSEMBLY_SCREEN = [
     'dddddddddddddddd',
@@ -258,6 +265,10 @@ def textures():
         busy_screen(f'{name}_window', rows, colours)
         pixels(f'{name}_window_idle', rows, switched_off(colours))
     pixels('research_window', RESEARCH_SCREEN, screen)
+    lights = {'d': (44, 46, 52), 'p': (236, 96, 206), 'w': (255, 222, 250)}
+    pixels('greenhouse_window', GROW_LIGHTS, lights)
+    pixels('greenhouse_window_idle', GROW_LIGHTS, switched_off(lights))
+    panel('machine_glass', (156, 206, 218), 16, 16, noise=0.02, rivets=False)
     # a small light on buildings without a window
     for name, colour in (('machine_lamp', (36, 62, 42)), ('machine_lamp_lit', (120, 240, 150))):
         save(name, Image.new('RGBA', (SIZE, SIZE), colour + (255,)))
@@ -701,6 +712,23 @@ def refinery():
     ]
 
 
+def greenhouse():
+    """Planting beds under a glass roof on posts, with grow lights under the roof and a water tank at the back. The controller block is in the middle."""
+    beds = [b for x in (-1, 9) for z0, z1 in ((-12, 9), (9, 29))
+            for b in (box(x, -13, z0, x + 8, -9, z1, 'metal', down=None), box(x + 1, -9, z0 + 1, x + 7, -4, z1 - 1, 'leaves', down=None))]
+    posts = [box(x, -13, z, x + 1.5, 12, z + 1.5, 'metal', down=None) for x in (-3, 17) for z in (-14, 7.25, 28.5)]
+    roof = [b for z0, z1 in ((-14.5, 8), (8, 30.5))
+            for b in (box(-3.5, 12, z0, 19, 13.5, z1, 'glass'), box(6.75, 13.5, z0, 8.75, 15, z1, 'metal', down=None))]
+    lights = [box(1, 10.5, z0, 15, 11.5, z1, 'metal', down='window', glow=True) for z0, z1 in ((-11, 8), (9, 27))]
+    return lower(floor(-15, 8) + floor(8, 31) + port_in(-16) + port_in(0) + fluid_port(16, 'fluid_in') + port_out(-16)) + power() + beds + posts + roof + lights + [
+        # water tank and the pipe to the beds
+        box(-14, -13, 17, -5, 5, 29, 'paint', down=None), box(-14.5, -2, 16.5, -4.5, 0, 29.5, 'power'), box(-13, 5, 18, -6, 7, 28, 'metal', down=None),
+        box(-5, -8, 21, -1, -5, 25, 'pipe', east=None, west=None),
+        # what the wire stands on
+        box(2, 15, 20, 14, 23, 29, 'metal', down=None, south='grille'),
+    ]
+
+
 def biomass_burner(glow):
     """A stove with a hopper full of leaves above the input, two blocks wide."""
     return port_in() + power() + [
@@ -779,7 +807,7 @@ def generator(name, paint, build, **lit):
 
 
 def machine_textures(name, elements, paint=None, extra=None):
-    tex = {k: f'{NS}block/machine_{k}' for k in ('metal', 'pipe', 'grille', 'ceramic', 'power', 'port_in', 'port_out', 'fluid_in', 'fluid_out', 'fan', 'coal', 'leaves')}
+    tex = {k: f'{NS}block/machine_{k}' for k in ('metal', 'pipe', 'grille', 'ceramic', 'power', 'port_in', 'port_out', 'fluid_in', 'fluid_out', 'fan', 'coal', 'leaves', 'glass')}
     tex = {k: v for k, v in tex.items() if any(f['texture'] == '#' + k for e in elements for f in e['faces'].values())}
     tex |= extra or {'window': f'{NS}block/{name}_window'}
     return tex | {'particle': '#paint', 'paint': f'{NS}block/machine_paint_{paint or 'basic'}'}
@@ -1223,6 +1251,7 @@ if __name__ == '__main__':
     machine('foundry', foundry())
     machine('manufacturer', manufacturer(), moving=[collar(-1), collar(8)])
     machine('refinery', refinery())
+    machine('greenhouse', greenhouse())
     generator('biomass_burner', 'basic', biomass_burner, fire='coal_generator_fire')
     generator('coal_generator', 'reinforced', coal_generator, fire='coal_generator_fire')
     generator('fuel_generator', 'steel', fuel_generator, slits='fuel_generator_slits', fan='machine_fan')

@@ -93,7 +93,8 @@ public class JeiCompat implements IModPlugin {
                 Machine.of("assembler", ModBlocks.ASSEMBLER_MK1.get(), ModRecipeTypes.ASSEMBLER.get(), ModMenuTypes.ASSEMBLER_MENU.get()),
                 Machine.of("foundry", ModBlocks.FOUNDRY.get(), ModRecipeTypes.FOUNDRY.get(), ModMenuTypes.FOUNDRY_MENU.get()),
                 Machine.of("manufacturer", ModBlocks.MANUFACTURER.get(), ModRecipeTypes.MANUFACTURER.get(), ModMenuTypes.MANUFACTURER_MENU.get()),
-                Machine.of("refinery", ModBlocks.REFINERY.get(), ModRecipeTypes.REFINERY.get(), ModMenuTypes.REFINERY_MENU.get()));
+                Machine.of("refinery", ModBlocks.REFINERY.get(), ModRecipeTypes.REFINERY.get(), ModMenuTypes.REFINERY_MENU.get()),
+                Machine.of("greenhouse", ModBlocks.GREENHOUSE.get(), ModRecipeTypes.GREENHOUSE.get(), ModMenuTypes.GREENHOUSE_MENU.get()));
         IGuiHelper gui = registration.getJeiHelpers().getGuiHelper();
         for (Machine machine : machines) registration.addRecipeCategories(new Category(machine.type, machine.block, gui));
         registration.addRecipeCategories(new Category(MINER, ModBlocks.MINER_MK1.get(), gui), new Category(PACKAGER, ModBlocks.PACKAGER.get(), gui));
@@ -140,7 +141,7 @@ public class JeiCompat implements IModPlugin {
     }
 
     private static RecipeInfo info(Ingredient ingredient, ItemStackTemplate result, int ticks, Optional<SizedFluidIngredient> fluid) {
-        return new RecipeInfo(List.of(new SizedIngredient(ingredient, 1)), Optional.of(result), ticks, fluid, Optional.<FluidStackTemplate>empty(), false, Optional.empty());
+        return new RecipeInfo(List.of(new SizedIngredient(ingredient, 1)), Optional.of(result), ticks, fluid, Optional.<FluidStackTemplate>empty(), false, Optional.empty(), false);
     }
 
     @Override
@@ -202,7 +203,7 @@ public class JeiCompat implements IModPlugin {
         public void createRecipeExtras(IRecipeExtrasBuilder builder, Entry entry, IFocusGroup focuses) {
             RecipeInfo info = entry.info;
             int slot = 0;
-            for (SizedIngredient ingredient : info.ingredients()) rate(builder, x(slot++), info.rate(ingredient.count()));
+            for (SizedIngredient ingredient : info.ingredients()) rate(builder, x(slot++), info.grows() ? "stays" : info.rate(ingredient.count()));
             if (info.fluidIngredient().isPresent()) rate(builder, x(slot++), info.fluidRate(info.fluidIngredient().get().amount()));
             builder.addAnimatedRecipeArrow(Math.max(1, (int) info.ticks())).setPosition(x(slot) - 8, TOP);
             rate(builder, x(slot) - 4, info.name().isPresent() ? "Alt." : !RecipeInfo.perSecond() ? "/min" : info.fluidIngredient().isPresent() || info.fluidResult().isPresent() ? "/s /t" : "/s");

@@ -398,6 +398,7 @@ public class BuildGunItem extends Item {
         if (template == MultiblockTemplates.FOUNDRY)       return ModItems.FOUNDRY.get();
         if (template == MultiblockTemplates.MANUFACTURER)       return ModItems.MANUFACTURER.get();
         if (template == MultiblockTemplates.REFINERY)       return ModItems.REFINERY.get();
+        if (template == MultiblockTemplates.GREENHOUSE)     return ModItems.GREENHOUSE.get();
         if (template == MultiblockTemplates.BIOMASS_BURNER) return ModItems.BIOMASS_BURNER.get();
         if (template == MultiblockTemplates.COAL_GENERATOR) return ModItems.COAL_GENERATOR.get();
         if (template == MultiblockTemplates.FUEL_GENERATOR) return ModItems.FUEL_GENERATOR.get();

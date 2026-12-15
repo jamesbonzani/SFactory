@@ -4,11 +4,29 @@ navigation:
   icon: biomass
   position: 45
 item_ids:
+  - greenhouse
   - biomass
   - solid_biofuel
 ---
 
 # Farming
+
+## The Greenhouse
+
+The <ItemLink id="greenhouse" /> grows crops and trees, built with the [Build Gun](build_gun.md) once you have made a Reinforced Iron Plate. Put one seed, sapling or other plant into it: it stays there and is never used up, like the node under a Miner. Every harvest needs water through a [pipe](pipes.md) (10 buckets a minute) and power (<Value of="use" n="20" /> FE/t), and a better frame tier makes it faster.
+
+| Plant | Each harvest |
+| --- | --- |
+| Wheat seeds, beetroot seeds, cactus, mushrooms | 2 every 30 seconds |
+| Carrot, potato, sugar cane, cocoa beans, sweet berries, kelp, nether wart | 3 every 30 seconds |
+| Bamboo | 4 every 30 seconds |
+| Melon seeds | 7 melon slices every 30 seconds |
+| Pumpkin seeds | 1 pumpkin every 30 seconds |
+| A sapling or mangrove propagule | 4 logs of its tree every minute |
+
+Bone meal in the second slot doubles a harvest; each harvest uses one. Datapacks can add plants of other mods with recipes of the type `sfactory:greenhouse`, written like a Refinery recipe.
+
+<RecipeFor id="greenhouse" />
 
 ## Biomass
 

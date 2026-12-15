@@ -201,6 +201,11 @@ Iron, copper, limestone and coal nodes lie on the surface; aurite, quartz and ba
 - `FluidRendering.fluidColor()`: one colour per fluid, from its texture and tint, also for fluids of other mods
 - `JetpackItem.tick()` runs on both sides; fuel and how long it lasts come from the `generator_fuel` data map
 
+### Farming
+- `GreenhouseBlockEntity` extends `RefineryBlockEntity`: its recipes are `RefineryRecipe`s of the type `greenhouse` (`grows`), whose item is a seed that stays (`craft()` puts it back). Bone meal in slot 1 doubles a harvest. `RecipeInfo.grows` tells screens and JEI not to show a rate for the seed, and `flows()` leaves it out of the overview
+- Crops have no Market value because the Market skips `RefineryRecipe`s; Biomass has one in the data map
+- Biomass and Solid Biofuel are furnace fuel through `ModItems.fuel()`
+
 ### Market and Factory Beacon
 - `Market` (`world/`): what each item is worth. Raw ones and Refinery products have a value in the data map `data_maps/item/market_value.json` (`for_sale: false` for ores and umbrite), all others get one from their cheapest machine recipe. So a new machine recipe needs nothing, but a new raw material or Refinery product needs a value; a game test checks that, and that making things of bought parts doesn't pay. Power Shards have none on purpose. Crops have none either, because villagers already trade them
 - `MarketBlockEntity`: sells what comes in at once, buys one kind slowly (`Config.MARKET_SPEED`, `MARKET_PRICE`). Credits and what was delivered before are in `DimensionalStorage.Store`, so teams share them. `MarketMenu` sends them as 16 bit numbers

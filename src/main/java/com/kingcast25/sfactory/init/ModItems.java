@@ -312,6 +312,9 @@ public class ModItems {
     public static final DeferredItem<MachineItem> REFINERY =
             ITEMS.registerItem("refinery",
                     props -> new MachineItem(ModBlocks.REFINERY.get(), props.useBlockDescriptionPrefix()));
+    public static final DeferredItem<MachineItem> GREENHOUSE =
+            ITEMS.registerItem("greenhouse",
+                    props -> new MachineItem(ModBlocks.GREENHOUSE.get(), props.useBlockDescriptionPrefix()));
 
     public static final DeferredItem<BuildGunItem> BUILD_GUN =
             ITEMS.registerItem("build_gun", BuildGunItem::new);

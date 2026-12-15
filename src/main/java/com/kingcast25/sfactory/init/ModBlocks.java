@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.init;
 
+import com.kingcast25.sfactory.block.GreenhouseBlock;
 import com.kingcast25.sfactory.block.MarketBlock;
 import com.kingcast25.sfactory.block.FactoryBeaconBlock;
 import com.kingcast25.sfactory.block.entity.Running;
@@ -418,6 +419,17 @@ public class ModBlocks {
 
     public static final DeferredBlock<RefineryBlock> REFINERY =
             BLOCKS.registerBlock("refinery", RefineryBlock::new, () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .requiresCorrectToolForDrops()
+                            .strength(5f, 10f)
+                            .sound(SoundType.METAL)
+                            .noOcclusion()
+                            .lightLevel(s -> s.getValue(Running.LIT) ? 6 : 0)
+            );
+
+    public static final DeferredBlock<GreenhouseBlock> GREENHOUSE =
+            BLOCKS.registerBlock("greenhouse", GreenhouseBlock::new, () ->
                     BlockBehaviour.Properties.of()
                             .mapColor(MapColor.METAL)
                             .requiresCorrectToolForDrops()

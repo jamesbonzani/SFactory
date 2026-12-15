@@ -38,4 +38,7 @@ public class ModRecipeTypes {
 
     public static final DeferredHolder<RecipeType<?>, RecipeType<RefineryRecipe>> REFINERY =
             RECIPE_TYPES.register("refinery", RecipeType::simple);
+
+    public static final DeferredHolder<RecipeType<?>, RecipeType<RefineryRecipe>> GREENHOUSE =
+            RECIPE_TYPES.register("greenhouse", RecipeType::simple);
 }

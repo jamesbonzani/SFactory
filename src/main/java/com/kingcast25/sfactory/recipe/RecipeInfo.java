@@ -24,10 +24,11 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.IntStream;
 
-/** What a machine's screen shows about a recipe; the client has no recipes of its own. Ticks are at the machine's tier. Only alternate recipes have a name. */
+/** What a machine's screen shows about a recipe; the client has no recipes of its own. Ticks are at the machine's tier. Only alternate recipes have a name.
+ *  With {@code grows}, the item ingredient is a seed that stays in the machine. */
 public record RecipeInfo(List<SizedIngredient> ingredients, Optional<ItemStackTemplate> result, double ticks,
                          Optional<SizedFluidIngredient> fluidIngredient, Optional<FluidStackTemplate> fluidResult, boolean fluidIsMain,
-                         Optional<Component> name) {
+                         Optional<Component> name, boolean grows) {
 
     public static final StreamCodec<RegistryFriendlyByteBuf, RecipeInfo> STREAM_CODEC = StreamCodec.composite(
             SizedIngredient.STREAM_CODEC.apply(ByteBufCodecs.list()), RecipeInfo::ingredients,
@@ -37,6 +38,7 @@ public record RecipeInfo(List<SizedIngredient> ingredients, Optional<ItemStackTe
             ByteBufCodecs.optional(FluidStackTemplate.STREAM_CODEC), RecipeInfo::fluidResult,
             ByteBufCodecs.BOOL, RecipeInfo::fluidIsMain,
             ByteBufCodecs.optional(ComponentSerialization.STREAM_CODEC), RecipeInfo::name,
+            ByteBufCodecs.BOOL, RecipeInfo::grows,
             RecipeInfo::new);
 
     /** Item tags that say which tier of the recipe list something is in; within a tier, the order of the tag counts. */
@@ -66,18 +68,18 @@ public record RecipeInfo(List<SizedIngredient> ingredients, Optional<ItemStackTe
     public static RecipeInfo of(MachineRecipe recipe, int ticks) {
         Optional<ItemStackTemplate> result = Optional.ofNullable(recipe.result());
         return recipe instanceof RefineryRecipe r
-                ? new RecipeInfo(recipe.ingredients(), result, ticks, r.fluidIngredient(), r.fluidResult(), r.fluidIsMain(), Optional.empty())
-                : new RecipeInfo(recipe.ingredients(), result, ticks, Optional.empty(), Optional.empty(), false, Optional.empty());
+                ? new RecipeInfo(recipe.ingredients(), result, ticks, r.fluidIngredient(), r.fluidResult(), r.fluidIsMain(), Optional.empty(), r.grows())
+                : new RecipeInfo(recipe.ingredients(), result, ticks, Optional.empty(), Optional.empty(), false, Optional.empty(), false);
     }
 
     /** With its name, if it is an alternate recipe. */
     public RecipeInfo named(Identifier id) {
-        return !Alternates.is(id) ? this : new RecipeInfo(ingredients, result, ticks, fluidIngredient, fluidResult, fluidIsMain, Optional.of(Alternates.name(id)));
+        return !Alternates.is(id) ? this : new RecipeInfo(ingredients, result, ticks, fluidIngredient, fluidResult, fluidIsMain, Optional.of(Alternates.name(id)), grows);
     }
 
     /** The same recipe in a machine that runs at this speed, see {@link Clock#NORMAL}. */
     public RecipeInfo atSpeed(int speed) {
-        return new RecipeInfo(ingredients, result, ticks * Clock.NORMAL / speed, fluidIngredient, fluidResult, fluidIsMain, name);
+        return new RecipeInfo(ingredients, result, ticks * Clock.NORMAL / speed, fluidIngredient, fluidResult, fluidIsMain, name, grows);
     }
 
     /** Items per minute for something used or made {@code count} at a time, e.g. "30" or "7.5". */

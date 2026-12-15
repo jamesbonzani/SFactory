@@ -62,6 +62,14 @@ public final class MultiblockTemplates {
             new String[]{"   ", "   ", "FPF"}
     );
 
+    /** Greenhouse — the Refinery's size. Seed (I), bone meal (J) and water (U) go in on the left, the harvest comes out at the front on the right. */
+    public static final MultiblockTemplate GREENHOUSE = MultiblockTemplate.fromLayers(
+            "greenhouse",
+            new String[]{"OFI", "FFJ", "FFU"},
+            new String[]{"FFF", "FCF", "FFF"},
+            new String[]{"   ", "   ", "FPF"}
+    );
+
     /** Biomass Burner — 2 wide, 2 deep, 2 tall. Fuel goes in on the left, the wire connects on top at the back. */
     public static final MultiblockTemplate BIOMASS_BURNER = MultiblockTemplate.fromLayers(
             "Biomass Burner",
@@ -85,7 +93,7 @@ public final class MultiblockTemplates {
     );
 
     /** All registered templates — used by Build Gun for cycling. */
-    public static final List<MultiblockTemplate> ALL = List.of(SMELTER, CONSTRUCTOR, ASSEMBLER, FOUNDRY, MANUFACTURER, REFINERY,
+    public static final List<MultiblockTemplate> ALL = List.of(SMELTER, CONSTRUCTOR, ASSEMBLER, FOUNDRY, MANUFACTURER, REFINERY, GREENHOUSE,
             BIOMASS_BURNER, COAL_GENERATOR, FUEL_GENERATOR);
 
     private MultiblockTemplates() {}

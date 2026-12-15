@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.screen;
 
+import net.minecraft.world.inventory.MenuType;
 import com.kingcast25.sfactory.init.ModMenuTypes;
 import com.kingcast25.sfactory.screen.multiblock.AbstractMachineMenu;
 import net.minecraft.core.BlockPos;
@@ -21,5 +22,13 @@ public class RefineryMenu extends AbstractMachineMenu {
     /** Server side. */
     public RefineryMenu(int id, Inventory playerInv, BlockPos pos, Container container, ContainerData data) {
         super(ModMenuTypes.REFINERY_MENU.get(), id, playerInv, pos, container, data, SLOTS);
+    }
+
+    protected RefineryMenu(MenuType<?> type, int id, Inventory playerInv, RegistryFriendlyByteBuf buf, int[][] slots) {
+        super(type, id, playerInv, buf, slots);
+    }
+
+    protected RefineryMenu(MenuType<?> type, int id, Inventory playerInv, BlockPos pos, Container container, ContainerData data, int[][] slots) {
+        super(type, id, playerInv, pos, container, data, slots);
     }
 }

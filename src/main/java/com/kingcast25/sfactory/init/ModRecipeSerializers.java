@@ -45,4 +45,8 @@ public class ModRecipeSerializers {
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<RefineryRecipe>> REFINERY =
             RECIPE_SERIALIZERS.register("refinery",
                     () -> new RecipeSerializer<>(RefineryRecipe.CODEC, RefineryRecipe.STREAM_CODEC));
+
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<RefineryRecipe>> GREENHOUSE =
+            RECIPE_SERIALIZERS.register("greenhouse",
+                    () -> new RecipeSerializer<>(RefineryRecipe.GREENHOUSE_CODEC, RefineryRecipe.STREAM_CODEC));
 }

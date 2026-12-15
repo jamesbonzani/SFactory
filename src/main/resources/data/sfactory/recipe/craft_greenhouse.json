@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GGG",
+    "GKG",
+    "NCN"
+  ],
+  "key": {
+    "G": "minecraft:glass",
+    "K": "minecraft:composter",
+    "N": "sfactory:reinforced_iron_plate",
+    "C": "sfactory:cable"
+  },
+  "result": {
+    "id": "sfactory:greenhouse",
+    "count": 1
+  }
+}

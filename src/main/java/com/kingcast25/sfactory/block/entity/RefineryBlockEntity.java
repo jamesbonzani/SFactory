@@ -1,5 +1,7 @@
 package com.kingcast25.sfactory.block.entity;
 
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import com.kingcast25.sfactory.Config;
 import com.kingcast25.sfactory.block.entity.multiblock.AbstractMultiblockControllerBE;
 import com.kingcast25.sfactory.init.ModBlockEntities;
@@ -37,7 +39,11 @@ public class RefineryBlockEntity extends AbstractMultiblockControllerBE {
     };
 
     public RefineryBlockEntity(BlockPos pos, BlockState state) {
-        super(ModBlockEntities.REFINERY.get(), pos, state, ModRecipeTypes.REFINERY.get(), INPUTS, POWER_PER_TICK);
+        this(ModBlockEntities.REFINERY.get(), pos, state, ModRecipeTypes.REFINERY.get(), INPUTS, POWER_PER_TICK);
+    }
+
+    protected RefineryBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, RecipeType<? extends MachineRecipe> recipeType, int inputs, int power) {
+        super(type, pos, state, recipeType, inputs, power);
     }
 
     @Override
