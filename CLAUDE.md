@@ -312,7 +312,7 @@ Since 1.21.x:
 node generate_textures.js
 ```
 
-Regenerates the machine frame, Build Gun and Conveyor Planner textures (16×16 RGBA PNG) to `src/main/resources/assets/sfactory/textures/`. Re-run if colors/patterns need updating.
+Regenerates the machine frame texture and the miner screen (16×16 RGBA PNG) to `src/main/resources/assets/sfactory/textures/`. Re-run if colors/patterns need updating.
 
 ```bash
 python generate_item_textures.py   # needs Pillow

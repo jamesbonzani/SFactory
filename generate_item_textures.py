@@ -93,6 +93,44 @@ PIPE_PLANNER = art(
     '................',
 )
 
+BUILD_GUN = art(
+    '................',
+    '................',
+    '................',
+    '...aaaaaaaaa....',
+    '..afffeeeeeda...',
+    '..aed34ddddddaaa',
+    '.aaec23ccccccuta',
+    '.a4edcbbbbbcbuta',
+    '.a3edcccccccbtTa',
+    '.aaedd34dddcbaaa',
+    '..aeccbaaaaaaa..',
+    '..a4cbaa.a......',
+    '..aecba.aa......',
+    '..a3cba.........',
+    '..adcba.........',
+    '..aaaaa.........',
+)
+
+CONVEYOR_PLANNER = art(
+    '................',
+    '.......44.44.44.',
+    '.......33.33.33.',
+    '................',
+    '......2445......',
+    '......cKKc......',
+    '......cleb......',
+    '......cKKc......',
+    '......cleb......',
+    '.3ddddcKKc......',
+    '.4KlKlKKKc......',
+    '.4KeKeKKKb......',
+    '.2cccccccc......',
+    '................',
+    '................',
+    '................',
+)
+
 INGOT = art(
     '................',
     '................',
@@ -1012,7 +1050,7 @@ TEXTURES = {
     'sulfur_crystal': made_of('sulfur', CRYSTALS),
     'fluid_canister': CANISTER, 'fluid_canister_window': CANISTER_WINDOW, 'jetpack': JETPACK, 'dimensional_bag': DIMENSIONAL_BAG, 'blade_runners': BLADE_RUNNERS, 'hover_pack': HOVER_PACK,
     'umbrite_fragment': made_of('umbrite', LUMP), 'umbrite_fluctuator': umbrite_fluctuator(), 'power_shard': power_shard(),
-    'plastic': PLASTIC, 'rubber': rubber(), 'polymer_resin': polymer_resin(), 'compacted_coal': COMPACTED_COAL, 'pipe_planner': outline(PIPE_PLANNER), 'node_scanner': NODE_SCANNER, 'item_magnet': ITEM_MAGNET,
+    'plastic': PLASTIC, 'rubber': rubber(), 'polymer_resin': polymer_resin(), 'compacted_coal': COMPACTED_COAL, 'pipe_planner': outline(PIPE_PLANNER), 'build_gun': BUILD_GUN, 'conveyor_planner': outline(CONVEYOR_PLANNER), 'node_scanner': NODE_SCANNER, 'item_magnet': ITEM_MAGNET,
     'power_drill': power_drill(), 'chainsaw': chainsaw(), 'rebar_gun': rebar_gun(), 'steel_rebar': rebar(), 'explosive_rebar': rebar(charge=True),
     'hard_drive': hard_drive(),
 }

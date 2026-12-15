@@ -149,109 +149,6 @@ function machineFrame(_, seed) {
 }
 
 /** Build Gun item — orange futuristic handgun silhouette pointing right. */
-function buildGun(_, seed) {
-    const rng = makePrng(seed + 5300);
-    // Gun shape: body rows 3-9, barrel rows 4-6, grip rows 9-12
-    // Coordinates as [minX, maxX] per row (or null for no pixel)
-    const BODY = [
-        //  y:  minX  maxX
-        [null],          // 0
-        [null],          // 1
-        [null],          // 2
-        [8, 12],         // 3 — top of body
-        [2, 14],         // 4 — barrel top
-        [0, 14],         // 5 — barrel middle
-        [2, 14],         // 6 — barrel bottom
-        [6, 12],         // 7 — body
-        [7, 11],         // 8 — body lower
-        [4,  7],         // 9 — grip top
-        [4,  7],         // 10 — grip
-        [4,  6],         // 11 — grip lower
-        [null],          // 12
-        [null],          // 13
-        [null],          // 14
-        [null],          // 15
-    ];
-    return Array.from({length:16}, (_, y) =>
-        Array.from({length:16}, (_, x) => {
-            const seg = BODY[y];
-            if (!seg || seg[0] === null) return [0, 0, 0, 0];
-            const [minX, maxX] = seg;
-            if (x < minX || x > maxX) return [0, 0, 0, 0];
-            const n = rng.gauss(0, 10);
-            // Orange body; slightly brighter on top-left edges
-            const topLight = (y <= 4) ? 1.25 : 1.0;
-            const sideLight = (x === minX) ? 0.72 : 1.0;
-            const r = clamp(210 * topLight * sideLight + n);
-            const g = clamp(105 * topLight * sideLight + n);
-            const b = clamp(20 * topLight * sideLight + n);
-            // Barrel highlight strip at y=5
-            if (y === 5 && x >= 2 && x <= 5) return [clamp(240+n), clamp(190+n), clamp(80+n), 255];
-            return [r, g, b, 255];
-        })
-    );
-}
-
-/** Conveyor Planner item — pencil-shaped tool with an amber arrow on a dark handle. */
-function conveyorPlanner(_, seed) {
-    const rng = makePrng(seed + 7000);
-    // Tool silhouette: thin pencil pointing bottom-right (tip at rows 11-14, shaft rows 2-10, eraser row 0-1)
-    // x coordinates per row [minX, maxX] or null
-    const BODY = [
-        [6, 9],   // 0 — eraser (pink/light)
-        [6, 9],   // 1 — eraser band
-        [6, 9],   // 2 — shaft top
-        [6, 9],   // 3
-        [6, 9],   // 4
-        [6, 9],   // 5
-        [6, 9],   // 6
-        [6, 9],   // 7
-        [7, 9],   // 8
-        [7, 9],   // 9
-        [8, 9],   // 10
-        [8, 8],   // 11 — tip begin
-        [8, 8],   // 12
-        null,     // 13
-        null,     // 14
-        null,     // 15
-    ];
-    // Amber arrow overlay in rows 3-7, x 1-5 (pointing right)
-    const ARROW_ROWS = [4, 5, 6];
-    const ARROW_HEAD = [[3, 5], [2, 5], [3, 5]]; // arrowhead shape
-    return Array.from({length: 16}, (_, y) =>
-        Array.from({length: 16}, (_, x) => {
-            // Check arrow
-            const arrowIdx = ARROW_ROWS.indexOf(y);
-            if (arrowIdx >= 0) {
-                const [ax, bx] = ARROW_HEAD[arrowIdx];
-                if (x >= ax && x <= bx) {
-                    const n = rng.gauss(0, 8);
-                    return [clamp(220 + n), clamp(150 + n), clamp(20 + n), 255]; // amber
-                }
-            }
-            const seg = BODY[y];
-            if (!seg) return [0, 0, 0, 0];
-            const [minX, maxX] = seg;
-            if (x < minX || x > maxX) return [0, 0, 0, 0];
-            const n = rng.gauss(0, 8);
-            // Eraser band (rows 0-1): pinkish
-            if (y <= 1) return [clamp(200 + n), clamp(160 + n), clamp(160 + n), 255];
-            // Metal band (row 2): silver
-            if (y === 2) return [clamp(180 + n), clamp(180 + n), clamp(185 + n), 255];
-            // Tip (rows 10-12): lighter wood
-            if (y >= 10) return [clamp(195 + n), clamp(155 + n), clamp(90 + n), 255];
-            // Handle: dark charcoal
-            const shade = (x === minX || x === maxX) ? -20 : 0;
-            return [clamp(55 + shade + n), clamp(58 + shade + n), clamp(65 + shade + n), 255];
-        })
-    );
-}
-
-// ---------------------------------------------------------------------------
-// Machine block face generators
-// ---------------------------------------------------------------------------
-
-/** 176×166 Miner GUI background texture. */
 function minerGui() {
     const W = 176, H = 166;
     // Slot positions: 4 cols × 2 rows, starting at (52, 22), each 18px apart
@@ -339,8 +236,6 @@ function minerGui() {
 const SPECS = [
     // ---- Multiblock machine textures ----
     [machineFrame,       'block', 'machine_frame',        null],
-    [buildGun,          'item',  'build_gun',             null],
-    [conveyorPlanner,   'item',  'conveyor_planner',      null],
 
 
     // ---- Assembler block faces ----
