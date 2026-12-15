@@ -269,6 +269,7 @@ The in-game guide is shown by GuideME, which is inside our jar (`jarJar`). Pages
 - The advancement `guide` runs `function/welcome.mcfunction` once for every player, which writes the message in the chat, and unlocks the recipe. The book is GuideME's own item with our guide id
 
 ### Screens
+- Rates: show them with `RecipeInfo.withUnit()` (or `number()` and `unit()`), never with a typed "/min": `Config.RATES_PER_SECOND` turns them into items per second and mB per tick. Values stay per minute in the code
 - `Theme`: every colour plus the panel, slot, gauge and arrow drawing. Don't put colours in a screen
 - `ThemedContainerScreen`: base for screens with slots. It draws the panel, title and all the menu's slots; implement `drawMachine()`
 - `GridScreen`: a searchable, scrolling grid of things that aren't slots (Dimensional Storage, Market)

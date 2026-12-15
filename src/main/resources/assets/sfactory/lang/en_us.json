@@ -363,6 +363,7 @@
   "subtitles.sfactory.machine_engine": "Engine runs",
   "subtitles.sfactory.machine_bubbles": "Fluid bubbles",
   "sfactory.configuration.machineVolume": "Machine Volume",
+  "sfactory.configuration.ratesPerSecond": "Rates per Second",
   "block.sfactory.market": "Market",
   "block.sfactory.factory_beacon": "Factory Beacon",
   "sfactory.configuration.beacons": "Factory Beacons per Player",

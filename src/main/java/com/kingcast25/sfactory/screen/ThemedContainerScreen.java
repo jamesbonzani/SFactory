@@ -61,18 +61,21 @@ public abstract class ThemedContainerScreen<M extends AbstractContainerMenu> ext
         });
         rateBox.setBordered(false);
         rateBox.setMaxLength(6);
-        rateBox.setTooltip(Tooltip.create(Component.literal("Type how many to make per minute. More than the normal speed needs Power Shards")));
+        rateBox.setTooltip(Tooltip.create(Component.literal("Type how many to make. More than the normal speed needs Power Shards")));
     }
 
     /** What the machine makes per minute at its speed now, in items or buckets. 0 if it has nothing to make. */
     protected double rate() { return 0; }
+
+    /** Whether {@link #rate()} is in buckets. */
+    protected boolean rateIsFluid() { return false; }
 
     private void setSpeed(int speed) { minecraft.gameMode.handleInventoryButtonClick(menu.containerId, Math.max(1, speed)); }
 
     private void applyRate(String typed) {
         try {
             double wanted = Double.parseDouble(typed.replace(',', '.'));
-            if (rate() > 0 && menu instanceof ClockedMenu clocked) setSpeed((int) Math.round(Math.min(clocked.maxSpeed(), clocked.speed() * wanted / rate())));
+            if (rate() > 0 && menu instanceof ClockedMenu clocked) setSpeed((int) Math.round(Math.min(clocked.maxSpeed(), clocked.speed() * wanted / RecipeInfo.shown(rate(), rateIsFluid()))));
         } catch (NumberFormatException e) {
             // not a number: the box goes back to what it was
         }
@@ -103,13 +106,13 @@ public abstract class ThemedContainerScreen<M extends AbstractContainerMenu> ext
         Theme.panel(g, x, topPos, CLOCK_WIDTH, CLOCK_HEIGHT);
         g.centeredText(font, "Speed", middle, topPos + titleLabelY, Theme.DIM);
         g.centeredText(font, RecipeInfo.rounded(speed / 100.0, 100) + "%", middle, topPos + 19, speed > Clock.NORMAL ? Theme.ACCENT : Theme.TEXT);
-        g.centeredText(font, "Per min", middle, topPos + 54, Theme.DIM);
+        g.centeredText(font, !RecipeInfo.perSecond() ? "Per min" : rateIsFluid() ? "mB/t" : "Per sec", middle, topPos + 54, Theme.DIM);
         g.fill(x + 5, topPos + RATE_Y, x + CLOCK_WIDTH - 5, topPos + RATE_Y + 14, rateBox.isFocused() ? Theme.ACCENT : Theme.EDGE);
         g.fill(x + 6, topPos + RATE_Y + 1, x + CLOCK_WIDTH - 6, topPos + RATE_Y + 13, Theme.WELL);
         double rate = rate();
         rateBox.active = rate > 0;
         if (!rateBox.isFocused()) {
-            String text = rate > 0 ? RecipeInfo.rounded(rate, rate < 10 ? 100 : 10) : "";
+            String text = rate > 0 ? RecipeInfo.number(rate, rateIsFluid()) : "";
             if (!text.equals(rateBox.getValue())) rateBox.setValue(text);
         }
         g.centeredText(font, "FE/t", middle, topPos + 84, Theme.DIM);

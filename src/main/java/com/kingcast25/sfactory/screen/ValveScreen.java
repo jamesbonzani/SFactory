@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.screen;
 
+import com.kingcast25.sfactory.recipe.RecipeInfo;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
@@ -29,7 +30,7 @@ public class ValveScreen extends AbstractContainerScreen<ValveMenu> {
     public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         super.extractBackground(g, mouseX, mouseY, partialTick);
         Theme.panel(g, leftPos, topPos, WIDTH, HEIGHT);
-        g.centeredText(font, menu.limit() == ValveMenu.CLOSED ? "Closed by redstone" : menu.limit() == 0 ? "Closed" : "At most " + menu.limit() + " buckets/min", leftPos + WIDTH / 2, topPos + 26,
+        g.centeredText(font, menu.limit() == ValveMenu.CLOSED ? "Closed by redstone" : menu.limit() == 0 ? "Closed" : "At most " + RecipeInfo.withUnit(menu.limit(), true), leftPos + WIDTH / 2, topPos + 26,
                 menu.limit() <= 0 ? Theme.BAD : Theme.TEXT);
     }
 

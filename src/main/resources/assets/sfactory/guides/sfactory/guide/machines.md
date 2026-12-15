@@ -43,7 +43,7 @@ The power is that of Basic frames. Better [tiers](tiers.md) are faster and use m
 
 ## Choosing a recipe
 
-Click a recipe to select it. Point at one to see what goes in, what comes out and how much of it per minute. The machine keeps the recipe, and so does a copy made with the Build Gun.
+Click a recipe to select it. Point at one to see what goes in, what comes out and how much of it per minute. This guide counts per minute, as Satisfactory does; to see items per second and fluids in mB per tick instead, as other mods do, turn on "Rates per Second" in the SFactory config (Mods, SFactory, Config). The machine keeps the recipe, and so does a copy made with the Build Gun.
 
 ## When it stands still
 

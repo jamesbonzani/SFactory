@@ -21,14 +21,16 @@ public class FluidExtractorScreen extends ThemedContainerScreen<FluidExtractorMe
     }
 
     @Override
+    protected boolean rateIsFluid() { return true; }
+
+    @Override
     protected void drawMachine(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         int info = menu.getInfo();
         if (menu.block == ModBlocks.OIL_EXTRACTOR.get()) {
-            text(g, info > 0 ? "Pumping " + RecipeInfo.rounded(rate(), 10) + " buckets/min" : "No oil node below", info > 0, "Place it on an oil node");
+            text(g, info > 0 ? "Pumping " + RecipeInfo.withUnit(rate(), true) : "No oil node below", info > 0, "Place it on an oil node");
             drawFluid(g, "Oil", 0xFF6A4C5E, mouseX, mouseY, menu.getFluidStored(), menu.getFluidCapacity());
         } else if (menu.block == ModBlocks.FUEL_GENERATOR.get()) {
-            String rate = info % 10 == 0 ? "" + info / 10 : "" + info / 10f;
-            text(g, info > 0 ? "Burns " + rate + " buckets/min" : "No fuel", info > 0, "Needs piped fuel");
+            text(g, info > 0 ? "Burns " + RecipeInfo.withUnit(info / 10.0, true) : "No fuel", info > 0, "Needs piped fuel");
             drawFluid(g, "Fuel", Theme.FUEL, mouseX, mouseY, menu.getFluidStored(), menu.getFluidCapacity());
         } else {
             text(g, "Water sources: " + info, info >= FluidExtractorBlockEntity.SOURCES_NEEDED, "Needs 2 beside or below it");

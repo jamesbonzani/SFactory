@@ -100,7 +100,7 @@ public class OverviewScreen extends Screen {
         } else {
             right(g, "Made", MADE_X, LIST_Y - 10, Theme.DIM);
             right(g, "Used", USED_X, LIST_Y - 10, Theme.DIM);
-            right(g, "per minute", REST_X, LIST_Y - 10, Theme.DIM);
+            right(g, RecipeInfo.perSecond() ? "per second" : "per minute", REST_X, LIST_Y - 10, Theme.DIM);
         }
         int pointed = rowAt(mx, my);
         for (int row = scroll; row < Math.min(scroll + ROWS, rows()); row++) {
@@ -129,12 +129,12 @@ public class OverviewScreen extends Screen {
         double unit = fluid ? 1000 : 1;
         g.item(rate.thing().icon(), left + PAD + 3, top + y + 3);
         name(g, rate.thing().name().getString(), y + (fluid ? 2 : 7), MADE_X - 36 - NAME_X);
-        if (fluid) g.text(font, "in buckets", left + NAME_X, top + y + 12, Theme.DIM);
-        right(g, amount(rate.made() / unit), MADE_X, y + 7, rate.made() > 0 ? Theme.TEXT : Theme.DIM);
-        right(g, amount(rate.used() / unit), USED_X, y + 7, rate.used() > 0 ? Theme.TEXT : Theme.DIM);
+        if (fluid) g.text(font, RecipeInfo.perSecond() ? "in mB per tick" : "in buckets", left + NAME_X, top + y + 12, Theme.DIM);
+        right(g, amount(rate.made() / unit, fluid), MADE_X, y + 7, rate.made() > 0 ? Theme.TEXT : Theme.DIM);
+        right(g, amount(rate.used() / unit, fluid), USED_X, y + 7, rate.used() > 0 ? Theme.TEXT : Theme.DIM);
         boolean missing = rate.missing() > 0;
         if (!missing && rate.left() <= 0) return;
-        right(g, amount((missing ? rate.missing() : rate.left()) / unit), REST_X, y + 2, missing ? Theme.BAD : Theme.GOOD);
+        right(g, amount((missing ? rate.missing() : rate.left()) / unit, fluid), REST_X, y + 2, missing ? Theme.BAD : Theme.GOOD);
         right(g, missing ? "missing" : "left over", REST_X, y + 12, missing ? Theme.BAD : Theme.DIM);
     }
 
@@ -160,7 +160,7 @@ public class OverviewScreen extends Screen {
 
     private void right(GuiGraphicsExtractor g, String text, int x, int y, int color) { g.text(font, text, left + x - font.width(text), top + y, color); }
 
-    private static String amount(double perMinute) { return RecipeInfo.rounded(perMinute, perMinute < 100 ? 10 : 1); }
+    private static String amount(double perMinute, boolean fluid) { return RecipeInfo.number(perMinute, fluid); }
 
     // ---------------------------------------------------------------- input
 

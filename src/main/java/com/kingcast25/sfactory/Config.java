@@ -64,5 +64,9 @@ public class Config {
             .comment("How loud running machines are, compared to normal")
             .defineInRange("machineVolume", 1.0, 0, 1);
 
-    static final ModConfigSpec CLIENT_SPEC = CLIENT_BUILDER.build();
+    public static final ModConfigSpec.BooleanValue RATES_PER_SECOND = CLIENT_BUILDER
+            .comment("Show rates as other mods do, items per second and fluids in mB per tick, instead of per minute as in Satisfactory")
+            .define("ratesPerSecond", false);
+
+    public static final ModConfigSpec CLIENT_SPEC = CLIENT_BUILDER.build();
 }

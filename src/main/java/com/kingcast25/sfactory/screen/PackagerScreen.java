@@ -28,7 +28,7 @@ public class PackagerScreen extends ThemedContainerScreen<PackagerMenu> {
                 ? Component.literal(menu.emptying() ? "Emptying" : "Filling").append(fluid.isEmpty() ? "" : ": ").append(fluid.isEmpty() ? Component.empty() : fluid.getHoverName())
                 : Component.literal("Takes canisters and buckets");
         g.centeredText(font, doing, leftPos + WIDTH / 2, topPos + 19, Theme.DIM);
-        g.centeredText(font, RecipeInfo.rounded(rate(), 10) + "/min", leftPos + WIDTH / 2, topPos + 55, Theme.OUTPUT);
+        g.centeredText(font, RecipeInfo.withUnit(rate(), false), leftPos + WIDTH / 2, topPos + 55, Theme.OUTPUT);
         drawPower(g, mouseX, mouseY, menu.data.get(5), menu.data.get(6));
     }
 }

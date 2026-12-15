@@ -97,14 +97,14 @@ public class JadeCompat implements IWailaPlugin {
             }
             if (be instanceof PowerInterfaceBlockEntity power) lines.add(power.describe());
             if (be instanceof PipeBlockEntity pipe) lines.add(PipeNetworks.describe(pipe));
-            if (be instanceof MinerBlockEntity miner) lines.add(Component.literal(RecipeInfo.perMinute(1, (double) miner.containerData.get(1) * Clock.NORMAL / miner.clock().speed()) + "/min"));
+            if (be instanceof MinerBlockEntity miner) lines.add(Component.literal(RecipeInfo.withUnit(1200.0 * miner.clock().speed() / Clock.NORMAL / miner.containerData.get(1), false)));
             if (be instanceof AbstractMultiblockControllerBE machine) {
                 RecipeInfo making = machine.making();
                 if (making != null) {
                     int count = making.resultStack().getCount();
                     Component name = count > 0 ? making.resultStack().getHoverName() : making.fluidOut().getHoverName();
-                    String rate = count > 0 ? making.perMinute(count) : RecipeInfo.perMinute(making.fluidOut().getAmount(), making.ticks() * 1000) + " buckets";
-                    lines.add(Component.literal("Makes ").append(name).append(", " + rate + "/min"));
+                    String rate = count > 0 ? making.rate(count) + RecipeInfo.unit(false) : making.fluidRate(making.fluidOut().getAmount()) + RecipeInfo.unit(true);
+                    lines.add(Component.literal("Makes ").append(name).append(", " + rate));
                 }
                 String problem = machine.problem();
                 if (problem != null) lines.add(Component.literal(problem).withStyle(ChatFormatting.RED));

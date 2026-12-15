@@ -202,16 +202,16 @@ public class JeiCompat implements IModPlugin {
         public void createRecipeExtras(IRecipeExtrasBuilder builder, Entry entry, IFocusGroup focuses) {
             RecipeInfo info = entry.info;
             int slot = 0;
-            for (SizedIngredient ingredient : info.ingredients()) rate(builder, x(slot++), info.perMinute(ingredient.count()));
-            if (info.fluidIngredient().isPresent()) rate(builder, x(slot++), buckets(info, info.fluidIngredient().get().amount()));
+            for (SizedIngredient ingredient : info.ingredients()) rate(builder, x(slot++), info.rate(ingredient.count()));
+            if (info.fluidIngredient().isPresent()) rate(builder, x(slot++), info.fluidRate(info.fluidIngredient().get().amount()));
             builder.addAnimatedRecipeArrow(Math.max(1, (int) info.ticks())).setPosition(x(slot) - 8, TOP);
-            rate(builder, x(slot) - 4, info.name().isPresent() ? "Alt." : "/min");
+            rate(builder, x(slot) - 4, info.name().isPresent() ? "Alt." : !RecipeInfo.perSecond() ? "/min" : info.fluidIngredient().isPresent() || info.fluidResult().isPresent() ? "/s /t" : "/s");
             int x = x(slot) + ARROW;
             if (info.result().isPresent()) {
-                rate(builder, x, info.perMinute(info.resultStack().getCount()));
+                rate(builder, x, info.rate(info.resultStack().getCount()));
                 x += SLOT;
             }
-            if (info.fluidResult().isPresent()) rate(builder, x, buckets(info, info.fluidOut().getAmount()));
+            if (info.fluidResult().isPresent()) rate(builder, x, info.fluidRate(info.fluidOut().getAmount()));
         }
 
         @Override
@@ -221,8 +221,6 @@ public class JeiCompat implements IModPlugin {
             tooltip.add(entry.info.name().get());
             tooltip.add(Component.literal("Alternate recipe, learned from a Hard Drive at a Research Bench"));
         }
-
-        private static String buckets(RecipeInfo info, int amount) { return RecipeInfo.perMinute(amount, info.ticks() * 1000); }
 
         private static void rate(IRecipeExtrasBuilder builder, int x, String rate) {
             builder.addText(Component.literal(rate), SLOT + 6, 9).setPosition(x - 12, TOP + 22)

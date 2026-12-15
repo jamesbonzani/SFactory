@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.fluid;
 
+import com.kingcast25.sfactory.recipe.RecipeInfo;
 import java.util.stream.IntStream;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
@@ -374,7 +375,7 @@ public final class PipeNetwork {
                     : " can't get here: check for a closed Valve, a Pump facing the other way, or a pipe that goes too high");
         }
         int flow = Math.round(average[node] * PASSES_PER_MINUTE / 1000);
-        Component text = Component.empty().append(name(fluid)).append(": " + flow + " of " + pipes.get(node).flowPerMinute() + " buckets/min");
+        Component text = Component.empty().append(name(fluid)).append(": " + RecipeInfo.number(flow, true) + " of " + RecipeInfo.withUnit(pipes.get(node).flowPerMinute(), true));
         return head == Integer.MAX_VALUE ? text : text.copy().append(", can rise " + (head - pos.getY()) + " more blocks");
     }
 

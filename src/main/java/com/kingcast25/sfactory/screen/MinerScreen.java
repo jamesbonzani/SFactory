@@ -22,7 +22,7 @@ public class MinerScreen extends ThemedContainerScreen<MinerMenu> {
     protected void drawMachine(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         Theme.arrow(g, leftPos + 14, topPos + 33, menu.getProgress(), menu.getMaxProgress());
         if (menu.getMaxProgress() > 0) {
-            g.centeredText(font, RecipeInfo.rounded(rate(), 10) + "/min", leftPos + 87, topPos + 63, Theme.OUTPUT);
+            g.centeredText(font, RecipeInfo.withUnit(rate(), false), leftPos + 87, topPos + 63, Theme.OUTPUT);
         }
         drawPower(g, mouseX, mouseY, menu.getEnergyStored(), menu.getEnergyCapacity());
     }

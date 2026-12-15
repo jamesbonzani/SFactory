@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.recipe;
 
+import com.kingcast25.sfactory.Config;
 import com.kingcast25.sfactory.block.entity.Clock;
 import com.kingcast25.sfactory.SFactory;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -80,11 +81,34 @@ public record RecipeInfo(List<SizedIngredient> ingredients, Optional<ItemStackTe
     }
 
     /** Items per minute for something used or made {@code count} at a time, e.g. "30" or "7.5". */
-    public String perMinute(int count) {
-        return perMinute(count, ticks);
+    public static String perMinute(int count, double ticks) { return rounded(1200 * count / ticks, 10); }
+
+    /** As {@link #number}, for {@code count} items used or made per craft of this recipe. */
+    public String rate(int count) { return number(1200 * count / ticks, false); }
+
+    /** As {@link #number}, for {@code mB} of a fluid used or made per craft of this recipe. */
+    public String fluidRate(int mB) { return number(1.2 * mB / ticks, true); }
+
+    /** Whether this player wants rates as other mods show them; on a dedicated server always per minute. */
+    public static boolean perSecond() { return Config.CLIENT_SPEC.isLoaded() && Config.RATES_PER_SECOND.get(); }
+
+    /** A rate in items or buckets per minute, in the unit this player wants: per minute, or items per second and mB per tick. */
+    public static double shown(double perMinute, boolean fluid) { return !perSecond() ? perMinute : fluid ? perMinute / 1.2 : perMinute / 60; }
+
+    /** {@link #shown} as text, without its unit, e.g. "30" or "0.5". */
+    public static String number(double perMinute, boolean fluid) {
+        double shown = shown(perMinute, fluid);
+        return rounded(shown, shown < 10 ? 100 : shown < 100 ? 10 : 1);
     }
 
-    public static String perMinute(int count, double ticks) { return rounded(1200 * count / ticks, 10); }
+    /** The unit of {@link #shown}, with its leading space if it needs one: "/min", " buckets/min", "/s" or " mB/t". */
+    public static String unit(boolean fluid) { return perSecond() ? fluid ? " mB/t" : "/s" : fluid ? " buckets/min" : "/min"; }
+
+    /** {@link #number} with its {@link #unit}, e.g. "30/min" or "37.5 mB/t". */
+    public static String withUnit(double perMinute, boolean fluid) { return number(perMinute, fluid) + unit(fluid); }
+
+    /** Whether the main product is a fluid. */
+    public boolean mainIsFluid() { return fluidResult.isPresent() && (fluidIsMain || result.isEmpty()); }
 
     /** Without needless decimals; {@code precision} is 10 for one decimal, 100 for two. */
     public static String rounded(double value, int precision) {
@@ -94,7 +118,7 @@ public record RecipeInfo(List<SizedIngredient> ingredients, Optional<ItemStackTe
 
     /** How much of its main product one craft makes, in items or buckets. */
     public double mainAmount() {
-        return fluidResult.isPresent() && (fluidIsMain || result.isEmpty()) ? fluidOut().getAmount() / 1000.0 : resultStack().getCount();
+        return mainIsFluid() ? fluidOut().getAmount() / 1000.0 : resultStack().getCount();
     }
 
     /** The first item that fits ingredient {@code i}, as many as one craft takes. Empty if the recipe has fewer ingredients. */

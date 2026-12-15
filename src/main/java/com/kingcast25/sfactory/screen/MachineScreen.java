@@ -77,18 +77,18 @@ public class MachineScreen<M extends AbstractMachineMenu> extends ThemedContaine
         for (int i = 0; i < recipe.ingredients().size(); i++) {
             ItemStack needed = recipe.ingredientIcon(i);
             lines.add(Component.literal("In: " + needed.getCount() + " ").append(needed.getHoverName())
-                    .append(", " + recipe.perMinute(needed.getCount()) + "/min").withStyle(ChatFormatting.AQUA));
+                    .append(", " + recipe.rate(needed.getCount()) + RecipeInfo.unit(false)).withStyle(ChatFormatting.AQUA));
         }
         if (!fluidIn.isEmpty()) lines.add(describe("In: ", fluidIn, recipe).withStyle(ChatFormatting.AQUA));
         if (!result.isEmpty()) lines.add(Component.literal("Out: " + result.getCount() + " ").append(result.getHoverName())
-                .append(", " + recipe.perMinute(result.getCount()) + "/min").withStyle(ChatFormatting.GOLD));
+                .append(", " + recipe.rate(result.getCount()) + RecipeInfo.unit(false)).withStyle(ChatFormatting.GOLD));
         if (!fluidOut.isEmpty()) lines.add(describe("Out: ", fluidOut, recipe).withStyle(ChatFormatting.GOLD));
         return lines;
     }
 
     private static MutableComponent describe(String label, FluidStack fluid, RecipeInfo recipe) {
         return Component.literal(label).append(fluid.getHoverName())
-                .append(", " + RecipeInfo.perMinute(fluid.getAmount(), recipe.ticks() * 1000) + " buckets/min");
+                .append(", " + recipe.fluidRate(fluid.getAmount()) + RecipeInfo.unit(true));
     }
 
     static Component name(RecipeInfo recipe) {
@@ -108,6 +108,9 @@ public class MachineScreen<M extends AbstractMachineMenu> extends ThemedContaine
         RecipeInfo recipe = menu.currentRecipe();
         return recipe == null ? 0 : 1200 * recipe.mainAmount() / recipe.ticks();
     }
+
+    @Override
+    protected boolean rateIsFluid() { return menu.currentRecipe() != null && menu.currentRecipe().mainIsFluid(); }
 
     @Override
     protected void drawMachine(GuiGraphicsExtractor g, int mouseX, int mouseY) {
@@ -131,7 +134,7 @@ public class MachineScreen<M extends AbstractMachineMenu> extends ThemedContaine
                         g.text(font, count, x + 17 - font.width(count), y + 9, Theme.DIM);
                     }
                 }
-                g.centeredText(font, recipe.perMinute(perCraft.getCount()) + "/min",
+                g.centeredText(font, recipe.rate(perCraft.getCount()) + RecipeInfo.unit(false),
                         x + 8, y + 19, output ? Theme.OUTPUT : Theme.INPUT);
             }
         }
