@@ -2,6 +2,8 @@
   "values": [
     "minecraft:iron_ingot",
     "minecraft:copper_ingot",
+    "minecraft:gravel",
+    "minecraft:sand",
     "sfactory:iron_plate",
     "sfactory:iron_rod",
     "sfactory:screw",

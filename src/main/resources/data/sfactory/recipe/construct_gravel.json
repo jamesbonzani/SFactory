@@ -1,0 +1,9 @@
+{
+  "type": "sfactory:constructor",
+  "ingredient": ["minecraft:cobblestone", "minecraft:cobbled_deepslate"],
+  "result": {
+    "id": "minecraft:gravel",
+    "count": 1
+  },
+  "duration": 40
+}

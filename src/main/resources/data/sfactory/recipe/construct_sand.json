@@ -1,0 +1,9 @@
+{
+  "type": "sfactory:constructor",
+  "ingredient": "minecraft:gravel",
+  "result": {
+    "id": "minecraft:sand",
+    "count": 1
+  },
+  "duration": 40
+}
