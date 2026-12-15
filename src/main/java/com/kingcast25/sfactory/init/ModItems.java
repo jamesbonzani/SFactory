@@ -466,6 +466,9 @@ public class ModItems {
     public static final DeferredItem<BlockItem> POWER_POLE_MK2 =
             ITEMS.registerSimpleBlockItem("power_pole_mk2", ModBlocks.POWER_POLE_MK2);
 
+    public static final DeferredItem<BlockItem> POWER_POLE_MK3 =
+            ITEMS.registerSimpleBlockItem("power_pole_mk3", ModBlocks.POWER_POLE_MK3);
+
     public static final DeferredItem<BlockItem> TRANSMISSION_TOWER =
             ITEMS.registerSimpleBlockItem("transmission_tower", ModBlocks.TRANSMISSION_TOWER);
 

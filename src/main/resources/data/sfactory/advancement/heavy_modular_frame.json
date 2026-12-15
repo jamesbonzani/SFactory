@@ -21,7 +21,8 @@
   },
   "rewards": {
     "recipes": [
-      "sfactory:craft_miner_mk3"
+      "sfactory:craft_miner_mk3",
+      "sfactory:craft_power_pole_mk3"
     ]
   }
 }

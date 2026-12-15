@@ -1322,3 +1322,7 @@ if __name__ == '__main__':
     # a second arm, across the first
     power_pole('power_pole_mk2', 'steel', [box(7, 6, 1, 9, 8, 15, 'metal')] + [b for z in (1, 12) for b in (
         box(6.5, 8, z, 9.5, 9, z + 3, 'ceramic'), box(7, 9, z + 0.5, 9, 10, z + 2.5, 'ceramic'), box(6.5, 10, z, 9.5, 11, z + 3, 'ceramic'))])
+    # a third, lower arm with two more insulators
+    power_pole('power_pole_mk3', 'reinforced', [box(7, 6, 1, 9, 8, 15, 'metal'), box(2, 2, 7, 14, 4, 9, 'metal')] + [b for z in (1, 12) for b in (
+        box(6.5, 8, z, 9.5, 9, z + 3, 'ceramic'), box(7, 9, z + 0.5, 9, 10, z + 2.5, 'ceramic'), box(6.5, 10, z, 9.5, 11, z + 3, 'ceramic'))]
+        + [b for x in (2, 11) for b in (box(x, 4, 6.5, x + 3, 5, 9.5, 'ceramic'), box(x + 0.5, 5, 7, x + 2.5, 6, 9, 'ceramic'))])

@@ -33,7 +33,7 @@ public final class MarkUpgrade {
                 List.of(ModBlocks.MINER_MK1.get(), ModBlocks.MINER_MK2.get(), ModBlocks.MINER_MK3.get()),
                 List.of(ModBlocks.PIPE.get(), ModBlocks.PIPE_MK2.get()),
                 List.of(ModBlocks.PUMP.get(), ModBlocks.PUMP_MK2.get()),
-                List.of(ModBlocks.POWER_POLE.get(), ModBlocks.POWER_POLE_MK2.get()));
+                List.of(ModBlocks.POWER_POLE.get(), ModBlocks.POWER_POLE_MK2.get(), ModBlocks.POWER_POLE_MK3.get()));
     }
 
     /** An event, because otherwise a click on a miner opens its menu. */

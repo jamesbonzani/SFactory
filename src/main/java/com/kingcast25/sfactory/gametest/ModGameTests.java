@@ -1034,7 +1034,7 @@ public class ModGameTests {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         player.getInventory().setItem(5, new ItemStack(ModItems.POWER_DRILL.get()));
         BlockPos pos = new BlockPos(2, 1, 2);
-        helper.setBlock(pos, ModBlocks.POWER_POLE.get());
+        helper.setBlock(pos, ModBlocks.POWER_POLE_MK3.get());
         PowerPoleBlockEntity pole = helper.getBlockEntity(pos, PowerPoleBlockEntity.class);
         pole.energyCap.set(3_000);
         player.setPos(helper.absoluteVec(new Vec3(2, 11, 2)));
@@ -1529,6 +1529,7 @@ public class ModGameTests {
         wire(helper, player, middle, others.getLast());
         assertHas(helper, player, ModItems.POWER_WIRE.get(), 4);
         helper.assertTrue(helper.getBlockEntity(middle, PowerPoleBlockEntity.class).connections.size() == 5, "lost its wires");
+        helper.assertTrue(helper.getBlockEntity(middle, PowerPoleBlockEntity.class).energyCap.getCapacityAsInt() == 5_000, "holds as much as a Mk.1");
         helper.assertTrue(helper.getBlockEntity(others.getFirst(), PowerPoleBlockEntity.class).connections.size() == 1, "the other end lost its wire");
         helper.succeed();
     }
@@ -2362,13 +2363,13 @@ public class ModGameTests {
         helper.succeed();
     }
 
-    /** 5,000 FE/t that go into one end of 20 poles come out at the other end. */
+    /** 5,000 FE/t that go into one end of 20 Mk.3 poles come out at the other end. */
     private static void longLineCarriesPower(GameTestHelper helper) {
         List<PowerPoleBlockEntity> poles = new ArrayList<>();
         for (int i = 0; i < 20; i++) {
             BlockPos pos = new BlockPos(i / 5, 4, i % 5);
             helper.setBlock(pos.below(), Blocks.STONE);
-            helper.setBlock(pos, ModBlocks.POWER_POLE.get());
+            helper.setBlock(pos, ModBlocks.POWER_POLE_MK3.get());
             poles.add(helper.getBlockEntity(pos, PowerPoleBlockEntity.class));
             if (i == 0) continue;
             poles.get(i).addConnection(poles.get(i - 1).getBlockPos());
@@ -2376,7 +2377,7 @@ public class ModGameTests {
         }
         int[] got = {0};
         helper.onEachTick(() -> {
-            poles.getFirst().energyCap.set(Math.min(10_000, poles.getFirst().energyCap.getAmountAsInt() + 5_000));
+            poles.getFirst().energyCap.set(Math.min(20_000, poles.getFirst().energyCap.getAmountAsInt() + 5_000));
             try (Transaction tx = Transaction.openRoot()) {
                 got[0] += poles.getLast().energyCap.extract(5_000, tx);
                 tx.commit();
@@ -2907,7 +2908,13 @@ public class ModGameTests {
         wire(helper, player, other, clickAt(helper, separate));
         PowerPoleBlockEntity pole = helper.getBlockEntity(poleA, PowerPoleBlockEntity.class);
         for (var machine : List.of(smelter, hungry, full)) machine.energyCap.set(2_000); // so that only work uses power
-        for (BlockPos at : List.of(poleA, poleB)) helper.getBlockEntity(at, PowerPoleBlockEntity.class).energyCap.set(10_000);
+        int filled = 0;
+        for (BlockPos at : List.of(poleA, poleB)) {
+            PowerPoleBlockEntity filling = helper.getBlockEntity(at, PowerPoleBlockEntity.class);
+            filling.energyCap.set(filling.energyCap.getCapacityAsInt());
+            filled += filling.energyCap.getCapacityAsInt();
+        }
+        int poured = filled;
         helper.runAfterDelay(1_100, () -> {
             Overview overview = Overview.of(pole);
             helper.assertTrue(overview.power().poles() == 2 && overview.groups().stream().mapToInt(g -> g.positions().size()).sum() == 4,
@@ -2929,7 +2936,7 @@ public class ModGameTests {
             helper.assertTrue(fire.stop().equals(Optional.of(Running.Stop.NOT_NEEDED)) && !fire.isBad() && fire.busy() > 0 && fire.busy() < 0.5, "the burner: " + fire);
             int power = smelter.mostPower(); // and filling the poles above counts as power made
             helper.assertTrue(overview.power().mostUsed() == power + hungry.mostPower() + full.mostPower() && overview.power().mostMade() == -burner.mostPower(), "wrong limits: " + overview.power());
-            helper.assertTrue(Math.abs(overview.power().used() - power) <= 1 && Math.abs(overview.power().made() - power - 20_000 / 1_100) <= 2, "expected " + power + " FE/t: " + overview.power());
+            helper.assertTrue(Math.abs(overview.power().used() - power) <= 1 && Math.abs(overview.power().made() - power - poured / 1_100) <= 2, "expected " + power + " FE/t: " + overview.power());
             helper.assertTrue(Overview.of(helper.getBlockEntity(other, PowerPoleBlockEntity.class)).groups().size() == 1, "two lines are mixed");
             helper.assertTrue(overview.usedHistory().size() == PowerPoleBlockEntity.STEPS - 1 && overview.usedHistory().getLast() > 0
                     && overview.madeHistory().getLast() > 0, "no graph: " + overview.madeHistory() + " " + overview.usedHistory());

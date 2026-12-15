@@ -37,19 +37,30 @@ public class PowerPoleBlockEntity extends BlockEntity {
     /** Between Transmission Towers, and from one to a Transformer. */
     public static final int TOWER_RANGE = 32;
 
-    private static final int MAX_ENERGY = 10_000; // what eight Fuel Generators make in a tick: poles pass power on, they aren't batteries
+    /** What blocks that aren't {@link PowerPoleBlock}s hold: Transformers, Power Interfaces and Power Links. */
+    private static final int OTHER_CAPACITY = 20_000;
 
     /** Everything this pole is wired to. A wired pole lists this one too. */
     public final List<BlockPos> connections = new ArrayList<>();
 
-    public final SimpleEnergyHandler energyCap = new SimpleEnergyHandler(MAX_ENERGY, MAX_ENERGY, MAX_ENERGY) {
+    public final Buffer energyCap = new Buffer();
+
+    /** Holds as much as the pole's Mk. says, which changes when it is upgraded in place. */
+    public class Buffer extends SimpleEnergyHandler {
+        Buffer() { super(OTHER_CAPACITY, OTHER_CAPACITY, OTHER_CAPACITY); }
+
+        private void fit(BlockState state) {
+            capacity = maxInsert = maxExtract = state.getBlock() instanceof PowerPoleBlock pole ? pole.capacity : OTHER_CAPACITY;
+            energy = Math.min(energy, capacity);
+        }
+
         @Override protected void onEnergyChanged(int previousAmount) {
             setChanged();
             if (!counting) return;
             count(getAmountAsInt() - previousAmount);
             pushed += getAmountAsInt() - previousAmount;
         }
-    };
+    }
 
     /** What came into the line and left it at this pole, for {@link com.kingcast25.sfactory.world.Overview}. Not what poles give each other. */
     public final Average madePower = new Average(), usedPower = new Average();
@@ -117,6 +128,13 @@ public class PowerPoleBlockEntity extends BlockEntity {
 
     protected PowerPoleBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
+        energyCap.fit(state);
+    }
+
+    @Override
+    public void setBlockState(BlockState state) {
+        super.setBlockState(state);
+        energyCap.fit(state);
     }
 
     // -------------------------------------------------------------------------

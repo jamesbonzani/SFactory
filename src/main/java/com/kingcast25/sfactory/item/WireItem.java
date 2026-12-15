@@ -197,7 +197,8 @@ public class WireItem extends Item {
 
     private static String full(PowerPoleBlockEntity pole) {
         return "This " + (pole.getBlockState().getBlock() instanceof PowerPoleBlock ? "pole" : "block") + " holds " + pole.maxWires() + " wires at most"
-                + (pole.getBlockState().is(ModBlocks.POWER_POLE.get()) ? ", click it with a Power Pole Mk.2 to upgrade it" : "");
+                + (pole.getBlockState().is(ModBlocks.POWER_POLE.get()) ? ", click it with a Power Pole Mk.2 to upgrade it"
+                : pole.getBlockState().is(ModBlocks.POWER_POLE_MK2.get()) ? ", click it with a Power Pole Mk.3 to upgrade it" : "");
     }
 
     private static Component removeAll(Level level, Player player, ItemStack stack, BlockPos point) {

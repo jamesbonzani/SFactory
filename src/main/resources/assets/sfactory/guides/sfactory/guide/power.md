@@ -10,6 +10,7 @@ item_ids:
   - solar_panel
   - power_pole
   - power_pole_mk2
+  - power_pole_mk3
   - power_wire
   - transmission_tower
   - transformer
@@ -27,7 +28,9 @@ Machines run on FE, like those of most other mods. "FE/t" is how much they use e
 
 A wire reaches 8 blocks, and one end of it is always a pole. With poles in your inventory, click the ground with the wire in your hand: it places a pole there and wires it, again and again.
 
-A Mk.1 pole takes 4 wires, a Mk.2 takes 8. All poles that are wired together share their power, so it doesn't matter how long the line is.
+A Mk.1 pole takes 4 wires, a Mk.2 takes 8 and a Mk.3 12. Click a pole with one of a higher Mk. to swap it, wires and all. All poles that are wired together share their power, so it doesn't matter how long the line is.
+
+Poles only pass power on: a Mk.1 holds 1,000 FE, a Mk.2 5,000 and a Mk.3 20,000, and a pole can't take more in a tick than it holds. A Mk.1 is enough for a few small generators; where big ones feed a line, use a higher Mk.
 
 Click any pole with an empty hand to open the [Factory Overview](overview.md).
 
@@ -83,6 +86,7 @@ The extractor and the Miner need power themselves. If the line ever runs empty, 
 <Row>
   <RecipeFor id="power_pole" />
   <RecipeFor id="power_pole_mk2" />
+  <RecipeFor id="power_pole_mk3" />
   <RecipeFor id="power_wire" />
 </Row>
 <Row>

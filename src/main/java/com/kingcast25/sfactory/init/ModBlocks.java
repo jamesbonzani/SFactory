@@ -488,7 +488,7 @@ public class ModBlocks {
     // -------------------------------------------------------------------------
 
     public static final DeferredBlock<PowerPoleBlock> POWER_POLE =
-            BLOCKS.registerBlock("power_pole", props -> new PowerPoleBlock(props, 4), () ->
+            BLOCKS.registerBlock("power_pole", props -> new PowerPoleBlock(props, 4, 1_000), () ->
                     BlockBehaviour.Properties.of()
                             .mapColor(MapColor.WOOD)
                             .requiresCorrectToolForDrops()
@@ -498,7 +498,7 @@ public class ModBlocks {
             );
 
     public static final DeferredBlock<PowerPoleBlock> POWER_POLE_MK2 =
-            BLOCKS.registerBlock("power_pole_mk2", props -> new PowerPoleBlock(props, 8), () ->
+            BLOCKS.registerBlock("power_pole_mk2", props -> new PowerPoleBlock(props, 8, 5_000), () ->
                     BlockBehaviour.Properties.of()
                             .mapColor(MapColor.WOOD)
                             .requiresCorrectToolForDrops()
@@ -507,8 +507,18 @@ public class ModBlocks {
                             .noOcclusion()
             );
 
+    public static final DeferredBlock<PowerPoleBlock> POWER_POLE_MK3 =
+            BLOCKS.registerBlock("power_pole_mk3", props -> new PowerPoleBlock(props, 12, 20_000), () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .requiresCorrectToolForDrops()
+                            .strength(1f)
+                            .sound(SoundType.METAL)
+                            .noOcclusion()
+            );
+
     public static final DeferredBlock<PowerPoleBlock> TRANSMISSION_TOWER =
-            BLOCKS.registerBlock("transmission_tower", props -> new PowerPoleBlock(props, 2, true), () ->
+            BLOCKS.registerBlock("transmission_tower", props -> new PowerPoleBlock(props, 2, 20_000, true), () ->
                     BlockBehaviour.Properties.of()
                             .mapColor(MapColor.METAL)
                             .requiresCorrectToolForDrops()

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "aha",
+    "SwS",
+    " X "
+  ],
+  "key": {
+    "a": "sfactory:aurite_wire",
+    "h": "sfactory:high_speed_connector",
+    "S": "sfactory:steel_beam",
+    "w": "sfactory:power_pole_mk2",
+    "X": "sfactory:concrete"
+  },
+  "result": {
+    "id": "sfactory:power_pole_mk3",
+    "count": 1
+  }
+}

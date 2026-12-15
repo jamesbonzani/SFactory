@@ -231,6 +231,7 @@ public class SFactory {
                         // --- Power ---
                         output.accept(ModItems.POWER_POLE.get());
                         output.accept(ModItems.POWER_POLE_MK2.get());
+                        output.accept(ModItems.POWER_POLE_MK3.get());
                         output.accept(ModItems.TRANSMISSION_TOWER.get());
                         output.accept(ModItems.TRANSFORMER.get());
                         output.accept(ModItems.POWER_INTERFACE.get());
