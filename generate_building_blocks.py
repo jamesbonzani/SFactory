@@ -122,6 +122,7 @@ def draw_textures():
                                                 0.8 if 15 in (x, y) else 1.08 if 0 in (x, y) else 1), 0.045)
 
     texture('steel', lambda x, y: STEEL, 0.05)
+    texture('steel_plating', lambda x, y: shade(STEEL, 0.78 if 15 in (x, y) else 1.14 if 0 in (x, y) else bolts.get((x, y), 1)), 0.02)
     texture('steel_pillar', lambda x, y: shade(STEEL, 0.62 if x in (5, 10) else 0.85 if 5 < x < 10 else 1.3 if (x in (4, 11)) and y % 8 == 3 else 1.15 if x == 3 else 1) if y % 16 != 15 else shade(STEEL, 0.7), 0.04)
     texture('small_metal_pillar', lambda x, y: shade(STEEL, (0.7, 0.9, 1.15, 1.25, 1.05, 0.8)[x % 6] * (0.75 if y % 16 == 15 else 1)), 0.03)
     texture('concrete_pillar', lambda x, y: shade(CONCRETE, (1.1 if x == 2 else 0.8 if x == 13 else 1) * (0.72 if y == 15 else 1.1 if y == 0 else 1)), 0.045)
@@ -425,6 +426,7 @@ def draw_blocks():
     model('girder_brace', [box(6, 6, round(8 - SLOPE, 3), 10, 10, round(8 + SLOPE, 3), 's', angle=-45, uv=[0, 0, 4, 16])], {'s': 'steel'})
     to_four_sides('girder_brace', 'Girder Brace')
     cube('steel_scaffold', 'Steel Scaffold', 'steel_scaffold')
+    cube('steel_plating', 'Steel Plating', 'steel_plating')
 
     grate = {'up': 'grate', 'down': 'grate', '*': 's'}
     model('catwalk', [box(0, 14, 0, 16, 16, 16, grate)], {'grate': 'catwalk', 's': 'steel'})
@@ -525,6 +527,7 @@ def recipes():
     shaped('asphalt', 8, ['###', '#c#', '###'], **{'#': 'concrete_foundation', 'c': '#minecraft:coals'})
     shaped('hazard_block', 8, ['###', 'Y#B', '###'], **{'#': 'concrete_foundation', 'Y': '#c:dyes/yellow', 'B': '#c:dyes/black'})
     shaped('steel_girder', 8, ['L', 'L'], L='steel_beam')
+    shaped('steel_plating', 8, ['LL', 'LL'], L='steel_beam')
     shaped('catwalk', 8, ['RPR', 'RPR'], P=plate, R=rod)
     shaped('factory_window', 8, ['PGP', 'GGG', 'PGP'], P=plate, G=glass)
     shaped('reinforced_glass', 8, ['RGR', 'GGG', 'RGR'], R=rod, G=glass)
@@ -561,9 +564,9 @@ def recipes():
     # the recipe book shows them once you have what they are made of
     paths = sorted(p.relative_to(out.parent).with_suffix('').as_posix() for p in out.rglob('*.json'))
     for item in ('iron_plate', 'concrete', 'steel_beam'):
-        mine = [p for p in paths if (('steel_girder' in p) if item == 'steel_beam' else
+        mine = [p for p in paths if (('steel_girder' in p or 'steel_plating' in p) if item == 'steel_beam' else
                                      any(w in p for w in ('concrete', 'asphalt', 'hazard', 'marking', 'foundation', 'wall_panel', 'corrugated', 'belt_wall')) if item == 'concrete' else
-                                     not any(w in p for w in ('steel_girder', 'concrete', 'asphalt', 'hazard', 'marking', 'foundation', 'wall_panel', 'corrugated', 'belt_wall')))]
+                                     not any(w in p for w in ('steel_girder', 'steel_plating', 'concrete', 'asphalt', 'hazard', 'marking', 'foundation', 'wall_panel', 'corrugated', 'belt_wall')))]
         write(DATA / f'sfactory/advancement/recipes/building_{item}.json', {
             'criteria': {'done': {'trigger': 'minecraft:inventory_changed', 'conditions': {'items': [{'items': NS + item}]}}},
             'parent': 'minecraft:recipes/root', 'rewards': {'recipes': [NS + p for p in mine]}})

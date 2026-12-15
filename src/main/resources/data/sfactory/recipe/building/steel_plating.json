@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "LL",
+    "LL"
+  ],
+  "key": {
+    "L": "sfactory:steel_beam"
+  },
+  "result": {
+    "id": "sfactory:steel_plating",
+    "count": 8
+  }
+}

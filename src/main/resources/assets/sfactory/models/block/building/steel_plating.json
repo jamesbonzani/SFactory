@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "particle": "sfactory:block/building/steel_plating",
+    "side": "sfactory:block/building/steel_plating",
+    "top": "sfactory:block/building/steel_plating",
+    "bottom": "sfactory:block/building/steel_plating"
+  }
+}

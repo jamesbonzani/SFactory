@@ -19,6 +19,7 @@
       "sfactory:building/small_metal_pillar_from_steel_girder",
       "sfactory:building/steel_girder",
       "sfactory:building/steel_pillar_from_steel_girder",
+      "sfactory:building/steel_plating",
       "sfactory:building/steel_scaffold_from_steel_girder"
     ]
   }

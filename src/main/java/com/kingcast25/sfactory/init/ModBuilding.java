@@ -83,6 +83,7 @@ public final class ModBuilding {
         painted("striped_pillar", colour -> props -> new BeamBlock(props, 10));
         block("girder_brace", props -> new TurnedBlock(props, TurnedBlock.BRACE), SoundType.METAL);
         open("steel_scaffold", TransparentBlock::new);
+        block("steel_plating", Block::new, SoundType.METAL);
 
         open("catwalk", CatwalkBlock::new);
         open("catwalk_stairs", props -> new TurnedBlock(props, TurnedBlock.STAIRS));
