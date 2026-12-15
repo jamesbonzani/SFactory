@@ -1,5 +1,7 @@
 package com.kingcast25.sfactory.gametest;
 
+import net.minecraft.world.level.block.LeavesBlock;
+import com.kingcast25.sfactory.item.ChainsawItem;
 import java.util.Comparator;
 import com.kingcast25.sfactory.item.Undo;
 import net.minecraft.world.level.block.state.properties.BedPart;
@@ -320,6 +322,7 @@ public class ModGameTests {
         FUNCTIONS.register("redstone_stops_buildings", () -> ModGameTests::redstoneStopsBuildings);
         FUNCTIONS.register("comparators_read_buildings", () -> ModGameTests::comparatorsReadBuildings);
         FUNCTIONS.register("undo_takes_down_builds", () -> ModGameTests::undoTakesDownBuilds);
+        FUNCTIONS.register("chainsaw_fells_trees", () -> ModGameTests::chainsawFellsTrees);
         FUNCTIONS.register("guide_is_complete", () -> ModGameTests::guideIsComplete);
     }
 
@@ -3177,6 +3180,38 @@ public class ModGameTests {
         assertHas(helper, player, ModItems.CONVEYOR_MK2.get(), 1);
         helper.assertBlockPresent(Blocks.DIRT, new BlockPos(2, 10, 7));
         Undo.press(player); // nothing left
+        helper.succeed();
+    }
+
+    /** A tree comes down from where it is cut, a log house doesn't, and each log takes fuel. */
+    private static void chainsawFellsTrees(GameTestHelper helper) {
+        for (BlockPos pos : BlockPos.betweenClosed(0, 1, 0, 8, 10, 8)) helper.setBlock(pos, Blocks.AIR);
+        for (int y = 1; y <= 6; y++) helper.setBlock(new BlockPos(2, y, 2), Blocks.OAK_LOG);
+        helper.setBlock(new BlockPos(3, 6, 2), Blocks.OAK_LOG.defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.X));
+        for (BlockPos pos : BlockPos.betweenClosed(1, 7, 1, 3, 7, 3)) helper.setBlock(pos, Blocks.OAK_LEAVES);
+        for (int y = 1; y <= 3; y++) helper.setBlock(new BlockPos(6, y, 2), Blocks.SPRUCE_LOG); // a wall
+        helper.setBlock(new BlockPos(6, 4, 2), Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true));
+
+        ServerPlayer player = builder(helper);
+        ItemStack saw = new ItemStack(ModItems.CHAINSAW.get()), coal = new ItemStack(Items.COAL, 20), bucket = new ItemStack(Items.LAVA_BUCKET);
+        player.setItemInHand(InteractionHand.MAIN_HAND, saw);
+        helper.assertTrue(ChainsawItem.refuel(saw, coal, player) && coal.getCount() == 10 && ChainsawItem.fuel(saw) == ChainsawItem.CAPACITY, "took " + coal);
+        saw.set(ModDataComponents.CHAINSAW_FUEL.get(), 1_000);
+        helper.assertTrue(ChainsawItem.refuel(saw, bucket, player) && bucket.is(Items.LAVA_BUCKET), "burned the bucket");
+        helper.assertTrue(!ChainsawItem.refuel(saw, new ItemStack(Items.STONE), player), "stone is fuel");
+
+        player.gameMode.destroyBlock(helper.absolutePos(new BlockPos(2, 2, 2)));
+        helper.assertBlockPresent(Blocks.OAK_LOG, new BlockPos(2, 1, 2));
+        for (int y = 2; y <= 6; y++) helper.assertBlockPresent(Blocks.AIR, new BlockPos(2, y, 2));
+        helper.assertBlockPresent(Blocks.AIR, new BlockPos(3, 6, 2));
+        helper.assertTrue(ChainsawItem.fuel(saw) == 1_000 - 6 * ChainsawItem.PER_LOG, "has " + ChainsawItem.fuel(saw) + " fuel left");
+        helper.assertItemEntityCountIs(Items.OAK_LOG, new BlockPos(2, 4, 2), 8, 6);
+
+        player.gameMode.destroyBlock(helper.absolutePos(new BlockPos(6, 1, 2)));
+        helper.assertBlockPresent(Blocks.SPRUCE_LOG, new BlockPos(6, 2, 2));
+        player.setShiftKeyDown(true);
+        player.gameMode.destroyBlock(helper.absolutePos(new BlockPos(2, 1, 2)));
+        helper.assertBlockPresent(Blocks.AIR, new BlockPos(2, 1, 2));
         helper.succeed();
     }
 

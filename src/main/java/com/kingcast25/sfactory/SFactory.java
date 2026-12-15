@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory;
 
+import com.kingcast25.sfactory.item.ChainsawItem;
 import com.kingcast25.sfactory.item.Undo;
 import com.kingcast25.sfactory.network.MarkPayload;
 import com.kingcast25.sfactory.network.UndoPayload;
@@ -194,6 +195,7 @@ public class SFactory {
                         output.accept(ModItems.ITEM_MAGNET.get());
                         output.accept(ModItems.JETPACK.get());
                         output.accept(ModItems.POWER_DRILL.get());
+                        output.accept(ModItems.CHAINSAW.get());
                         ItemStack charged = new ItemStack(ModItems.POWER_DRILL.get());
                         charged.set(ModDataComponents.ENERGY.get(), PowerDrillItem.CAPACITY);
                         output.accept(charged);
@@ -301,6 +303,7 @@ public class SFactory {
         NeoForge.EVENT_BUS.addListener(PoweredArmorItem::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(DimensionalStorage::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, PowerDrillItem::onBreakBlock); // after whoever may forbid it
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ChainsawItem::onBreakBlock);
         NeoForge.EVENT_BUS.addListener(PipeNetworks::onLevelTick);
         NeoForge.EVENT_BUS.addListener(ModWorld::addHouses);
         // only JEI needs these, the machines' menus bring their own

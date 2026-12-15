@@ -890,6 +890,20 @@ def power_drill():
     return along(f)
 
 
+def chainsaw():
+    """A blade with a dark chain and teeth, an iron body with a copper cable, a handle on top and a rubber grip."""
+    def f(a, c):
+        if 0 <= a <= 13:
+            if abs(c) <= 1: return 'c' if a == 13 else 'e' if c <= 0 else 'd'
+            if abs(c) == 2: return 'k' if a % 2 else 'L'
+            if abs(c) == 3 and a % 3 == 1: return 'k'
+            return None
+        if -7 <= a < 0 and abs(c) <= 3: return '3' if c == 3 else 'feddcb'[c + 3] if c < 3 else None
+        if -6 <= a <= -1 and -7 <= c <= -4: return 'd' if c == -7 or a in (-6, -1) else None
+        if -10 <= a < -7 and abs(c) <= 1: return 'K'
+    return along(f)
+
+
 def rebar_gun():
     """A barrel with an iron rod sticking out, a tank below it and a grip."""
     def f(a, c):
@@ -999,7 +1013,7 @@ TEXTURES = {
     'fluid_canister': CANISTER, 'fluid_canister_window': CANISTER_WINDOW, 'jetpack': JETPACK, 'dimensional_bag': DIMENSIONAL_BAG, 'blade_runners': BLADE_RUNNERS, 'hover_pack': HOVER_PACK,
     'umbrite_fragment': made_of('umbrite', LUMP), 'umbrite_fluctuator': umbrite_fluctuator(), 'power_shard': power_shard(),
     'plastic': PLASTIC, 'rubber': rubber(), 'polymer_resin': polymer_resin(), 'compacted_coal': COMPACTED_COAL, 'pipe_planner': outline(PIPE_PLANNER), 'node_scanner': NODE_SCANNER, 'item_magnet': ITEM_MAGNET,
-    'power_drill': power_drill(), 'rebar_gun': rebar_gun(), 'steel_rebar': rebar(), 'explosive_rebar': rebar(charge=True),
+    'power_drill': power_drill(), 'chainsaw': chainsaw(), 'rebar_gun': rebar_gun(), 'steel_rebar': rebar(), 'explosive_rebar': rebar(charge=True),
     'hard_drive': hard_drive(),
 }
 

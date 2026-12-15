@@ -217,6 +217,7 @@ Opened by the `umbrite_fluctuator` advancement; everything here needs fluctuator
 - `PoweredArmorItem`: Blade Runners and Hover Pack, with attribute modifiers that come and go with their power. The server doesn't simulate a player's movement, so it has to look at `getKnownMovement()`
 
 ### Tools
+- `ChainsawItem`: fells the tree of a cut log through `BreakBlockEvent`, like the drill; `tree()` only counts logs at or above the cut one, and only if natural leaves touch them. It burns furnace fuel, clicked onto it in the inventory (`refuel()`), kept in `CHAINSAW_FUEL`
 - `PowerDrillItem`: digs 3 by 3 through `BreakBlockEvent`, each block with `gameMode.destroyBlock()`; `around()` gives the blocks, for digging and for the outline. Its power is the `ENERGY` component behind the item energy capability
 - `PoleCharging`: powered poles within 8 blocks charge everything a player carries that has that capability, also items of other mods
 - `RebarGunItem` shoots a `Rebar` (`entity/`), whose damage depends on the item it was shot as. New ammo goes into both, and needs a texture in `textures/entity/rebar/`

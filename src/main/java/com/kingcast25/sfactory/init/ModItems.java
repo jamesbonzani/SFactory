@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.init;
 
+import com.kingcast25.sfactory.item.ChainsawItem;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -352,6 +353,10 @@ public class ModItems {
                     Tool.Rule.deniesDrops(BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.BLOCK).getOrThrow(BlockTags.INCORRECT_FOR_IRON_TOOL)),
                     Tool.Rule.minesAndDrops(BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.BLOCK).getOrThrow(BlockTags.MINEABLE_WITH_PICKAXE), 6),
                     Tool.Rule.minesAndDrops(BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.BLOCK).getOrThrow(BlockTags.MINEABLE_WITH_SHOVEL), 6)), 1, 0, true)));
+
+    public static final DeferredItem<ChainsawItem> CHAINSAW =
+            ITEMS.registerItem("chainsaw", ChainsawItem::new, p -> p.stacksTo(1).enchantable(14).component(DataComponents.TOOL, new Tool(List.of(
+                    Tool.Rule.minesAndDrops(BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.BLOCK).getOrThrow(BlockTags.MINEABLE_WITH_AXE), 8)), 1, 0, true)));
 
     public static final DeferredItem<RebarGunItem> REBAR_GUN =
             ITEMS.registerItem("rebar_gun", RebarGunItem::new, p -> p.stacksTo(1));

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "SRR",
+    "NCR",
+    "CN "
+  ],
+  "key": {
+    "S": "sfactory:screw",
+    "R": "sfactory:iron_rod",
+    "N": "sfactory:reinforced_iron_plate",
+    "C": "sfactory:cable"
+  },
+  "result": {
+    "id": "sfactory:chainsaw",
+    "count": 1
+  }
+}

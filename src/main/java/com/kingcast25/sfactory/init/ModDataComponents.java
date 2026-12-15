@@ -34,6 +34,13 @@ public class ModDataComponents {
                     .networkSynchronized(ByteBufCodecs.VAR_INT)
                     .build());
 
+    /** Furnace ticks of fuel in a Chainsaw. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> CHAINSAW_FUEL =
+            DATA_COMPONENT_TYPES.register("chainsaw_fuel", () -> DataComponentType.<Integer>builder()
+                    .persistent(Codec.INT)
+                    .networkSynchronized(ByteBufCodecs.VAR_INT)
+                    .build());
+
     /** FE in an item that runs on power. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> ENERGY =
             DATA_COMPONENT_TYPES.register("energy", () -> DataComponentType.<Integer>builder()
