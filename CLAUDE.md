@@ -202,7 +202,7 @@ Iron, copper, limestone and coal nodes lie on the surface; aurite, quartz and ba
 - `JetpackItem.tick()` runs on both sides; fuel and how long it lasts come from the `generator_fuel` data map
 
 ### Market and Factory Beacon
-- `Market` (`world/`): what each item is worth. Raw ones and Refinery products have a value in the data map `data_maps/item/market_value.json` (`for_sale: false` for ores and umbrite), all others get one from their cheapest machine recipe. So a new machine recipe needs nothing, but a new raw material or Refinery product needs a value; a game test checks that, and that making things of bought parts doesn't pay. Power Shards have none on purpose, and a value of 0 keeps a made item out of the Market (Solid Biofuel)
+- `Market` (`world/`): what each item is worth. Raw ones and Refinery products have a value in the data map `data_maps/item/market_value.json` (`for_sale: false` for ores and umbrite), all others get one from their cheapest machine recipe. So a new machine recipe needs nothing, but a new raw material or Refinery product needs a value; a game test checks that, and that making things of bought parts doesn't pay. Power Shards have none on purpose. Crops have none either, because villagers already trade them
 - `MarketBlockEntity`: sells what comes in at once, buys one kind slowly (`Config.MARKET_SPEED`, `MARKET_PRICE`). Credits and what was delivered before are in `DimensionalStorage.Store`, so teams share them. `MarketMenu` sends them as 16 bit numbers
 - `FactoryBeaconBlockEntity`: holds 5 by 5 chunks with a `TicketController`, which the game saves. It goes on for 10 seconds without power. `Config.BEACONS` limits how many of a player work; they are only counted while they work, so nothing is saved about them
 

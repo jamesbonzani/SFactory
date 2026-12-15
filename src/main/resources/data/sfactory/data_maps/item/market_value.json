@@ -53,9 +53,6 @@
     },
     "sfactory:biomass": {
       "value": 3
-    },
-    "sfactory:solid_biofuel": {
-      "value": 0
     }
   }
 }

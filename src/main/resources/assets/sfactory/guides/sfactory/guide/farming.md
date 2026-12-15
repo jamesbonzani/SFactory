@@ -23,4 +23,4 @@ A <ItemLink id="biomass_burner" /> burns anything a furnace burns, but plants bu
 
 Biomass burns 0.6 times as long as coal, Solid Biofuel 1.5 times as long. Both burn in furnaces and the [Chainsaw](gear.md) too.
 
-The [Market](market.md) buys Biomass, but no crops and no Solid Biofuel.
+The [Market](market.md) trades Biomass and Solid Biofuel, but no crops: villagers already trade those.
