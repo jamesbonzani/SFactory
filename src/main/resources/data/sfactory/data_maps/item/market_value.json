@@ -50,6 +50,12 @@
     },
     "sfactory:aluminum_scrap": {
       "value": 90
+    },
+    "sfactory:biomass": {
+      "value": 3
+    },
+    "sfactory:solid_biofuel": {
+      "value": 0
     }
   }
 }

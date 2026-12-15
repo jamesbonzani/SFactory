@@ -1,5 +1,9 @@
 package com.kingcast25.sfactory.init;
 
+import net.minecraft.world.level.storage.loot.providers.number.floats.ContextFloatProviders;
+import net.minecraft.world.level.storage.loot.providers.number.floats.ResolvableFloat;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ResolvableInt;
+import net.minecraft.world.item.component.CookingFuel;
 import com.kingcast25.sfactory.item.DetonatorItem;
 import com.kingcast25.sfactory.item.BlastChargeItem;
 import com.kingcast25.sfactory.item.ChainsawItem;
@@ -215,6 +219,11 @@ public class ModItems {
             ITEMS.registerSimpleItem("rubber");
     public static final DeferredItem<Item> POLYMER_RESIN =
             ITEMS.registerSimpleItem("polymer_resin");
+    public static final DeferredItem<Item> BIOMASS =
+            ITEMS.registerSimpleItem("biomass", p -> p.component(DataComponents.COOKING_FUEL, fuel(960)));
+    /** Burns 1.5 times as long as coal. */
+    public static final DeferredItem<Item> SOLID_BIOFUEL =
+            ITEMS.registerSimpleItem("solid_biofuel", p -> p.component(DataComponents.COOKING_FUEL, fuel(2400)));
     public static final DeferredItem<Item> COMPACTED_COAL =
             ITEMS.registerSimpleItem("compacted_coal");
     public static final DeferredItem<Item> CRYSTAL_OSCILLATOR =
@@ -504,5 +513,10 @@ public class ModItems {
                 .attributes(ItemAttributeModifiers.builder()
                         .add(Attributes.ARMOR, new AttributeModifier(id, armor, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.bySlot(slot))
                         .add(Attributes.ARMOR_TOUGHNESS, new AttributeModifier(id, 2, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.bySlot(slot)).build());
+    }
+
+    /** Burns this many ticks in a furnace. */
+    private static CookingFuel fuel(int ticks) {
+        return new CookingFuel(new ResolvableInt.Constant(ticks), ResolvableFloat.fromKey(ContextFloatProviders.COOKING_DEFAULT_SPEED_MULTIPLIER));
     }
 }

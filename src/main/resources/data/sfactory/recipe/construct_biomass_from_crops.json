@@ -1,0 +1,12 @@
+{
+  "type": "sfactory:constructor",
+  "ingredient": {
+    "ingredient": "#c:crops",
+    "count": 2
+  },
+  "result": {
+    "id": "sfactory:biomass",
+    "count": 3
+  },
+  "duration": 80
+}

@@ -476,8 +476,8 @@ public class ModGameTests {
             helper.assertTrue(have.contains(tool), "no way to get " + tool);
         }
 
-        // no dead ends: every part that can be made goes into something else, or is shot or thrown
-        Set<Item> used = new HashSet<>(Set.of(ModItems.EXPLOSIVE_REBAR.get(), ModItems.BLAST_CHARGE.get()));
+        // no dead ends: every part that can be made goes into something else, or is shot, thrown or burned
+        Set<Item> used = new HashSet<>(Set.of(ModItems.EXPLOSIVE_REBAR.get(), ModItems.BLAST_CHARGE.get(), ModItems.SOLID_BIOFUEL.get()));
         for (RecipeHolder<?> holder : recipes) {
             List<Ingredient> needs = holder.value() instanceof MachineRecipe recipe ? recipe.ingredients().stream().map(SizedIngredient::ingredient).toList()
                     : holder.value() instanceof ShapedRecipe recipe ? recipe.getIngredients().stream().flatMap(Optional::stream).toList() : List.of();
@@ -2808,10 +2808,11 @@ public class ModGameTests {
         for (Item item : List.of(ModItems.UMBRITE_FRAGMENT.get(), ModItems.UMBRITE_FLUCTUATOR.get(), Items.RAW_IRON, Items.COAL)) {
             helper.assertTrue(offers.containsKey(item) && !offers.get(item).forSale(), item + " should be taken but not sold");
         }
-        helper.assertTrue(!offers.containsKey(ModItems.POWER_SHARD.get()), "takes Power Shards");
+        for (Item kept : List.of(ModItems.POWER_SHARD.get(), ModItems.SOLID_BIOFUEL.get())) helper.assertTrue(!offers.containsKey(kept), "takes " + kept);
         for (RecipeHolder<?> holder : helper.getLevel().recipeAccess().recipeMap().values()) {
             if (!(holder.value() instanceof MachineRecipe recipe) || recipe.result() == null || !isOurs(recipe.result().create().getItem())) continue;
             ItemStack made = recipe.result().create();
+            if (made.is(ModItems.SOLID_BIOFUEL.get())) continue;
             helper.assertTrue(offers.containsKey(made.getItem()), "no value for " + made.getItem());
             if (recipe instanceof RefineryRecipe) continue; // the fluid is not bought
             // making something of bought parts must not pay

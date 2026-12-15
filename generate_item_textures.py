@@ -30,6 +30,7 @@ RAMPS = {
     'oil':      ('opyYF', '#0e0a10 #20161f #382a3a #66507a #b49fce'),
     'resin':    ('|-_^?', '#4a2f52 #7d5189 #b184bd #dcb9e3 #f9e9fc'),
     'board':    ('gGh', '#0b3820 #17683a #2b9a55'),
+    'leaves':   (';:,`#', '#1d3b12 #33661c #4c9128 #78c043 #bdeb86'),
 }
 COLORS = {'a': '#24272d'}  # the outline
 for _letters, _colors in RAMPS.values():
@@ -853,6 +854,44 @@ def polymer_resin():
 
 
 # a pressed block of coal with sulfur in it
+BIOMASS = art(
+    '................',
+    '................',
+    '................',
+    '.......aa.......',
+    '......a`#a..aa..',
+    '..aa.a,``,aa`#a.',
+    '.a`#a,,`,:,,`,a.',
+    '.a,`,:a,,::a,:a.',
+    '..a:,::a,:a,::a.',
+    '..a,`,,:a:,`,a..',
+    '.a,``,::,:,``,a.',
+    '.a:,,:;:,:;:,:a.',
+    '..a;::;;:;;::;a.',
+    '...a;;;;;;;;;a..',
+    '....aaaaaaaaa...',
+    '................',
+)
+
+SOLID_BIOFUEL = art(
+    '................',
+    '................',
+    '................',
+    '....aaaaaaaa....',
+    '...a#``#``#`a...',
+    '..a`,``,``,`,a..',
+    '.aaaaaaaaaaaa,a.',
+    '.a`#`#``#`#`a:a.',
+    '.a,`,`,,`,`,a:a.',
+    '.a,,,,,,,,,,a:a.',
+    '.a`,``,``,`,a;a.',
+    '.a,,,,,,,,,,a;a.',
+    '.a::::::::::aa..',
+    '.aaaaaaaaaaaa...',
+    '................',
+    '................',
+)
+
 BLACK_POWDER = art(
     '................',
     '................',
@@ -1101,7 +1140,7 @@ TEXTURES = {
     'fluid_canister': CANISTER, 'fluid_canister_window': CANISTER_WINDOW, 'jetpack': JETPACK, 'dimensional_bag': DIMENSIONAL_BAG, 'blade_runners': BLADE_RUNNERS, 'hover_pack': HOVER_PACK,
     'umbrite_fragment': made_of('umbrite', LUMP), 'umbrite_fluctuator': umbrite_fluctuator(), 'power_shard': power_shard(),
     'plastic': PLASTIC, 'rubber': rubber(), 'polymer_resin': polymer_resin(), 'compacted_coal': COMPACTED_COAL, 'pipe_planner': outline(PIPE_PLANNER), 'build_gun': BUILD_GUN, 'conveyor_planner': outline(CONVEYOR_PLANNER), 'node_scanner': NODE_SCANNER, 'item_magnet': ITEM_MAGNET,
-    'power_drill': power_drill(), 'chainsaw': chainsaw(), 'black_powder': BLACK_POWDER, 'detonator': DETONATOR, 'blast_charge': blast_charge(), 'rebar_gun': rebar_gun(), 'steel_rebar': rebar(), 'explosive_rebar': rebar(charge=True),
+    'power_drill': power_drill(), 'chainsaw': chainsaw(), 'black_powder': BLACK_POWDER, 'biomass': BIOMASS, 'solid_biofuel': SOLID_BIOFUEL, 'detonator': DETONATOR, 'blast_charge': blast_charge(), 'rebar_gun': rebar_gun(), 'steel_rebar': rebar(), 'explosive_rebar': rebar(charge=True),
     'hard_drive': hard_drive(),
 }
 

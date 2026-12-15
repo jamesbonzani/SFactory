@@ -1,0 +1,12 @@
+{
+  "type": "sfactory:constructor",
+  "ingredient": {
+    "ingredient": "#minecraft:logs",
+    "count": 1
+  },
+  "result": {
+    "id": "sfactory:biomass",
+    "count": 5
+  },
+  "duration": 80
+}

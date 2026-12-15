@@ -20,7 +20,7 @@ public class ModDataMaps {
     /** What the Market does with an item. {@code value} is in credits; without one, it comes from what the item is made of. */
     public record MarketValue(Optional<Double> value, boolean forSale) {
         public static final Codec<MarketValue> CODEC = RecordCodecBuilder.create(i -> i.group(
-                Codec.doubleRange(1, 1_000_000).optionalFieldOf("value").forGetter(MarketValue::value),
+                Codec.doubleRange(0, 1_000_000).optionalFieldOf("value").forGetter(MarketValue::value),
                 Codec.BOOL.optionalFieldOf("for_sale", true).forGetter(MarketValue::forSale)).apply(i, MarketValue::new));
     }
 

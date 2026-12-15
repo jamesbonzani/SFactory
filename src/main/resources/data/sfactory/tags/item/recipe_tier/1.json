@@ -9,6 +9,8 @@
     "sfactory:wire",
     "sfactory:cable",
     "sfactory:concrete",
-    "sfactory:machine_frame"
+    "sfactory:machine_frame",
+    "sfactory:biomass",
+    "sfactory:solid_biofuel"
   ]
 }

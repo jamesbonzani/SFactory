@@ -151,6 +151,8 @@ public class SFactory {
                         output.accept(ModItems.PLASTIC.get());
                         output.accept(ModItems.RUBBER.get());
                         output.accept(ModItems.POLYMER_RESIN.get());
+                        output.accept(ModItems.BIOMASS.get());
+                        output.accept(ModItems.SOLID_BIOFUEL.get());
                         output.accept(ModItems.COMPACTED_COAL.get());
                         output.accept(ModItems.BLACK_POWDER.get());
                         output.accept(ModItems.CRYSTAL_OSCILLATOR.get());

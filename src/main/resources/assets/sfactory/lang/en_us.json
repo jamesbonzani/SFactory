@@ -137,6 +137,8 @@
   "item.sfactory.power_drill": "Power Drill",
   "item.sfactory.chainsaw": "Chainsaw",
   "item.sfactory.black_powder": "Black Powder",
+  "item.sfactory.biomass": "Biomass",
+  "item.sfactory.solid_biofuel": "Solid Biofuel",
   "item.sfactory.blast_charge": "Blast Charge",
   "item.sfactory.detonator": "Detonator",
   "entity.sfactory.blast_charge": "Blast Charge",
