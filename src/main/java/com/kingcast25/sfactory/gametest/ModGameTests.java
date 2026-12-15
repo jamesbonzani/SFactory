@@ -3210,6 +3210,7 @@ public class ModGameTests {
         helper.assertBlockPresent(Blocks.OAK_LOG, new BlockPos(2, 1, 2));
         for (int y = 2; y <= 6; y++) helper.assertBlockPresent(Blocks.AIR, new BlockPos(2, y, 2));
         helper.assertBlockPresent(Blocks.AIR, new BlockPos(3, 6, 2));
+        for (BlockPos pos : BlockPos.betweenClosed(1, 7, 1, 3, 7, 3)) helper.assertBlockPresent(Blocks.AIR, pos.immutable());
         helper.assertTrue(ChainsawItem.fuel(saw) == 1_000 - 6 * ChainsawItem.PER_LOG, "has " + ChainsawItem.fuel(saw) + " fuel left");
         helper.assertItemEntityCountIs(Items.OAK_LOG, new BlockPos(2, 4, 2), 8, 6);
 

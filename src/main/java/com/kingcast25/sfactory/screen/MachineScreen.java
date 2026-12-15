@@ -81,7 +81,7 @@ public class MachineScreen<M extends AbstractMachineMenu> extends ThemedContaine
         lines.add(name(recipe));
         if (recipe.name().isPresent()) lines.add(Component.literal("Alternate recipe").withStyle(ChatFormatting.LIGHT_PURPLE));
         for (int i = 0; i < recipe.ingredients().size(); i++) {
-            ItemStack needed = recipe.ingredientIcon(i);
+            ItemStack needed = recipe.shownIngredient(i);
             lines.add(Component.literal("In: " + needed.getCount() + " ").append(needed.getHoverName())
                     .append(recipe.grows() ? ", stays in the machine" : ", " + recipe.rate(needed.getCount()) + RecipeInfo.unit(false)).withStyle(ChatFormatting.AQUA));
         }
@@ -129,7 +129,7 @@ public class MachineScreen<M extends AbstractMachineMenu> extends ThemedContaine
                 boolean output = i == menu.outputSlot();
                 Slot slot = menu.getSlot(i);
                 int x = leftPos + slot.x, y = topPos + slot.y;
-                ItemStack perCraft = output ? recipe.resultStack() : recipe.ingredientIcon(i);
+                ItemStack perCraft = output ? recipe.resultStack() : recipe.shownIngredient(i);
                 if (perCraft.isEmpty()) continue;
                 if (!slot.hasItem()) {
                     // a faded picture of what belongs here, and how much one craft takes or makes

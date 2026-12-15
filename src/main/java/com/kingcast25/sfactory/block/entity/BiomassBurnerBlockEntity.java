@@ -7,6 +7,7 @@ import com.kingcast25.sfactory.screen.BiomassBurnerMenu;
 import com.kingcast25.sfactory.block.entity.multiblock.AbstractGeneratorBE;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -71,6 +72,7 @@ public class BiomassBurnerBlockEntity extends AbstractGeneratorBE {
         } else {
             ItemStack fuel = inventory.getItem(0);
             int duration = FuelBurnTime.of((ServerLevel) level, this, inventory, fuel);
+            if (fuel.is(ItemTags.LOGS)) duration *= 4; // as long as the four planks it would make
             if (duration <= 0) return false;
             burnTime = maxBurnTime = Math.max(1, duration / BURN_SPEED);
             this.fuel = Overview.Flow.of(fuel, -1200.0 / maxBurnTime);

@@ -54,7 +54,7 @@ public class ResearchBenchScreen extends ThemedContainerScreen<ResearchBenchMenu
         int x = card.getX() + 5, y = card.getY();
         g.text(font, MachineScreen.name(recipe), x, y + 5, card.active ? Theme.TEXT : Theme.DIM);
         List<ItemStack> in = new ArrayList<>(), out = new ArrayList<>();
-        for (int i = 0; i < recipe.ingredients().size(); i++) in.add(recipe.ingredientIcon(i));
+        for (int i = 0; i < recipe.ingredients().size(); i++) in.add(recipe.shownIngredient(i));
         if (!recipe.fluidIn().isEmpty()) in.add(new ItemStack(recipe.fluidIn().getFluid().getBucket()));
         if (!recipe.resultStack().isEmpty()) out.add(recipe.resultStack());
         if (!recipe.fluidOut().isEmpty()) out.add(new ItemStack(recipe.fluidOut().getFluid().getBucket()));

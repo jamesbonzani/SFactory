@@ -3,6 +3,7 @@ package com.kingcast25.sfactory.item;
 import com.kingcast25.sfactory.init.ModDataComponents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -34,6 +35,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Stream;
 import java.util.function.Consumer;
 
 /** Fells a whole tree at once, or cuts one log while sneaking. Burns what a furnace burns, put in by clicking it with the fuel. */
@@ -57,7 +59,7 @@ public class ChainsawItem extends Item {
 
     @Override
     public boolean mineBlock(ItemStack stack, Level level, BlockState state, BlockPos pos, LivingEntity owner) {
-        if (!level.isClientSide() && state.getDestroySpeed(level, pos) != 0 && !(owner instanceof Player player && player.hasInfiniteMaterials())) {
+        if (!level.isClientSide() && state.is(BlockTags.LOGS) && !(owner instanceof Player player && player.hasInfiniteMaterials())) {
             stack.set(ModDataComponents.CHAINSAW_FUEL.get(), Math.max(0, fuel(stack) - PER_LOG));
         }
         return super.mineBlock(stack, level, state, pos, owner);
@@ -122,6 +124,26 @@ public class ChainsawItem extends Item {
         return leaves ? logs : List.of();
     }
 
+    /** The leaves that grew on these logs: natural ones joined to them, at most as far as leaves reach from a log. */
+    public static List<BlockPos> leaves(Level level, List<BlockPos> logs) {
+        List<BlockPos> found = new ArrayList<>();
+        Set<BlockPos> seen = new HashSet<>(logs);
+        List<BlockPos> next = logs;
+        for (int distance = 1; distance <= LeavesBlock.DECAY_DISTANCE; distance++) {
+            List<BlockPos> ring = new ArrayList<>();
+            for (BlockPos from : next) {
+                for (Direction side : Direction.values()) {
+                    BlockPos near = from.relative(side);
+                    BlockState state = level.getBlockState(near);
+                    if (state.getBlock() instanceof LeavesBlock && !state.getValue(LeavesBlock.PERSISTENT) && seen.add(near)) ring.add(near);
+                }
+            }
+            found.addAll(ring);
+            next = ring;
+        }
+        return found;
+    }
+
     private static boolean cutting;
 
     /** Each log is cut by the player the normal way, so protection, enchantments and drops all apply. */
@@ -131,10 +153,14 @@ public class ChainsawItem extends Item {
         if (!(saw.getItem() instanceof ChainsawItem) || !player.hasInfiniteMaterials() && !hasFuel(saw)) return;
         cutting = true;
         try {
-            for (BlockPos log : tree(player.level(), event.getPos())) {
-                if (!player.hasInfiniteMaterials() && !hasFuel(player.getMainHandItem())) break;
+            List<BlockPos> logs = tree(player.level(), event.getPos());
+            if (logs.isEmpty()) return;
+            List<BlockPos> leaves = leaves(player.level(), Stream.concat(Stream.of(event.getPos()), logs.stream()).toList());
+            for (BlockPos log : logs) {
+                if (!player.hasInfiniteMaterials() && !hasFuel(player.getMainHandItem())) return; // a tree cut halfway keeps its leaves
                 player.gameMode.destroyBlock(log);
             }
+            for (BlockPos leaf : leaves) player.gameMode.destroyBlock(leaf); // they cost no fuel
         } finally {
             cutting = false;
         }

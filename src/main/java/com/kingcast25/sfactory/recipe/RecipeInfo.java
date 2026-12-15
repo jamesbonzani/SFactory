@@ -129,6 +129,14 @@ public record RecipeInfo(List<SizedIngredient> ingredients, Optional<ItemStackTe
         return ingredients.get(i).ingredient().items().findFirst().map(item -> new ItemStack(item, ingredients.get(i).count())).orElse(ItemStack.EMPTY);
     }
 
+    /** For screens: each item that fits ingredient {@code i} in turn, one a second, so that a tag shows all it takes. */
+    public ItemStack shownIngredient(int i) {
+        if (i >= ingredients.size()) return ItemStack.EMPTY;
+        var items = ingredients.get(i).ingredient().items().toList();
+        if (items.isEmpty()) return ItemStack.EMPTY;
+        return new ItemStack(items.get((int) (System.currentTimeMillis() / 1000 % items.size())), ingredients.get(i).count());
+    }
+
     public ItemStack resultStack() { return result.map(ItemStackTemplate::create).orElse(ItemStack.EMPTY); }
 
     /** What the recipe is for: its item, or the bucket of its fluid. */

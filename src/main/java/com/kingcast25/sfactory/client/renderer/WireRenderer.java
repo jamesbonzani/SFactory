@@ -138,6 +138,11 @@ public class WireRenderer {
                 (poseEntry, vc) -> drawCatenary(poseEntry, vc, a.x, a.y, a.z, b.x, b.y, b.z, color));
     }
 
+    /** Pixels wide that a cable this far from the camera (in blocks) would look, so that far wires get thin. */
+    private static float width(double x, double y, double z) {
+        return (float) Math.clamp(40 / Math.sqrt(x * x + y * y + z * z), 0.6, 3.0);
+    }
+
     private static void drawCatenary(PoseStack.Pose pose, VertexConsumer vc,
                                      double x1, double y1, double z1,
                                      double x2, double y2, double z2, int color) {
@@ -161,11 +166,11 @@ public class WireRenderer {
             vc.addVertex(pose, (float) px, (float) py, (float) pz)
               .setColor(color)
               .setNormal(pose, (float) sdx, (float) sdy, (float) sdz)
-              .setLineWidth(2.0f);
+              .setLineWidth(width(px, py, pz));
             vc.addVertex(pose, (float) nx, (float) ny, (float) nz)
               .setColor(color)
               .setNormal(pose, (float) sdx, (float) sdy, (float) sdz)
-              .setLineWidth(2.0f);
+              .setLineWidth(width(nx, ny, nz));
 
             px = nx; py = ny; pz = nz;
         }

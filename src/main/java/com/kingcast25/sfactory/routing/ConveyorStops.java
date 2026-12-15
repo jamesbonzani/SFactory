@@ -102,8 +102,8 @@ public final class ConveyorStops {
             return stops;
         }
         // anywhere else: the clicked space, lined up with a port beside it or else in whichever direction suits the route
-        stops = besidePort(level, pos, face, out);
-        if (!stops.isEmpty()) return stops;
+        List<Stop> port = besidePort(level, pos, face, out);
+        if (!port.isEmpty()) return port;
         BlockPos space = space(level, pos, face);
         for (Direction facing : Direction.Plane.HORIZONTAL) stops.add(new Stop(space, facing));
         return stops;

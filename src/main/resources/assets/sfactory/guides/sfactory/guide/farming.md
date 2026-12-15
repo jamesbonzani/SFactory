@@ -30,7 +30,7 @@ Bone meal in the second slot doubles a harvest; each harvest uses one. Datapacks
 
 ## Biomass
 
-A <ItemLink id="biomass_burner" /> burns anything a furnace burns, but plants burn better once a Constructor has pressed them into <ItemLink id="biomass" />:
+A <ItemLink id="biomass_burner" /> burns anything a furnace burns (a log as long as the four planks it makes), but plants burn better once a Constructor has pressed them into <ItemLink id="biomass" />:
 
 | Constructor takes | Makes |
 | --- | --- |
