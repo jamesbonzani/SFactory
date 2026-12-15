@@ -227,6 +227,7 @@ public class SFactory {
                         output.accept(ModItems.CONVEYOR_MK3.get());
                         output.accept(ModItems.CONVEYOR_LIFT.get());
                         output.accept(ModItems.CONVEYOR_PLANNER.get());
+                        output.accept(ModItems.CONSTRUCTION_TOOL.get());
                         output.accept(ModItems.PIPE_PLANNER.get());
                         // --- Power ---
                         output.accept(ModItems.POWER_POLE.get());

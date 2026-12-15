@@ -36,6 +36,7 @@ import com.kingcast25.sfactory.block.entity.SolarPanelBlockEntity;
 import com.kingcast25.sfactory.item.BeltJunctionItem;
 import com.kingcast25.sfactory.item.BlueprintItem;
 import com.kingcast25.sfactory.item.BuildGunItem;
+import com.kingcast25.sfactory.item.ConstructionToolItem;
 import com.kingcast25.sfactory.item.ConveyorPlannerItem;
 import com.kingcast25.sfactory.item.LiftItem;
 import com.kingcast25.sfactory.item.ItemMagnetItem;
@@ -393,6 +394,9 @@ public class ModItems {
 
     public static final DeferredItem<ConveyorPlannerItem> CONVEYOR_PLANNER =
             ITEMS.registerItem("conveyor_planner", ConveyorPlannerItem::new);
+
+    public static final DeferredItem<ConstructionToolItem> CONSTRUCTION_TOOL =
+            ITEMS.registerItem("construction_tool", ConstructionToolItem::new);
 
     public static final DeferredItem<PipePlannerItem> PIPE_PLANNER =
             ITEMS.registerItem("pipe_planner", PipePlannerItem::new);

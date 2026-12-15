@@ -930,6 +930,26 @@ DETONATOR = art(
     '................',
 )
 
+# a trowel of iron plate, on an iron rod
+CONSTRUCTION_TOOL = art(
+    '................',
+    '.........aaa....',
+    '........afffa...',
+    '.......affeeea..',
+    '......afffeedda.',
+    '.....affeeeddca.',
+    '....afeeeddcca..',
+    '....aeeedddca...',
+    '.....aedddca....',
+    '......adcca.....',
+    '.....acaaa......',
+    '....acda........',
+    '...acda.........',
+    '..aedca.........',
+    '..accda.........',
+    '...aaa..........',
+)
+
 COMPACTED_COAL = art(
     '................',
     '................',
@@ -1140,7 +1160,7 @@ TEXTURES = {
     'fluid_canister': CANISTER, 'fluid_canister_window': CANISTER_WINDOW, 'jetpack': JETPACK, 'dimensional_bag': DIMENSIONAL_BAG, 'blade_runners': BLADE_RUNNERS, 'hover_pack': HOVER_PACK,
     'umbrite_fragment': made_of('umbrite', LUMP), 'umbrite_fluctuator': umbrite_fluctuator(), 'power_shard': power_shard(),
     'plastic': PLASTIC, 'rubber': rubber(), 'polymer_resin': polymer_resin(), 'compacted_coal': COMPACTED_COAL, 'pipe_planner': outline(PIPE_PLANNER), 'build_gun': BUILD_GUN, 'conveyor_planner': outline(CONVEYOR_PLANNER), 'node_scanner': NODE_SCANNER, 'item_magnet': ITEM_MAGNET,
-    'power_drill': power_drill(), 'chainsaw': chainsaw(), 'black_powder': BLACK_POWDER, 'biomass': BIOMASS, 'solid_biofuel': SOLID_BIOFUEL, 'detonator': DETONATOR, 'blast_charge': blast_charge(), 'rebar_gun': rebar_gun(), 'steel_rebar': rebar(), 'explosive_rebar': rebar(charge=True),
+    'power_drill': power_drill(), 'chainsaw': chainsaw(), 'black_powder': BLACK_POWDER, 'biomass': BIOMASS, 'solid_biofuel': SOLID_BIOFUEL, 'detonator': DETONATOR, 'construction_tool': CONSTRUCTION_TOOL, 'blast_charge': blast_charge(), 'rebar_gun': rebar_gun(), 'steel_rebar': rebar(), 'explosive_rebar': rebar(charge=True),
     'hard_drive': hard_drive(),
 }
 

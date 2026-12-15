@@ -60,6 +60,7 @@ import com.kingcast25.sfactory.init.ModMenuTypes;
 import com.kingcast25.sfactory.item.Blueprint;
 import com.kingcast25.sfactory.item.BlueprintItem;
 import com.kingcast25.sfactory.item.BuildGunItem;
+import com.kingcast25.sfactory.item.ConstructionToolItem;
 import com.kingcast25.sfactory.item.ConveyorPlannerItem;
 import com.kingcast25.sfactory.item.PlacementRotation;
 import com.kingcast25.sfactory.network.CopyMachinePayload;
@@ -281,6 +282,9 @@ public class SFactoryClient {
             if (TOGGLE_PLANNER_MODE_KEY.consumeClick()) {
                 ClientPacketDistributor.sendToServer(new TogglePlannerModePayload());
             }
+        }
+        if (main.getItem() instanceof ConstructionToolItem && TOGGLE_PLANNER_MODE_KEY.consumeClick()) {
+            ClientPacketDistributor.sendToServer(new TogglePlannerModePayload());
         }
     }
 

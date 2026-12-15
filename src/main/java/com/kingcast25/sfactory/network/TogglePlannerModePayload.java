@@ -1,6 +1,7 @@
 package com.kingcast25.sfactory.network;
 
 import com.kingcast25.sfactory.SFactory;
+import com.kingcast25.sfactory.item.ConstructionToolItem;
 import com.kingcast25.sfactory.item.ConveyorPlannerItem;
 import com.kingcast25.sfactory.routing.RouteMode;
 import io.netty.buffer.ByteBuf;
@@ -14,7 +15,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
  * Sent client → server when the player presses the toggle-planner-mode keybind (default M)
- * while holding a Conveyor Planner. Switches to the next RouteMode.
+ * while holding a Conveyor Planner or a Construction Tool. Switches to its next mode.
  */
 public record TogglePlannerModePayload() implements CustomPacketPayload {
 
@@ -33,6 +34,11 @@ public record TogglePlannerModePayload() implements CustomPacketPayload {
         ctx.enqueueWork(() -> {
             Player player = ctx.player();
             ItemStack stack = player.getMainHandItem();
+            if (stack.getItem() instanceof ConstructionToolItem) {
+                ConstructionToolItem.nextMode(stack);
+                player.sendOverlayMessage(Component.literal("Construction Tool: " + ConstructionToolItem.mode(stack).displayName));
+                return;
+            }
             if (!(stack.getItem() instanceof ConveyorPlannerItem)) {
                 stack = player.getOffhandItem();
             }

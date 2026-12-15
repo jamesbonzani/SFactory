@@ -105,7 +105,8 @@
   "item.sfactory.pipe_planner": "Pipe Planner",
   "key.sfactory.rotate": "Rotate Before Placing",
   "key.sfactory.undo": "Undo Last Build (press twice)",
-  "key.sfactory.toggle_planner_mode": "Change Planner Route Mode",
+  "key.sfactory.toggle_planner_mode": "Change Planner or Construction Tool Mode",
+  "item.sfactory.construction_tool": "Construction Tool",
   "block.sfactory.power_pole": "Power Pole Mk.1",
   "block.sfactory.power_pole_mk2": "Power Pole Mk.2",
   "block.sfactory.power_pole_mk3": "Power Pole Mk.3",
@@ -381,6 +382,7 @@
   "sfactory.configuration.powerUse": "Power Used",
   "sfactory.configuration.powerMade": "Power Made",
   "sfactory.configuration.poleCapacity": "Pole Capacity",
+  "sfactory.configuration.constructionToolBlocks": "Construction Tool Blocks",
   "sfactory.configuration.blueprintSize": "Blueprint Size",
   "sfactory.configuration.blueprintSizeAluminum": "Blueprint Size, Aluminum Tier"
 }

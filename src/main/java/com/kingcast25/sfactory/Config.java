@@ -34,6 +34,10 @@ public class Config {
             .comment("How much power poles, towers and Transformers hold, compared to normal. A pole can't take in more in a tick than it holds")
             .defineInRange("poleCapacity", 1.0, 0.1, 100);
 
+    public static final ModConfigSpec.IntValue CONSTRUCTION_TOOL_BLOCKS = BUILDER
+            .comment("How many blocks the Construction Tool places at most in its Default mode")
+            .defineInRange("constructionToolBlocks", 64, 1, 128);
+
     public static final ModConfigSpec.IntValue BLUEPRINT_SIZE = BUILDER
             .comment("How many blocks a blueprint can be wide, high and deep")
             .defineInRange("blueprintSize", 16, 1, 64);

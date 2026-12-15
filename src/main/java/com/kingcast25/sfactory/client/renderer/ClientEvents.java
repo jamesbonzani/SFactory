@@ -12,6 +12,7 @@ import com.kingcast25.sfactory.block.PowerPoleBlock;
 import com.kingcast25.sfactory.block.multiblock.AbstractMultiblockControllerBlock;
 import com.kingcast25.sfactory.item.BlueprintItem;
 import com.kingcast25.sfactory.item.BuildGunItem;
+import com.kingcast25.sfactory.item.ConstructionToolItem;
 import com.kingcast25.sfactory.item.ConveyorPlannerItem;
 import com.kingcast25.sfactory.item.PipePlannerItem;
 import com.kingcast25.sfactory.item.PlacementRotation;
@@ -156,6 +157,16 @@ public class ClientEvents {
                     }
                 }
             }
+        }
+
+        // Construction Tool: where its blocks would go, green if there are enough of them
+        if (held.getItem() instanceof ConstructionToolItem) {
+            List<BlockPos> targets = ConstructionToolItem.targets(player, held, Minecraft.getInstance().hitResult);
+            BlockItem block = ConstructionToolItem.block(player);
+            int color = block != null && ConstructionToolItem.available(player, block) >= targets.size() ? Theme.GOOD : Theme.BAD;
+            for (BlockPos pos : targets) submitOutline(pose, collector, pos, Shapes.block(), camPos, color, 2.0f);
+            BlockPos start = ConstructionToolItem.start(held);
+            if (start != null) submitOutline(pose, collector, start, Shapes.block(), camPos, Theme.TEXT, 3.0f);
         }
 
         // Conveyor Planner: the route it would build, or before the first click where a belt would start

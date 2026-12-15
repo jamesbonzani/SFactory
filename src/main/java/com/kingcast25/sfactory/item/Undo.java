@@ -75,7 +75,7 @@ public final class Undo {
     /** Whether the undo key does anything for this item. */
     public static boolean applies(ItemStack stack) {
         Item item = stack.getItem();
-        return item instanceof BuildGunItem || item instanceof BlueprintItem || item instanceof ConveyorPlannerItem;
+        return item instanceof BuildGunItem || item instanceof BlueprintItem || item instanceof ConveyorPlannerItem || item instanceof ConstructionToolItem;
     }
 
     public static void press(ServerPlayer player) {

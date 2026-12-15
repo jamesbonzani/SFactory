@@ -6,6 +6,8 @@ import net.minecraft.world.level.block.LeavesBlock;
 import com.kingcast25.sfactory.item.ChainsawItem;
 import java.util.Comparator;
 import com.kingcast25.sfactory.item.Undo;
+import com.kingcast25.sfactory.item.ConstructionToolItem;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.entity.ComparatorBlockEntity;
 import net.minecraft.world.level.block.EntityBlock;
@@ -252,6 +254,7 @@ public class ModGameTests {
         FUNCTIONS.register("buffers_add_no_lift", () -> ModGameTests::buffersAddNoLift);
         FUNCTIONS.register("poles_upgrade", () -> ModGameTests::polesUpgrade);
         FUNCTIONS.register("transmission_lines", () -> ModGameTests::transmissionLines);
+        FUNCTIONS.register("construction_tool_places", () -> ModGameTests::constructionToolPlaces);
         FUNCTIONS.register("gun_builds_generators", () -> ModGameTests::gunBuildsGenerators);
         FUNCTIONS.register("valves_limit_and_point", () -> ModGameTests::valvesLimitAndPoint);
         FUNCTIONS.register("two_fluids_stop_the_line", () -> ModGameTests::twoFluidsStopTheLine);
@@ -1507,6 +1510,51 @@ public class ModGameTests {
             assertHas(helper, player, ModItems.POWER_WIRE.get(), 12 + 4 + 3);
             helper.succeed();
         });
+    }
+
+    /**
+     * Default grows a floor of foundations by a layer, only from building blocks; Zoop and Vertical place a line
+     * from the first click to where the player looks. Blocks come from the off hand, and Undo takes them back.
+     */
+    private static void constructionToolPlaces(GameTestHelper helper) {
+        for (BlockPos pos : BlockPos.betweenClosed(0, 1, 0, 8, 10, 8)) helper.setBlock(pos, Blocks.AIR);
+        Block foundation = BuiltInRegistries.BLOCK.getValue(Identifier.parse("sfactory:orange_foundation"));
+        for (BlockPos pos : BlockPos.betweenClosed(0, 1, 0, 2, 1, 2)) helper.setBlock(pos, foundation);
+        ServerPlayer player = builder(helper);
+        ItemStack tool = new ItemStack(ModItems.CONSTRUCTION_TOOL.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, tool);
+        player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(foundation, 64));
+        Runnable click = () -> tool.use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+        java.util.function.Consumer<BlockPos> clickTop = pos -> tool.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(
+                helper.absoluteVec(Vec3.atCenterOf(pos).add(0, 0.5, 0)), Direction.UP, helper.absolutePos(pos), false)));
+
+        clickTop.accept(new BlockPos(1, 1, 1));
+        for (BlockPos pos : BlockPos.betweenClosed(0, 2, 0, 2, 2, 2)) helper.assertBlockPresent(foundation, pos.immutable());
+        helper.assertTrue(player.getOffhandItem().getCount() == 55, "used " + (64 - player.getOffhandItem().getCount()));
+        clickTop.accept(new BlockPos(4, 0, 4)); // the floor of the test isn't a building block
+        helper.assertBlockPresent(Blocks.AIR, new BlockPos(4, 1, 4));
+
+        ConstructionToolItem.nextMode(tool); // Zoop: a line to the east, seen from the side
+        BlockPos start = new BlockPos(0, 3, 0);
+        clickTop.accept(start.below());
+        player.snapTo(helper.absoluteVec(new Vec3(0.5, 3.5 - player.getEyeHeight(), 4.5)));
+        player.lookAt(EntityAnchorArgument.Anchor.EYES, helper.absoluteVec(new Vec3(5.5, 3.5, 0.5)));
+        click.run();
+        for (int x = 0; x <= 5; x++) helper.assertBlockPresent(foundation, new BlockPos(x, 3, 0));
+        helper.assertBlockPresent(Blocks.AIR, new BlockPos(6, 3, 0));
+
+        ConstructionToolItem.nextMode(tool); // Vertical: up from the top of the line's end
+        clickTop.accept(new BlockPos(5, 3, 0));
+        player.lookAt(EntityAnchorArgument.Anchor.EYES, helper.absoluteVec(new Vec3(5.5, 7.5, 0.5)));
+        click.run();
+        for (int y = 4; y <= 7; y++) helper.assertBlockPresent(foundation, new BlockPos(5, y, 0));
+        helper.assertTrue(player.getOffhandItem().getCount() == 64 - 9 - 6 - 4, "used " + (64 - player.getOffhandItem().getCount()));
+
+        Undo.press(player);
+        Undo.press(player);
+        helper.assertBlockPresent(Blocks.AIR, new BlockPos(5, 7, 0));
+        helper.assertBlockPresent(foundation, new BlockPos(5, 3, 0));
+        helper.succeed();
     }
 
     /** A Mk.1 pole takes four wires. A Mk.2 in its place keeps them and takes more. */
