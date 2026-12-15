@@ -28,7 +28,7 @@ import net.neoforged.neoforge.transfer.item.ItemResource;
 import org.jetbrains.annotations.Nullable;
 
 /** How everything on one power line is doing: its power, items and buildings. All amounts are averages over the last minute. */
-public record Overview(Power power, List<Rate> rates, List<Group> groups) {
+public record Overview(Power power, List<Rate> rates, List<Group> groups, List<Integer> madeHistory, List<Integer> usedHistory) {
 
     /** An item or a fluid; the other one is empty. */
     public record Thing(ItemResource item, FluidResource fluid) {
@@ -104,7 +104,8 @@ public record Overview(Power power, List<Rate> rates, List<Group> groups) {
 
     public static final StreamCodec<RegistryFriendlyByteBuf, Overview> STREAM_CODEC = StreamCodec.composite(
             Power.STREAM_CODEC, Overview::power, Rate.STREAM_CODEC.apply(ByteBufCodecs.list()), Overview::rates,
-            Group.STREAM_CODEC.apply(ByteBufCodecs.list()), Overview::groups, Overview::new);
+            Group.STREAM_CODEC.apply(ByteBufCodecs.list()), Overview::groups,
+            ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list()), Overview::madeHistory, ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list()), Overview::usedHistory, Overview::new);
 
     /** Looks at everything that is loaded and wired to this pole, directly or through other poles, or gets power beside one of them. */
     public static Overview of(PowerPoleBlockEntity start) {
@@ -167,7 +168,20 @@ public record Overview(Power power, List<Rate> rates, List<Group> groups) {
         return new Overview(
                 new Power((int) Math.round(made), mostMade, (int) Math.round(used), mostUsed, stored, capacity, poles.size(), start.connections.size(), start.maxWires()),
                 rates.values().stream().filter(r -> r.made > 0 || r.wanted > 0).sorted(Comparator.comparing((Rate r) -> r.missing() == 0).thenComparing(r -> r.thing.name().getString())).toList(),
-                groups.values().stream().sorted(Comparator.comparing((Group g) -> !g.isBad()).thenComparing(Group::busy).thenComparing(g -> g.name.getString())).toList());
+                groups.values().stream().sorted(Comparator.comparing((Group g) -> !g.isBad()).thenComparing(Group::busy).thenComparing(g -> g.name.getString())).toList(),
+                history(poles, true), history(poles, false));
+    }
+
+    /** FE per tick that came into the line, or left it, in each finished step of the graph, oldest first. */
+    private static List<Integer> history(List<PowerPoleBlockEntity> poles, boolean made) {
+        long now = poles.getFirst().getLevel().getGameTime() / PowerPoleBlockEntity.STEP;
+        List<Integer> steps = new ArrayList<>();
+        for (long step = now - PowerPoleBlockEntity.STEPS + 1; step < now; step++) {
+            long sum = 0;
+            for (PowerPoleBlockEntity pole : poles) sum += pole.inStep(step, made);
+            steps.add((int) (sum / PowerPoleBlockEntity.STEP));
+        }
+        return steps;
     }
 
     /** A machine's frame stands for the machine. */

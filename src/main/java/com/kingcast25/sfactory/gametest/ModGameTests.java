@@ -2346,7 +2346,7 @@ public class ModGameTests {
         }
         int[] got = {0};
         helper.onEachTick(() -> {
-            poles.getFirst().energyCap.set(Math.min(40_000, poles.getFirst().energyCap.getAmountAsInt() + 5_000));
+            poles.getFirst().energyCap.set(Math.min(10_000, poles.getFirst().energyCap.getAmountAsInt() + 5_000));
             try (Transaction tx = Transaction.openRoot()) {
                 got[0] += poles.getLast().energyCap.extract(5_000, tx);
                 tx.commit();
@@ -2877,7 +2877,7 @@ public class ModGameTests {
         wire(helper, player, other, clickAt(helper, separate));
         PowerPoleBlockEntity pole = helper.getBlockEntity(poleA, PowerPoleBlockEntity.class);
         for (var machine : List.of(smelter, hungry, full)) machine.energyCap.set(2_000); // so that only work uses power
-        for (BlockPos at : List.of(poleA, poleB)) helper.getBlockEntity(at, PowerPoleBlockEntity.class).energyCap.set(40_000);
+        for (BlockPos at : List.of(poleA, poleB)) helper.getBlockEntity(at, PowerPoleBlockEntity.class).energyCap.set(10_000);
         helper.runAfterDelay(1_100, () -> {
             Overview overview = Overview.of(pole);
             helper.assertTrue(overview.power().poles() == 2 && overview.groups().stream().mapToInt(g -> g.positions().size()).sum() == 4,
@@ -2899,8 +2899,10 @@ public class ModGameTests {
             helper.assertTrue(fire.stop().equals(Optional.of(Running.Stop.NOT_NEEDED)) && !fire.isBad() && fire.busy() > 0 && fire.busy() < 0.5, "the burner: " + fire);
             int power = smelter.mostPower(); // and filling the poles above counts as power made
             helper.assertTrue(overview.power().mostUsed() == power + hungry.mostPower() + full.mostPower() && overview.power().mostMade() == -burner.mostPower(), "wrong limits: " + overview.power());
-            helper.assertTrue(Math.abs(overview.power().used() - power) <= 1 && Math.abs(overview.power().made() - power - 80_000 / 1_100) <= 2, "expected " + power + " FE/t: " + overview.power());
+            helper.assertTrue(Math.abs(overview.power().used() - power) <= 1 && Math.abs(overview.power().made() - power - 20_000 / 1_100) <= 2, "expected " + power + " FE/t: " + overview.power());
             helper.assertTrue(Overview.of(helper.getBlockEntity(other, PowerPoleBlockEntity.class)).groups().size() == 1, "two lines are mixed");
+            helper.assertTrue(overview.usedHistory().size() == PowerPoleBlockEntity.STEPS - 1 && overview.usedHistory().getLast() > 0
+                    && overview.madeHistory().getLast() > 0, "no graph: " + overview.madeHistory() + " " + overview.usedHistory());
 
             RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), helper.getLevel().registryAccess(), ConnectionType.NEOFORGE);
             Overview.STREAM_CODEC.encode(buf, overview);

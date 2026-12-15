@@ -14,6 +14,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
+import java.util.List;
+
 /** Shows the {@link Overview} of a power line. Clicking a row of buildings marks them in the world. */
 public class OverviewScreen extends Screen {
 
@@ -21,8 +23,9 @@ public class OverviewScreen extends Screen {
     /** Where names start, and the right edges of the number columns. */
     private static final int NAME_X = 31, MADE_X = 196, USED_X = 244, REST_X = WIDTH - PAD - 9;
 
+    private static final int POWER = 0, ITEMS = 1, MACHINES = 2;
     /** Stays as it was for the next time. */
-    private static boolean machines;
+    private static int tab = POWER;
 
     public final BlockPos pole;
     private Overview overview;
@@ -40,9 +43,11 @@ public class OverviewScreen extends Screen {
     protected void init() {
         left = (width - WIDTH) / 2;
         top = (height - HEIGHT) / 2;
-        for (boolean tab : new boolean[]{false, true}) {
-            addRenderableWidget(new ThemeButton(left + PAD + (tab ? 74 : 0), top + TAB_Y, 72, 18, Component.literal(tab ? "Machines" : "Items"), () -> machines == tab, () -> {
-                machines = tab;
+        String[] names = {"Power", "Items", "Machines"};
+        for (int i = 0; i < names.length; i++) {
+            int shown = i;
+            addRenderableWidget(new ThemeButton(left + PAD + i * 74, top + TAB_Y, 72, 18, Component.literal(names[i]), () -> tab == shown, () -> {
+                tab = shown;
                 scroll = 0;
             }));
         }
@@ -55,7 +60,7 @@ public class OverviewScreen extends Screen {
         else if (++ticks % 20 == 0) ClientPacketDistributor.sendToServer(new OverviewRequestPayload(pole));
     }
 
-    private int rows() { return machines ? overview.groups().size() : overview.rates().size(); }
+    private int rows() { return tab == MACHINES ? overview.groups().size() : tab == ITEMS ? overview.rates().size() : 0; }
 
     private int maxScroll() { return Math.max(0, rows() - ROWS); }
 
@@ -91,6 +96,11 @@ public class OverviewScreen extends Screen {
         }
 
         scroll = Math.clamp(scroll, 0, maxScroll());
+        if (tab == POWER) {
+            graph(g);
+            return;
+        }
+        boolean machines = tab == MACHINES;
         if (rows() == 0) {
             g.text(font, machines ? "No machines are wired to this line" : "Nothing on this line makes or uses items", left + PAD, top + LIST_Y + 8, Theme.DIM);
             return;
@@ -122,6 +132,27 @@ public class OverviewScreen extends Screen {
         g.fill(left + x, top + POWER_Y + 11, left + x + w, top + POWER_Y + 16, Theme.WELL);
         g.fill(left + x, top + POWER_Y + 11, left + x + filled, top + POWER_Y + 16, color);
         right(g, MarketScreen.shortNumber(max) + meaning, x + w, POWER_Y + 20, Theme.DIM);
+    }
+
+    /** Power made and used in the last 10 minutes, as columns of what was used under a line of what was made. */
+    private void graph(GuiGraphicsExtractor g) {
+        List<Integer> made = overview.madeHistory(), used = overview.usedHistory();
+        int x0 = left + PAD, x1 = left + WIDTH - PAD, y1 = top + LIST_Y + ROWS * ROW - 14, height = ROWS * ROW - 14;
+        int most = Math.max(1, Math.max(made.stream().mapToInt(i -> i).max().orElse(0), used.stream().mapToInt(i -> i).max().orElse(0)));
+        g.text(font, "Made", x0, top + LIST_Y - 10, Theme.GOOD);
+        g.text(font, "Used", x0 + font.width("Made") + 8, top + LIST_Y - 10, Theme.POWER);
+        right(g, "FE/t, every 10 seconds", REST_X, LIST_Y - 10, Theme.DIM);
+        g.fill(x0, y1 - height, x1, y1, Theme.WELL);
+        int columns = made.size(), w = (x1 - x0) / Math.max(1, columns);
+        for (int i = 0; i < columns; i++) {
+            int x = x1 - (columns - i) * w;
+            int usedTop = y1 - used.get(i) * height / most, madeTop = y1 - made.get(i) * height / most;
+            g.fill(x, usedTop, x + w, y1, Theme.POWER);
+            if (made.get(i) > 0) g.fill(x, Math.min(madeTop, y1 - 2), x + w, Math.min(madeTop, y1 - 2) + 2, Theme.GOOD);
+        }
+        g.text(font, MarketScreen.shortNumber(most), x0 + 2, y1 - height + 2, Theme.TEXT);
+        g.text(font, "10 min ago", x0, y1 + 3, Theme.DIM);
+        right(g, "now", WIDTH - PAD, ROWS * ROW + LIST_Y - 11, Theme.DIM);
     }
 
     private void rate(GuiGraphicsExtractor g, Overview.Rate rate, int y) {
@@ -167,7 +198,7 @@ public class OverviewScreen extends Screen {
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         int row = rowAt(event.x(), event.y());
-        if (!machines || row < 0) return super.mouseClicked(event, doubleClick);
+        if (tab != MACHINES || row < 0) return super.mouseClicked(event, doubleClick);
         Overview.Group group = overview.groups().get(row);
         onClose();
         SFactoryClient.mark(group.name(), group.positions());

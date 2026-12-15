@@ -229,15 +229,23 @@ public class ClientEvents {
     private static @Nullable ConveyorRoute plannedRoute;
     private static List<Object> plannedFor = List.of();
 
-    private static long plannedAt;
+    private static List<Object> aimedFor = List.of();
+    private static long aimedAt;
 
-    /** Looks for a route when the aim changes, and twice a second in case the world did. Finding none is slow, so that isn't repeated. */
+    /**
+     * Looks for a route once the aim has rested for 3 ticks, and only once for each aim: a search that finds nothing
+     * (or has to climb hills) takes up to a tenth of a second, which every block swept over would cost.
+     */
     private static void updatePlan(Player player, ItemStack held, BlockHitResult hit) {
         List<Object> request = List.of(held.getComponents(), hit.getBlockPos(), hit.getDirection());
         long now = player.level().getGameTime();
-        if (request.equals(plannedFor) && (plannedRoute == null || now - plannedAt < 10)) return;
+        if (!request.equals(aimedFor)) {
+            aimedFor = request;
+            aimedAt = now;
+        }
+        boolean sameStart = !plannedFor.isEmpty() && plannedFor.getFirst().equals(request.getFirst()); // a new start is shown at once
+        if (request.equals(plannedFor) || sameStart && now - aimedAt < 3) return;
         plannedFor = request;
-        plannedAt = now;
         plannedRoute = ConveyorPlannerItem.plan(player, held, hit.getBlockPos(), hit.getDirection());
         player.sendOverlayMessage(Component.literal(plannedRoute == null ? ConveyorPlannerItem.NO_ROUTE
                 : ConveyorPlannerItem.describe(player, held, plannedRoute)));

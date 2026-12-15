@@ -2,6 +2,7 @@ package com.kingcast25.sfactory.client.renderer;
 
 import com.kingcast25.sfactory.block.PowerInterfaceBlock;
 import com.kingcast25.sfactory.block.PowerPoleBlock;
+import com.kingcast25.sfactory.block.ResearchBenchBlock;
 import com.kingcast25.sfactory.block.entity.MachineFrameBlockEntity;
 import com.kingcast25.sfactory.block.entity.PowerPoleBlockEntity;
 import com.kingcast25.sfactory.item.WireItem;
@@ -128,6 +129,9 @@ public class WireRenderer {
         if (level.getBlockState(pos).getBlock() instanceof PowerPoleBlock) return Vec3.atLowerCornerWithOffset(pos, 0.5, 3, 0.5);
         if (level.getBlockState(pos).getBlock() instanceof PowerInterfaceBlock) {
             return Vec3.atCenterOf(pos).relative(level.getBlockState(pos).getValue(PowerInterfaceBlock.FACING), -3.5 / 16);
+        }
+        if (level.getBlockState(pos).getBlock() instanceof ResearchBenchBlock) { // the socket behind its screen
+            return Vec3.atLowerCornerWithOffset(pos, 0.5, 14.5 / 16, 0.5).relative(level.getBlockState(pos).getValue(ResearchBenchBlock.FACING), -6.0 / 16);
         }
         VoxelShape shape = level.getBlockState(pos).getShape(level, pos);
         return Vec3.atLowerCornerWithOffset(pos, 0.5, shape.isEmpty() ? 1 : shape.max(Direction.Axis.Y), 0.5);

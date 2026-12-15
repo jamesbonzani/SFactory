@@ -34,7 +34,7 @@ public class PowerPoleBlockEntity extends BlockEntity {
 
     public static final int MAX_RANGE_SQ    = 8 * 8; // 8-block max wire length
 
-    private static final int MAX_ENERGY = 40_000;
+    private static final int MAX_ENERGY = 10_000; // what eight Fuel Generators make in a tick: poles pass power on, they aren't batteries
 
     /** Everything this pole is wired to. A wired pole lists this one too. */
     public final List<BlockPos> connections = new ArrayList<>();
@@ -51,6 +51,27 @@ public class PowerPoleBlockEntity extends BlockEntity {
     /** What came into the line and left it at this pole, for {@link com.kingcast25.sfactory.world.Overview}. Not what poles give each other. */
     public final Average madePower = new Average(), usedPower = new Average();
     private int madeNow, usedNow;
+
+    /** Ticks in a step of the power graph, and how many steps it shows: 10 minutes. */
+    public static final int STEP = 200, STEPS = 60;
+    /** FE that came in and left in each step, and which step that was. Not saved, so the graph starts over when the world loads. */
+    private final long[] madeSteps = new long[STEPS], usedSteps = new long[STEPS], stepOf = new long[STEPS];
+
+    private void record(long time, int made, int used) {
+        int slot = (int) (time / STEP % STEPS);
+        if (stepOf[slot] != time / STEP) {
+            stepOf[slot] = time / STEP;
+            madeSteps[slot] = usedSteps[slot] = 0;
+        }
+        madeSteps[slot] += made;
+        usedSteps[slot] += used;
+    }
+
+    /** FE that came into the line here ({@code made}) or left it in the step {@code step} (game time / {@link #STEP}). */
+    public long inStep(long step, boolean made) {
+        int slot = (int) Math.floorMod(step, STEPS); // steps before the world began are negative
+        return stepOf[slot] != step ? 0 : made ? madeSteps[slot] : usedSteps[slot];
+    }
     /** What others put in or took out by themselves since the last tick. */
     protected int pushed;
 
@@ -174,6 +195,7 @@ public class PowerPoleBlockEntity extends BlockEntity {
         be.share();
         be.madePower.add(be.madeNow);
         be.usedPower.add(be.usedNow);
+        be.record(level.getGameTime(), be.madeNow, be.usedNow);
         be.madeNow = be.usedNow = 0;
         be.readMeters();
 

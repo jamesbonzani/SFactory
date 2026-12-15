@@ -1168,7 +1168,7 @@ def research_bench():
         box(1, 0, 3, 6, 8, 15, 'metal', north='grille', up=None), box(12.5, 0, 1, 15, 8, 3.5, 'pipe', up=None), box(12.5, 0, 12.5, 15, 8, 15, 'pipe', up=None),
         # the bay, with a drive halfway in
         box(1.5, 4.5, 2, 5.5, 7, 3, 'paint', south=None), box(2, 5, 0.8, 5, 6.2, 2, 'ceramic', south=None),
-        screen, box(6, 10, 13, 10, 13, 15, 'power', down=None, north=None),
+        screen, box(6, 10, 13, 10, 13, 15, 'power', down=None, north=None), box(7, 13, 13.5, 9, 14.5, 14.5, 'metal', down=None),  # the wire's socket
         box(3, 10, 2.5, 11, 10.7, 6.5, 'pipe', up='grille', down=None), box(12.5, 10, 3, 14, 10.6, 5.5, 'ceramic', down=None)]})
 
 

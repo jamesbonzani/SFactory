@@ -259,7 +259,7 @@ Balance: 5 FE/t is 1 MW in Satisfactory, for machines and generators alike, so a
 
 ### Factory overview
 Clicking a power pole with an empty hand sends an `OverviewPayload` and opens `OverviewScreen`, which asks for news once a second.
-- `Overview` (`world/`): collects everything wired to a line of poles. `PowerPoleBlockEntity` counts the power that comes into the line and leaves it
+- `Overview` (`world/`): collects everything wired to a line of poles. `PowerPoleBlockEntity` counts the power that comes into the line and leaves it, also per 10 seconds for the Power tab's graph (`inStep()`, not saved)
 - `Monitored`: what a building has to implement to be listed (what it makes and uses at full speed, and its power). Amounts shown are that times `Running.busy()`, the part of the last minute it worked
 - `PowerPoleBlockEntity.meters`: power of each block a pole serves. Blocks that aren't `Monitored` (other mods, pumps) are listed with that only
 - `PowerInterfaceBlockEntity`: a pole that sits on one side of a machine of any mod, uses that side's power capability and lets it push power in. The game test `other_mods_join_the_line` stands in for another mod with a fake power capability on lodestone (only when game tests are enabled)

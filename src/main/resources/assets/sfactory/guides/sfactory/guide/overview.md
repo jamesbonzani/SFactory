@@ -13,6 +13,7 @@ item_ids:
 Click a <ItemLink id="power_pole" /> with an empty hand. You see everything that is wired to its line:
 
 * **Power:** what is made, what is used and what the poles still hold. If "Used" reaches "Made", build another generator.
+* **Power tab:** a graph of the power made and used in the last 10 minutes, a column for every 10 seconds. It starts over when the world is loaded.
 * **Items:** how much of each item the line makes and uses per minute, and what is missing.
 * **Machines:** how many there are of each kind, how busy they are and why some stand still.
 
