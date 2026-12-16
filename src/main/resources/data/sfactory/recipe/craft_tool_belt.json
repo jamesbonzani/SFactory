@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "LLL",
+    "P P"
+  ],
+  "key": {
+    "L": "minecraft:leather",
+    "P": "sfactory:iron_plate"
+  },
+  "result": {
+    "id": "sfactory:tool_belt",
+    "count": 1
+  }
+}

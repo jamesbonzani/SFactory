@@ -91,6 +91,8 @@ import com.kingcast25.sfactory.screen.MinerScreen;
 import com.kingcast25.sfactory.screen.SmelterMenu;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
+import com.kingcast25.sfactory.item.ToolBeltItem;
+import com.kingcast25.sfactory.screen.ToolBeltScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
@@ -162,6 +164,12 @@ public class SFactoryClient {
             "key.sfactory.toggle_planner_mode",
             InputConstants.Type.KEYBOARD,
             InputConstants.KEY_M,
+            SFACTORY_CATEGORY);
+
+    public static final KeyMapping TOOL_BELT_KEY = new KeyMapping(
+            "key.sfactory.tool_belt",
+            InputConstants.Type.KEYBOARD,
+            InputConstants.KEY_V,
             SFACTORY_CATEGORY);
 
     /** The machines' recipes, as the server sent them for JEI. */
@@ -263,6 +271,11 @@ public class SFactoryClient {
         if (mc.player == null) return;
         ItemStack main = mc.player.getMainHandItem();
         ItemStack off  = mc.player.getOffhandItem();
+
+        if (TOOL_BELT_KEY.consumeClick()) {
+            ItemStack belt = ToolBeltItem.find(mc.player);
+            if (!belt.isEmpty()) mc.gui.setScreen(new ToolBeltScreen(belt));
+        }
 
         // Build Gun: open its menu, or step to the next tier
         ItemStack gun = BuildGunItem.heldBy(mc.player);
@@ -432,5 +445,6 @@ public class SFactoryClient {
         event.register(UNDO_KEY);
         event.register(ROTATE_KEY);
         event.register(TOGGLE_PLANNER_MODE_KEY);
+        event.register(TOOL_BELT_KEY);
     }
 }

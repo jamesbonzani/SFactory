@@ -5,6 +5,7 @@ import net.minecraft.world.level.storage.loot.providers.number.floats.Resolvable
 import net.minecraft.world.level.storage.loot.providers.number.ints.ResolvableInt;
 import net.minecraft.world.item.component.CookingFuel;
 import com.kingcast25.sfactory.item.DetonatorItem;
+import com.kingcast25.sfactory.item.ToolBeltItem;
 import com.kingcast25.sfactory.item.BlastChargeItem;
 import com.kingcast25.sfactory.item.ChainsawItem;
 import net.minecraft.world.entity.EquipmentSlotGroup;
@@ -371,6 +372,9 @@ public class ModItems {
 
     public static final DeferredItem<ItemMagnetItem> ITEM_MAGNET =
             ITEMS.registerItem("item_magnet", ItemMagnetItem::new, p -> p.stacksTo(1));
+
+    public static final DeferredItem<ToolBeltItem> TOOL_BELT =
+            ITEMS.registerItem("tool_belt", ToolBeltItem::new, p -> p.stacksTo(1));
 
     public static final DeferredItem<PowerDrillItem> POWER_DRILL =
             ITEMS.registerItem("power_drill", PowerDrillItem::new, p -> p.stacksTo(1).enchantable(14).component(DataComponents.TOOL, new Tool(List.of(

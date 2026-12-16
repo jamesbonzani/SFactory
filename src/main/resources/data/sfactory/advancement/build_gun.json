@@ -27,6 +27,7 @@
       "sfactory:craft_biomass_burner",
       "sfactory:craft_power_pole",
       "sfactory:craft_power_interface",
+      "sfactory:craft_tool_belt",
       "sfactory:craft_power_wire"
     ]
   }

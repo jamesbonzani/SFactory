@@ -1010,6 +1010,26 @@ ITEM_MAGNET = art(
     '......aaaa......',
 )
 
+# a leather belt with an iron buckle, and a pouch on each side with a tool in it
+TOOL_BELT = art(
+    '................',
+    '..aaa......aa...',
+    '..aea.....afea..',
+    '..ada.....aeda..',
+    '..ada......ada..',
+    '.aaaaa....aaaaa.',
+    '.a%$@a....a%$@a.',
+    'aaaaaaaaaaaaaaaa',
+    'a&%%%aefeea%%%&a',
+    'a$$$$aeaaea$$$$a',
+    'a@@@@acddca@@@@a',
+    'aaaaaaaaaaaaaaaa',
+    '.a%$@a....a%$@a.',
+    '.a$$@a....a$$@a.',
+    '.aaaaa....aaaaa.',
+    '................',
+)
+
 def along(f):
     """A long thing lying diagonally, from a function of the place along it (-15 to 15) and across it."""
     return outline(grid(lambda x, y: f(x - y, x + y - 15)))
@@ -1159,7 +1179,7 @@ TEXTURES = {
     'sulfur_crystal': made_of('sulfur', CRYSTALS),
     'fluid_canister': CANISTER, 'fluid_canister_window': CANISTER_WINDOW, 'jetpack': JETPACK, 'dimensional_bag': DIMENSIONAL_BAG, 'blade_runners': BLADE_RUNNERS, 'hover_pack': HOVER_PACK,
     'umbrite_fragment': made_of('umbrite', LUMP), 'umbrite_fluctuator': umbrite_fluctuator(), 'power_shard': power_shard(),
-    'plastic': PLASTIC, 'rubber': rubber(), 'polymer_resin': polymer_resin(), 'compacted_coal': COMPACTED_COAL, 'pipe_planner': outline(PIPE_PLANNER), 'build_gun': BUILD_GUN, 'conveyor_planner': outline(CONVEYOR_PLANNER), 'node_scanner': NODE_SCANNER, 'item_magnet': ITEM_MAGNET,
+    'plastic': PLASTIC, 'rubber': rubber(), 'polymer_resin': polymer_resin(), 'compacted_coal': COMPACTED_COAL, 'pipe_planner': outline(PIPE_PLANNER), 'build_gun': BUILD_GUN, 'conveyor_planner': outline(CONVEYOR_PLANNER), 'node_scanner': NODE_SCANNER, 'item_magnet': ITEM_MAGNET, 'tool_belt': TOOL_BELT,
     'power_drill': power_drill(), 'chainsaw': chainsaw(), 'black_powder': BLACK_POWDER, 'biomass': BIOMASS, 'solid_biofuel': SOLID_BIOFUEL, 'detonator': DETONATOR, 'construction_tool': CONSTRUCTION_TOOL, 'blast_charge': blast_charge(), 'rebar_gun': rebar_gun(), 'steel_rebar': rebar(), 'explosive_rebar': rebar(charge=True),
     'hard_drive': hard_drive(),
 }

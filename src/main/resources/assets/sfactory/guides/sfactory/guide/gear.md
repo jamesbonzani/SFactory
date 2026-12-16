@@ -5,6 +5,7 @@ navigation:
   parent: later.md
   position: 5
 item_ids:
+  - tool_belt
   - power_drill
   - chainsaw
   - blast_charge
@@ -19,6 +20,14 @@ item_ids:
 ---
 
 # Tools and gear
+
+## Tool Belt
+
+A <ItemLink id="tool_belt" /> holds 9 tools. Use it to put tools in. Then, with the belt anywhere in your inventory, hold <KeyBind id="key.sfactory.tool_belt" />, point at a tool and let go: it swaps with what's in your hand. Point at an empty spot to put away what you hold.
+
+<RecipeFor id="tool_belt" />
+
+## Gear
 
 Anything with a battery charges while you're within 8 blocks of a powered [Power Pole](power.md), including items from other mods.
 

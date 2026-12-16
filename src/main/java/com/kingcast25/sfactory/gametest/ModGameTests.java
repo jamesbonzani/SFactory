@@ -1,5 +1,7 @@
 package com.kingcast25.sfactory.gametest;
 
+import com.kingcast25.sfactory.item.ToolBeltItem;
+
 import com.kingcast25.sfactory.block.entity.GreenhouseBlockEntity;
 import com.kingcast25.sfactory.init.ModEntities;
 import com.kingcast25.sfactory.entity.Truck;
@@ -292,6 +294,7 @@ public class ModGameTests {
         FUNCTIONS.register("manufacturer_takes_three_parts", () -> ModGameTests::manufacturerTakesThreeParts);
         FUNCTIONS.register("filter_splitter_sorts", () -> ModGameTests::filterSplitterSorts);
         FUNCTIONS.register("magnet_pulls_items", () -> ModGameTests::magnetPullsItems);
+        FUNCTIONS.register("tool_belt_swaps", () -> ModGameTests::toolBeltSwaps);
         FUNCTIONS.register("foundry_makes_steel", () -> ModGameTests::foundryMakesSteel);
         FUNCTIONS.register("miners_dig_at_their_rate", () -> ModGameTests::minersDigAtTheirRate);
         FUNCTIONS.register("hand_crafting_is_never_cheaper", () -> ModGameTests::handCraftingIsNeverCheaper);
@@ -1732,6 +1735,22 @@ public class ModGameTests {
 
     private static int count(GameTestHelper helper, BlockPos chest, Item item) {
         return helper.getBlockEntity(chest, ChestBlockEntity.class).countItem(item);
+    }
+
+    /** The belt swaps tools with the hand; what isn't a tool goes into the inventory instead. */
+    private static void toolBeltSwaps(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack belt = new ItemStack(ModItems.TOOL_BELT.get());
+        belt.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(List.of(new ItemStack(ModItems.BUILD_GUN.get()))));
+        player.getInventory().setItem(20, belt);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIRT, 10));
+        ToolBeltItem.swap(player, 0);
+        helper.assertTrue(player.getMainHandItem().is(ModItems.BUILD_GUN.get()), "the tool isn't in hand");
+        helper.assertTrue(player.getInventory().countItem(Items.DIRT) == 10 && ToolBeltItem.tools(belt).get(0).isEmpty(), "the dirt went into the belt");
+        ToolBeltItem.swap(player, 4);
+        helper.assertTrue(player.getMainHandItem().isEmpty() && ToolBeltItem.tools(belt).get(4).is(ModItems.BUILD_GUN.get()), "the tool wasn't put away");
+        helper.assertFalse(ToolBeltItem.fits(belt) || ToolBeltItem.fits(new ItemStack(Items.SHULKER_BOX)), "holds containers");
+        helper.succeed();
     }
 
     private static void magnetPullsItems(GameTestHelper helper) {

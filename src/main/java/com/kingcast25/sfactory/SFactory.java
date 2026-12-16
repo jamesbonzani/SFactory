@@ -3,6 +3,7 @@ package com.kingcast25.sfactory;
 import com.kingcast25.sfactory.item.ChainsawItem;
 import com.kingcast25.sfactory.item.Undo;
 import com.kingcast25.sfactory.network.MarkPayload;
+import com.kingcast25.sfactory.network.ToolBeltPayload;
 import com.kingcast25.sfactory.network.ToolLengthPayload;
 import com.kingcast25.sfactory.network.UndoPayload;
 import com.kingcast25.sfactory.network.TruckRoutePayload;
@@ -201,6 +202,7 @@ public class SFactory {
                         output.accept(ModItems.BLUEPRINT.get());
                         output.accept(ModItems.NODE_SCANNER.get());
                         output.accept(ModItems.ITEM_MAGNET.get());
+                        output.accept(ModItems.TOOL_BELT.get());
                         output.accept(ModItems.JETPACK.get());
                         output.accept(ModItems.POWER_DRILL.get());
                         output.accept(ModItems.CHAINSAW.get());
@@ -434,6 +436,10 @@ public class SFactory {
                 TogglePlannerModePayload.TYPE,
                 TogglePlannerModePayload.CODEC,
                 TogglePlannerModePayload::handle);
+        registrar.playToServer(
+                ToolBeltPayload.TYPE,
+                ToolBeltPayload.CODEC,
+                ToolBeltPayload::handle);
         registrar.playToServer(
                 ToolLengthPayload.TYPE,
                 ToolLengthPayload.CODEC,
