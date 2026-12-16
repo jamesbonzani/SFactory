@@ -11,17 +11,17 @@ item_ids:
 
 # Trucks
 
-A <ItemLink id="truck" /> carries 54 stacks where belts would be too long. Use it on the ground to put it down, and use it again to get in. Forward and back speed it up and brake, left and right steer, and it climbs one block at a time. Sneak and use it to open its cargo. Hit it to pick it up again; whatever it carries falls out.
+A <ItemLink id="truck" /> carries 54 stacks, for when belts would be too long. Use it on the ground to place it, then use it again to climb on. Drive with the movement keys; it can climb one block at a time. Sneak and use it to open the cargo. Hit it to pick it back up, which drops its cargo.
 
-It burns anything a furnace burns: use it with fuel in your hand to fill it. A piece of coal lasts about 80 seconds of driving, and it holds 20. While you drive, the fuel left shows above your hotbar.
+It burns any furnace fuel; use it with fuel in hand to fill up. One coal lasts about 80 seconds, and it holds 20. While driving, the fuel gauge shows above your hotbar. Picking it up keeps its fuel.
 
 ## Routes
 
-A truck can drive itself. While you drive, press <KeyBind id="key.sfactory.rotate" /> to start recording, then drive a loop back to where you started: the route is saved when you get within 3 blocks of the start. Get out, and the truck drives the loop on its own, as long as it has fuel. Press the key again while recording to stop and forget the route. Getting in takes over again; getting out lets it go on.
+Trucks can drive themselves. While driving, press <KeyBind id="key.sfactory.rotate" /> to start recording, then drive a loop back to the start. It saves once you're within 3 blocks of where you began. Get off, and the truck drives the loop by itself as long as it has fuel. Press the key again while recording to cancel. Climbing on takes over; getting off lets it carry on.
 
-Far from any player, where the world isn't loaded, a truck keeps going along its route and burns fuel as if it drove, and appears again where the world is loaded. Stations it passes there do nothing, so keep the stations loaded, for example with a Factory Beacon. A truck that runs out of fuel there waits until you come near.
+In unloaded chunks, a truck keeps moving along its route (burning fuel as normal) and reappears where the world is loaded. Stations in unloaded chunks do nothing, so keep them loaded, with a Factory Beacon for example. A truck that runs out of fuel out there waits until you come near.
 
-A <ItemLink id="truck_station" /> loads or unloads a truck that stands beside it, 16 items a tick, and holds a truck on its route until nothing more moves. Sneak and use it with an empty hand to switch. To load, bring items in on a belt; to unload, take them away on a belt from its front, where it puts them out. Like a Storage Container it holds 54 stacks and keeps them when broken.
+A <ItemLink id="truck_station" /> loads or unloads a truck parked next to it, 16 items a tick, and holds a self-driving truck until it's done. Sneak and use it with an empty hand to switch modes. To load, belt items in; to unload, belt them away from its front. Like a Storage Container, it holds 54 stacks and keeps them when broken.
 
 <RecipeFor id="truck" />
 

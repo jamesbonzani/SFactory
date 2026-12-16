@@ -14,7 +14,7 @@ item_ids:
 
 # Oil and aluminum
 
-Oil nodes lie in black pools in deserts, swamps and badlands, and on the sea floor. Put an <ItemLink id="oil_extractor" /> on one. It pumps 120 buckets of Crude Oil per minute from a normal node, half of that from an impure one and twice from a pure one. It takes <Value of="use" n="200" /> FE/t.
+Oil nodes sit in black pools in deserts, swamps and badlands, and on the sea floor. Put an <ItemLink id="oil_extractor" /> on one. On a normal node it pumps 120 buckets of Crude Oil a minute (half on impure, double on pure) and uses <Value of="use" n="200" /> FE/t.
 
 ## The Refinery
 
@@ -36,30 +36,30 @@ Oil nodes lie in black pools in deserts, swamps and badlands, and on the sea flo
   <BlockAnnotation x="-1" z="1" color="#3a9cff">Fluid out</BlockAnnotation>
 </GameScene>
 
-Most recipes make two things, and **the Refinery stops when either of them has nowhere to go**. So lead both away:
+Most recipes make two things, and **the Refinery stops if either one has nowhere to go**. So pipe or belt both away:
 
 | Made | Also comes out | What to do with it |
 | --- | --- | --- |
 | Plastic, Rubber | Heavy Oil Residue | A second Refinery turns it into Fuel |
 | Fuel | Polymer Resin | Plastic or Rubber, with water |
 
-If there is still too much, a [Market](market.md) buys Polymer Resin, Plastic and Rubber.
+If you still have too much, a [Market](market.md) buys Polymer Resin, Plastic and Rubber.
 
-**A good start:** one normal oil node feeds two Refineries with Steel frames that make Fuel, and their Fuel runs four <ItemLink id="fuel_generator" />s. That is <Value of="made" n="5000" /> FE/t.
+**A good start:** one normal oil node feeds two Steel Refineries making Fuel, which runs four <ItemLink id="fuel_generator" />s for <Value of="made" n="5000" /> FE/t.
 
 ## Aluminum
 
-It takes three steps, and a lot of water:
+It takes three steps and plenty of water:
 
-1. A Refinery makes Alumina Solution from bauxite and water. Silica also comes out, which step 3 needs.
-2. A second Refinery makes Aluminum Scrap from the solution and coal. It gives some water back, which you can lead to the first one.
+1. A Refinery makes Alumina Solution from bauxite and water. It also makes Silica, which you need in step 3.
+2. A second Refinery turns the solution and coal into Aluminum Scrap. It gives back some water you can pipe to the first one.
 3. A Foundry melts scrap and Silica into Aluminum Ingots.
 
-Aluminum Casings from those open up the fastest [machine frames](tiers.md).
+Aluminum Casings unlock the fastest [machine frames](tiers.md).
 
 ## Canisters
 
-A <ItemLink id="packager" /> fills canisters and buckets from a pipe, and empties full ones into it. What you put in at the back decides which. A Constructor makes an <ItemLink id="fluid_canister" /> from Plastic. Canisters of Fuel refill a [Jetpack](gear.md).
+A <ItemLink id="packager" /> fills canisters and buckets from a pipe, or empties full ones into it, depending on what you put in at the back. A Constructor makes <ItemLink id="fluid_canister" />s from Plastic. Fuel canisters refill a [Jetpack](gear.md).
 
 <Row>
   <RecipeFor id="oil_extractor" />

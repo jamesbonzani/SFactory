@@ -28,7 +28,7 @@ item_ids:
 
 # Belts and lifts
 
-A belt carries items in the direction you look when you place it. <KeyBind id="key.sfactory.rotate" /> turns it first. It hands items to whatever is in front of it: a belt, a machine's port or a chest.
+A belt carries items in the direction you're facing when you place it (<KeyBind id="key.sfactory.rotate" /> turns it first). It feeds whatever is in front of it: another belt, a machine's port, or a chest.
 
 | Belt | Items per minute |
 | --- | --- |
@@ -36,7 +36,7 @@ A belt carries items in the direction you look when you place it. <KeyBind id="k
 | Mk.2 | 240 |
 | Mk.3 | 400 |
 
-Belts need no power. They bend round corners by themselves, and go one block up or down when the next belt is higher or lower.
+Belts don't need power. They turn corners on their own, and slope up or down a block to meet the next belt.
 
 <GameScene zoom="3" interactive={true}>
   <Block x="7" id="minecraft:chest" />
@@ -55,17 +55,17 @@ Belts need no power. They bend round corners by themselves, and go one block up 
 
 ## Out of a chest
 
-Click a belt with an empty hand to switch its import on. It then takes items out of the chest behind it.
+Click a belt with an empty hand to turn on import, and it pulls items out of the chest behind it.
 
 ## Lifts
 
-A <ItemLink id="conveyor_lift" /> carries items straight up or down. Place one, then click it with more lifts to make it higher. Items come in from a belt at the back of one end and leave at the front of the other.
+A <ItemLink id="conveyor_lift" /> carries items straight up or down. Place one, then click it with more lifts to extend it. Items go in at the back of one end and come out the front of the other.
 
-Click a lift with an empty hand to change between up and down. One lift keeps up with every belt.
+Click a lift with an empty hand to switch between up and down. A lift keeps up with any belt.
 
 ## Through walls
 
-The <ItemLink id="orange_belt_wall" /> is a wall with a Mk.3 belt through it. It comes in every color and can be placed right into an existing belt.
+The <ItemLink id="orange_belt_wall" /> is a wall with a Mk.3 belt running through it. It comes in every color, and you can place it straight onto an existing belt.
 
 <Row>
   <RecipeFor id="conveyor_mk1" />

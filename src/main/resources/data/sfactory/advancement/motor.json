@@ -17,7 +17,7 @@
       "id": "sfactory:motor"
     },
     "title": "Motor City",
-    "description": "Assemble a Motor from a Rotor and a Stator. This opens up the Pump Mk.2 and Transmission Towers"
+    "description": "Assemble a Motor"
   },
   "rewards": {
     "recipes": [

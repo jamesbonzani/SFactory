@@ -11,19 +11,19 @@ item_ids:
 
 # Conveyor Planner and Pipe Planner
 
-These lay a whole line for you, with corners, slopes and lifts.
+These lay a whole line for you, corners, slopes and lifts included.
 
-1. Carry enough belts, and some Conveyor Lifts if it goes up.
-2. Click where the line starts: a machine, a chest, a belt or the ground.
-3. Look at where it should end. A preview shows the way and what it takes.
+1. Carry enough belts, and some Conveyor Lifts if the line goes up.
+2. Click where it starts: a machine, chest, belt or the ground.
+3. Look where it should end. A preview shows the route and what it'll cost.
 4. Click to build it.
 
-* <KeyBind id="key.sfactory.cycle_machine_tier" /> picks the Mk. of the belts.
-* <KeyBind id="key.sfactory.toggle_planner_mode" /> picks another route: **Default**, **Straight** with as few turns as possible, or **Other corner** if the first one is in your way.
+* <KeyBind id="key.sfactory.cycle_machine_tier" /> sets the belt Mk.
+* <KeyBind id="key.sfactory.toggle_planner_mode" /> switches route: **Default**, **Straight** (fewest turns), or **Other corner** if the first one is in the way.
 * Sneak and click to clear the start.
-* <KeyBind id="key.sfactory.undo" />, pressed twice, takes down the last line you built.
+* Press <KeyBind id="key.sfactory.undo" /> twice to take down the last line you built.
 
-If you click a machine, the planner finds its port by itself. The <ItemLink id="pipe_planner" /> does all of this with pipes.
+Click a machine and the planner finds the right port itself. The <ItemLink id="pipe_planner" /> does all this for pipes.
 
 <Row>
   <RecipeFor id="conveyor_planner" />

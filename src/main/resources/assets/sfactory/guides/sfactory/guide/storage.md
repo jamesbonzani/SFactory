@@ -11,14 +11,14 @@ item_ids:
 
 # Storage
 
-Both keep what is inside when you break them, like a shulker box, so you can move them full. For the same reason they don't go into each other or into shulker boxes and bundles.
+Both keep their contents when broken, like a shulker box, so you can move them full. That's also why they can't go inside each other, shulker boxes or bundles.
 
-Belts bring items in from any side, and both put them out of the front onto a belt, so they can sit in a line as a buffer. Hoppers work too.
+Belts feed them from any side, and both push items out the front onto a belt, so you can put one in a line as a buffer. Hoppers work too.
 
-* A <ItemLink id="storage_container" /> holds as much as a double chest. Right-click it to open it.
-* A <ItemLink id="bulk_bin" /> holds 128 stacks of one kind of item, and shows it and how many on its front. Right-click it with that item to put it in, or with an empty hand to put in all of that item you carry. Hit it to take a stack, or one while you sneak. It takes another kind once it is empty.
+* A <ItemLink id="storage_container" /> holds as much as a double chest. Right-click to open it.
+* A <ItemLink id="bulk_bin" /> holds 128 stacks of a single item and shows the item and count on its front. Right-click with the item to put it in, or with an empty hand to put in all you carry. Hit it to take a stack (one while sneaking). Once empty, it takes any item.
 
-A comparator next to either gives a stronger signal the fuller it is.
+A comparator reads how full either one is.
 
 <RecipeFor id="storage_container" />
 

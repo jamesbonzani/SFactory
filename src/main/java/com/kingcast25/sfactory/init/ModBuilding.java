@@ -49,6 +49,8 @@ public final class ModBuilding {
 
     private static final Map<DyeColor, DeferredBlock<? extends Block>> BELT_WALLS;
 
+    public static final DeferredBlock<Block> FACTORY_DOOR;
+
     static {
         var foundations = painted("foundation", colour -> Block::new);
         painted("foundation_slab", colour -> SlabBlock::new);
@@ -95,7 +97,7 @@ public final class ModBuilding {
             block(glass + "_pane", WindowPaneBlock::new, SoundType.GLASS, ModBuilding::glass);
         }
 
-        open("factory_door", SlidingDoorBlock::new);
+        FACTORY_DOOR = open("factory_door", SlidingDoorBlock::new);
         open("factory_hatch", props -> new TrapDoorBlock(BlockSetType.COPPER, props));
         lamp("ceiling_light", 14, 14, 2);
         lamp("wall_light", 6, 10, 5);
@@ -137,8 +139,8 @@ public final class ModBuilding {
     }
 
     /** Something you can look past. */
-    private static void open(String name, Function<BlockBehaviour.Properties, ? extends Block> factory) {
-        block(name, factory, SoundType.METAL, BlockBehaviour.Properties::noOcclusion);
+    private static DeferredBlock<Block> open(String name, Function<BlockBehaviour.Properties, ? extends Block> factory) {
+        return block(name, factory, SoundType.METAL, BlockBehaviour.Properties::noOcclusion);
     }
 
     private static DeferredBlock<Block> block(String name, Function<BlockBehaviour.Properties, ? extends Block> factory, SoundType sound) {

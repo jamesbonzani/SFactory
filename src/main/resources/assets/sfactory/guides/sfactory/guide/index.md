@@ -7,15 +7,15 @@ navigation:
 
 # SFactory
 
-Build a factory that runs by itself. Ground that never runs out of ore feeds machines, belts carry parts from one machine to the next, and every new part opens up something faster.
+Build a factory that runs itself. Miners dig ore from nodes that never run out, belts carry it from machine to machine, and each new part you make unlocks something better.
 
-**New here?** Read these three, in this order:
+**New here?** Start with these three:
 
-1. [Resource nodes and Miners](nodes.md): where the ore comes from
-2. [The Build Gun](build_gun.md): how machines are built
-3. [Your first factory](first_factory.md): from ore to Iron Plates, step by step
+1. [Resource nodes and Miners](nodes.md), where ore comes from
+2. [The Build Gun](build_gun.md), how to build machines
+3. [Your first factory](first_factory.md), from ore to Iron Plates step by step
 
-The advancements show what to make next.
+Stuck on what to make next? Check the advancements.
 
 ## All pages
 
@@ -41,6 +41,6 @@ The advancements show what to make next.
 
 ## Good to know
 
-* Hold <KeyBind id="key.guideme.guide" /> while you point at a machine or tool in your inventory to open its page.
-* Drag a picture in this guide to turn it, and point at its parts to see what they are.
-* With JEI installed you can look up every recipe, and with Jade you see what a machine is doing by looking at it.
+* Hover over an item in your inventory and hold <KeyBind id="key.guideme.guide" /> to open its page.
+* Drag the pictures to turn them, and point at parts to see what they are.
+* With JEI you can look up every recipe, and with Jade you can see what a machine is doing just by looking at it.

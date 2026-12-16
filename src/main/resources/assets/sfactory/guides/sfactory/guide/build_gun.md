@@ -11,15 +11,15 @@ item_ids:
 
 # The Build Gun
 
-Machines are several blocks large. The <ItemLink id="build_gun" /> places all of them at once.
+Machines are several blocks big. The <ItemLink id="build_gun" /> places the whole thing at once.
 
 <RecipeFor id="build_gun" />
 
 ## Building a machine
 
-1. Carry the machine (for example a <ItemLink id="smelter" />) and the <ItemLink id="machine_frame" /> blocks it needs.
+1. Carry the machine (a <ItemLink id="smelter" />, say) and the <ItemLink id="machine_frame" /> blocks it needs.
 2. Press <KeyBind id="key.sfactory.build_menu" /> to pick the machine and its tier.
-3. Look at the ground. An outline shows where it goes. <KeyBind id="key.sfactory.rotate" /> turns it.
+3. Look at the ground to see an outline of where it goes. <KeyBind id="key.sfactory.rotate" /> turns it.
 4. Click.
 
 | Machine | Frames | Lowest tier |
@@ -31,22 +31,22 @@ Machines are several blocks large. The <ItemLink id="build_gun" /> places all of
 | Manufacturer | 17 | Steel |
 | Refinery, Fuel Generator | 20 | Steel |
 
-The frames you use decide how fast the machine is, see [Tiers and upgrades](tiers.md).
+Better frames make a faster machine. See [Tiers and upgrades](tiers.md).
 
 <RecipeFor id="machine_frame" />
 
 ## Taking things down
 
-Hold <KeyBind id="key.sfactory.dismantle" /> while you look at any building. You get everything back, also what was inside. In the gun's menu you can choose whether this takes one belt or the whole line.
+Look at any building and hold <KeyBind id="key.sfactory.dismantle" />. You get everything back, including what was inside. The gun's menu lets you choose between taking one belt or the whole line.
 
 ## Undo
 
-Press <KeyBind id="key.sfactory.undo" /> to see what you built last, then press it again to take it down. You get everything back. It goes back 20 builds, and works for the Build Gun, [Blueprints](blueprints.md) and [Planners](planner.md) while you hold one of them. Upgrades and blocks you placed by hand don't count, and it forgets everything when you leave the world or die.
+Press <KeyBind id="key.sfactory.undo" /> to highlight what you built last, and again to take it down for a full refund. It remembers your last 20 builds with the Build Gun, [Blueprints](blueprints.md) and [Planners](planner.md), and works while you hold one of them. It skips upgrades and blocks placed by hand, and forgets everything when you leave the world or die.
 
-## More that it does
+## Other tricks
 
-* <KeyBind id="key.pickItem" /> on a machine copies it, with its tier and its recipe. The next ones you build are already set up.
+* <KeyBind id="key.pickItem" /> on a machine copies it, tier and recipe included, so the next one you build is already set up.
 * <KeyBind id="key.sfactory.cycle_machine_tier" /> steps through the tiers.
-* Set to a better tier, it upgrades a machine you click.
+* Set to a better tier, it upgrades any machine you click.
 
-To build whole parts of a factory again, use [Blueprints](blueprints.md).
+To copy whole sections of a factory, use [Blueprints](blueprints.md).

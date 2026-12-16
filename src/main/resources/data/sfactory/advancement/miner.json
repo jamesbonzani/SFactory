@@ -40,7 +40,7 @@
       "id": "sfactory:miner_mk1"
     },
     "title": "Strike the Earth",
-    "description": "Place a Miner on a Resource Node. Look for patches of ore on the surface, or craft a Node Scanner"
+    "description": "Place a Miner on a Resource Node"
   },
   "rewards": {
     "recipes": [

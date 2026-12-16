@@ -247,7 +247,7 @@ public class BlueprintItem extends Item {
     private static InteractionResult openMenu(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (saved(stack) == null && marked(stack, level) == null) {
-            if (!level.isClientSide()) player.sendOverlayMessage(Component.literal("Click the blocks at the edges of what you want to save"));
+            if (!level.isClientSide()) player.sendOverlayMessage(Component.literal("Click the corners of what you want to save"));
         } else if (level.isClientSide()) {
             SFactoryClient.openBlueprint(stack);
         }
@@ -259,7 +259,7 @@ public class BlueprintItem extends Item {
         super.appendHoverText(stack, context, tooltipDisplay, tooltipAdder, flag);
         Blueprint blueprint = saved(stack);
         if (blueprint == null) {
-            tooltipAdder.accept(Component.literal("Blank. Click blocks to mark an area around them").withStyle(ChatFormatting.GRAY));
+            tooltipAdder.accept(Component.literal("Blank. Click blocks to mark an area").withStyle(ChatFormatting.GRAY));
             tooltipAdder.accept(Component.literal("Sneak and click to save it").withStyle(ChatFormatting.GRAY));
             return;
         }

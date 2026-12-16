@@ -17,7 +17,7 @@
       "id": "sfactory:packager"
     },
     "title": "Bottled Up",
-    "description": "Craft a Packager. It fills canisters and buckets from pipes, and empties full ones into them"
+    "description": "Craft a Packager to fill and empty canisters"
   },
   "rewards": {
     "recipes": [

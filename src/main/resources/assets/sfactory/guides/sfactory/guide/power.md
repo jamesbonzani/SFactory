@@ -18,40 +18,40 @@ item_ids:
 
 # Power
 
-Machines run on FE, like those of most other mods. "FE/t" is how much they use every tick, and there are 20 ticks in a second.
+Machines run on FE, like most other mods. "FE/t" is how much they use each tick, and there are 20 ticks a second.
 
 ## Poles and wires
 
 1. Place a <ItemLink id="power_pole" />.
-2. Click the pole with <ItemLink id="power_wire" />, then click the machine or the next pole.
-3. Click both ends again to take the wire off. Sneak and click to take off all wires of a block.
+2. Click the pole with <ItemLink id="power_wire" />, then click a machine or the next pole.
+3. To remove a wire, click both ends again. Sneak and click to remove every wire on a block.
 
-A wire reaches 8 blocks, and one end of it is always a pole. With poles in your inventory, click the ground with the wire in your hand: it places a pole there and wires it, again and again.
+A wire reaches 8 blocks, and one end is always a pole. If you're carrying poles, click the ground with the wire to place a pole there and wire it up in one go.
 
-A Mk.1 pole takes 4 wires, a Mk.2 takes 8 and a Mk.3 12. Click a pole with one of a higher Mk. to swap it, wires and all. All poles that are wired together share their power, so it doesn't matter how long the line is.
+A Mk.1 pole takes 4 wires, a Mk.2 takes 8 and a Mk.3 takes 12. Click a pole with a higher Mk. to swap it, wires and all. Every pole on a line shares power, so the length of the line doesn't matter.
 
-Poles only pass power on: a Mk.1 passes at most <Value of="pole" n="1000" /> FE a tick, a Mk.2 <Value of="pole" n="5000" /> and a Mk.3 <Value of="pole" n="20000" />. They hold no more than about two ticks of what goes through them, so a line is no battery: generators only make what the machines use. A Mk.1 is enough for a few small generators; where big ones feed a line, use a higher Mk.
+Poles just pass power along. A Mk.1 handles up to <Value of="pole" n="1000" /> FE a tick, a Mk.2 <Value of="pole" n="5000" /> and a Mk.3 <Value of="pole" n="20000" />. They only hold about two ticks' worth, so a line isn't a battery, and generators only make what your machines use. Mk.1 poles are fine for a few small generators; use a higher Mk. where big ones feed the line.
 
 Click any pole with an empty hand to open the [Factory Overview](overview.md).
 
 ## Transmission lines
 
-For power that has to go far, build a line of <ItemLink id="transmission_tower" />s. Their wires reach 32 blocks and take a Power Wire for every 8 blocks, so a long wire costs 4. A tower takes 2 wires and only wires to other towers and to a <ItemLink id="transformer" />.
+To send power a long way, build a line of <ItemLink id="transmission_tower" />s. Their wires reach 32 blocks and cost a Power Wire per 8 blocks, so a full-length wire costs 4. A tower takes 2 wires, and only connects to other towers and to a <ItemLink id="transformer" />.
 
-The Transformer is where a tower line meets ordinary poles: it takes one wire from a tower and 4 to poles. Put one at each end of the line.
+A Transformer connects a tower line to ordinary poles. It takes one wire from a tower and 4 to poles. Put one at each end of the line.
 
-Power doesn't go through chunks that aren't loaded. A factory far away needs a <ItemLink id="factory_beacon" /> to keep working while you are gone.
+Power can't pass through unloaded chunks. A distant factory needs a <ItemLink id="factory_beacon" /> to keep running while you're away.
 
 ## Generators
 
 | Generator | Makes (FE/t) | Burns |
 | --- | --- | --- |
-| <ItemLink id="solar_panel" /> | <Value of="made" n="40" /> | Nothing, but only works by day under open sky |
+| <ItemLink id="solar_panel" /> | <Value of="made" n="40" /> | Nothing, but only works in daylight under open sky |
 | <ItemLink id="biomass_burner" /> | <Value of="made" n="150" /> | Anything a furnace burns |
 | <ItemLink id="coal_generator" /> | <Value of="made" n="375" /> | 9 coal and 45 buckets of water per minute |
 | <ItemLink id="fuel_generator" /> | <Value of="made" n="1250" /> | 20 buckets of Fuel per minute, or 7.5 of Turbofuel |
 
-A generator burns nothing while nobody needs its power.
+Generators don't burn anything while nobody needs their power.
 
 ## Coal power
 
@@ -79,9 +79,9 @@ A generator burns nothing while nobody needs its power.
   <BoxAnnotation min="0 0 -1" max="3 2 2" color="#ff9c2a" alwaysOnTop={true}>Coal goes in at the front, water at the back</BoxAnnotation>
 </GameScene>
 
-This runs without you. One <ItemLink id="fluid_extractor" /> is enough for two Coal Generators, and three are enough for eight. A Miner Mk.1 on a normal coal node feeds six.
+Coal power runs itself. One <ItemLink id="fluid_extractor" /> supplies two Coal Generators, and three supply eight. A Miner Mk.1 on a normal coal node feeds six.
 
-The extractor and the Miner need power themselves. If the line ever runs empty, nothing starts again by itself, so keep a Biomass Burner with some fuel on it.
+The extractor and the Miner need power too. If the line ever runs dry, nothing restarts on its own, so keep a fuelled Biomass Burner on it.
 
 <Row>
   <RecipeFor id="power_pole" />

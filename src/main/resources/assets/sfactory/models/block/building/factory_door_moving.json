@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "sfactory:block/building/window_frame",
+    "s": "sfactory:block/building/window_frame"
+  }
+}

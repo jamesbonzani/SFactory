@@ -2,7 +2,10 @@
   "parent": "minecraft:block/block",
   "textures": {
     "particle": "sfactory:block/building/factory_door_top",
-    "door": "sfactory:block/building/factory_door_top",
+    "door": {
+      "sprite": "sfactory:block/building/factory_door_top",
+      "force_translucent": true
+    },
     "s": "sfactory:block/building/window_frame"
   },
   "elements": [

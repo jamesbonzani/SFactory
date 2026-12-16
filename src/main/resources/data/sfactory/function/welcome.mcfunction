@@ -1,2 +1,2 @@
 # Run once for every player, by the advancement "guide"
-tellraw @s [{"text":"Welcome to SFactory! ","color":"gold"},{"text":"Open the guide","color":"aqua","underlined":true,"click_event":{"action":"run_command","command":"guidemec sfactory:guide open"},"hover_event":{"action":"show_text","value":"SFactory Guide"}},{"text":" to see how to start. You can also craft it: look in your recipe book.","color":"white"}]
+tellraw @s [{"text":"Welcome to SFactory! ","color":"gold"},{"text":"Open the guide","color":"aqua","underlined":true,"click_event":{"action":"run_command","command":"guidemec sfactory:guide open"},"hover_event":{"action":"show_text","value":"SFactory Guide"}},{"text":" to get started. You can also craft it from your recipe book.","color":"white"}]

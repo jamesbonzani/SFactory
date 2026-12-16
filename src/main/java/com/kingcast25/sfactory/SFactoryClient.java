@@ -22,6 +22,7 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import com.kingcast25.sfactory.client.renderer.MovingPartsRenderer;
+import com.kingcast25.sfactory.client.renderer.SlidingDoorRenderer;
 import com.kingcast25.sfactory.client.GearOverlay;
 import com.kingcast25.sfactory.screen.StorageScreen;
 import com.kingcast25.sfactory.client.renderer.RebarRenderer;
@@ -181,7 +182,10 @@ public class SFactoryClient {
     }
 
     @SubscribeEvent
-    static void registerStandaloneModels(ModelEvent.RegisterStandalone event) { MovingPartsRenderer.registerModels(event); }
+    static void registerStandaloneModels(ModelEvent.RegisterStandalone event) {
+        MovingPartsRenderer.registerModels(event);
+        SlidingDoorRenderer.registerModels(event);
+    }
 
     /** Like {@link BuildGunItem#isUnlocked}, which the client can't ask because advancements are kept apart there. */
     public static boolean isUnlocked(MachineTier tier) {
@@ -390,6 +394,7 @@ public class SFactoryClient {
         event.registerBlockEntityRenderer(ModBlockEntities.FLUID_BUFFER.get(), FluidRendering.Buffer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.BULK_BIN.get(), BulkBinRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.CONSTRUCTOR.get(), MovingPartsRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.SLIDING_DOOR.get(), SlidingDoorRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.ASSEMBLER.get(), MovingPartsRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.MANUFACTURER.get(), MovingPartsRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.MINER.get(), MovingPartsRenderer::new);

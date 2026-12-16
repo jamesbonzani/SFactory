@@ -17,7 +17,7 @@
       "id": "sfactory:build_gun"
     },
     "title": "Some Assembly Required",
-    "description": "Craft a Build Gun. It builds machines, and takes down any building for a full refund"
+    "description": "Craft a Build Gun. It builds machines and takes them down for a full refund"
   },
   "rewards": {
     "recipes": [

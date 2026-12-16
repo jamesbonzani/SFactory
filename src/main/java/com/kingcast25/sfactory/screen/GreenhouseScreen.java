@@ -21,7 +21,7 @@ public class GreenhouseScreen extends RefineryScreen {
         Slot slot = menu.getSlot(GreenhouseBlockEntity.FERTILIZER);
         if (!slot.hasItem()) ghost(g, BONE_MEAL, leftPos + slot.x, topPos + slot.y);
         if (isHovering(slot.x, slot.y, 16, 16, mouseX, mouseY) && !slot.hasItem()) {
-            g.setTooltipForNextFrame(Component.literal("Bone meal here doubles a harvest, one per harvest"), mouseX, mouseY);
+            g.setTooltipForNextFrame(Component.literal("One bone meal doubles a harvest"), mouseX, mouseY);
         }
     }
 }

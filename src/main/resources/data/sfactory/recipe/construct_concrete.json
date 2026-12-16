@@ -2,7 +2,7 @@
   "type": "sfactory:constructor",
   "ingredient": {
     "ingredient": "sfactory:limestone",
-    "count": 8
+    "count": 4
   },
   "result": {
     "id": "sfactory:concrete",

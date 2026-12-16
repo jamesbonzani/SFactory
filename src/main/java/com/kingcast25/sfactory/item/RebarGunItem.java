@@ -69,7 +69,7 @@ public class RebarGunItem extends ProjectileWeaponItem {
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> lines, TooltipFlag flag) {
         lines.accept(Component.literal("Iron Rod: " + Rebar.IRON + " damage").withStyle(ChatFormatting.GRAY));
         lines.accept(Component.literal("Steel Rebar: " + Rebar.STEEL + " damage").withStyle(ChatFormatting.GRAY));
-        lines.accept(Component.literal("Explosive Rebar: hurts everything around, breaks no blocks").withStyle(ChatFormatting.GRAY));
-        lines.accept(Component.literal("[Use] Shoot what is in your other hand, or else the first rods you carry").withStyle(ChatFormatting.DARK_GRAY));
+        lines.accept(Component.literal("Explosive Rebar: damages everything nearby, breaks no blocks").withStyle(ChatFormatting.GRAY));
+        lines.accept(Component.literal("[Use] Shoot the ammo in your other hand, or the first you carry").withStyle(ChatFormatting.DARK_GRAY));
     }
 }

@@ -17,7 +17,7 @@
       "id": "sfactory:rotor"
     },
     "title": "In a Spin",
-    "description": "Assemble a Rotor from Iron Rods and Screws. This opens up pipes, pumps and the Power Drill"
+    "description": "Assemble a Rotor"
   },
   "rewards": {
     "recipes": [

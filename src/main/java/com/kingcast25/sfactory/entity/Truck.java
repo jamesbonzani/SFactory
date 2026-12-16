@@ -1,6 +1,8 @@
 package com.kingcast25.sfactory.entity;
 
+import com.kingcast25.sfactory.init.ModDataComponents;
 import com.kingcast25.sfactory.init.ModItems;
+import net.minecraft.world.level.gamerules.GameRules;
 import com.kingcast25.sfactory.item.ChainsawItem;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
@@ -85,7 +87,7 @@ public class Truck extends VehicleEntity implements HasCustomInventoryScreen, Co
 
     public int fuel() { return entityData.get(FUEL); }
 
-    private void setFuel(int fuel) { entityData.set(FUEL, fuel); }
+    public void setFuel(int fuel) { entityData.set(FUEL, fuel); }
 
     /** The driver's keys, from their client. */
     public void setInput(boolean forward, boolean back, boolean left, boolean right) {
@@ -240,10 +242,10 @@ public class Truck extends VehicleEntity implements HasCustomInventoryScreen, Co
     @Override
     protected boolean canAddPassenger(Entity passenger) { return getPassengers().isEmpty(); }
 
-    /** In the cab, which is at the front. */
+    /** On the roof of the cab, which is at the front. */
     @Override
     protected Vec3 getPassengerAttachmentPoint(Entity passenger, EntityDimensions dimensions, float scale) {
-        return new Vec3(0, 0.3, 0.6).yRot(-getYRot() * Mth.DEG_TO_RAD);
+        return new Vec3(0, 1.85, 0.9).yRot(-getYRot() * Mth.DEG_TO_RAD);
     }
 
     /** The driver turns with the truck. */
@@ -310,7 +312,13 @@ public class Truck extends VehicleEntity implements HasCustomInventoryScreen, Co
 
     @Override
     public void destroy(ServerLevel level, DamageSource source) {
-        destroy(level, getDropItem());
+        kill(level);
+        if (level.getGameRules().get(GameRules.ENTITY_DROPS)) { // as VehicleEntity does, but with the fuel
+            ItemStack truck = new ItemStack(getDropItem());
+            truck.set(DataComponents.CUSTOM_NAME, getCustomName());
+            if (fuel() > 0) truck.set(ModDataComponents.TRUCK_FUEL, fuel());
+            spawnAtLocation(level, truck);
+        }
         chestVehicleDestroyed(source, level, this);
     }
 

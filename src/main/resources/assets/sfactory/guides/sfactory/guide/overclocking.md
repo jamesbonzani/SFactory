@@ -11,10 +11,10 @@ item_ids:
 
 # Overclocking
 
-The panel at the left of a machine's screen sets its speed, from 10% up. Use the buttons, or type how many items per minute you want. Machines, Miners, extractors and Packagers have it.
+The panel on the left of a machine's screen sets its speed, from 10% up. Use the buttons or type the items per minute you want. Machines, Miners, extractors and Packagers all have it.
 
-* **Slower** is always possible and saves power. A machine at half speed takes 40% of the power, so each item costs less.
-* **Faster** needs <ItemLink id="power_shard" />s in the slot of the panel. Each one allows 50% more, up to 200% with two.
+* **Slower** always works and saves power. At half speed a machine uses 40% of the power, so each item costs less.
+* **Faster** needs <ItemLink id="power_shard" />s in the panel's slot. Each adds 50%, up to 200% with two.
 
 | Speed | Power |
 | --- | --- |
@@ -25,6 +25,6 @@ The panel at the left of a machine's screen sets its speed, from 10% up. Use the
 
 ## Where to get Power Shards
 
-They can't be made. <ItemLink id="power_shard_ore" /> glows in the ring of ore around umbrite nodes, in caves deep underground. Fortune gives up to 3 from one ore.
+They can't be crafted. <ItemLink id="power_shard_ore" /> glows in the ring of ore around umbrite nodes, deep underground. Fortune gives up to 3 per ore.
 
-Shards are not used up. Take them out of a machine and put them into another one whenever you like.
+Shards are never used up, so move them between machines whenever you like.

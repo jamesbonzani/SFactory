@@ -874,14 +874,17 @@ VOXELS = {}
 
 def voxels(elements):
     """What the model fills, in cubes of 4 pixels: for each of the 27 blocks around the controller (x, then y, then z, from -1 to 1),
-    a 64-bit mask of its cubes (x + 4y + 16z). A cube counts when an element holds its centre; rotations are ignored."""
+    a 64-bit mask of its cubes (x + 4y + 16z). A cube counts when an element holds its centre, or for flat elements (roofs, floors)
+    when it holds the centre seen from above and passes through the cube; rotations are ignored."""
     cells = [0] * 27
     for e in elements:
         (x0, y0, z0), (x1, y1, z1) = e['from'], e['to']
+        flat = y1 - y0 < 4
         for vx in range(12):
             for vy in range(12):
                 for vz in range(12):
-                    if x0 <= vx * 4 - 14 <= x1 and y0 <= vy * 4 - 14 <= y1 and z0 <= vz * 4 - 14 <= z1:
+                    cy = vy * 4 - 14
+                    if x0 <= vx * 4 - 14 <= x1 and z0 <= vz * 4 - 14 <= z1 and (y0 <= cy <= y1 or flat and y0 < cy + 2 and cy - 2 < y1):
                         cells[vx // 4 * 9 + vy // 4 * 3 + vz // 4] |= 1 << (vx % 4 + 4 * (vy % 4) + 16 * (vz % 4))
     return cells
 
@@ -1226,8 +1229,8 @@ def storage(name, paint, front):
     tex |= {'paint': f'{NS}block/machine_paint_{paint}', 'particle': '#paint'}
     edges = [box(x, 0, z, x + 2, 16, z + 2, 'metal') for x in (0, 14) for z in (0, 14)]
     write(f'models/block/{name}.json', {'parent': 'minecraft:block/block', 'textures': tex, 'elements': [
-        box(1, 0.5, 1, 15, 15.5, 15, 'paint', north=None, south='port_in'), *edges,
-        box(2, 0, 2, 14, 0.5, 14, 'metal'), box(2, 15.5, 2, 14, 16, 14, 'metal', up='grille'), *front]})
+        box(1, 0, 1, 15, 15.5, 15, 'paint', north=None, south='port_in'), *edges,
+        box(2, 15.5, 2, 14, 16, 14, 'metal', up='grille'), *front]})
     write(f'blockstates/{name}.json', {'variants': {f'facing={f}': {'model': f'{NS}block/{name}'} | ({'y': y} if y else {})
                                                      for f, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270))}})
 

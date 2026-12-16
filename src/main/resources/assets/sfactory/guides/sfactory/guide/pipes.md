@@ -17,7 +17,7 @@ item_ids:
 
 # Pipes and pumps
 
-Water for Coal Generators and Refineries comes from a <ItemLink id="fluid_extractor" />. Place it on water, with at least two sources beside or below it. It pumps 120 buckets per minute and takes <Value of="use" n="100" /> FE/t.
+Coal Generators and Refineries get their water from a <ItemLink id="fluid_extractor" />. Place it on water with at least two source blocks next to or under it. It pumps 120 buckets a minute and uses <Value of="use" n="100" /> FE/t.
 
 <GameScene zoom="2.5" interactive={true}>
   <Block x="7" y="-1" id="minecraft:water" /><Block x="8" y="-1" id="minecraft:water" /><Block x="8" y="-1" z="1" id="minecraft:water" /><Block x="7" y="-1" z="1" id="minecraft:water" />
@@ -41,18 +41,18 @@ Water for Coal Generators and Refineries comes from a <ItemLink id="fluid_extrac
 
 ## How it flows
 
-* **How much:** a Mk.1 pipe lets <Value of="flow" n="300" /> buckets per minute through, a Mk.2 <Value of="flow" n="600" />.
-* **How high:** fluid rises <Value of="lift" n="10" /> blocks above the machine it comes from. A <ItemLink id="pump" /> lifts it to <Value of="lift" n="20" /> blocks above the Pump, and a Mk.2 to <Value of="lift" n="50" />. Going down needs nothing.
-* **Pumps don't add up.** Place the next one where the last one gives out, not right behind it.
+* **How much:** a Mk.1 pipe carries <Value of="flow" n="300" /> buckets a minute, a Mk.2 <Value of="flow" n="600" />.
+* **How high:** fluid rises <Value of="lift" n="10" /> blocks above the machine it comes from. A <ItemLink id="pump" /> lifts it <Value of="lift" n="20" /> blocks above itself, a Mk.2 <Value of="lift" n="50" />. Going down is free.
+* **Pumps don't stack.** Put the next one where the last one runs out, not right after it.
 * **One line carries one fluid.**
 
-Click a pipe with an empty hand. It tells how much flows through it, how much higher it can rise, or why nothing comes.
+Click a pipe with an empty hand to see how much is flowing, how much higher it can go, or why nothing's arriving.
 
 ## Good to know
 
-* Pipes join by themselves. Sneak and click with an empty hand to part two of them, so that lines can run side by side.
-* A <ItemLink id="valve" /> lets through no more than you set, and nothing at 0. It also stops fluid from flowing back. [Redstone](redstone.md) closes it.
-* A <ItemLink id="fluid_buffer" /> holds 400 buckets, a large one 2,400. Both keep what is inside when you pick them up. They don't lift fluid any higher.
+* Pipes connect on their own. Sneak and click with an empty hand to disconnect two, so lines can run side by side.
+* A <ItemLink id="valve" /> limits the flow to what you set (0 shuts it) and stops backflow. [Redstone](redstone.md) closes it.
+* A <ItemLink id="fluid_buffer" /> holds 400 buckets, a large one 2,400. Both keep their contents when picked up. They don't add any lift.
 
 <Row>
   <RecipeFor id="pipe" />

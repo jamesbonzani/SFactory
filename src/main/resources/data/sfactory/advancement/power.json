@@ -16,6 +16,6 @@
       "id": "sfactory:biomass_burner"
     },
     "title": "Burn Notice",
-    "description": "Build a Biomass Burner with the Build Gun, feed it furnace fuel, and connect it with Power Poles and Power Wire. Click a pole with an empty hand to see how your factory is doing"
+    "description": "Power a Biomass Burner and wire it to your machines"
   }
 }

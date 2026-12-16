@@ -6,20 +6,23 @@ navigation:
   position: 1
 item_ids:
   - construction_tool
+  - factory_door
 ---
 
 # Construction Tool
 
-The <ItemLink id="construction_tool" /> places many building blocks at once: foundations, walls, pillars, windows and everything else that is only there to look at. A datapack can add other blocks, such as `#c:bricks`, to the block tag `sfactory:building`. Hold it in your main hand and the block in your off hand. It takes the blocks from your off hand, then from your inventory, and from your Dimensional Storage if you carry the bag.
+The <ItemLink id="construction_tool" /> places lots of building blocks at once: foundations, walls, pillars, windows and other decoration. Datapacks can add more blocks (like `#c:bricks`) to the `sfactory:building` block tag. Hold the tool in your main hand and the block in your off hand. It uses blocks from your inventory first (and your Dimensional Storage, if you carry the bag), and the off-hand stack last, so you don't run out of the block you're holding.
 
-Press <KeyBind id="key.sfactory.toggle_planner_mode" /> to change its mode:
+<KeyBind id="key.sfactory.toggle_planner_mode" /> switches mode:
 
-* **Default:** click a side of a building block. Every block of the same kind that joins it, flat in that side's plane, grows by one layer there, up to <Value of="construction" n="64" /> blocks. Click the top of a floor for a second floor, or its edge to make it wider.
-* **Zoop:** click where a line starts, then look where it should end and click again. It runs flat along the ground, up to 16 blocks.
+* **Default:** click the side of a building block, and every connected block of the same kind in that plane grows a layer outward, up to <Value of="construction" n="64" /> blocks. Click the top of a floor to add another layer, or its edge to widen it.
+* **Zoop:** click where a line starts, then click where it ends. It runs flat along the ground, up to 16 blocks.
 * **Vertical:** the same, but up or down, for pillars and walls.
 
-Press <KeyBind id="key.sfactory.build_menu" /> to set how long a line is, up to <Value of="construction_line" n="16" /> blocks. With a length set, one click places the whole line from the block you click: Zoop the way you face, Vertical up, or down while you look down. **Auto** goes back to two clicks. One click never places more than <Value of="construction" n="64" /> blocks.
+<KeyBind id="key.sfactory.build_menu" /> sets a fixed line length, up to <Value of="construction_line" n="16" /> blocks. Then one click places the whole line: Zoop goes the way you face, Vertical goes up (or down if you look down). **Auto** goes back to two clicks. A click never places more than <Value of="construction" n="64" /> blocks.
 
-Outlines show where the blocks go: green if you have enough of them, red if not. Each block is placed as if you placed it by hand, so stairs and ramps face your way. Press <KeyBind id="key.sfactory.undo" /> twice to take the last placing back.
+Outlines show where blocks will go: green if you have enough, red if not. Blocks are placed as if by hand, so stairs and ramps face your way. Press <KeyBind id="key.sfactory.undo" /> twice to undo the last placement.
 
 <RecipeFor id="construction_tool" />
+
+The <ItemLink id="factory_door" /> slides sideways into the wall when opened, by hand or with redstone. Put its hinge side against a wall.

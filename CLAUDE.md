@@ -151,7 +151,7 @@ Recipes use `MapCodec` + `StreamCodec` (no `CompoundTag`). Types: `smelter`, `co
 ```json
 { "type": "sfactory:smelter", "ingredient": "minecraft:raw_iron", "result": {"id": "...", "count": 1}, "duration": 40 }
 ```
-An ingredient that takes more than one is written `{"ingredient": "minecraft:iron_ingot", "count": 3}`. Amounts and speeds follow Satisfactory, scaled by stack size: a full stack there (500 screws, 200 plates, 100 ingots) equals 64 here (concrete is cheaper than that: 8 limestone, not 15). Crafting a part by hand (`craft_*.json`) must never be cheaper than by machine; a game test checks this. A recipe with plastic that is needed before the Refinery has a dearer alternate without it.
+An ingredient that takes more than one is written `{"ingredient": "minecraft:iron_ingot", "count": 3}`. Amounts and speeds follow Satisfactory, scaled by stack size: a full stack there (500 screws, 200 plates, 100 ingots) equals 64 here (concrete is cheaper than that: 4 limestone, not 15). Crafting a part by hand (`craft_*.json`) must never be cheaper than by machine; a game test checks this. A recipe with plastic that is needed before the Refinery has a dearer alternate without it.
 
 `refinery` recipes take an item (`ingredient`), a fluid (`fluid_ingredient`) or both, and give `result`, `fluid_result` or both. With both, the fluid is the byproduct unless `fluid_is_main`, so `MachineRecipe.result()` can be null. Fluid amounts are in millibuckets, and oils are named by their `c:` tag so other mods' fluids work:
 ```json

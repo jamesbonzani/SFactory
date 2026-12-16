@@ -135,13 +135,13 @@ public class JeiCompat implements IModPlugin {
                             Optional.of(new SizedFluidIngredient(FluidIngredient.of(fluid), CanisterItem.CAPACITY)))));
         }
         registration.addRecipes(PACKAGER, filling);
-        registration.addIngredientInfo(ModBlocks.PACKAGER.get(), Component.literal("Also empties full canisters and buckets into its pipes, when those are put in at the back."));
-        registration.addIngredientInfo(ModBlocks.MARKET.get(), Component.literal("Takes parts in at the back and sides, pays credits for them and hands out the part you pick at the front. That costs more than making it yourself, and you have to deliver one of a part before you can buy it. Players on a team share their credits."));
-        for (var pole : List.of(ModBlocks.POWER_POLE, ModBlocks.POWER_POLE_MK2)) registration.addIngredientInfo(pole.get(), Component.literal("Click it with an empty hand to see the power, items per minute and stopped machines of everything on its line."));
-        registration.addIngredientInfo(ModBlocks.POWER_INTERFACE.get(), Component.literal("Put it on a machine or generator of any mod and wire it to a Power Pole. The Factory Overview then shows how much power that one makes or uses. Wires also go straight to machines that take power from all sides."));
-        registration.addIngredientInfo(ModBlocks.FACTORY_BEACON.get(), Component.literal("Keeps the 5 by 5 chunks around it running while it has power, also when nobody is near."));
-        registration.addIngredientInfo(ModItems.HARD_DRIVE.get(), Component.literal("Lies in crash sites in the Overworld, the Nether and the End; look for their smoke. A Research Bench reads it, and then you pick one of three alternate recipes for your machines. Engineers in villages sell maps to crash sites."));
-        registration.addIngredientInfo(ModItems.POWER_SHARD.get(), Component.literal("Put up to 2 in the slot beside a machine, miner or extractor. Each one allows 50% more speed, which takes more power. They come from Power Shard Ore, which glows around umbrite nodes deep underground."));
+        registration.addIngredientInfo(ModBlocks.PACKAGER.get(), Component.literal("Put full canisters or buckets in at the back and it empties them into its pipes."));
+        registration.addIngredientInfo(ModBlocks.MARKET.get(), Component.literal("Belt parts into the back or sides to sell them. Pick a part and it comes out the front, for more than it costs to make. You can only buy parts you've sold before. Teams share credits."));
+        for (var pole : List.of(ModBlocks.POWER_POLE, ModBlocks.POWER_POLE_MK2)) registration.addIngredientInfo(pole.get(), Component.literal("Click it with an empty hand to see the power, production and stopped machines on its line."));
+        registration.addIngredientInfo(ModBlocks.POWER_INTERFACE.get(), Component.literal("Put it on a machine or generator from another mod and wire it to a pole, and the Factory Overview shows its power. Machines that take power on every side can be wired directly."));
+        registration.addIngredientInfo(ModBlocks.FACTORY_BEACON.get(), Component.literal("Keeps the 5×5 chunks around it running while powered, even with nobody nearby."));
+        registration.addIngredientInfo(ModItems.HARD_DRIVE.get(), Component.literal("Found in crash sites in every dimension; look for the smoke. A Research Bench reads it and lets you pick one of three alternate recipes. Village Engineers sell maps to crash sites."));
+        registration.addIngredientInfo(ModItems.POWER_SHARD.get(), Component.literal("Up to 2 go in the slot beside a machine, miner or extractor. Each allows 50% more speed, for more power. Mine them from the glowing ore around umbrite nodes, deep underground."));
     }
 
     private static RecipeInfo info(Ingredient ingredient, ItemStackTemplate result, int ticks, Optional<SizedFluidIngredient> fluid) {

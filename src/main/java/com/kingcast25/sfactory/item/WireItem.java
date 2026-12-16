@@ -126,7 +126,7 @@ public class WireItem extends Item {
         Player player = ctx.getPlayer();
         BlockPos point = connectionPoint(level, ctx.getClickedPos());
         if (player != null && point == null && Stream.of(Direction.values()).anyMatch(side -> level.getCapability(Capabilities.Energy.BLOCK, ctx.getClickedPos(), side) != null)) {
-            if (!level.isClientSide()) player.sendOverlayMessage(Component.literal("Only some sides of this take a wire, put a Power Interface on one"));
+            if (!level.isClientSide()) player.sendOverlayMessage(Component.literal("This only takes a wire on some sides. Put a Power Interface on one"));
             return InteractionResult.SUCCESS;
         }
         if (player == null || point == null) return InteractionResult.PASS;

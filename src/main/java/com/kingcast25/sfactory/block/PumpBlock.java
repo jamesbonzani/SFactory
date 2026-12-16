@@ -26,7 +26,7 @@ public class PumpBlock extends InlinePipeBlock {
 
     @Override
     protected Component describe(PipeBlockEntity pipe) {
-        return pipe.lift() > 0 ? super.describe(pipe) : Component.literal("No power, so this Pump doesn't lift anything");
+        return pipe.lift() > 0 ? super.describe(pipe) : Component.literal("This Pump has no power, so it lifts nothing");
     }
 
     @Override

@@ -16,6 +16,6 @@
       "id": "sfactory:belt_link"
     },
     "title": "Missing Link",
-    "description": "Place a Belt Link. The next one you place is its other end, however far away"
+    "description": "Place a Belt Link. Your next one is the other end, at any distance"
   }
 }

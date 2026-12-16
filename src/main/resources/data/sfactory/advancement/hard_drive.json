@@ -17,7 +17,7 @@
       "id": "sfactory:hard_drive"
     },
     "title": "Black Box",
-    "description": "Find a Hard Drive in a crash site. Their smoke can be seen from far away, and Engineers in villages sell maps to them"
+    "description": "Find a Hard Drive in a crash site. Look for the smoke"
   },
   "rewards": {
     "recipes": [

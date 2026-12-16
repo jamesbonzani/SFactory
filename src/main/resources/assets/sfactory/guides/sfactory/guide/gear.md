@@ -20,16 +20,16 @@ item_ids:
 
 # Tools and gear
 
-Everything with a battery charges by itself while you are within 8 blocks of a powered [Power Pole](power.md). That works for items of other mods too.
+Anything with a battery charges while you're within 8 blocks of a powered [Power Pole](power.md), including items from other mods.
 
-* <ItemLink id="power_drill" />: digs 3 by 3 blocks, or one while you sneak. A full one digs 2,000 blocks.
-* <ItemLink id="chainsaw" />: fells a whole tree from the log you cut, leaves and all, or one log while you sneak. It also hits as hard as a Netherite Axe. Logs and hits use fuel; without fuel it hits like a fist. It leaves alone logs that have no leaves on them, such as your house. To fill it, pick up coal, wood or anything else a furnace burns in your inventory and right-click the Chainsaw with it; a piece of coal is enough for 32 logs.
-* <ItemLink id="blast_charge" />: throw it and it sticks where it lands. Throw as many as you like, then use the <ItemLink id="detonator" /> to set off all of yours within 64 blocks at once. Every block they break drops, as if dug with an iron pickaxe; what that can't dig, such as obsidian, stays. So do machines, chests and anything else that holds something. They also hurt whoever is near. The Assembler makes them from Black Powder, which needs Sulfur from the Nether, and Steel Pipes.
-* <ItemLink id="rebar_gun" />: shoots what is in your other hand, or else the first rods you carry. An Iron Rod does 8 damage and <ItemLink id="steel_rebar" /> 14. <ItemLink id="explosive_rebar" /> hurts everything around and breaks no blocks.
-* <ItemLink id="item_magnet" />: pulls in items from 8 blocks around. Use it to switch it on or off.
-* <ItemLink id="jetpack" />: hold <KeyBind id="key.jump" /> to fly. A full one lasts a minute, and refills from canisters of Fuel or Turbofuel that you carry.
-* <ItemLink id="blade_runners" />: boots to run faster, jump higher and land softly.
-* <ItemLink id="hover_pack" />: flies like in creative mode within 24 blocks of a powered pole. Press <KeyBind id="key.jump" /> twice. Elsewhere you fall slowly.
+* <ItemLink id="power_drill" />: digs 3×3, or one block while sneaking. A full charge digs 2,000 blocks.
+* <ItemLink id="chainsaw" />: fells a whole tree, leaves and all, or one log while sneaking. It hits as hard as a Netherite Axe. Logs and hits use fuel, and without it, it hits like a fist. It ignores logs with no leaves on them, like your house. To fuel it, pick up coal, wood or other furnace fuel in your inventory and right-click the Chainsaw with it. One coal cuts 32 logs.
+* <ItemLink id="blast_charge" />: throw it and it sticks where it lands. Throw as many as you like, then use the <ItemLink id="detonator" /> to set off all of yours within 64 blocks. Broken blocks drop as if mined with an iron pickaxe. Anything tougher (like obsidian) survives, and so do machines, chests and other containers. They also hurt anyone nearby. The Assembler makes them from Black Powder (which needs Sulfur from the Nether) and Steel Pipes.
+* <ItemLink id="rebar_gun" />: shoots the ammo in your other hand, or the first you carry. An Iron Rod does 8 damage and <ItemLink id="steel_rebar" /> 14. <ItemLink id="explosive_rebar" /> damages everything nearby without breaking blocks.
+* <ItemLink id="item_magnet" />: pulls in items within 8 blocks. Use it to turn it on or off.
+* <ItemLink id="jetpack" />: hold <KeyBind id="key.jump" /> to fly. A full tank lasts a minute and refills from Fuel or Turbofuel canisters you carry.
+* <ItemLink id="blade_runners" />: boots for running faster, jumping higher and landing softly.
+* <ItemLink id="hover_pack" />: creative-style flight within 24 blocks of a powered pole. Double-tap <KeyBind id="key.jump" />. Anywhere else, you just fall slowly.
 
 <Row>
   <RecipeFor id="power_drill" />

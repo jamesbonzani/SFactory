@@ -43,7 +43,7 @@ public class PowerInterfaceBlockEntity extends PowerPoleBlockEntity {
 
     /** What the machine is doing, in one line. */
     public Component describe() {
-        if (!meters.containsKey(machine())) return Component.literal("Put it on a side of a machine that takes or gives power");
+        if (!meters.containsKey(machine())) return Component.literal("Put it on the side of a machine that takes or makes power");
         int power = averagePower(machine());
         return Component.empty().append(level.getBlockState(machine()).getBlock().getName())
                 .append(power == 0 ? " makes and uses no power" : (power > 0 ? " makes " : " uses ") + Math.abs(power) + " FE/t");

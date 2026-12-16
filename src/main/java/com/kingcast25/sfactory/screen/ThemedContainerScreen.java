@@ -61,7 +61,7 @@ public abstract class ThemedContainerScreen<M extends AbstractContainerMenu> ext
         });
         rateBox.setBordered(false);
         rateBox.setMaxLength(6);
-        rateBox.setTooltip(Tooltip.create(Component.literal("Type how many to make. More than the normal speed needs Power Shards")));
+        rateBox.setTooltip(Tooltip.create(Component.literal("Type how many to make. Faster than normal needs Power Shards")));
     }
 
     /** What the machine makes per minute at its speed now, in items or buckets. 0 if it has nothing to make. */

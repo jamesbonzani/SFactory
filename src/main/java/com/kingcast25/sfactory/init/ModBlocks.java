@@ -636,15 +636,15 @@ public class ModBlocks {
 
     public static final DeferredBlock<StorageContainerBlock> STORAGE_CONTAINER =
             BLOCKS.registerBlock("storage_container", StorageContainerBlock::new, () ->
-                    BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2f).sound(SoundType.METAL));
+                    BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2f).sound(SoundType.METAL).noOcclusion());
 
     public static final DeferredBlock<TruckStationBlock> TRUCK_STATION =
             BLOCKS.registerBlock("truck_station", TruckStationBlock::new, () ->
-                    BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2f).sound(SoundType.METAL));
+                    BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2f).sound(SoundType.METAL).noOcclusion());
 
     public static final DeferredBlock<BulkBinBlock> BULK_BIN =
             BLOCKS.registerBlock("bulk_bin", BulkBinBlock::new, () ->
-                    BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2f).sound(SoundType.METAL));
+                    BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2f).sound(SoundType.METAL).noOcclusion());
 
     public static final DeferredBlock<FluidBufferBlock> FLUID_BUFFER =
             BLOCKS.registerBlock("fluid_buffer", props -> new FluidBufferBlock(props, 400), () ->

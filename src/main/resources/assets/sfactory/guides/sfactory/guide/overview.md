@@ -10,20 +10,20 @@ item_ids:
 
 # Factory Overview
 
-Click a <ItemLink id="power_pole" /> with an empty hand. You see everything that is wired to its line:
+Click a <ItemLink id="power_pole" /> with an empty hand to see everything on its line:
 
-* **Power:** what is made, what is used and what the poles still hold. If "Used" reaches "Made", build another generator.
-* **Power tab:** a graph of the power used in the last 10 minutes, a column for every 10 seconds, under a line for the most the generators can make. A column turns red where it reaches that line. It starts over when the world is loaded.
-* **Items:** how much of each item the line makes and uses per minute, and what is missing.
-* **Machines:** how many there are of each kind, how busy they are and why some stand still.
+* **Power:** how much is made and used. If "Used" reaches "Made", build another generator.
+* **Power tab:** power used over the last 10 minutes, one column per 10 seconds, with a line showing the most your generators can make. Columns turn red when they reach it. The graph resets when the world loads.
+* **Items:** how much of each item the line makes and uses per minute, and what's missing.
+* **Machines:** how many of each kind, how busy they are, and why any are stopped.
 
-Click a row and its buildings are outlined for a while, even through walls.
+Click a row to outline its buildings for a while, even through walls.
 
-The numbers are of the last minute. A machine that was just built needs a moment to show up right.
+Numbers cover the last minute, so a new machine takes a moment to show up correctly.
 
 ## Machines of other mods
 
-Power Wire also goes straight to machines of other mods, if they take power from all sides. For all others there is the <ItemLink id="power_interface" />. Place it on the side that takes or gives power, then wire it to a pole.
+Power Wire connects straight to other mods' machines if they take power on every side. For the rest, use a <ItemLink id="power_interface" />: place it on the side that takes or makes power, then wire it to a pole.
 
 <GameScene zoom="4" interactive={true}>
   <Block id="minecraft:lodestone" />
@@ -36,6 +36,6 @@ Power Wire also goes straight to machines of other mods, if they take power from
   <BlockAnnotation x="-1" color="#ff9c2a">Power Interface</BlockAnnotation>
 </GameScene>
 
-The overview then shows how much power that machine makes or uses.
+The overview then shows that machine's power too.
 
 <RecipeFor id="power_interface" />

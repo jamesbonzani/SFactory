@@ -17,7 +17,7 @@
       "id": "sfactory:constructor"
     },
     "title": "Made by Machine",
-    "description": "Craft a Constructor, build it behind a Smelter and choose what it makes"
+    "description": "Build a Constructor next to a Smelter"
   },
   "rewards": {
     "recipes": [

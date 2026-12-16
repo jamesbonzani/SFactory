@@ -17,7 +17,7 @@
       "id": "sfactory:steel_beam"
     },
     "title": "Beams of Steel",
-    "description": "Make a Steel Beam. This opens up Steel Machine Frames, twice as fast as Reinforced ones, Mk.3 belts and Blueprints"
+    "description": "Make a Steel Beam"
   },
   "rewards": {
     "recipes": [

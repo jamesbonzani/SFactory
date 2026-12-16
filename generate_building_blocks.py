@@ -149,7 +149,7 @@ def draw_textures():
     door = lambda half: lambda x, y: (
         shade(DARK, 1.1) if x in (0, 15) or (y == 0 and half == 'top') or (y == 15 and half == 'bottom') else
         ((24, 26, 30) if (x + y) % 8 < 4 else YELLOW) if half == 'bottom' and y in (1, 2, 3) else
-        (shade(DARK, 1.3) if x in (3, 12) or y in (4, 10) else (126, 170, 186) if x + y != 15 else (206, 228, 234)) if half == 'top' and 3 <= x <= 12 and 4 <= y <= 10 else
+        (shade(DARK, 1.3) if x in (3, 12) or y in (4, 10) else (150, 196, 212, 90) if x + y != 15 else (226, 240, 244, 170)) if half == 'top' and 3 <= x <= 12 and 4 <= y <= 10 else
         shade(COLOURS['orange'], 0.78 if y % 8 == 7 else 1.14 if y % 8 == 0 else 1))
     bottom, top = texture('factory_door_bottom', door('bottom'), 0.03), texture('factory_door_top', door('top'), 0.03)
     icon = Image.new('RGBA', (16, 16))
@@ -448,18 +448,22 @@ def draw_blocks():
     window('broken_window', 'Broken Window', 'window_frame')
 
     variants = {}
+    moving = model('factory_door_moving', None, {'s': 'window_frame'})
     for half, texture_ in (('lower', 'bottom'), ('upper', 'top')):
         for position, dx in (('closed', 0), ('left', -14), ('right', 14)):
             # thinner than its outline, so that it disappears in a wall
             panel = box(dx, 0, 13.4, dx + 16, 16, 15.6, {'north': 'door', 'south': 'door', '*': 's'}, uv=[0, 0, 16, 16])
             for side in ('east', 'west', 'up', 'down'):
                 panel['faces'][side]['uv'] = [0, 0, 2, 16]
-            model(f'factory_door_{texture_}_{position}', [panel], {'door': f'factory_door_{texture_}', 's': 'window_frame'})
+            # the top has a window; SlidingDoorRenderer draws the closed ones while the door slides
+            model(f'factory_door_{texture_}_{position}', [panel], {'door': f'factory_door_{texture_}', 's': 'window_frame'},
+                  translucent=('door',) if texture_ == 'top' else ())
         for facing, y in SIDES.items():
             for hinge in ('left', 'right'):
                 for is_open in ('false', 'true'):
-                    variants[f'facing={facing},half={half},hinge={hinge},open={is_open}'] = turned(
+                    variants[f'facing={facing},half={half},hinge={hinge},moving=false,open={is_open}'] = turned(
                         f'{T}factory_door_{texture_}_{hinge if is_open == "true" else "closed"}', 0, y)
+                    variants[f'facing={facing},half={half},hinge={hinge},moving=true,open={is_open}'] = {'model': moving}
     state('factory_door', variants)
     register('factory_door', 'Factory Door', flat_icon('factory_door', NS + 'item/factory_door'), 'minecraft:doors', 'minecraft:mob_interactable_doors')
     for part in ('bottom', 'top', 'open'):

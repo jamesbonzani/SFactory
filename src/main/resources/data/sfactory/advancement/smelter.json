@@ -17,6 +17,6 @@
       "id": "sfactory:smelter"
     },
     "title": "Hot Stuff",
-    "description": "Craft a Smelter. It also takes 11 Machine Frames, and the Build Gun places it all at once"
+    "description": "Craft a Smelter and build it with the Build Gun"
   }
 }

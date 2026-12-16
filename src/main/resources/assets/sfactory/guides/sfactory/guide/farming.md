@@ -13,7 +13,7 @@ item_ids:
 
 ## The Greenhouse
 
-The <ItemLink id="greenhouse" /> grows crops and trees, built with the [Build Gun](build_gun.md) once you have made a Reinforced Iron Plate. Put one seed, sapling or other plant into it, and it grows that plant: there is no recipe to pick. The seed stays there and is never used up, like the node under a Miner. Every harvest needs water through a [pipe](pipes.md) (10 buckets a minute) and power (<Value of="use" n="20" /> FE/t), and a better frame tier makes it faster.
+The <ItemLink id="greenhouse" /> grows crops and trees. Build it with the [Build Gun](build_gun.md) once you've made a Reinforced Iron Plate. Put in a seed, sapling or other plant and it grows that; there's no recipe to pick, and the seed is never used up. It needs [piped](pipes.md) water (10 buckets a minute) and power (<Value of="use" n="20" /> FE/t). Better frames make it faster.
 
 | Plant | Each harvest |
 | --- | --- |
@@ -24,13 +24,13 @@ The <ItemLink id="greenhouse" /> grows crops and trees, built with the [Build Gu
 | Pumpkin seeds | 1 pumpkin every 30 seconds |
 | A sapling or mangrove propagule | 4 logs of its tree every minute |
 
-Bone meal in the second slot doubles a harvest; each harvest uses one. Datapacks can add plants of other mods with recipes of the type `sfactory:greenhouse`, written like a Refinery recipe.
+Bone meal in the second slot doubles a harvest, one per harvest. Datapacks can add plants from other mods with `sfactory:greenhouse` recipes, written like Refinery recipes.
 
 <RecipeFor id="greenhouse" />
 
 ## Biomass
 
-A <ItemLink id="biomass_burner" /> burns anything a furnace burns (a log as long as the four planks it makes), but plants burn better once a Constructor has pressed them into <ItemLink id="biomass" />:
+A <ItemLink id="biomass_burner" /> burns any furnace fuel, but plants burn better once a Constructor presses them into <ItemLink id="biomass" />:
 
 | Constructor takes | Makes |
 | --- | --- |
@@ -39,6 +39,6 @@ A <ItemLink id="biomass_burner" /> burns anything a furnace burns (a log as long
 | 2 crops, such as wheat, carrots or sugar cane | 3 Biomass |
 | 2 Biomass | 1 <ItemLink id="solid_biofuel" /> |
 
-Biomass burns 0.6 times as long as coal, Solid Biofuel 1.5 times as long. Both burn in furnaces and the [Chainsaw](gear.md) too.
+Biomass burns 0.6× as long as coal, Solid Biofuel 1.5×. Both work in furnaces and the [Chainsaw](gear.md) too.
 
-The [Market](market.md) trades Biomass and Solid Biofuel, but no crops: villagers already trade those.
+The [Market](market.md) trades Biomass and Solid Biofuel, but not crops, since villagers already do.

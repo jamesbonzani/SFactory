@@ -93,7 +93,7 @@ public class ResearchBenchScreen extends ThemedContainerScreen<ResearchBenchMenu
         int x = leftPos + WIDTH + GAP;
         Theme.panel(g, x, topPos, SIDE, HEIGHT);
         g.text(font, "Alternate recipes", x + 6, topPos + titleLabelY, Theme.TEXT);
-        if (!offers) g.textWithWordWrap(font, Component.literal("Hard Drives lie in crash sites, in every dimension. Each one teaches you one of three recipes."
+        if (!offers) g.textWithWordWrap(font, Component.literal("Find Hard Drives in crash sites. Each one teaches you one of three recipes."
                 + " Engineers in villages sell maps to crash sites."), x + 6, topPos + 22, SIDE - 12, Theme.DIM);
     }
 }

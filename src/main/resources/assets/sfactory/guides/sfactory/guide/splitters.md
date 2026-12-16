@@ -12,7 +12,7 @@ item_ids:
 
 # Splitters and Mergers
 
-A <ItemLink id="splitter" /> shares one belt between up to three. A <ItemLink id="merger" /> brings up to three belts together into one.
+A <ItemLink id="splitter" /> splits one belt into up to three. A <ItemLink id="merger" /> joins up to three belts into one.
 
 <GameScene zoom="3" interactive={true}>
   <Block x="7" id="conveyor_mk1" p:facing="west" />
@@ -29,16 +29,16 @@ A <ItemLink id="splitter" /> shares one belt between up to three. A <ItemLink id
   <BlockAnnotation x="1" color="#ff9c2a">Merger: three in, one out</BlockAnnotation>
 </GameScene>
 
-You can place them right into an existing belt. They turn to fit the belts around them, and a click with an empty hand turns them further.
+You can place them straight onto an existing belt. They turn to fit the belts around them; click with an empty hand to turn them yourself.
 
-A Splitter skips a side that is full. So the simplest way to feed many machines is a belt past all of them, with a Splitter at each: the first ones fill up, then the rest gets its share.
+A Splitter skips any side that's full. So the easy way to feed a row of machines is one belt running past them all, with a Splitter at each. The first ones fill up, then the rest get their share.
 
 ## Sorting
 
-A <ItemLink id="filter_splitter" /> has a slot for each side. Click it and choose which item leaves there.
+A <ItemLink id="filter_splitter" /> has a slot for each side. Open it and pick which item goes out each way.
 
-* A side with nothing chosen takes everything that has no side of its own.
-* When a chosen side is full, what doesn't fit any more also goes there. With that side led to a chest or a [Market](market.md), the belt never jams.
+* A side with nothing set gets everything that doesn't have a side of its own.
+* When a set side is full, the overflow goes to the empty sides too. Run one of those into a chest or a [Market](market.md) and the belt never jams.
 
 Sneak and click it with an empty hand to turn it.
 

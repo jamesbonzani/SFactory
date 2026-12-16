@@ -17,7 +17,7 @@
       "id": "sfactory:blast_charge"
     },
     "title": "Fire in the Hole",
-    "description": "Assemble Black Powder from coal and Sulfur, which comes from the Nether. With Steel Pipes it makes Blast Charges"
+    "description": "Assemble Black Powder. You need Sulfur from the Nether"
   },
   "rewards": {
     "recipes": [

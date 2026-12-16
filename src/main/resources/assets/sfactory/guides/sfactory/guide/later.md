@@ -7,6 +7,6 @@ navigation:
 
 # Later on
 
-Steel opens up oil, oil opens up computers, and umbrite opens up everything that works across any distance.
+Steel leads to oil, oil to computers, and umbrite to things that work at any distance.
 
 <SubPages />

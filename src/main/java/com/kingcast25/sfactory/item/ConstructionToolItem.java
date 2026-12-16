@@ -96,7 +96,7 @@ public class ConstructionToolItem extends Item {
         return player.getOffhandItem().getItem() instanceof BlockItem item && item.getBlock().defaultBlockState().is(BUILDING) ? item : null;
     }
 
-    /** How many of it the player can place: the off hand, then what {@link BuildingStock} finds. */
+    /** How many of it the player can place: what {@link BuildingStock} finds, then the off hand. */
     public static int available(Player player, BlockItem item) {
         return player.hasInfiniteMaterials() ? Integer.MAX_VALUE : player.getOffhandItem().getCount() + BuildingStock.count(player, item);
     }
@@ -224,8 +224,9 @@ public class ConstructionToolItem extends Item {
             if (!one.useOn(new UseOnContext(level, player, InteractionHand.OFF_HAND, one, at)).consumesAction() || !level.getBlockState(pos).is(item.getBlock())) continue;
             placed.add(pos);
             if (player.hasInfiniteMaterials()) continue;
-            if (!player.getOffhandItem().isEmpty()) player.getOffhandItem().shrink(1);
-            else BuildingStock.take(player, item, 1);
+            // the off hand last, so that it still says what to build with
+            if (BuildingStock.count(player, item) > 0) BuildingStock.take(player, item, 1);
+            else player.getOffhandItem().shrink(1);
         }
         return placed;
     }
