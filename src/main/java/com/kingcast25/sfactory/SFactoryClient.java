@@ -55,6 +55,7 @@ import com.kingcast25.sfactory.block.entity.multiblock.AbstractMultiblockControl
 import com.kingcast25.sfactory.client.renderer.ClientEvents;
 import com.kingcast25.sfactory.client.renderer.ConveyorBER;
 import com.kingcast25.sfactory.client.renderer.LiftBER;
+import com.kingcast25.sfactory.client.renderer.BulkBinRenderer;
 import com.kingcast25.sfactory.client.renderer.WireRenderer;
 import com.kingcast25.sfactory.init.ModBlockEntities;
 import com.kingcast25.sfactory.init.ModMenuTypes;
@@ -376,6 +377,7 @@ public class SFactoryClient {
         event.registerBlockEntityRenderer(ModBlockEntities.CONVEYOR.get(), ConveyorBER::new);
         event.registerBlockEntityRenderer(ModBlockEntities.CONVEYOR_LIFT.get(), LiftBER::new);
         event.registerBlockEntityRenderer(ModBlockEntities.FLUID_BUFFER.get(), FluidRendering.Buffer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.BULK_BIN.get(), BulkBinRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.CONSTRUCTOR.get(), MovingPartsRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.ASSEMBLER.get(), MovingPartsRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.MANUFACTURER.get(), MovingPartsRenderer::new);

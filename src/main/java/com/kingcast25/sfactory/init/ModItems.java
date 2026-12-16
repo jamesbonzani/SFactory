@@ -28,6 +28,7 @@ import net.minecraft.world.item.equipment.Equippable;
 import com.kingcast25.sfactory.item.JetpackItem;
 import com.kingcast25.sfactory.item.CanisterItem;
 import com.kingcast25.sfactory.item.FluidBufferItem;
+import com.kingcast25.sfactory.item.StorageItem;
 import com.kingcast25.sfactory.item.InlinePipeItem;
 import com.kingcast25.sfactory.item.WaterExtractorItem;
 import com.kingcast25.sfactory.SFactory;
@@ -433,6 +434,11 @@ public class ModItems {
 
     public static final DeferredItem<BlockItem> VALVE =
             ITEMS.registerItem("valve", p -> new InlinePipeItem(ModBlocks.VALVE.get(), p.useBlockDescriptionPrefix()));
+
+    public static final DeferredItem<BlockItem> STORAGE_CONTAINER =
+            ITEMS.registerItem("storage_container", p -> new StorageItem(ModBlocks.STORAGE_CONTAINER.get(), p.useBlockDescriptionPrefix()));
+    public static final DeferredItem<BlockItem> BULK_BIN =
+            ITEMS.registerItem("bulk_bin", p -> new StorageItem(ModBlocks.BULK_BIN.get(), p.useBlockDescriptionPrefix()));
 
     public static final DeferredItem<BlockItem> FLUID_BUFFER =
             ITEMS.registerItem("fluid_buffer", p -> new FluidBufferItem(ModBlocks.FLUID_BUFFER.get(), p.useBlockDescriptionPrefix()));

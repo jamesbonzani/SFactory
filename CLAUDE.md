@@ -215,6 +215,10 @@ Iron, copper, limestone and coal nodes lie on the surface; aurite, quartz and ba
 - Its slots hold 64 of anything, so potions stack in it: `MultiblockBE.stackLimit()` for the inventory (belts, `Transfer`, the output check) and `AbstractMachineMenu.stackLimit()` for the menu's slots. A result may be more than a stack of its item, so machines make results with `MachineRecipe.create()`, never `ItemStackTemplate.create()`, which returns nothing for those
 - The Market doesn't price blender recipes, and the recipe list's tiers don't apply to them
 
+### Storage
+- `StorageContainerBlockEntity`: 54 slots in the game's chest menu, with slots that check `canPlaceItem()`. `BulkBinBlockEntity`: up to 128 stacks of one item as a number; to belts and hoppers it is two slots, 0 takes in and 1 gives out. `BulkBinRenderer` draws the item and count on its front
+- Both put one item a tick out of their front (`Transfer.pushItem`) and keep their contents on the item in `minecraft:container` (loot tables copy it; no explosion condition, so nothing is lost). `StorageItem` can't go into containers that check, as with shulker boxes
+
 ### Market and Factory Beacon
 - `Market` (`world/`): what each item is worth. Raw ones and Refinery products have a value in the data map `data_maps/item/market_value.json` (`for_sale: false` for ores and umbrite), all others get one from their cheapest machine recipe. So a new machine recipe needs nothing, but a new raw material or Refinery product needs a value; a game test checks that, and that making things of bought parts doesn't pay. Power Shards have none on purpose. Crops have none either, because villagers already trade them
 - `MarketBlockEntity`: sells what comes in at once, buys one kind slowly (`Config.MARKET_SPEED`, `MARKET_PRICE`). Credits and what was delivered before are in `DimensionalStorage.Store`, so teams share them. `MarketMenu` sends them as 16 bit numbers

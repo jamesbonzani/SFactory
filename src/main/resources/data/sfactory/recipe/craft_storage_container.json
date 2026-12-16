@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PPP",
+    "PCP",
+    "PPP"
+  ],
+  "key": {
+    "P": "sfactory:iron_plate",
+    "C": "minecraft:chest"
+  },
+  "result": {
+    "id": "sfactory:storage_container",
+    "count": 1
+  }
+}

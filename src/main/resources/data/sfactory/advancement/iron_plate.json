@@ -26,7 +26,8 @@
       "sfactory:craft_conveyor_planner",
       "sfactory:craft_splitter",
       "sfactory:craft_merger",
-      "sfactory:craft_machine_frame"
+      "sfactory:craft_machine_frame",
+      "sfactory:craft_storage_container"
     ]
   }
 }

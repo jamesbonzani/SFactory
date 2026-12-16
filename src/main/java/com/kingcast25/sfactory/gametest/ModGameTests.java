@@ -1,6 +1,11 @@
 package com.kingcast25.sfactory.gametest;
 
 import com.kingcast25.sfactory.block.entity.GreenhouseBlockEntity;
+import net.minecraft.world.item.component.ItemContainerContents;
+import com.kingcast25.sfactory.block.entity.StorageContainerBlockEntity;
+import com.kingcast25.sfactory.block.entity.BulkBinBlockEntity;
+import com.kingcast25.sfactory.block.StorageContainerBlock;
+import com.kingcast25.sfactory.block.BulkBinBlock;
 import com.kingcast25.sfactory.entity.BlastCharge;
 import net.minecraft.world.level.block.LeavesBlock;
 import com.kingcast25.sfactory.item.ChainsawItem;
@@ -338,6 +343,7 @@ public class ModGameTests {
         FUNCTIONS.register("redstone_stops_buildings", () -> ModGameTests::redstoneStopsBuildings);
         FUNCTIONS.register("comparators_read_buildings", () -> ModGameTests::comparatorsReadBuildings);
         FUNCTIONS.register("machines_collide_like_their_model", () -> ModGameTests::machinesCollideLikeTheirModel);
+        FUNCTIONS.register("storage_keeps_and_gives", () -> ModGameTests::storageKeepsAndGives);
         FUNCTIONS.register("undo_takes_down_builds", () -> ModGameTests::undoTakesDownBuilds);
         FUNCTIONS.register("chainsaw_fells_trees", () -> ModGameTests::chainsawFellsTrees);
         FUNCTIONS.register("blast_charges_mine", () -> ModGameTests::blastChargesMine);
@@ -3241,6 +3247,34 @@ public class ModGameTests {
             helper.assertTrue(burner.energyCap.getAmountAsInt() > 0, "the burner stays off");
             helper.assertTrue(riding.items.isEmpty() || riding.items.getFirst().progress == 1, "the belt stands still");
             helper.assertTrue(stored(target) > 0, "the valve stays shut");
+            helper.succeed();
+        });
+    }
+
+    /** Storage takes items from belts, puts them out of its front, and keeps them when broken; it doesn't go into itself. */
+    private static void storageKeepsAndGives(GameTestHelper helper) {
+        BlockPos bin = new BlockPos(1, 1, 1), container = new BlockPos(4, 1, 1), chest = bin.north();
+        for (BlockPos pos : BlockPos.betweenClosed(0, 1, 0, 5, 2, 2)) helper.setBlock(pos, Blocks.AIR);
+        helper.setBlock(bin, ModBlocks.BULK_BIN.get().defaultBlockState().setValue(BulkBinBlock.FACING, Direction.NORTH));
+        helper.setBlock(container, ModBlocks.STORAGE_CONTAINER.get().defaultBlockState().setValue(StorageContainerBlock.FACING, Direction.NORTH));
+        BulkBinBlockEntity bins = helper.getBlockEntity(bin, BulkBinBlockEntity.class);
+        ServerLevel level = helper.getLevel();
+        BlockPos at = helper.absolutePos(bin);
+        helper.assertTrue(Transfer.pushItem(level, at, Direction.NORTH, new ItemStack(Items.COBBLESTONE))
+                && !Transfer.pushItem(level, at, Direction.NORTH, new ItemStack(Items.DIRT)), "takes the wrong items");
+        helper.assertTrue(bins.add(new ItemStack(Items.COBBLESTONE, 99)) == 99 && bins.count() == 100, "holds " + bins.count());
+        bins.add(new ItemStack(Items.COBBLESTONE, 99).copyWithCount(1)); // one more
+        for (int i = 0; i < 100; i++) bins.add(new ItemStack(Items.COBBLESTONE, 99));
+        helper.assertTrue(bins.count() == BulkBinBlockEntity.STACKS * 64, "holds more than it can: " + bins.count());
+        List<ItemStack> drops = Block.getDrops(helper.getBlockState(bin), level, at, bins);
+        int kept = drops.getFirst().getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).nonEmptyItemCopyStream().mapToInt(ItemStack::getCount).sum();
+        helper.assertTrue(drops.size() == 1 && kept == BulkBinBlockEntity.STACKS * 64, "kept " + kept + " of " + bins.count());
+        helper.assertTrue(!bins.accepts(new ItemStack(ModItems.STORAGE_CONTAINER.get())), "takes storage");
+        helper.assertTrue(!helper.getBlockEntity(container, StorageContainerBlockEntity.class).canPlaceItem(0, drops.getFirst()), "takes a full bin");
+        helper.setBlock(chest, Blocks.CHEST);
+        helper.runAfterDelay(5, () -> {
+            helper.assertTrue(helper.getBlockEntity(chest, ChestBlockEntity.class).countItem(Items.COBBLESTONE) == 5 && bins.count() == BulkBinBlockEntity.STACKS * 64 - 5,
+                    "does not put out of its front: " + bins.count());
             helper.succeed();
         });
     }

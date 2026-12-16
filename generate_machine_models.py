@@ -1220,6 +1220,18 @@ def fluid_buffer(name, paint, bands):
     write(f'blockstates/{name}.json', {'variants': {'': {'model': f'{NS}block/{name}'}}})
 
 
+def storage(name, paint, front):
+    """A crate with belt ports: in at the back (south), out at the front (north), where `front` elements go."""
+    tex = {k: f'{NS}block/machine_{k}' for k in ('metal', 'pipe', 'grille', 'port_in', 'port_out')}
+    tex |= {'paint': f'{NS}block/machine_paint_{paint}', 'particle': '#paint'}
+    edges = [box(x, 0, z, x + 2, 16, z + 2, 'metal') for x in (0, 14) for z in (0, 14)]
+    write(f'models/block/{name}.json', {'parent': 'minecraft:block/block', 'textures': tex, 'elements': [
+        box(1, 0.5, 1, 15, 15.5, 15, 'paint', north=None, south='port_in'), *edges,
+        box(2, 0, 2, 14, 0.5, 14, 'metal'), box(2, 15.5, 2, 14, 16, 14, 'metal', up='grille'), *front]})
+    write(f'blockstates/{name}.json', {'variants': {f'facing={f}': {'model': f'{NS}block/{name}'} | ({'y': y} if y else {})
+                                                     for f, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270))}})
+
+
 def water_extractor():
     """A pump on floats, with a suction pipe that reaches into the water below. The wire ends at the top centre."""
     tex = {k: f'{NS}block/machine_{k}' for k in ('metal', 'pipe', 'grille', 'ceramic', 'power')}
@@ -1391,6 +1403,9 @@ if __name__ == '__main__':
     pump('pump', 'basic', 1)
     pump('pump_mk2', 'steel', 2)
     valve()
+    storage('storage_container', 'basic', [box(2, 1, 0.8, 14, 15, 1, 'metal', north='port_out', south=None)])
+    # BulkBinRenderer draws the item and count on the dark panel, above the port
+    storage('bulk_bin', 'reinforced', [box(2, 5, 0.8, 14, 15, 1, 'pipe', south=None), box(2, 1, 0.8, 14, 5, 1, 'metal', north='port_out', south=None)])
     fluid_buffer('fluid_buffer', 'basic', (7.5,))
     fluid_buffer('large_fluid_buffer', 'steel', (4.5, 7.5, 10.5))
     water_extractor()

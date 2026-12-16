@@ -27,7 +27,7 @@ A comparator next to one of these gives a stronger signal the fuller it is:
 | Machines | What they have made |
 | Generators | Their fuel |
 | Miners, extractors, Fluid Buffers | What they hold |
-| Packager, Market | What is inside |
+| Packager, Market, Storage Containers, Bulk Bins | What is inside |
 | Power Poles, at the bottom | The power on the line, low when there is too little |
 
 Two examples: a lamp that goes out when the power runs low, or a chest with a comparator that stops a machine once there is enough.

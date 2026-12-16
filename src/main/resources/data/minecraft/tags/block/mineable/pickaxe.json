@@ -77,6 +77,8 @@
     "sfactory:power_link",
     "sfactory:power_interface",
     "sfactory:hypertube_gate",
-    "#sfactory:building"
+    "#sfactory:building",
+    "sfactory:storage_container",
+    "sfactory:bulk_bin"
   ]
 }

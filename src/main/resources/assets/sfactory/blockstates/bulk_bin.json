@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "sfactory:block/bulk_bin"
+    },
+    "facing=east": {
+      "model": "sfactory:block/bulk_bin",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "sfactory:block/bulk_bin",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "sfactory:block/bulk_bin",
+      "y": 270
+    }
+  }
+}

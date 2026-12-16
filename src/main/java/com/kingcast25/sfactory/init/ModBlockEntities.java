@@ -1,6 +1,8 @@
 package com.kingcast25.sfactory.init;
 
 import com.kingcast25.sfactory.block.entity.BlockCutterBlockEntity;
+import com.kingcast25.sfactory.block.entity.BulkBinBlockEntity;
+import com.kingcast25.sfactory.block.entity.StorageContainerBlockEntity;
 import com.kingcast25.sfactory.block.entity.BlenderBlockEntity;
 import com.kingcast25.sfactory.block.entity.GreenhouseBlockEntity;
 import com.kingcast25.sfactory.block.entity.MarketBlockEntity;
@@ -179,6 +181,14 @@ public class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ValveBlockEntity>> VALVE =
             BLOCK_ENTITY_TYPES.register("valve", () ->
                     new BlockEntityType<>(ValveBlockEntity::new, Set.of(ModBlocks.VALVE.get())));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<StorageContainerBlockEntity>> STORAGE_CONTAINER =
+            BLOCK_ENTITY_TYPES.register("storage_container", () ->
+                    new BlockEntityType<>(StorageContainerBlockEntity::new, Set.of(ModBlocks.STORAGE_CONTAINER.get())));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BulkBinBlockEntity>> BULK_BIN =
+            BLOCK_ENTITY_TYPES.register("bulk_bin", () ->
+                    new BlockEntityType<>(BulkBinBlockEntity::new, Set.of(ModBlocks.BULK_BIN.get())));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FluidBufferBlockEntity>> FLUID_BUFFER =
             BLOCK_ENTITY_TYPES.register("fluid_buffer", () ->

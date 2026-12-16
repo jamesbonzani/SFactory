@@ -132,6 +132,8 @@
   "block.sfactory.pipe_mk2": "Pipe Mk.2",
   "block.sfactory.pump_mk2": "Pump Mk.2",
   "block.sfactory.valve": "Valve",
+  "block.sfactory.storage_container": "Storage Container",
+  "block.sfactory.bulk_bin": "Bulk Bin",
   "block.sfactory.fluid_buffer": "Fluid Buffer",
   "block.sfactory.large_fluid_buffer": "Large Fluid Buffer",
   "block.sfactory.machine_frame_reinforced": "Reinforced Machine Frame",

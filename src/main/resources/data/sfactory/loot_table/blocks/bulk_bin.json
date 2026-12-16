@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "sfactory:bulk_bin",
+          "modifier": {
+            "type": "minecraft:copy_components",
+            "include": [
+              "minecraft:container"
+            ],
+            "source": "block_entity"
+          }
+        }
+      ]
+    }
+  ]
+}

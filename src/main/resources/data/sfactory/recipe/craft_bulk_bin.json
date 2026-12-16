@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RSR",
+    "SCS",
+    "RSR"
+  ],
+  "key": {
+    "R": "sfactory:reinforced_iron_plate",
+    "S": "sfactory:screw",
+    "C": "sfactory:storage_container"
+  },
+  "result": {
+    "id": "sfactory:bulk_bin",
+    "count": 1
+  }
+}

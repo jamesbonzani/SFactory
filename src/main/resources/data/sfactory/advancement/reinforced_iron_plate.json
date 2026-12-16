@@ -28,7 +28,8 @@
       "sfactory:craft_rebar_gun",
       "sfactory:craft_chainsaw",
       "sfactory:craft_greenhouse",
-      "sfactory:craft_blender"
+      "sfactory:craft_blender",
+      "sfactory:craft_bulk_bin"
     ]
   }
 }
