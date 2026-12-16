@@ -37,12 +37,17 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.Vec3;
+import java.util.ArrayList;
+import java.util.List;
 import org.jetbrains.annotations.Nullable;
 
 /**
  * A vehicle you drive with the movement keys: forward and back speed up and brake, left and right steer. It climbs one block,
  * burns furnace fuel while it moves, and carries {@link #SLOTS} slots of cargo (sneak and use it to open them).
  * Like a boat, whoever drives moves it on their own client; Truck Stations load and unload it.
+ * <p>
+ * A driver can record a loop ({@link #toggleRecording}); with nobody in it, the truck then drives that loop on the server.
+ * Where the road ahead isn't loaded, {@link TruckTransit} takes it and moves it along the loop until it reaches loaded chunks again.
  */
 public class Truck extends VehicleEntity implements HasCustomInventoryScreen, ContainerEntity {
 
@@ -57,7 +62,16 @@ public class Truck extends VehicleEntity implements HasCustomInventoryScreen, Co
     private static final EntityDataAccessor<Integer> FUEL = SynchedEntityData.defineId(Truck.class, EntityDataSerializers.INT);
 
     private NonNullList<ItemStack> cargo = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
-    private boolean forward, back, left, right;
+    /** A loop of points about a block apart, and the one the autopilot drives to. */
+    private List<Vec3> route = List.of();
+    private int next;
+    private @Nullable List<Vec3> recording;
+    /** Ticks a station still holds the truck, and ticks it hasn't moved on autopilot. */
+    private int held, stuck;
+    private boolean inTransit, wasDriven;
+    private boolean forward, back;
+    /** From -1 (left) to 1 (right). */
+    private float steer;
     private float speed, turned;
     private @Nullable Vec3 lastPosition;
 
@@ -77,8 +91,48 @@ public class Truck extends VehicleEntity implements HasCustomInventoryScreen, Co
     public void setInput(boolean forward, boolean back, boolean left, boolean right) {
         this.forward = forward;
         this.back = back;
-        this.left = left;
-        this.right = right;
+        this.steer = left == right ? 0 : left ? -1 : 1;
+    }
+
+    public List<Vec3> route() { return route; }
+
+    public int next() { return next; }
+
+    /** For TruckTransit, which moves it while it isn't in the world. */
+    void moved(int next, int fuel) {
+        this.next = next;
+        setFuel(fuel);
+    }
+
+    public void setRoute(List<Vec3> route) {
+        this.route = List.copyOf(route);
+        next = 0;
+    }
+
+    /** Called by a station that moved items to or from it. */
+    public void hold() { held = 10; }
+
+    /** Starts recording a route at the truck, or stops and forgets it. */
+    public void toggleRecording(Player driver) {
+        setRoute(List.of());
+        if (recording != null) {
+            recording = null;
+            driver.sendOverlayMessage(Component.literal("Route cleared"));
+        } else {
+            recording = new ArrayList<>(List.of(position()));
+            driver.sendOverlayMessage(Component.literal("Recording: drive a loop back to here"));
+        }
+    }
+
+    private void record(Player driver) {
+        if (recording == null) return;
+        Vec3 now = position();
+        if (now.distanceTo(recording.getLast()) >= 1) recording.add(now);
+        if (recording.size() > 16 && now.subtract(recording.getFirst()).horizontalDistance() < 3) {
+            setRoute(recording);
+            recording = null;
+            driver.sendOverlayMessage(Component.literal("Route saved: " + route.size() + " blocks. Get out and it drives itself"));
+        }
     }
 
     // ---------------------------------------------------------------- driving
@@ -88,15 +142,68 @@ public class Truck extends VehicleEntity implements HasCustomInventoryScreen, Co
         if (getHurtTime() > 0) setHurtTime(getHurtTime() - 1);
         if (getDamage() > 0) setDamage(getDamage() - 1);
         super.tick();
+        boolean driven = getControllingPassenger() instanceof Player;
+        if (level() instanceof ServerLevel && !driven && !route.isEmpty()) TruckTransit.DRIVING.add(this);
         if (isLocalInstanceAuthoritative()) {
-            if (!(getControllingPassenger() instanceof Player)) setInput(false, false, false, false);
+            if (!driven) setInput(false, false, false, false);
+            if (!driven && !route.isEmpty() && level() instanceof ServerLevel) autopilot();
             drive();
             move(MoverType.SELF, getDeltaMovement());
         } else {
             setDeltaMovement(Vec3.ZERO);
             turned = 0;
         }
-        if (level() instanceof ServerLevel) burnFuel();
+        if (level() instanceof ServerLevel) {
+            wasDriven = driven;
+            if (getControllingPassenger() instanceof Player driver) record(driver);
+            burnFuel();
+        }
+    }
+
+    /** Whether it drives itself now: no driver, a route and fuel. */
+    boolean onAutopilot() { return !(getControllingPassenger() instanceof Player) && !route.isEmpty() && fuel() > 0; }
+
+    private float turnTo(Vec3 target) {
+        Vec3 to = target.subtract(position());
+        return Mth.wrapDegrees((float) (Mth.atan2(-to.x, to.z) * Mth.RAD_TO_DEG) - getYRot());
+    }
+
+    private double distanceTo(Vec3 target) { return target.subtract(position()).horizontalDistance(); }
+
+    /** Hands the truck to {@link TruckTransit}, which brings it back where it can drive again. */
+    public void leave(ServerLevel level) {
+        TruckTransit.get(level).add(this);
+        inTransit = true;
+        discard();
+    }
+
+    /** Steers to the next point of the route; slows down for sharp turns and stops while a station works on it. */
+    private void autopilot() {
+        if (held > 0) {
+            held--;
+            speed = 0;
+            return;
+        }
+        if (wasDriven) { // back onto the route where it's nearest
+            for (int i = 0; i < route.size(); i++) if (route.get(i).distanceToSqr(position()) < route.get(next).distanceToSqr(position())) next = i;
+        }
+        // on to the next point when this one is reached, or close and passed (it would circle around it)
+        Vec3 target = route.get(next);
+        float turn = turnTo(target);
+        for (int i = 0; i < route.size() && (distanceTo(target) < 2 || distanceTo(target) < 5 && Math.abs(turn) > 90); i++) {
+            next = (next + 1) % route.size();
+            target = route.get(next);
+            turn = turnTo(target);
+        }
+        forward = true;
+        if (Math.abs(turn) > 30) speed = Math.min(speed, 0.15f);
+        steer = Mth.clamp(turn / Math.max(0.01f, TURN * Math.min(1, Math.abs(speed) / 0.1f)), -1, 1);
+        // ponytail: a truck that can't get on (a block in the way) jumps to its next point after 3 seconds
+        stuck = position().subtract(xo, yo, zo).horizontalDistanceSqr() < 4e-4 && fuel() > 0 ? stuck + 1 : 0;
+        if (stuck > 60) {
+            setPos(target);
+            stuck = 0;
+        }
     }
 
     private void drive() {
@@ -105,7 +212,7 @@ public class Truck extends VehicleEntity implements HasCustomInventoryScreen, Co
         else if (fuelled && back) speed = speed > 0 ? Math.max(0, speed - BRAKE) : Math.max(-REVERSE, speed - ACCELERATION);
         else speed *= onGround() ? 0.9f : 0.98f;
         if (Math.abs(speed) < 0.002f) speed = 0;
-        turned = (left == right ? 0 : left ? -TURN : TURN) * Math.signum(speed) * Math.min(1, Math.abs(speed) / 0.1f);
+        turned = steer * TURN * Math.signum(speed) * Math.min(1, Math.abs(speed) / 0.1f);
         setYRot(getYRot() + turned);
         double fall = onGround() ? 0 : (getDeltaMovement().y - 0.08) * 0.98;
         float yaw = getYRot() * Mth.DEG_TO_RAD;
@@ -209,7 +316,7 @@ public class Truck extends VehicleEntity implements HasCustomInventoryScreen, Co
 
     @Override
     public void remove(RemovalReason reason) {
-        if (!level().isClientSide() && reason.shouldDestroy()) Containers.dropContents(level(), this, this);
+        if (!level().isClientSide() && reason.shouldDestroy() && !inTransit) Containers.dropContents(level(), this, this);
         super.remove(reason);
     }
 
@@ -269,11 +376,15 @@ public class Truck extends VehicleEntity implements HasCustomInventoryScreen, Co
     protected void addAdditionalSaveData(ValueOutput output) {
         addChestVehicleSaveData(output);
         output.putInt("fuel", fuel());
+        output.store("route", Vec3.CODEC.listOf(), route);
+        output.putInt("next", next);
     }
 
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
         readChestVehicleSaveData(input);
         setFuel(input.getIntOr("fuel", 0));
+        route = input.read("route", Vec3.CODEC.listOf()).orElse(List.of());
+        next = route.isEmpty() ? 0 : Math.floorMod(input.getIntOr("next", 0), route.size());
     }
 }

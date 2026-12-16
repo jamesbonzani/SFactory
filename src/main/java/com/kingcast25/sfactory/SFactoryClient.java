@@ -5,6 +5,7 @@ import com.kingcast25.sfactory.screen.GreenhouseScreen;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.world.phys.AABB;
 import com.kingcast25.sfactory.network.UndoPayload;
+import com.kingcast25.sfactory.network.TruckRoutePayload;
 import com.kingcast25.sfactory.item.Undo;
 import java.util.Comparator;
 import net.minecraft.world.level.block.state.BlockState;
@@ -278,6 +279,7 @@ public class SFactoryClient {
             var keys = mc.player.input.keyPresses;
             truck.setInput(keys.forward(), keys.backward(), keys.left(), keys.right());
             if (mc.player.tickCount % 20 == 0) mc.player.sendOverlayMessage(truck.describeFuel());
+            if (ROTATE_KEY.consumeClick()) ClientPacketDistributor.sendToServer(new TruckRoutePayload());
         }
 
         tickDismantling(mc, gun);

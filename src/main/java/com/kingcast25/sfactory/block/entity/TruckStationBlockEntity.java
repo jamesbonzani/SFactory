@@ -25,13 +25,14 @@ public class TruckStationBlockEntity extends StorageContainerBlockEntity {
     public static void serverTick(Level level, BlockPos pos, BlockState state, TruckStationBlockEntity station) {
         boolean unloading = state.getValue(TruckStationBlock.UNLOADING);
         for (Truck truck : level.getEntitiesOfClass(Truck.class, new AABB(pos).inflate(REACH, 1, REACH))) {
-            move(unloading ? truck : station, unloading ? station : truck, PER_TICK);
+            if (move(unloading ? truck : station, unloading ? station : truck, PER_TICK) > 0) truck.hold();
         }
         if (unloading) StorageContainerBlockEntity.serverTick(level, pos, state, station); // onto the belt at the front
     }
 
-    /** Moves up to {@code most} items, the first ones that fit. */
-    static void move(Container from, Container to, int most) {
+    /** Moves up to {@code most} items, the first ones that fit, and says how many. */
+    static int move(Container from, Container to, int most) {
+        int wanted = most;
         for (int slot = 0; slot < from.getContainerSize() && most > 0; slot++) {
             ItemStack stack = from.getItem(slot);
             if (stack.isEmpty()) continue;
@@ -42,6 +43,7 @@ public class TruckStationBlockEntity extends StorageContainerBlockEntity {
                 most -= moved;
             }
         }
+        return wanted - most;
     }
 
     @Override

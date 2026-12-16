@@ -5,6 +5,7 @@ import com.kingcast25.sfactory.item.Undo;
 import com.kingcast25.sfactory.network.MarkPayload;
 import com.kingcast25.sfactory.network.ToolLengthPayload;
 import com.kingcast25.sfactory.network.UndoPayload;
+import com.kingcast25.sfactory.network.TruckRoutePayload;
 import guideme.Guides;
 import com.kingcast25.sfactory.network.OverviewRequestPayload;
 import com.kingcast25.sfactory.network.OverviewPayload;
@@ -322,6 +323,7 @@ public class SFactory {
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, PowerDrillItem::onBreakBlock); // after whoever may forbid it
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ChainsawItem::onBreakBlock);
         NeoForge.EVENT_BUS.addListener(PipeNetworks::onLevelTick);
+        NeoForge.EVENT_BUS.addListener(com.kingcast25.sfactory.entity.TruckTransit::onLevelTick);
         NeoForge.EVENT_BUS.addListener(ModWorld::addHouses);
         // only JEI needs these, the machines' menus bring their own
         NeoForge.EVENT_BUS.addListener((OnDatapackSyncEvent event) -> event.sendRecipes(
@@ -440,6 +442,10 @@ public class SFactory {
                 UndoPayload.TYPE,
                 UndoPayload.CODEC,
                 UndoPayload::handle);
+        registrar.playToServer(
+                TruckRoutePayload.TYPE,
+                TruckRoutePayload.CODEC,
+                TruckRoutePayload::handle);
         registrar.playToClient(
                 MarkPayload.TYPE,
                 MarkPayload.CODEC,

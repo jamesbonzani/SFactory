@@ -221,7 +221,8 @@ Iron, copper, limestone and coal nodes lie on the surface; aurite, quartz and ba
 
 ### Trucks
 - `Truck` (`entity/`): a `VehicleEntity` and `ContainerEntity` (54 slots). Like a boat, the driver's client moves it: `SFactoryClient.onClientTick()` passes the keys to `setInput()`. It climbs one block (`maxUpStep()`), and the server burns `FUEL` (furnace ticks, synced) for every tick it moved. `TruckRenderer` draws the `truck` item model, which `generate_machine_models.py` makes at full size
-- `TruckStationBlockEntity` extends `StorageContainerBlockEntity`: it fills or empties (`UNLOADING`, switched by sneaking) every truck within 2.5 blocks, and while unloading puts items out of its front. No autopilot yet
+- `TruckStationBlockEntity` extends `StorageContainerBlockEntity`: it fills or empties (`UNLOADING`, switched by sneaking) every truck within 2.5 blocks, holds it while items move (`hold()`), and while unloading puts items out of its front
+- Autopilot: the driver's key (the rotate key, `TruckRoutePayload`) records a loop of points about a block apart (`route`). With no driver, the server drives it (`autopilot()`). When the truck or the road 16 points ahead isn't entity-ticking, `leave()` hands the saved truck to `TruckTransit` (saved data per dimension), which moves it along the route and spawns it again (with a new UUID) where it can drive. Stations aren't served meanwhile
 
 ### Market and Factory Beacon
 - `Market` (`world/`): what each item is worth. Raw ones and Refinery products have a value in the data map `data_maps/item/market_value.json` (`for_sale: false` for ores and umbrite), all others get one from their cheapest machine recipe. So a new machine recipe needs nothing, but a new raw material or Refinery product needs a value; a game test checks that, and that making things of bought parts doesn't pay. Power Shards have none on purpose. Crops have none either, because villagers already trade them

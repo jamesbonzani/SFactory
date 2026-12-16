@@ -105,7 +105,7 @@
   "item.sfactory.blueprint": "Blueprint",
   "item.sfactory.conveyor_planner": "Conveyor Planner",
   "item.sfactory.pipe_planner": "Pipe Planner",
-  "key.sfactory.rotate": "Rotate Before Placing",
+  "key.sfactory.rotate": "Rotate Before Placing / Record Truck Route",
   "key.sfactory.undo": "Undo Last Build (press twice)",
   "key.sfactory.toggle_planner_mode": "Change Planner or Construction Tool Mode",
   "item.sfactory.construction_tool": "Construction Tool",

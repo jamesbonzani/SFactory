@@ -349,6 +349,7 @@ public class ModGameTests {
         FUNCTIONS.register("machines_collide_like_their_model", () -> ModGameTests::machinesCollideLikeTheirModel);
         FUNCTIONS.register("storage_keeps_and_gives", () -> ModGameTests::storageKeepsAndGives);
         FUNCTIONS.register("trucks_load_and_unload", () -> ModGameTests::trucksLoadAndUnload);
+        FUNCTIONS.register("trucks_drive_their_route", () -> ModGameTests::trucksDriveTheirRoute);
         FUNCTIONS.register("undo_takes_down_builds", () -> ModGameTests::undoTakesDownBuilds);
         FUNCTIONS.register("chainsaw_fells_trees", () -> ModGameTests::chainsawFellsTrees);
         FUNCTIONS.register("blast_charges_mine", () -> ModGameTests::blastChargesMine);
@@ -3281,6 +3282,36 @@ public class ModGameTests {
             int chested = helper.getBlockEntity(chest, ChestBlockEntity.class).countItem(Items.COBBLESTONE);
             helper.assertTrue(truck.isEmpty() && chested > 0 && chested + helper.getBlockEntity(unloader, TruckStationBlockEntity.class).countItem(Items.COBBLESTONE) == 64,
                     "not unloaded: " + truck.countItem(Items.COBBLESTONE) + " left, " + chested + " in the chest, truck at " + helper.relativeVec(truck.position()));
+            helper.succeed();
+        });
+    }
+
+    /** A truck with a route and no driver drives it, also after it was taken out of the world and brought back, with its cargo. */
+    private static void trucksDriveTheirRoute(GameTestHelper helper) {
+        tickEntities(helper);
+        for (BlockPos pos : BlockPos.betweenClosed(0, 1, 0, 8, 4, 8)) helper.setBlock(pos, Blocks.AIR);
+        for (BlockPos pos : BlockPos.betweenClosed(0, 0, 0, 8, 0, 8)) helper.setBlock(pos, Blocks.STONE);
+        List<Vec3> route = new ArrayList<>();
+        for (int i = 0; i < 24; i++) {
+            double angle = i * Math.PI * 2 / 24;
+            route.add(helper.absoluteVec(new Vec3(4.5 + 3 * Math.cos(angle), 1, 4.5 + 3 * Math.sin(angle))));
+        }
+        Truck truck = helper.spawn(ModEntities.TRUCK.get(), new BlockPos(7, 1, 4));
+        truck.setRoute(route);
+        truck.setItem(0, new ItemStack(Items.COBBLESTONE, 33));
+        Player player = helper.makeMockPlayer(GameType.CREATIVE);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.COAL));
+        truck.interact(player, InteractionHand.MAIN_HAND, Vec3.ZERO);
+        truck.leave(helper.getLevel());
+        AABB area = new AABB(helper.absoluteVec(Vec3.ZERO), helper.absoluteVec(new Vec3(9, 5, 9)));
+        helper.runAfterDelay(20, () -> { // once the forced chunks tick
+            List<Truck> back = helper.getLevel().getEntitiesOfClass(Truck.class, area);
+            helper.assertTrue(back.size() == 1 && back.getFirst().countItem(Items.COBBLESTONE) == 33 && back.getFirst().route().size() == 24,
+                    "not back as it was: " + back.size());
+        });
+        helper.runAfterDelay(100, () -> {
+            Truck back = helper.getLevel().getEntitiesOfClass(Truck.class, area).getFirst();
+            helper.assertTrue(back.fuel() < 1600 && back.next() != 0, "didn't drive: point " + back.next() + ", fuel " + back.fuel());
             helper.succeed();
         });
     }
