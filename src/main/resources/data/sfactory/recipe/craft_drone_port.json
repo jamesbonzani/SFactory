@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "HSH",
+    "CAC",
+    "HAH"
+  ],
+  "key": {
+    "H": "sfactory:heavy_modular_frame",
+    "S": "sfactory:storage_container",
+    "C": "sfactory:high_speed_connector",
+    "A": "sfactory:aluminum_casing"
+  },
+  "result": {
+    "id": "sfactory:drone_port",
+    "count": 1
+  }
+}

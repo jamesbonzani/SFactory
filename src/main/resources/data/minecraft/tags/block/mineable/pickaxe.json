@@ -74,6 +74,7 @@
     "sfactory:market",
     "sfactory:factory_beacon",
     "sfactory:belt_link",
+    "sfactory:drone_port",
     "sfactory:pipe_link",
     "sfactory:power_link",
     "sfactory:power_interface",

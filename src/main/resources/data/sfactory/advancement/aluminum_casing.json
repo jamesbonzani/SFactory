@@ -21,7 +21,9 @@
   },
   "rewards": {
     "recipes": [
-      "sfactory:craft_machine_frame_aluminum"
+      "sfactory:craft_machine_frame_aluminum",
+      "sfactory:craft_drone",
+      "sfactory:craft_drone_port"
     ]
   }
 }

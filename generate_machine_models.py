@@ -1272,6 +1272,37 @@ def truck():
                     'firstperson_righthand': {'rotation': [0, 45, 0], 'translation': [0, 1, 0], 'scale': [0.18, 0.18, 0.18]}}})
 
 
+def drone():
+    """About a block and a half wide, centred on (8, 8) with its front at +z. DroneRenderer draws this item model."""
+    tex = {k: f'{NS}block/machine_{k}' for k in ('metal', 'grille', 'glass', 'fan')}
+    tex |= {'paint': f'{NS}block/machine_paint_alclad', 'particle': '#paint'}
+    elements = [
+        box(3, 3, 2, 13, 8, 14, 'paint'), box(5, 4.5, 14, 11, 7, 14.4, 'glass', north=None),  # body and camera
+        box(4, 0, 4, 12, 3, 12, 'grille', up=None),  # cargo pod
+        *[box(0, 6, z - 0.5, 16, 7, z + 0.5, 'metal') for z in (0, 16)],  # arms out to the rotors
+        box(6, 6, 0.5, 10, 7, 2, 'metal'), box(6, 6, 14, 10, 7, 15.5, 'metal'),
+        *[box(x - 4, 5, z - 4, x + 4, 8, z + 4, 'metal', up='fan', down='fan') for x in (0, 16) for z in (0, 16)],  # ducted fans
+    ]
+    write('models/item/drone.json', {'parent': 'minecraft:block/block', 'ambientocclusion': False, 'textures': tex, 'elements': elements,
+        'display': {'gui': {'rotation': [30, 225, 0], 'translation': [0, 1, 0], 'scale': [0.5, 0.5, 0.5]},
+                    'fixed': {'scale': [0.5, 0.5, 0.5]}, 'ground': {'translation': [0, 1, 0], 'scale': [0.3, 0.3, 0.3]},
+                    'thirdperson_righthand': {'rotation': [75, 45, 0], 'translation': [0, 1, 0], 'scale': [0.3, 0.3, 0.3]},
+                    'firstperson_righthand': {'rotation': [0, 45, 0], 'translation': [0, 1, 0], 'scale': [0.35, 0.35, 0.35]}}})
+
+
+def drone_port():
+    """A crate with a landing pad on top. Items go in on every side and come out at the front (north)."""
+    tex = {k: f'{NS}block/machine_{k}' for k in ('metal', 'grille', 'ceramic', 'power', 'port_out')}
+    tex |= {'paint': f'{NS}block/machine_paint_alclad', 'particle': '#paint'}
+    write('models/block/drone_port.json', {'parent': 'minecraft:block/block', 'textures': tex, 'elements': [
+        box(1, 0, 1, 15, 14, 15, 'paint', north=None), *[box(x, 0, z, x + 2, 14, z + 2, 'metal') for x in (0, 14) for z in (0, 14)],
+        box(2, 1, 0.8, 14, 13, 1, 'metal', north='port_out', south=None),
+        box(0, 14, 0, 16, 16, 16, 'metal', up='grille'), box(4, 16, 4, 12, 16.3, 12, 'ceramic', down=None),  # pad and its mark
+        *[box(x, 16, z, x + 2, 16.6, z + 2, 'power', down=None) for x in (0.5, 13.5) for z in (0.5, 13.5)]]})  # lights
+    write('blockstates/drone_port.json', {'variants': {f'facing={f}': {'model': f'{NS}block/drone_port'} | ({'y': y} if y else {})
+                                                       for f, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270))}})
+
+
 def water_extractor():
     """A pump on floats, with a suction pipe that reaches into the water below. The wire ends at the top centre."""
     tex = {k: f'{NS}block/machine_{k}' for k in ('metal', 'pipe', 'grille', 'ceramic', 'power')}
@@ -1445,6 +1476,8 @@ if __name__ == '__main__':
     pump('pump_mk2', 'steel', 2)
     valve()
     truck()
+    drone()
+    drone_port()
     storage('truck_station', 'steel', [box(2, 1, 0.8, 14, 15, 1, 'metal', north='port_out', south=None), box(6, 16, 6, 10, 18, 10, 'pipe'), box(5, 18, 5, 11, 19, 11, 'ceramic')])
     storage('storage_container', 'basic', [box(2, 1, 0.8, 14, 15, 1, 'metal', north='port_out', south=None)])
     # BulkBinRenderer draws the item and count on the dark panel, above the port

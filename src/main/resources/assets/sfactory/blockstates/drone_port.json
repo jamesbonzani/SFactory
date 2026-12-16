@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "sfactory:block/drone_port"
+    },
+    "facing=east": {
+      "model": "sfactory:block/drone_port",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "sfactory:block/drone_port",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "sfactory:block/drone_port",
+      "y": 270
+    }
+  }
+}

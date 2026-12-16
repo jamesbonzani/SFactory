@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.init;
 
+import com.kingcast25.sfactory.block.DronePortBlock;
 import com.kingcast25.sfactory.block.BlockCutterBlock;
 import com.kingcast25.sfactory.block.BlenderBlock;
 import com.kingcast25.sfactory.block.GreenhouseBlock;
@@ -845,6 +846,10 @@ public class ModBlocks {
                             .sound(SoundType.METAL)
                             .noOcclusion()
             );
+
+    public static final DeferredBlock<DronePortBlock> DRONE_PORT =
+            BLOCKS.registerBlock("drone_port", DronePortBlock::new, () ->
+                    BlockBehaviour.Properties.of().mapColor(MapColor.METAL).requiresCorrectToolForDrops().strength(3f).sound(SoundType.METAL).noOcclusion());
 
     public static final DeferredBlock<LinkBlock> BELT_LINK =
             BLOCKS.registerBlock("belt_link", props -> new LinkBlock(props, BeltLinkBlockEntity::new), () ->

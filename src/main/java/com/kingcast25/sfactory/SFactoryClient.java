@@ -1,5 +1,7 @@
 package com.kingcast25.sfactory;
 
+import com.kingcast25.sfactory.client.renderer.DroneRenderer;
+import com.kingcast25.sfactory.screen.DronePortScreen;
 import com.kingcast25.sfactory.screen.BlockCutterScreen;
 import com.kingcast25.sfactory.screen.GreenhouseScreen;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
@@ -394,6 +396,7 @@ public class SFactoryClient {
         event.register(ModMenuTypes.BIOMASS_BURNER_MENU.get(), BiomassBurnerScreen::new);
         event.register(ModMenuTypes.COAL_GENERATOR_MENU.get(), CoalGeneratorScreen::new);
         event.register(ModMenuTypes.POWER_STORAGE_MENU.get(), PowerStorageScreen::new);
+        event.register(ModMenuTypes.DRONE_PORT_MENU.get(), DronePortScreen::new);
         event.register(ModMenuTypes.MARKET_MENU.get(), MarketScreen::new);
         event.register(ModMenuTypes.PACKAGER_MENU.get(), PackagerScreen::new);
         event.register(ModMenuTypes.RESEARCH_BENCH_MENU.get(), ResearchBenchScreen::new);
@@ -417,6 +420,7 @@ public class SFactoryClient {
         event.registerEntityRenderer(ModEntities.REBAR.get(), RebarRenderer::new);
         event.registerEntityRenderer(ModEntities.BLAST_CHARGE.get(), ThrownItemRenderer::new);
         event.registerEntityRenderer(ModEntities.TRUCK.get(), TruckRenderer::new);
+        event.registerEntityRenderer(ModEntities.DRONE.get(), DroneRenderer::new);
     }
 
     @SubscribeEvent

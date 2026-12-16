@@ -1,5 +1,7 @@
 package com.kingcast25.sfactory.gametest;
 
+import com.kingcast25.sfactory.entity.Drone;
+import com.kingcast25.sfactory.block.entity.DronePortBlockEntity;
 import com.kingcast25.sfactory.item.ToolBeltItem;
 
 import com.kingcast25.sfactory.block.entity.GreenhouseBlockEntity;
@@ -261,6 +263,7 @@ public class ModGameTests {
         FUNCTIONS.register("wires_cost_and_refund", () -> ModGameTests::wiresCostAndRefund);
         FUNCTIONS.register("wires_carry_power", () -> ModGameTests::wiresCarryPower);
         FUNCTIONS.register("power_storage_evens_out", () -> ModGameTests::powerStorageEvensOut);
+        FUNCTIONS.register("drones_carry_both_ways", () -> ModGameTests::dronesCarryBothWays);
         FUNCTIONS.register("wire_places_poles", () -> ModGameTests::wirePlacesPoles);
         FUNCTIONS.register("rotate_before_placing", () -> ModGameTests::rotateBeforePlacing);
         FUNCTIONS.register("slopes_get_feet", () -> ModGameTests::slopesGetFeet);
@@ -449,6 +452,30 @@ public class ModGameTests {
     }
 
     /** A burner with nothing to do charges the storage; without the burner, the storage runs the smelter. */
+    private static void dronesCarryBothWays(GameTestHelper helper) {
+        tickEntities(helper);
+        ServerPlayer player = builder(helper);
+        player.setUUID(UUID.randomUUID());
+        BlockPos home = new BlockPos(1, 1, 1), away = new BlockPos(7, 1, 7);
+        placeAs(helper, helper.getLevel(), helper.absolutePos(home), ModBlocks.DRONE_PORT.get(), Direction.NORTH, player);
+        placeAs(helper, helper.getLevel(), helper.absolutePos(away), ModBlocks.DRONE_PORT.get(), Direction.NORTH, player);
+        DronePortBlockEntity a = helper.getBlockEntity(home, DronePortBlockEntity.class), b = helper.getBlockEntity(away, DronePortBlockEntity.class);
+        a.setItem(DronePortBlockEntity.DRONE, new ItemStack(ModItems.DRONE.get()));
+        a.setItem(0, new ItemStack(ModItems.IRON_PLATE.get(), 64));
+        b.setItem(0, new ItemStack(ModItems.COPPER_SHEET.get(), 32));
+        helper.onEachTick(() -> { a.energyCap.set(10_000); b.energyCap.set(10_000); });
+        boolean[] seen = {false, false};
+        helper.onEachTick(() -> {
+            seen[0] |= !helper.getLevel().getEntitiesOfClass(Drone.class, new AABB(helper.absolutePos(home)).inflate(10)).isEmpty();
+            seen[1] |= !a.isHome();
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(b.getItem(DronePortBlockEntity.RECEIVED).is(ModItems.IRON_PLATE.get()) && b.getItem(DronePortBlockEntity.RECEIVED).getCount() == 64, "nothing delivered");
+            helper.assertTrue(a.getItem(DronePortBlockEntity.RECEIVED).getCount() == 32 && a.isHome() && b.getItem(0).isEmpty(), "nothing brought back");
+            helper.assertTrue(seen[0] && seen[1], "no drone seen");
+        });
+    }
+
     private static void powerStorageEvensOut(GameTestHelper helper) {
         BlockPos source = new BlockPos(0, 1, 0), polePos = new BlockPos(4, 1, 3), storagePos = new BlockPos(0, 1, 5), smelterPos = new BlockPos(8, 1, 4);
         for (BlockPos pos : BlockPos.betweenClosed(0, 1, 0, 11, 3, 8)) helper.setBlock(pos, Blocks.AIR);

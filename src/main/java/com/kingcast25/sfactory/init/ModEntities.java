@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.init;
 
+import com.kingcast25.sfactory.entity.Drone;
 import com.kingcast25.sfactory.entity.BlastCharge;
 import com.kingcast25.sfactory.SFactory;
 import com.kingcast25.sfactory.entity.Rebar;
@@ -24,4 +25,8 @@ public class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<Truck>> TRUCK =
             ENTITY_TYPES.registerEntityType("truck", Truck::new, MobCategory.MISC,
                     builder -> builder.noLootTable().sized(2.0f, 1.75f).clientTrackingRange(10));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Drone>> DRONE =
+            ENTITY_TYPES.registerEntityType("drone", Drone::new, MobCategory.MISC,
+                    builder -> builder.noLootTable().noSummon().sized(1.5f, 0.75f).clientTrackingRange(10).updateInterval(2));
 }

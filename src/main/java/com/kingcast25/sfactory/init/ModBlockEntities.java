@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.init;
 
+import com.kingcast25.sfactory.block.entity.DronePortBlockEntity;
 import com.kingcast25.sfactory.block.entity.BlockCutterBlockEntity;
 import com.kingcast25.sfactory.block.entity.BulkBinBlockEntity;
 import com.kingcast25.sfactory.block.entity.TruckStationBlockEntity;
@@ -212,6 +213,10 @@ public class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DimensionalStorageBlockEntity>> DIMENSIONAL_STORAGE =
             BLOCK_ENTITY_TYPES.register("dimensional_storage", () ->
                     new BlockEntityType<>(DimensionalStorageBlockEntity::new, Set.of(ModBlocks.DIMENSIONAL_STORAGE.get())));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DronePortBlockEntity>> DRONE_PORT =
+            BLOCK_ENTITY_TYPES.register("drone_port", () ->
+                    new BlockEntityType<>(DronePortBlockEntity::new, Set.of(ModBlocks.DRONE_PORT.get())));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BeltLinkBlockEntity>> BELT_LINK =
             BLOCK_ENTITY_TYPES.register("belt_link", () ->

@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.init;
 
+import com.kingcast25.sfactory.screen.DronePortMenu;
 import com.kingcast25.sfactory.screen.BlockCutterMenu;
 import com.kingcast25.sfactory.screen.BlenderMenu;
 import com.kingcast25.sfactory.screen.GreenhouseMenu;
@@ -82,6 +83,10 @@ public class ModMenuTypes {
     public static final DeferredHolder<MenuType<?>, MenuType<BiomassBurnerMenu>> BIOMASS_BURNER_MENU =
             MENU_TYPES.register("biomass_burner", () ->
                     IMenuTypeExtension.create(BiomassBurnerMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<DronePortMenu>> DRONE_PORT_MENU =
+            MENU_TYPES.register("drone_port", () ->
+                    IMenuTypeExtension.create(DronePortMenu::new));
 
     public static final DeferredHolder<MenuType<?>, MenuType<PowerStorageMenu>> POWER_STORAGE_MENU =
             MENU_TYPES.register("power_storage", () ->

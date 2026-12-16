@@ -443,6 +443,12 @@ public class ModItems {
     public static final DeferredItem<TruckItem> TRUCK =
             ITEMS.registerItem("truck", TruckItem::new, p -> p.stacksTo(1));
 
+    public static final DeferredItem<Item> DRONE =
+            ITEMS.registerSimpleItem("drone", p -> p.stacksTo(1));
+
+    public static final DeferredItem<BlockItem> DRONE_PORT =
+            ITEMS.registerSimpleBlockItem("drone_port", ModBlocks.DRONE_PORT);
+
     public static final DeferredItem<BlockItem> TRUCK_STATION =
             ITEMS.registerItem("truck_station", p -> new StorageItem(ModBlocks.TRUCK_STATION.get(), p.useBlockDescriptionPrefix()));
 

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "AMA",
+    "LCL",
+    "AMA"
+  ],
+  "key": {
+    "A": "sfactory:alclad_aluminum_sheet",
+    "M": "sfactory:motor",
+    "L": "sfactory:ai_limiter",
+    "C": "sfactory:computer"
+  },
+  "result": {
+    "id": "sfactory:drone",
+    "count": 1
+  }
+}
