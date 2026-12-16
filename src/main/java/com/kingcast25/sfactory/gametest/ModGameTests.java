@@ -1,6 +1,10 @@
 package com.kingcast25.sfactory.gametest;
 
 import com.kingcast25.sfactory.block.entity.GreenhouseBlockEntity;
+import com.kingcast25.sfactory.init.ModEntities;
+import com.kingcast25.sfactory.entity.Truck;
+import com.kingcast25.sfactory.block.entity.TruckStationBlockEntity;
+import com.kingcast25.sfactory.block.TruckStationBlock;
 import net.minecraft.world.item.component.ItemContainerContents;
 import com.kingcast25.sfactory.block.entity.StorageContainerBlockEntity;
 import com.kingcast25.sfactory.block.entity.BulkBinBlockEntity;
@@ -344,6 +348,7 @@ public class ModGameTests {
         FUNCTIONS.register("comparators_read_buildings", () -> ModGameTests::comparatorsReadBuildings);
         FUNCTIONS.register("machines_collide_like_their_model", () -> ModGameTests::machinesCollideLikeTheirModel);
         FUNCTIONS.register("storage_keeps_and_gives", () -> ModGameTests::storageKeepsAndGives);
+        FUNCTIONS.register("trucks_load_and_unload", () -> ModGameTests::trucksLoadAndUnload);
         FUNCTIONS.register("undo_takes_down_builds", () -> ModGameTests::undoTakesDownBuilds);
         FUNCTIONS.register("chainsaw_fells_trees", () -> ModGameTests::chainsawFellsTrees);
         FUNCTIONS.register("blast_charges_mine", () -> ModGameTests::blastChargesMine);
@@ -3247,6 +3252,35 @@ public class ModGameTests {
             helper.assertTrue(burner.energyCap.getAmountAsInt() > 0, "the burner stays off");
             helper.assertTrue(riding.items.isEmpty() || riding.items.getFirst().progress == 1, "the belt stands still");
             helper.assertTrue(stored(target) > 0, "the valve stays shut");
+            helper.succeed();
+        });
+    }
+
+    /** A truck takes fuel by hand, and stations beside it fill it or empty it onto the belt at their front. */
+    private static void trucksLoadAndUnload(GameTestHelper helper) {
+        tickEntities(helper);
+        for (BlockPos pos : BlockPos.betweenClosed(0, 1, 0, 8, 4, 8)) helper.setBlock(pos, Blocks.AIR);
+        for (BlockPos pos : BlockPos.betweenClosed(0, 0, 0, 8, 0, 8)) helper.setBlock(pos, Blocks.STONE);
+        BlockPos loader = new BlockPos(1, 1, 4), unloader = new BlockPos(7, 1, 4), chest = unloader.north();
+        helper.setBlock(loader, ModBlocks.TRUCK_STATION.get().defaultBlockState().setValue(StorageContainerBlock.FACING, Direction.NORTH));
+        helper.setBlock(unloader, ModBlocks.TRUCK_STATION.get().defaultBlockState().setValue(StorageContainerBlock.FACING, Direction.NORTH).setValue(TruckStationBlock.UNLOADING, true));
+        helper.setBlock(chest, Blocks.CHEST);
+        Truck truck = helper.spawn(ModEntities.TRUCK.get(), new BlockPos(3, 1, 4));
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.COAL, 30));
+        truck.interact(player, InteractionHand.MAIN_HAND, Vec3.ZERO);
+        helper.assertTrue(truck.fuel() == 20 * 1600 && player.getMainHandItem().getCount() == 10, "took " + truck.fuel() + " fuel");
+        TruckStationBlockEntity station = helper.getBlockEntity(loader, TruckStationBlockEntity.class);
+        station.setItem(0, new ItemStack(Items.COBBLESTONE, 64));
+        helper.runAfterDelay(10, () -> {
+            helper.assertTrue(truck.countItem(Items.COBBLESTONE) == 64 && station.isEmpty(), "not loaded: " + truck.countItem(Items.COBBLESTONE));
+            Vec3 to = helper.absoluteVec(Vec3.atBottomCenterOf(new BlockPos(5, 1, 4))); // by the unloader only
+            truck.teleportTo(to.x, to.y, to.z);
+        });
+        helper.runAfterDelay(40, () -> {
+            int chested = helper.getBlockEntity(chest, ChestBlockEntity.class).countItem(Items.COBBLESTONE);
+            helper.assertTrue(truck.isEmpty() && chested > 0 && chested + helper.getBlockEntity(unloader, TruckStationBlockEntity.class).countItem(Items.COBBLESTONE) == 64,
+                    "not unloaded: " + truck.countItem(Items.COBBLESTONE) + " left, " + chested + " in the chest, truck at " + helper.relativeVec(truck.position()));
             helper.succeed();
         });
     }

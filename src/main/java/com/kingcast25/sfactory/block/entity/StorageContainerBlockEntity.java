@@ -14,6 +14,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -25,7 +26,9 @@ public class StorageContainerBlockEntity extends BaseContainerBlockEntity {
 
     private NonNullList<ItemStack> items = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
 
-    public StorageContainerBlockEntity(BlockPos pos, BlockState state) { super(ModBlockEntities.STORAGE_CONTAINER.get(), pos, state); }
+    public StorageContainerBlockEntity(BlockPos pos, BlockState state) { this(ModBlockEntities.STORAGE_CONTAINER.get(), pos, state); }
+
+    protected StorageContainerBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) { super(type, pos, state); }
 
     /** Puts one item a tick out of the front, if a belt or container there takes it. */
     public static void serverTick(Level level, BlockPos pos, BlockState state, StorageContainerBlockEntity container) {

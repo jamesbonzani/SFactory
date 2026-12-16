@@ -1232,6 +1232,29 @@ def storage(name, paint, front):
                                                      for f, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270))}})
 
 
+def truck():
+    """Three blocks long and two wide, centred on (8, 8) with the cab at +z, where it drives. TruckRenderer draws this item model."""
+    tex = {k: f'{NS}block/machine_{k}' for k in ('metal', 'pipe', 'grille', 'ceramic', 'glass')}
+    tex |= {'paint': f'{NS}block/machine_paint_basic', 'particle': '#paint'}
+    elements = [
+        *[box(x, 0, z, x + 4, 8, z + 8, 'grille') for x in (-7.5, 19.5) for z in (-13, 19)],  # tyres
+        box(-6, 4, -15, 22, 8, 8, 'metal'), box(-6, 4, 8, 22, 8, 30.5, 'metal'),  # chassis, in halves
+        box(-6, 8, -15, 22, 28, 14, 'paint'),  # cargo box with ribs
+        *[box(-6.5, 8, z, 22.5, 28.5, z + 1.5, 'metal') for z in (-15.5, -1, 12.7)],
+        box(-5, 8, 16, 21, 28, 30.5, 'paint'), box(-5.5, 28, 16, 21.5, 29.2, 31, 'metal'),  # cab and roof
+        box(-3, 16, 30.5, 19, 26, 30.8, 'glass', north=None),  # windscreen and side windows
+        box(-5.3, 17, 22, -5, 26, 29, 'glass', east=None), box(21, 17, 22, 21.3, 26, 29, 'glass', west=None),
+        box(-5, 5, 30.5, 21, 13, 31.6, 'grille'),  # grille and headlights
+        box(-4, 9, 31.6, 0, 12, 32, 'ceramic', north=None), box(16, 9, 31.6, 20, 12, 32, 'ceramic', north=None),
+        box(-3, 29.2, 26, 19, 30, 30, 'pipe'),  # light bar
+    ]
+    write('models/item/truck.json', {'parent': 'minecraft:block/block', 'ambientocclusion': False, 'textures': tex, 'elements': elements,
+        'display': {'gui': {'rotation': [30, 225, 0], 'translation': [0, -1, 0], 'scale': [0.25, 0.25, 0.25]},
+                    'fixed': {'scale': [0.25, 0.25, 0.25]}, 'ground': {'translation': [0, 1, 0], 'scale': [0.15, 0.15, 0.15]},
+                    'thirdperson_righthand': {'rotation': [75, 45, 0], 'translation': [0, 1, 0], 'scale': [0.15, 0.15, 0.15]},
+                    'firstperson_righthand': {'rotation': [0, 45, 0], 'translation': [0, 1, 0], 'scale': [0.18, 0.18, 0.18]}}})
+
+
 def water_extractor():
     """A pump on floats, with a suction pipe that reaches into the water below. The wire ends at the top centre."""
     tex = {k: f'{NS}block/machine_{k}' for k in ('metal', 'pipe', 'grille', 'ceramic', 'power')}
@@ -1403,6 +1426,8 @@ if __name__ == '__main__':
     pump('pump', 'basic', 1)
     pump('pump_mk2', 'steel', 2)
     valve()
+    truck()
+    storage('truck_station', 'steel', [box(2, 1, 0.8, 14, 15, 1, 'metal', north='port_out', south=None), box(6, 16, 6, 10, 18, 10, 'pipe'), box(5, 18, 5, 11, 19, 11, 'ceramic')])
     storage('storage_container', 'basic', [box(2, 1, 0.8, 14, 15, 1, 'metal', north='port_out', south=None)])
     # BulkBinRenderer draws the item and count on the dark panel, above the port
     storage('bulk_bin', 'reinforced', [box(2, 5, 0.8, 14, 15, 1, 'pipe', south=None), box(2, 1, 0.8, 14, 5, 1, 'metal', north='port_out', south=None)])

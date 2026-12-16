@@ -29,6 +29,7 @@ import com.kingcast25.sfactory.item.JetpackItem;
 import com.kingcast25.sfactory.item.CanisterItem;
 import com.kingcast25.sfactory.item.FluidBufferItem;
 import com.kingcast25.sfactory.item.StorageItem;
+import com.kingcast25.sfactory.item.TruckItem;
 import com.kingcast25.sfactory.item.InlinePipeItem;
 import com.kingcast25.sfactory.item.WaterExtractorItem;
 import com.kingcast25.sfactory.SFactory;
@@ -434,6 +435,12 @@ public class ModItems {
 
     public static final DeferredItem<BlockItem> VALVE =
             ITEMS.registerItem("valve", p -> new InlinePipeItem(ModBlocks.VALVE.get(), p.useBlockDescriptionPrefix()));
+
+    public static final DeferredItem<TruckItem> TRUCK =
+            ITEMS.registerItem("truck", TruckItem::new, p -> p.stacksTo(1));
+
+    public static final DeferredItem<BlockItem> TRUCK_STATION =
+            ITEMS.registerItem("truck_station", p -> new StorageItem(ModBlocks.TRUCK_STATION.get(), p.useBlockDescriptionPrefix()));
 
     public static final DeferredItem<BlockItem> STORAGE_CONTAINER =
             ITEMS.registerItem("storage_container", p -> new StorageItem(ModBlocks.STORAGE_CONTAINER.get(), p.useBlockDescriptionPrefix()));

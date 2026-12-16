@@ -248,6 +248,8 @@ public class SFactory {
                         output.accept(ModItems.PUMP.get());
                         output.accept(ModItems.PUMP_MK2.get());
                         output.accept(ModItems.VALVE.get());
+                        output.accept(ModItems.TRUCK.get());
+                        output.accept(ModItems.TRUCK_STATION.get());
                         output.accept(ModItems.STORAGE_CONTAINER.get());
                         output.accept(ModItems.BULK_BIN.get());
                         output.accept(ModItems.FLUID_BUFFER.get());

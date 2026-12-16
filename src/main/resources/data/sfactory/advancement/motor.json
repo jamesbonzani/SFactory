@@ -24,7 +24,9 @@
       "sfactory:craft_pump_mk2",
       "sfactory:craft_market",
       "sfactory:craft_transmission_tower",
-      "sfactory:craft_transformer"
+      "sfactory:craft_transformer",
+      "sfactory:craft_truck",
+      "sfactory:craft_truck_station"
     ]
   }
 }

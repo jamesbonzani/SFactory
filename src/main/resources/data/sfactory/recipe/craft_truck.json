@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RCR",
+    "MFM"
+  ],
+  "key": {
+    "R": "sfactory:reinforced_iron_plate",
+    "C": "sfactory:storage_container",
+    "M": "sfactory:motor",
+    "F": "sfactory:modular_frame"
+  },
+  "result": {
+    "id": "sfactory:truck",
+    "count": 1
+  }
+}

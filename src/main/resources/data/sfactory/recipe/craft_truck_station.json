@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RSR",
+    "BMB"
+  ],
+  "key": {
+    "R": "sfactory:reinforced_iron_plate",
+    "S": "sfactory:storage_container",
+    "M": "sfactory:motor",
+    "B": "sfactory:conveyor_mk1"
+  },
+  "result": {
+    "id": "sfactory:truck_station",
+    "count": 1
+  }
+}

@@ -1,0 +1,38 @@
+package com.kingcast25.sfactory.item;
+
+import com.kingcast25.sfactory.entity.Truck;
+import com.kingcast25.sfactory.init.ModEntities;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.phys.Vec3;
+
+/** Puts a truck where it is used, facing the way the player looks. */
+public class TruckItem extends Item {
+
+    public TruckItem(Properties props) { super(props); }
+
+    @Override
+    public InteractionResult useOn(UseOnContext context) {
+        Level level = context.getLevel();
+        Truck truck = ModEntities.TRUCK.get().create(level, EntitySpawnReason.SPAWN_ITEM_USE);
+        if (truck == null) return InteractionResult.FAIL;
+        Vec3 at = context.getClickLocation();
+        truck.setPos(at);
+        truck.setYRot(context.getRotation());
+        truck.setOldPosAndRot();
+        if (!level.noCollision(truck, truck.getBoundingBox())) return InteractionResult.FAIL;
+        if (level instanceof ServerLevel server) {
+            EntityType.<Truck>createDefaultStackConfig(server, context.getItemInHand(), context.getPlayer()).apply(truck);
+            server.addFreshEntity(truck);
+            server.gameEvent(context.getPlayer(), GameEvent.ENTITY_PLACE, at);
+            context.getItemInHand().consume(1, context.getPlayer());
+        }
+        return InteractionResult.SUCCESS;
+    }
+}

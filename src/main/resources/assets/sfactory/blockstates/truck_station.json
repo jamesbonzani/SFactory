@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "sfactory:block/truck_station"
+    },
+    "facing=east": {
+      "model": "sfactory:block/truck_station",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "sfactory:block/truck_station",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "sfactory:block/truck_station",
+      "y": 270
+    }
+  }
+}

@@ -24,6 +24,7 @@ import com.kingcast25.sfactory.block.RefineryBlock;
 import com.kingcast25.sfactory.block.FluidBufferBlock;
 import com.kingcast25.sfactory.block.StorageContainerBlock;
 import com.kingcast25.sfactory.block.BulkBinBlock;
+import com.kingcast25.sfactory.block.TruckStationBlock;
 import com.kingcast25.sfactory.block.ValveBlock;
 import com.kingcast25.sfactory.SFactory;
 import com.kingcast25.sfactory.block.AssemblerBlock;
@@ -635,6 +636,10 @@ public class ModBlocks {
 
     public static final DeferredBlock<StorageContainerBlock> STORAGE_CONTAINER =
             BLOCKS.registerBlock("storage_container", StorageContainerBlock::new, () ->
+                    BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2f).sound(SoundType.METAL));
+
+    public static final DeferredBlock<TruckStationBlock> TRUCK_STATION =
+            BLOCKS.registerBlock("truck_station", TruckStationBlock::new, () ->
                     BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2f).sound(SoundType.METAL));
 
     public static final DeferredBlock<BulkBinBlock> BULK_BIN =

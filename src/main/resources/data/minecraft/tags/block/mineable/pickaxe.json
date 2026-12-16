@@ -79,6 +79,7 @@
     "sfactory:hypertube_gate",
     "#sfactory:building",
     "sfactory:storage_container",
-    "sfactory:bulk_bin"
+    "sfactory:bulk_bin",
+    "sfactory:truck_station"
   ]
 }

@@ -3,6 +3,7 @@ package com.kingcast25.sfactory.init;
 import com.kingcast25.sfactory.entity.BlastCharge;
 import com.kingcast25.sfactory.SFactory;
 import com.kingcast25.sfactory.entity.Rebar;
+import com.kingcast25.sfactory.entity.Truck;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -19,4 +20,8 @@ public class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<BlastCharge>> BLAST_CHARGE =
             ENTITY_TYPES.registerEntityType("blast_charge", BlastCharge::new, MobCategory.MISC,
                     builder -> builder.noLootTable().sized(0.25f, 0.25f).clientTrackingRange(8).updateInterval(10));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Truck>> TRUCK =
+            ENTITY_TYPES.registerEntityType("truck", Truck::new, MobCategory.MISC,
+                    builder -> builder.noLootTable().sized(2.0f, 1.75f).clientTrackingRange(10));
 }

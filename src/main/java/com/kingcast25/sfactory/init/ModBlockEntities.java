@@ -2,6 +2,7 @@ package com.kingcast25.sfactory.init;
 
 import com.kingcast25.sfactory.block.entity.BlockCutterBlockEntity;
 import com.kingcast25.sfactory.block.entity.BulkBinBlockEntity;
+import com.kingcast25.sfactory.block.entity.TruckStationBlockEntity;
 import com.kingcast25.sfactory.block.entity.StorageContainerBlockEntity;
 import com.kingcast25.sfactory.block.entity.BlenderBlockEntity;
 import com.kingcast25.sfactory.block.entity.GreenhouseBlockEntity;
@@ -185,6 +186,10 @@ public class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<StorageContainerBlockEntity>> STORAGE_CONTAINER =
             BLOCK_ENTITY_TYPES.register("storage_container", () ->
                     new BlockEntityType<>(StorageContainerBlockEntity::new, Set.of(ModBlocks.STORAGE_CONTAINER.get())));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TruckStationBlockEntity>> TRUCK_STATION =
+            BLOCK_ENTITY_TYPES.register("truck_station", () ->
+                    new BlockEntityType<>(TruckStationBlockEntity::new, Set.of(ModBlocks.TRUCK_STATION.get())));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BulkBinBlockEntity>> BULK_BIN =
             BLOCK_ENTITY_TYPES.register("bulk_bin", () ->

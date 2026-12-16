@@ -56,6 +56,8 @@ import com.kingcast25.sfactory.client.renderer.ClientEvents;
 import com.kingcast25.sfactory.client.renderer.ConveyorBER;
 import com.kingcast25.sfactory.client.renderer.LiftBER;
 import com.kingcast25.sfactory.client.renderer.BulkBinRenderer;
+import com.kingcast25.sfactory.client.renderer.TruckRenderer;
+import com.kingcast25.sfactory.entity.Truck;
 import com.kingcast25.sfactory.client.renderer.WireRenderer;
 import com.kingcast25.sfactory.init.ModBlockEntities;
 import com.kingcast25.sfactory.init.ModMenuTypes;
@@ -271,6 +273,13 @@ public class SFactoryClient {
 
         if ((Undo.applies(main) || Undo.applies(off)) && UNDO_KEY.consumeClick()) ClientPacketDistributor.sendToServer(new UndoPayload());
 
+        // the driver's own client moves a truck, as with boats
+        if (mc.player.getControlledVehicle() instanceof Truck truck) {
+            var keys = mc.player.input.keyPresses;
+            truck.setInput(keys.forward(), keys.backward(), keys.left(), keys.right());
+            if (mc.player.tickCount % 20 == 0) mc.player.sendOverlayMessage(truck.describeFuel());
+        }
+
         tickDismantling(mc, gun);
         tickMarks(mc);
         tickRotation(mc, main);
@@ -385,6 +394,7 @@ public class SFactoryClient {
         event.registerBlockEntityRenderer(ModBlockEntities.OIL_EXTRACTOR.get(), MovingPartsRenderer::new);
         event.registerEntityRenderer(ModEntities.REBAR.get(), RebarRenderer::new);
         event.registerEntityRenderer(ModEntities.BLAST_CHARGE.get(), ThrownItemRenderer::new);
+        event.registerEntityRenderer(ModEntities.TRUCK.get(), TruckRenderer::new);
     }
 
     @SubscribeEvent

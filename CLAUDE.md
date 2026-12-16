@@ -219,6 +219,10 @@ Iron, copper, limestone and coal nodes lie on the surface; aurite, quartz and ba
 - `StorageContainerBlockEntity`: 54 slots in the game's chest menu, with slots that check `canPlaceItem()`. `BulkBinBlockEntity`: up to 128 stacks of one item as a number; to belts and hoppers it is two slots, 0 takes in and 1 gives out. `BulkBinRenderer` draws the item and count on its front
 - Both put one item a tick out of their front (`Transfer.pushItem`) and keep their contents on the item in `minecraft:container` (loot tables copy it; no explosion condition, so nothing is lost). `StorageItem` can't go into containers that check, as with shulker boxes
 
+### Trucks
+- `Truck` (`entity/`): a `VehicleEntity` and `ContainerEntity` (54 slots). Like a boat, the driver's client moves it: `SFactoryClient.onClientTick()` passes the keys to `setInput()`. It climbs one block (`maxUpStep()`), and the server burns `FUEL` (furnace ticks, synced) for every tick it moved. `TruckRenderer` draws the `truck` item model, which `generate_machine_models.py` makes at full size
+- `TruckStationBlockEntity` extends `StorageContainerBlockEntity`: it fills or empties (`UNLOADING`, switched by sneaking) every truck within 2.5 blocks, and while unloading puts items out of its front. No autopilot yet
+
 ### Market and Factory Beacon
 - `Market` (`world/`): what each item is worth. Raw ones and Refinery products have a value in the data map `data_maps/item/market_value.json` (`for_sale: false` for ores and umbrite), all others get one from their cheapest machine recipe. So a new machine recipe needs nothing, but a new raw material or Refinery product needs a value; a game test checks that, and that making things of bought parts doesn't pay. Power Shards have none on purpose. Crops have none either, because villagers already trade them
 - `MarketBlockEntity`: sells what comes in at once, buys one kind slowly (`Config.MARKET_SPEED`, `MARKET_PRICE`). Credits and what was delivered before are in `DimensionalStorage.Store`, so teams share them. `MarketMenu` sends them as 16 bit numbers
