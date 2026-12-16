@@ -1588,7 +1588,7 @@ public class ModGameTests {
                 "wrong wires: " + first.connections + " " + helper.getBlockEntity(transformer, PowerPoleBlockEntity.class).connections);
         helper.onEachTick(() -> first.energyCap.set(10_000));
         helper.runAfterDelay(10, () -> {
-            helper.assertTrue(last.energyCap.getAmountAsInt() > 1_000, "the pole got " + last.energyCap.getAmountAsInt() + " FE");
+            helper.assertTrue(last.energyCap.getAmountAsInt() > 0, "the pole got " + last.energyCap.getAmountAsInt() + " FE");
             player.setShiftKeyDown(true);
             wire(helper, player, b);
             assertHas(helper, player, ModItems.POWER_WIRE.get(), 12 + 4 + 3);
@@ -2685,10 +2685,11 @@ public class ModGameTests {
         placeAs(helper, nether, powerThere, ModBlocks.POWER_LINK.get(), Direction.EAST, player);
         PowerLinkBlockEntity powerHere = helper.getBlockEntity(power, PowerLinkBlockEntity.class), powerOut = (PowerLinkBlockEntity) nether.getBlockEntity(powerThere);
         powerHere.energyCap.set(30_000);
-        powerHere.tick();
-        helper.assertTrue(powerHere.energyCap.getAmountAsInt() == 20_000 && powerOut.energyCap.getAmountAsInt() == 9_500, "wrong power: " + powerOut.energyCap.getAmountAsInt());
+        powerHere.tick(); // a pole keeps only what it passes on, so the rest is lost first
+        int kept = powerHere.energyCap.getAmountAsInt(), got = powerOut.energyCap.getAmountAsInt();
+        helper.assertTrue(got > 0 && kept >= got, "wrong power: " + kept + " and " + got);
         powerOut.tick();
-        helper.assertTrue(powerHere.energyCap.getAmountAsInt() == 20_000, "power runs uphill");
+        helper.assertTrue(powerHere.energyCap.getAmountAsInt() == kept, "power runs uphill");
 
         BeltLinkBlockEntity beltHere = helper.getBlockEntity(at, BeltLinkBlockEntity.class), beltOut = (BeltLinkBlockEntity) nether.getBlockEntity(there);
         helper.runAfterDelay(50, () -> {
@@ -2867,7 +2868,8 @@ public class ModGameTests {
         helper.assertTrue(helper.getBlockEntity(at, ConstructorBlockEntity.class) == machine && machine.isFormed() && machine.tier == MachineTier.STEEL, "the machine is gone or has the old tier");
         helper.assertTrue(cable.equals(machine.getSelectedRecipe()) && machine.inventory.countItem(ModItems.WIRE.get()) == 9 && machine.clock().speed() == 150_00, "it lost its recipe, contents or speed");
         helper.assertTrue(helper.getBlockState(at).getValue(AbstractMultiblockControllerBlock.TIER) == MachineTier.STEEL, "looks like the old tier");
-        helper.getBlockEntity(poleAt, PowerPoleBlockEntity.class).energyCap.set(5_000);
+        PowerPoleBlockEntity pole = helper.getBlockEntity(poleAt, PowerPoleBlockEntity.class);
+        helper.onEachTick(() -> pole.energyCap.set(pole.energyCap.getCapacityAsInt()));
         helper.startSequence()
                 .thenWaitUntil(() -> helper.assertTrue(machine.inventory.getItem(machine.outputSlot()).is(ModItems.CABLE.get()), "it does not work, or lost its wire"))
                 .thenExecute(() -> {
@@ -3153,12 +3155,10 @@ public class ModGameTests {
         helper.assertTrue(helper.getLevel().getCapability(Capabilities.Energy.BLOCK, helper.absolutePos(in), Direction.EAST) == null, "others can use the interface");
 
         for (int tick = 0; tick < 300; tick++) {
-            boolean pushes = tick % 5 == 0;
             helper.runAfterDelay(tick, () -> {
-                if (!pushes) return;
                 EnergyHandler power = helper.getLevel().getCapability(Capabilities.Energy.BLOCK, helper.absolutePos(in), Direction.NORTH);
                 try (Transaction tx = Transaction.openRoot()) {
-                    power.insert(500, tx);
+                    power.insert(100, tx);
                     tx.commit();
                 }
             });
@@ -3166,8 +3166,9 @@ public class ModGameTests {
         helper.runAfterDelay(299, () -> {
             Overview overview = Overview.of(middle);
             int made = group(helper, overview, Blocks.IRON_BLOCK).power().orElseThrow(), used = group(helper, overview, Blocks.LODESTONE).power().orElseThrow();
-            helper.assertTrue(Math.abs(made - 100) <= 2 && Math.abs(used + 40) <= 1, "expected 100 and -40 FE/t: " + overview.groups());
+            helper.assertTrue(made >= 40 && made < 90 && Math.abs(used + 40) <= 1, "expected only what is used of 100, and -40 FE/t: " + overview.groups());
             helper.assertTrue(OTHER_MOD.get(helper.absolutePos(machine)).getAmountAsInt() > 11_000, "the machine got too little");
+            helper.assertTrue(overview.power().stored() < 1_000, "the line is a battery: " + overview.power());
             helper.assertTrue(overview.groups().size() == 3 && group(helper, overview, ModBlocks.PUMP.get()).power().isPresent(), "wrong machines: " + overview.groups());
             helper.assertTrue(Math.abs(overview.power().made() - made) <= 1 && overview.power().mostMade() >= made - 1 && overview.power().mostUsed() >= 40, "wrong totals: " + overview.power());
             String said = helper.getBlockEntity(in, PowerInterfaceBlockEntity.class).describe().getString();
@@ -3267,7 +3268,7 @@ public class ModGameTests {
             MinerBlockEntity digger = helper.getBlockEntity(miner, MinerBlockEntity.class);
             for (int slot = 0; slot < digger.inventory.getContainerSize(); slot++) digger.inventory.setItem(slot, new ItemStack(Items.DIRT, 64));
             PowerPoleBlockEntity power = helper.getBlockEntity(pole, PowerPoleBlockEntity.class);
-            power.energyCap.set(power.energyCap.getCapacityAsInt());
+            for (int tick = 0; tick <= 10; tick++) helper.runAfterDelay(tick, () -> power.energyCap.set(power.energyCap.getCapacityAsInt())); // more than is used
         });
         helper.runAfterDelay(20, () -> {
             check.run();

@@ -378,7 +378,10 @@ public class ModItems {
 
     public static final DeferredItem<ChainsawItem> CHAINSAW =
             ITEMS.registerItem("chainsaw", ChainsawItem::new, p -> p.stacksTo(1).enchantable(14).component(DataComponents.TOOL, new Tool(List.of(
-                    Tool.Rule.minesAndDrops(BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.BLOCK).getOrThrow(BlockTags.MINEABLE_WITH_AXE), 8)), 1, 0, true)));
+                    Tool.Rule.minesAndDrops(BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.BLOCK).getOrThrow(BlockTags.MINEABLE_WITH_AXE), 8)), 1, 0, true))
+                    .attributes(ItemAttributeModifiers.builder()
+                            .add(Attributes.ATTACK_DAMAGE, new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID, ChainsawItem.DAMAGE, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+                            .add(Attributes.ATTACK_SPEED, new AttributeModifier(Item.BASE_ATTACK_SPEED_ID, ChainsawItem.SPEED, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND).build()));
 
     public static final DeferredItem<Item> BLACK_POWDER =
             ITEMS.registerSimpleItem("black_powder");

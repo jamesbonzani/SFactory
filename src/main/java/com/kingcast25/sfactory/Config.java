@@ -31,7 +31,7 @@ public class Config {
             .defineInRange("powerMade", 1.0, 0.1, 10);
 
     private static final ModConfigSpec.DoubleValue POLE_CAPACITY = BUILDER
-            .comment("How much power poles, towers and Transformers hold, compared to normal. A pole can't take in more in a tick than it holds")
+            .comment("How much power poles, towers and Transformers pass on in a tick, compared to normal")
             .defineInRange("poleCapacity", 1.0, 0.1, 100);
 
     public static final ModConfigSpec.IntValue CONSTRUCTION_TOOL_BLOCKS = BUILDER

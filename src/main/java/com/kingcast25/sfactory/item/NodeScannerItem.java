@@ -21,6 +21,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.neoforged.neoforge.registries.DeferredBlock;
@@ -121,16 +122,14 @@ public class NodeScannerItem extends Item {
         return best;
     }
 
-    /** For example "Aurite Resource Node: 64 blocks ahead, 30 below". */
+    /** For example "Aurite Resource Node: 64 blocks ahead". Not how far up or down: that is left to find. */
     public static Component directions(Player player, BlockPos target, Component name) {
         double dx = target.getX() + 0.5 - player.getX(), dz = target.getZ() + 0.5 - player.getZ();
-        int distance = (int) Math.round(Math.sqrt(dx * dx + dz * dz)), up = target.getY() + 1 - player.getBlockY();
+        int distance = (int) Math.round(Math.sqrt(Vec3.atCenterOf(target).distanceToSqr(player.position())));
         double turn = Mth.wrapDegrees(Math.toDegrees(Math.atan2(-dx, dz)) - player.getYRot()); // 0 is straight ahead, 90 is right
         String side = new String[]{"behind you", "behind you on the left", "to the left", "ahead on the left", "ahead", "ahead on the right",
                 "to the right", "behind you on the right"}[Math.floorMod((int) Math.round(turn / 45) + 4, 8)];
-        String height = up == 0 ? "" : Math.abs(up) + (up > 0 ? " above" : " below");
-        String where = distance < 2 ? height.isEmpty() ? "right here" : "straight " + (up > 0 ? "up" : "down") + ", " + height
-                : distance + " blocks " + side + (height.isEmpty() ? "" : ", " + height);
+        String where = distance < 2 ? "right here" : dx * dx + dz * dz < 4 ? distance + " blocks away" : distance + " blocks " + side;
         return Component.empty().append(name).append(": " + where);
     }
 

@@ -9,6 +9,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.player.Player;
@@ -45,6 +47,8 @@ public class ChainsawItem extends Item {
     public static final int CAPACITY = 16_000, PER_LOG = 50;
     /** The largest tree it fells at once. */
     private static final int MOST_LOGS = 256;
+    /** Added to the fist's 1, like a Netherite Axe, though it swings faster. */
+    public static final float DAMAGE = 9, SPEED = -2.6f;
 
     public ChainsawItem(Properties props) { super(props); }
 
@@ -55,6 +59,19 @@ public class ChainsawItem extends Item {
     @Override
     public float getDestroySpeed(ItemStack stack, BlockState state) {
         return hasFuel(stack) ? super.getDestroySpeed(stack, state) : 1;
+    }
+
+    /** Without fuel it hits like a fist: the attributes' damage is taken back off. */
+    @Override
+    public float getAttackDamageBonus(Entity target, float damage, DamageSource source) {
+        return source.getWeaponItem() != null && !hasFuel(source.getWeaponItem()) ? -DAMAGE : 0;
+    }
+
+    @Override
+    public void postHurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
+        if (!(attacker instanceof Player player && player.hasInfiniteMaterials()) && hasFuel(stack)) {
+            stack.set(ModDataComponents.CHAINSAW_FUEL.get(), fuel(stack) - PER_LOG);
+        }
     }
 
     @Override

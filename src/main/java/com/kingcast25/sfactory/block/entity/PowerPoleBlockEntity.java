@@ -28,6 +28,8 @@ import net.neoforged.neoforge.transfer.energy.EnergyHandler;
 import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -40,13 +42,18 @@ public class PowerPoleBlockEntity extends BlockEntity {
 
     /** What blocks that aren't {@link PowerPoleBlock}s hold: Transformers, Power Interfaces and Power Links. */
     private static final int OTHER_CAPACITY = 20_000;
+    /** What a pole holds when nothing goes through it. */
+    public static final int IDLE = 100;
 
     /** Everything this pole is wired to. A wired pole lists this one too. */
     public final List<BlockPos> connections = new ArrayList<>();
 
     public final Buffer energyCap = new Buffer();
 
-    /** Holds as much as the pole's Mk. says, which changes when it is upgraded in place. */
+    /**
+     * Passes on at most what the pole's Mk. says in a tick, which changes when it is upgraded in place.
+     * It holds only about two ticks of what goes through it ({@link #share}), so a line is no battery.
+     */
     public class Buffer extends SimpleEnergyHandler {
         Buffer() { super(OTHER_CAPACITY, OTHER_CAPACITY, OTHER_CAPACITY); }
 
@@ -54,6 +61,9 @@ public class PowerPoleBlockEntity extends BlockEntity {
             capacity = maxInsert = maxExtract = Config.poleCapacity(state.getBlock() instanceof PowerPoleBlock pole ? pole.capacity : OTHER_CAPACITY);
             energy = Math.min(energy, capacity);
         }
+
+        /** Room for twice {@code flow}, FE per tick, and a little more so an idle line can start. */
+        private void size(double flow) { capacity = (int) Math.min(maxInsert, IDLE + 2 * Math.ceil(flow)); }
 
         @Override protected void onEnergyChanged(int previousAmount) {
             setChanged();
@@ -178,9 +188,13 @@ public class PowerPoleBlockEntity extends BlockEntity {
     /** The last tick in which the poles wired together with this one shared their power. */
     private long sharedAt = -1;
 
-    /** All poles that are wired together have the same power, so a long line carries as much as a short one. */
+    /**
+     * Poles that are wired together share their power, so a long line carries as much as a short one. Each is first made
+     * to hold about two ticks of what went through it. Power goes first to the poles that machines took it from, by how much
+     * they took, and the rest is spread evenly, so poles that generators give to keep room. What no longer fits is lost.
+     */
     private void share() {
-        long now = level.getGameTime(), total = 0;
+        long now = level.getGameTime(), total = 0, room = 0;
         if (sharedAt == now) return;
         sharedAt = now;
         List<PowerPoleBlockEntity> poles = new ArrayList<>(List.of(this));
@@ -192,10 +206,35 @@ public class PowerPoleBlockEntity extends BlockEntity {
                 poles.add(pole);
             }
         }
-        for (int i = 0; i < poles.size(); i++) {
+        int n = poles.size();
+        double[] used = new double[n];
+        double wanted = 0;
+        for (int i = 0; i < n; i++) {
+            PowerPoleBlockEntity pole = poles.get(i);
+            used[i] = Math.max(pole.usedNow, pole.usedPower.get()); // the last tick, so a new machine soon gets what it needs
+            pole.energyCap.size(used[i] + Math.max(pole.madeNow, pole.madePower.get()));
+            room += pole.energyCap.getCapacityAsInt();
+            wanted += used[i];
+        }
+        long left = Math.min(total, room);
+        long[] given = new long[n];
+        for (int i = 0; wanted > 0 && i < n; i++) {
+            given[i] = Math.min(poles.get(i).energyCap.getCapacityAsInt(), (long) (Math.min(total, room) * used[i] / wanted));
+            left -= given[i];
+        }
+        Integer[] order = new Integer[n];
+        for (int i = 0; i < n; i++) order[i] = i;
+        Arrays.sort(order, Comparator.comparingLong(i -> poles.get(i).energyCap.getCapacityAsInt() - given[i]));
+        for (int k = 0; k < n; k++) {
+            int i = order[k];
+            long more = Math.min(poles.get(i).energyCap.getCapacityAsInt() - given[i], left / (n - k));
+            given[i] += more;
+            left -= more;
+        }
+        for (int i = 0; i < n; i++) {
             PowerPoleBlockEntity pole = poles.get(i);
             pole.counting = false;
-            pole.energyCap.set((int) (total / poles.size()) + (i < total % poles.size() ? 1 : 0));
+            pole.energyCap.set((int) given[i]);
             pole.counting = true;
         }
     }

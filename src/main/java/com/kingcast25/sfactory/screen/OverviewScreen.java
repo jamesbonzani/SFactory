@@ -134,23 +134,24 @@ public class OverviewScreen extends Screen {
         right(g, MarketScreen.shortNumber(max) + meaning, x + w, POWER_Y + 20, Theme.DIM);
     }
 
-    /** Power made and used in the last 10 minutes, as columns of what was used under a line of what was made. */
+    /** Power used in the last 10 minutes, green while it stays under the most the generators can make now, red where it reaches it. */
     private void graph(GuiGraphicsExtractor g) {
-        List<Integer> made = overview.madeHistory(), used = overview.usedHistory();
+        List<Integer> used = overview.usedHistory();
+        int can = overview.power().mostMade();
         int x0 = left + PAD, x1 = left + WIDTH - PAD, y1 = top + LIST_Y + ROWS * ROW - 14, height = ROWS * ROW - 14;
-        int most = Math.max(1, Math.max(made.stream().mapToInt(i -> i).max().orElse(0), used.stream().mapToInt(i -> i).max().orElse(0)));
-        g.text(font, "Made", x0, top + LIST_Y - 10, Theme.GOOD);
-        g.text(font, "Used", x0 + font.width("Made") + 8, top + LIST_Y - 10, Theme.POWER);
+        int most = Math.max(1, Math.max(can, used.stream().mapToInt(i -> i).max().orElse(0)) * 11 / 10);
+        g.text(font, "Used", x0, top + LIST_Y - 10, Theme.GOOD);
+        g.text(font, "Can make", x0 + font.width("Used") + 8, top + LIST_Y - 10, Theme.POWER);
         right(g, "FE/t, every 10 seconds", REST_X, LIST_Y - 10, Theme.DIM);
         g.fill(x0, y1 - height, x1, y1, Theme.WELL);
-        int columns = made.size(), w = (x1 - x0) / Math.max(1, columns);
+        int columns = used.size(), w = (x1 - x0) / Math.max(1, columns);
         for (int i = 0; i < columns; i++) {
             int x = x1 - (columns - i) * w;
-            int usedTop = y1 - used.get(i) * height / most, madeTop = y1 - made.get(i) * height / most;
-            g.fill(x, usedTop, x + w, y1, Theme.POWER);
-            if (made.get(i) > 0) g.fill(x, Math.min(madeTop, y1 - 2), x + w, Math.min(madeTop, y1 - 2) + 2, Theme.GOOD);
+            g.fill(x, y1 - used.get(i) * height / most, x + w, y1, used.get(i) >= can * 0.98 ? Theme.BAD : Theme.GOOD);
         }
-        g.text(font, MarketScreen.shortNumber(most), x0 + 2, y1 - height + 2, Theme.TEXT);
+        int canY = y1 - can * height / most;
+        g.fill(x0, canY - 1, x1, canY + 1, Theme.POWER);
+        right(g, MarketScreen.shortNumber(can), WIDTH - PAD - 2, canY - top - 10, Theme.POWER);
         g.text(font, "10 min ago", x0, y1 + 3, Theme.DIM);
         right(g, "now", WIDTH - PAD, ROWS * ROW + LIST_Y - 11, Theme.DIM);
     }
