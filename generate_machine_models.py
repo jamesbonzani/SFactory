@@ -869,10 +869,42 @@ def machine_textures(name, elements, paint=None, extra=None):
     return tex | {'particle': '#paint', 'paint': f'{NS}block/machine_paint_{paint or 'basic'}'}
 
 
+VOXELS = {}
+
+
+def voxels(elements):
+    """What the model fills, in cubes of 4 pixels: for each of the 27 blocks around the controller (x, then y, then z, from -1 to 1),
+    a 64-bit mask of its cubes (x + 4y + 16z). A cube counts when an element holds its centre; rotations are ignored."""
+    cells = [0] * 27
+    for e in elements:
+        (x0, y0, z0), (x1, y1, z1) = e['from'], e['to']
+        for vx in range(12):
+            for vy in range(12):
+                for vz in range(12):
+                    if x0 <= vx * 4 - 14 <= x1 and y0 <= vy * 4 - 14 <= y1 and z0 <= vz * 4 - 14 <= z1:
+                        cells[vx // 4 * 9 + vy // 4 * 3 + vz // 4] |= 1 << (vx % 4 + 4 * (vy % 4) + 16 * (vz % 4))
+    return cells
+
+
+def write_voxels():
+    rows = ',\n'.join(f'            Map.entry("{name}", new long[]{{{", ".join(f"0x{c:x}L" for c in cells)}}})' for name, cells in VOXELS.items())
+    Path('src/main/java/com/kingcast25/sfactory/block/multiblock/MachineVoxels.java').write_text(f'''package com.kingcast25.sfactory.block.multiblock;
+
+import java.util.Map;
+
+/** Made by generate_machine_models.py: what each machine's model fills. See {{@link MachineShapes}}. */
+final class MachineVoxels {{
+    static final Map<String, long[]> CELLS = Map.ofEntries(
+{rows});
+}}
+''', encoding='utf-8', newline='\n')
+
+
 def machine(name, elements, paint=None, extra=None, moving=()):
     """With a `paint` it has only that one, otherwise one for each tier and a dark window while it stands still.
     The `moving` elements are left out of the model of a running machine, because MovingPartsRenderer draws those."""
     whole = elements + [*moving]
+    VOXELS[name] = voxels(whole)
     tex = machine_textures(name, whole, paint, extra)
     centre = {'rotation': [30, 225, 0], 'translation': [0, -2, 0], 'scale': [0.25, 0.25, 0.25]}
     write(f'models/block/{name}.json', {
@@ -1384,3 +1416,4 @@ if __name__ == '__main__':
     power_pole('power_pole_mk3', 'reinforced', [box(7, 6, 1, 9, 8, 15, 'metal'), box(2, 2, 7, 14, 4, 9, 'metal')] + [b for z in (1, 12) for b in (
         box(6.5, 8, z, 9.5, 9, z + 3, 'ceramic'), box(7, 9, z + 0.5, 9, 10, z + 2.5, 'ceramic'), box(6.5, 10, z, 9.5, 11, z + 3, 'ceramic'))]
         + [b for x in (2, 11) for b in (box(x, 4, 6.5, x + 3, 5, 9.5, 'ceramic'), box(x + 0.5, 5, 7, x + 2.5, 6, 9, 'ceramic'))])
+    write_voxels()

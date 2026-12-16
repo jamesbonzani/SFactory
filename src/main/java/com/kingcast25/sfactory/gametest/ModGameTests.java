@@ -337,6 +337,7 @@ public class ModGameTests {
         FUNCTIONS.register("other_mods_join_the_line", () -> ModGameTests::otherModsJoinTheLine);
         FUNCTIONS.register("redstone_stops_buildings", () -> ModGameTests::redstoneStopsBuildings);
         FUNCTIONS.register("comparators_read_buildings", () -> ModGameTests::comparatorsReadBuildings);
+        FUNCTIONS.register("machines_collide_like_their_model", () -> ModGameTests::machinesCollideLikeTheirModel);
         FUNCTIONS.register("undo_takes_down_builds", () -> ModGameTests::undoTakesDownBuilds);
         FUNCTIONS.register("chainsaw_fells_trees", () -> ModGameTests::chainsawFellsTrees);
         FUNCTIONS.register("blast_charges_mine", () -> ModGameTests::blastChargesMine);
@@ -3242,6 +3243,23 @@ public class ModGameTests {
             helper.assertTrue(stored(target) > 0, "the valve stays shut");
             helper.succeed();
         });
+    }
+
+    /** A formed machine is solid only where its model is, so its low parts can be stepped on. */
+    private static void machinesCollideLikeTheirModel(GameTestHelper helper) {
+        for (BlockPos pos : BlockPos.betweenClosed(-1, 0, -1, 6, 4, 6)) helper.setBlock(pos, pos.getY() == 0 ? Blocks.STONE : Blocks.AIR);
+        SmelterBlockEntity smelter = build(helper, ModBlocks.SMELTER_MK1.get(), MachineTier.BASIC, new BlockPos(2, 1, 2), SmelterBlockEntity.class);
+        List<Double> tops = smelter.structurePositions.stream()
+                .map(pos -> helper.getLevel().getBlockState(pos).getCollisionShape(helper.getLevel(), pos))
+                .map(shape -> shape.isEmpty() ? 0 : shape.max(Direction.Axis.Y)).toList();
+        helper.assertTrue(tops.stream().anyMatch(top -> top > 0 && top <= 0.5) && tops.stream().anyMatch(top -> top == 1), "wrong shapes, tops at " + tops);
+        // seen from the front, the chimney stands at the back on the right; the cooler on the left is low
+        Direction front = smelter.getBlockState().getValue(AbstractMultiblockControllerBlock.FACING);
+        BlockPos above = smelter.getBlockPos().above().relative(front.getOpposite());
+        BlockPos chimney = above.relative(front.getCounterClockWise()), cooler = above.relative(front.getClockWise());
+        helper.assertTrue(helper.getLevel().getBlockState(chimney).getCollisionShape(helper.getLevel(), chimney).max(Direction.Axis.Y) == 1
+                && helper.getLevel().getBlockState(cooler).getCollisionShape(helper.getLevel(), cooler).max(Direction.Axis.Y) <= 0.5, "the shape is turned the wrong way");
+        helper.succeed();
     }
 
     private static void comparatorsReadBuildings(GameTestHelper helper) {

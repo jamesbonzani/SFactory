@@ -19,6 +19,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
@@ -75,6 +79,16 @@ public abstract class AbstractMultiblockControllerBlock extends BaseEntityBlock 
     @Override
     protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction side) {
         return level.getBlockEntity(pos) instanceof MultiblockBE building ? building.signal() : 0;
+    }
+
+    /** Its collision shape depends on the machine, so the game must not keep one per block state. */
+    @Override
+    public boolean hasDynamicShape() { return true; }
+
+    /** You stand on what its model draws here, not on the whole block. */
+    @Override
+    protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return state.getValue(FORMED) ? MachineShapes.at(level, pos, pos) : Shapes.block();
     }
 
     @Override

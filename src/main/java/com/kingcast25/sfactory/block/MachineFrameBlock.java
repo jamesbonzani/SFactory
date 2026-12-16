@@ -23,6 +23,9 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.Shapes;
+import com.kingcast25.sfactory.block.multiblock.MachineShapes;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
@@ -78,6 +81,17 @@ public class MachineFrameBlock extends BaseEntityBlock {
     @Override
     public RenderShape getRenderShape(BlockState state) {
         return state.getValue(FORMED) ? RenderShape.INVISIBLE : RenderShape.MODEL;
+    }
+
+    /** Its collision shape depends on the machine, so the game must not keep one per block state. */
+    @Override
+    public boolean hasDynamicShape() { return true; }
+
+    /** You stand on what the controller's model draws here, not on the whole block. */
+    @Override
+    protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return state.getValue(FORMED) && level.getBlockEntity(pos) instanceof MachineFrameBlockEntity frame && !frame.controllerPos.equals(BlockPos.ZERO)
+                ? MachineShapes.at(level, frame.controllerPos, pos) : Shapes.block();
     }
 
     /** Invisible frames must not hide the faces or block the light of what's around them. */
