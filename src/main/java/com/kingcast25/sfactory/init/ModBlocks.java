@@ -15,6 +15,7 @@ import com.kingcast25.sfactory.block.DimensionalStorageBlock;
 import com.kingcast25.sfactory.block.MultiblockTemplates;
 import com.kingcast25.sfactory.block.multiblock.GeneratorBlock;
 import com.kingcast25.sfactory.block.entity.BiomassBurnerBlockEntity;
+import com.kingcast25.sfactory.block.entity.PowerStorageBlockEntity;
 import com.kingcast25.sfactory.block.entity.CoalGeneratorBlockEntity;
 import com.kingcast25.sfactory.block.entity.FuelGeneratorBlockEntity;
 import com.kingcast25.sfactory.block.PackagerBlock;
@@ -745,6 +746,17 @@ public class ModBlocks {
                             .sound(SoundType.METAL)
                             .noOcclusion()
                             .lightLevel(s -> s.getValue(Running.LIT) ? 13 : 0)
+            );
+
+    public static final DeferredBlock<GeneratorBlock> POWER_STORAGE =
+            BLOCKS.registerBlock("power_storage", props -> new GeneratorBlock(props, MultiblockTemplates.POWER_STORAGE, MachineTier.REINFORCED, PowerStorageBlockEntity::new), () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .requiresCorrectToolForDrops()
+                            .strength(3f)
+                            .sound(SoundType.METAL)
+                            .noOcclusion()
+                            .lightLevel(s -> s.getValue(Running.LIT) ? 7 : 0)
             );
 
     // -------------------------------------------------------------------------

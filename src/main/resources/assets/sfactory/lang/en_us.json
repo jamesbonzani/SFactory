@@ -120,6 +120,7 @@
   "block.sfactory.solar_panel": "Solar Panel",
   "item.sfactory.power_wire": "Power Wire",
   "block.sfactory.coal_generator": "Coal Generator",
+  "block.sfactory.power_storage": "Power Storage",
   "block.sfactory.fluid_extractor": "Water Extractor",
   "block.sfactory.oil_extractor": "Oil Extractor",
   "block.sfactory.fuel_generator": "Fuel Generator",

@@ -853,6 +853,20 @@ def fuel_generator(glow):
     ]
 
 
+def power_storage(glow):
+    """Four battery cells with yellow bands, and a charge light on the front of each front cell."""
+    cells = [b for x in (1.5, 17.5) for z in (1.5, 17.5) for b in (
+        box(x, 3, z, x + 13, 21, z + 13, 'paint', down=None),
+        *[box(x - 0.5, y, z - 0.5, x + 13.5, y + 2, z + 13.5, 'power', down=None, up=None) for y in (7, 15)],
+        box(x - 0.5, 21, z - 0.5, x + 13.5, 23, z + 13.5, 'metal', down=None))]
+    lights = [box(x + 4, 10, 0.8, x + 9, 14, 1, 'lamp', glow=glow, south=None) for x in (1.5, 17.5)]
+    return power() + cells + lights + [
+        box(0.2, 0.2, 0.2, 31.8, 3, 31.8, 'metal'),
+        # the bus between the cells
+        box(14.5, 6, 6, 17.5, 9, 26, 'pipe', down=None), box(6, 6, 14.5, 26, 9, 17.5, 'pipe', down=None),
+    ]
+
+
 def generator(name, paint, build, **lit):
     """Has one tier, but looks different when it burns. `lit` are the textures that change."""
     machine(name, build(False), paint, {k: f'{NS}block/{v}' for k, v in lit.items()})
@@ -1415,6 +1429,7 @@ if __name__ == '__main__':
     generator('biomass_burner', 'basic', biomass_burner, fire='coal_generator_fire')
     generator('coal_generator', 'reinforced', coal_generator, fire='coal_generator_fire')
     generator('fuel_generator', 'steel', fuel_generator, slits='fuel_generator_slits', fan='machine_fan')
+    generator('power_storage', 'reinforced', power_storage, lamp='machine_lamp')
     junction('splitter', SPLITTER_OUT)
     junction('merger', MERGER_OUT)
     junction('filter_splitter', SPLITTER_OUT, 'steel')

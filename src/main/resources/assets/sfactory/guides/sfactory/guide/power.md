@@ -8,6 +8,7 @@ item_ids:
   - coal_generator
   - fuel_generator
   - solar_panel
+  - power_storage
   - power_pole
   - power_pole_mk2
   - power_pole_mk3
@@ -30,7 +31,7 @@ A wire reaches 8 blocks, and one end is always a pole. If you're carrying poles,
 
 A Mk.1 pole takes 4 wires, a Mk.2 takes 8 and a Mk.3 takes 12. Click a pole with a higher Mk. to swap it, wires and all. Every pole on a line shares power, so the length of the line doesn't matter.
 
-Poles just pass power along. A Mk.1 handles up to <Value of="pole" n="1000" /> FE a tick, a Mk.2 <Value of="pole" n="5000" /> and a Mk.3 <Value of="pole" n="20000" />. They only hold about two ticks' worth, so a line isn't a battery, and generators only make what your machines use. Mk.1 poles are fine for a few small generators; use a higher Mk. where big ones feed the line.
+Poles just pass power along. A Mk.1 handles up to <Value of="pole" n="1000" /> FE a tick, a Mk.2 <Value of="pole" n="5000" /> and a Mk.3 <Value of="pole" n="20000" />. They only hold about two ticks' worth, so generators only make what your machines use. To store power, build a Power Storage (below). Mk.1 poles are fine for a few small generators; use a higher Mk. where big ones feed the line.
 
 Click any pole with an empty hand to open the [Factory Overview](overview.md).
 
@@ -81,7 +82,16 @@ Generators don't burn anything while nobody needs their power.
 
 Coal power runs itself. One <ItemLink id="fluid_extractor" /> supplies two Coal Generators, and three supply eight. A Miner Mk.1 on a normal coal node feeds six.
 
-The extractor and the Miner need power too. If the line ever runs dry, nothing restarts on its own, so keep a fuelled Biomass Burner on it.
+The extractor and the Miner need power too. If the line ever runs dry, nothing restarts on its own, so keep a fuelled Biomass Burner or a charged Power Storage on it.
+
+## Power Storage
+
+A <ItemLink id="power_storage" /> is a battery you build with the Build Gun and wire to a pole. It holds 36 million FE, which runs a 20 FE/t machine for about 25 hours.
+
+- It charges from whatever your generators could make on top of what the machines use, at up to 500 FE/t. Generators burn faster while it charges.
+- When the generators fall short, it makes up the difference, as much as the line needs.
+
+Use one to get solar panels through the night, or to keep a line running while you refuel a generator. Open it to see its charge and how long until it's full or empty. Breaking it loses the stored power.
 
 <Row>
   <RecipeFor id="power_pole" />
@@ -100,6 +110,9 @@ The extractor and the Miner need power too. If the line ever runs dry, nothing r
 <Row>
   <RecipeFor id="solar_panel" />
   <RecipeFor id="fuel_generator" />
+</Row>
+<Row>
+  <RecipeFor id="power_storage" />
 </Row>
 
 <SubPages />

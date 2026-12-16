@@ -31,6 +31,7 @@ import com.kingcast25.sfactory.block.entity.FilterSplitterBlockEntity;
 import com.kingcast25.sfactory.block.entity.FoundryBlockEntity;
 import com.kingcast25.sfactory.block.entity.ManufacturerBlockEntity;
 import com.kingcast25.sfactory.block.entity.BiomassBurnerBlockEntity;
+import com.kingcast25.sfactory.block.entity.PowerStorageBlockEntity;
 import com.kingcast25.sfactory.block.entity.CoalGeneratorBlockEntity;
 import com.kingcast25.sfactory.block.entity.ConstructorBlockEntity;
 import com.kingcast25.sfactory.block.entity.ConveyorBlockEntity;
@@ -119,6 +120,10 @@ public class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BiomassBurnerBlockEntity>> BIOMASS_BURNER =
             BLOCK_ENTITY_TYPES.register("biomass_burner", () ->
                     new BlockEntityType<>(BiomassBurnerBlockEntity::new, Set.of(ModBlocks.BIOMASS_BURNER.get())));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PowerStorageBlockEntity>> POWER_STORAGE =
+            BLOCK_ENTITY_TYPES.register("power_storage", () ->
+                    new BlockEntityType<>(PowerStorageBlockEntity::new, Set.of(ModBlocks.POWER_STORAGE.get())));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SolarPanelBlockEntity>> SOLAR_PANEL =
             BLOCK_ENTITY_TYPES.register("solar_panel", () ->

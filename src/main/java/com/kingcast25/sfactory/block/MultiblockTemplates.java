@@ -107,9 +107,16 @@ public final class MultiblockTemplates {
             new String[]{"   ", "   ", "FPF"}
     );
 
+    /** Power Storage — the Biomass Burner's size, with only the wire on top at the back. */
+    public static final MultiblockTemplate POWER_STORAGE = MultiblockTemplate.fromLayers(
+            "Power Storage",
+            new String[]{"CF", "FF"},
+            new String[]{"FF", "PF"}
+    );
+
     /** All registered templates — used by Build Gun for cycling. */
     public static final List<MultiblockTemplate> ALL = List.of(SMELTER, CONSTRUCTOR, ASSEMBLER, FOUNDRY, MANUFACTURER, REFINERY, GREENHOUSE, BLOCK_CUTTER, BLENDER,
-            BIOMASS_BURNER, COAL_GENERATOR, FUEL_GENERATOR);
+            BIOMASS_BURNER, COAL_GENERATOR, FUEL_GENERATOR, POWER_STORAGE);
 
     private MultiblockTemplates() {}
 }

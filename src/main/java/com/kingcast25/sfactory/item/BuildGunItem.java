@@ -404,6 +404,7 @@ public class BuildGunItem extends Item {
         if (template == MultiblockTemplates.BIOMASS_BURNER) return ModItems.BIOMASS_BURNER.get();
         if (template == MultiblockTemplates.COAL_GENERATOR) return ModItems.COAL_GENERATOR.get();
         if (template == MultiblockTemplates.FUEL_GENERATOR) return ModItems.FUEL_GENERATOR.get();
+        if (template == MultiblockTemplates.POWER_STORAGE)  return ModItems.POWER_STORAGE.get();
         return null;
     }
 

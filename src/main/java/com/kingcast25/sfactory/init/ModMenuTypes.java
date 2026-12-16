@@ -15,6 +15,7 @@ import com.kingcast25.sfactory.screen.FilterSplitterMenu;
 import com.kingcast25.sfactory.screen.FoundryMenu;
 import com.kingcast25.sfactory.screen.ManufacturerMenu;
 import com.kingcast25.sfactory.screen.BiomassBurnerMenu;
+import com.kingcast25.sfactory.screen.PowerStorageMenu;
 import com.kingcast25.sfactory.screen.CoalGeneratorMenu;
 import com.kingcast25.sfactory.screen.ConstructorMenu;
 import com.kingcast25.sfactory.screen.FluidExtractorMenu;
@@ -81,6 +82,10 @@ public class ModMenuTypes {
     public static final DeferredHolder<MenuType<?>, MenuType<BiomassBurnerMenu>> BIOMASS_BURNER_MENU =
             MENU_TYPES.register("biomass_burner", () ->
                     IMenuTypeExtension.create(BiomassBurnerMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<PowerStorageMenu>> POWER_STORAGE_MENU =
+            MENU_TYPES.register("power_storage", () ->
+                    IMenuTypeExtension.create(PowerStorageMenu::new));
 
     public static final DeferredHolder<MenuType<?>, MenuType<CoalGeneratorMenu>> COAL_GENERATOR_MENU =
             MENU_TYPES.register("coal_generator", () ->

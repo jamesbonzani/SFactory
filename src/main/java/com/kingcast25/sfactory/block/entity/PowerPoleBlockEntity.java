@@ -31,6 +31,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -192,16 +193,23 @@ public class PowerPoleBlockEntity extends BlockEntity {
      * Poles that are wired together share their power, so a long line carries as much as a short one. Each is first made
      * to hold about two ticks of what went through it. Power goes first to the poles that machines took it from, by how much
      * they took, and the rest is spread evenly, so poles that generators give to keep room. What no longer fits is lost.
+     * Power Storage wired to the line first evens it out: it gives what the poles lack of what the machines took, and takes
+     * the rest, which makes the generators burn more to fill the room it left.
      */
     private void share() {
         long now = level.getGameTime(), total = 0, room = 0;
         if (sharedAt == now) return;
         sharedAt = now;
         List<PowerPoleBlockEntity> poles = new ArrayList<>(List.of(this));
+        Map<PowerStorageBlockEntity, BlockPos> storages = new LinkedHashMap<>();
+        Map<PowerStorageBlockEntity, PowerPoleBlockEntity> storagePoles = new HashMap<>();
         for (int i = 0; i < poles.size(); i++) {
             total += poles.get(i).energyCap.getAmountAsInt();
             for (BlockPos pos : poles.get(i).connections) {
-                if (!level.isLoaded(pos) || !(level.getBlockEntity(pos) instanceof PowerPoleBlockEntity pole) || pole.sharedAt == now) continue;
+                if (!level.isLoaded(pos)) continue;
+                PowerStorageBlockEntity storage = PowerStorageBlockEntity.at(level, pos);
+                if (storage != null && storages.putIfAbsent(storage, pos) == null) storagePoles.put(storage, poles.get(i));
+                if (!(level.getBlockEntity(pos) instanceof PowerPoleBlockEntity pole) || pole.sharedAt == now) continue;
                 pole.sharedAt = now;
                 poles.add(pole);
             }
@@ -215,6 +223,12 @@ public class PowerPoleBlockEntity extends BlockEntity {
             pole.energyCap.size(used[i] + Math.max(pole.madeNow, pole.madePower.get()));
             room += pole.energyCap.getCapacityAsInt();
             wanted += used[i];
+        }
+        long target = Math.min(room, (long) Math.ceil(wanted) + (long) IDLE * n);
+        for (var storage : storages.entrySet()) {
+            long change = storage.getKey().even(target - total);
+            total += change;
+            storagePoles.get(storage.getKey()).measure(storage.getValue(), (int) change);
         }
         long left = Math.min(total, room);
         long[] given = new long[n];

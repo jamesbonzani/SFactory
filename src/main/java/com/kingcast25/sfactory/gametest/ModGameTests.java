@@ -138,6 +138,7 @@ import com.kingcast25.sfactory.block.PowerPoleBlock;
 import com.kingcast25.sfactory.block.ResourceNodeBlock;
 import com.kingcast25.sfactory.block.entity.AssemblerBlockEntity;
 import com.kingcast25.sfactory.block.entity.BiomassBurnerBlockEntity;
+import com.kingcast25.sfactory.block.entity.PowerStorageBlockEntity;
 import com.kingcast25.sfactory.block.entity.ConstructorBlockEntity;
 import com.kingcast25.sfactory.block.entity.Clock;
 import com.kingcast25.sfactory.block.entity.MinerBlockEntity;
@@ -259,6 +260,7 @@ public class ModGameTests {
         FUNCTIONS.register("survival_reaches_everything", () -> ModGameTests::survivalReachesEverything);
         FUNCTIONS.register("wires_cost_and_refund", () -> ModGameTests::wiresCostAndRefund);
         FUNCTIONS.register("wires_carry_power", () -> ModGameTests::wiresCarryPower);
+        FUNCTIONS.register("power_storage_evens_out", () -> ModGameTests::powerStorageEvensOut);
         FUNCTIONS.register("wire_places_poles", () -> ModGameTests::wirePlacesPoles);
         FUNCTIONS.register("rotate_before_placing", () -> ModGameTests::rotateBeforePlacing);
         FUNCTIONS.register("slopes_get_feet", () -> ModGameTests::slopesGetFeet);
@@ -443,6 +445,35 @@ public class ModGameTests {
                     wire(helper, player, smelterPos);
                     helper.assertTrue(pole.connections.size() == 1, "sneak-click did not remove the smelter's wire");
                 })
+                .thenSucceed();
+    }
+
+    /** A burner with nothing to do charges the storage; without the burner, the storage runs the smelter. */
+    private static void powerStorageEvensOut(GameTestHelper helper) {
+        BlockPos source = new BlockPos(0, 1, 0), polePos = new BlockPos(4, 1, 3), storagePos = new BlockPos(0, 1, 5), smelterPos = new BlockPos(8, 1, 4);
+        for (BlockPos pos : BlockPos.betweenClosed(0, 1, 0, 11, 3, 8)) helper.setBlock(pos, Blocks.AIR);
+        BiomassBurnerBlockEntity burner = burner(helper, source);
+        PowerStorageBlockEntity storage = build(helper, ModBlocks.POWER_STORAGE.get(), MachineTier.REINFORCED, storagePos, PowerStorageBlockEntity.class);
+        SmelterBlockEntity smelter = build(helper, ModBlocks.SMELTER_MK1.get(), MachineTier.BASIC, smelterPos, SmelterBlockEntity.class);
+        helper.setBlock(polePos, ModBlocks.POWER_POLE.get());
+        Player player = helper.makeMockPlayer(GameType.CREATIVE);
+        for (BlockPos end : List.of(source, storagePos, smelterPos.above())) {
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.POWER_WIRE.get(), 16));
+            wire(helper, player, polePos, end);
+        }
+        helper.assertTrue(helper.getBlockEntity(polePos, PowerPoleBlockEntity.class).connections.size() == 3, "expected 3 wires");
+        burner.inventory.setItem(0, new ItemStack(Items.COAL, 64));
+        int[] charged = new int[1];
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(storage.energyCap.getAmountAsInt() > 20_000, "storage not charging"))
+                .thenExecute(() -> {
+                    helper.assertTrue(storage.flow() > 0, "charging but no flow shown");
+                    helper.setBlock(source, Blocks.AIR); // the burner comes apart
+                    smelter.energyCap.set(0);
+                    charged[0] = storage.energyCap.getAmountAsInt();
+                })
+                .thenWaitUntil(() -> helper.assertTrue(smelter.energyCap.getAmountAsInt() > 0
+                        && storage.energyCap.getAmountAsInt() < charged[0], "storage did not power the smelter"))
                 .thenSucceed();
     }
 

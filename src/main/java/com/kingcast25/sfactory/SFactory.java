@@ -243,6 +243,7 @@ public class SFactory {
                         output.accept(ModItems.TRANSFORMER.get());
                         output.accept(ModItems.POWER_INTERFACE.get());
                         output.accept(ModItems.BIOMASS_BURNER.get());
+                        output.accept(ModItems.POWER_STORAGE.get());
                         output.accept(ModItems.SOLAR_PANEL.get());
                         output.accept(ModItems.POWER_WIRE.get());
                         // --- Fluid ---
@@ -351,6 +352,7 @@ public class SFactory {
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.POWER_POLE.get(),     (be, side) -> be.energyCap);
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.BIOMASS_BURNER.get(),    (be, side) -> be.energyCap);
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.SOLAR_PANEL.get(),       (be, side) -> be.energyCap);
+        event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.POWER_STORAGE.get(),     (be, side) -> be.energyCap);
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.FLUID_EXTRACTOR.get(),   (be, side) -> be.energyCap);
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.COAL_GENERATOR.get(),    (be, side) -> be.energyCap);
         event.registerBlockEntity(Capabilities.Fluid.BLOCK,  ModBlockEntities.FLUID_EXTRACTOR.get(),  (be, side) -> be.fluidCap);

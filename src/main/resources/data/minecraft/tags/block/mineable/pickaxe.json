@@ -48,6 +48,7 @@
     "sfactory:large_fluid_buffer",
     "sfactory:fluid_extractor",
     "sfactory:coal_generator",
+    "sfactory:power_storage",
     "sfactory:splitter",
     "sfactory:filter_splitter",
     "sfactory:merger",

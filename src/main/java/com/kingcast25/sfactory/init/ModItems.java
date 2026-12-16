@@ -509,6 +509,9 @@ public class ModItems {
     public static final DeferredItem<MachineItem> BIOMASS_BURNER =
             ITEMS.registerItem("biomass_burner", props -> new MachineItem(ModBlocks.BIOMASS_BURNER.get(), props.useBlockDescriptionPrefix()));
 
+    public static final DeferredItem<MachineItem> POWER_STORAGE =
+            ITEMS.registerItem("power_storage", props -> new MachineItem(ModBlocks.POWER_STORAGE.get(), props.useBlockDescriptionPrefix()));
+
     public static final DeferredItem<BlockItem> SOLAR_PANEL =
             ITEMS.registerSimpleBlockItem("solar_panel", ModBlocks.SOLAR_PANEL, props -> props.component(DataComponents.LORE,
                     new ItemLore(List.of(Component.literal("Makes " + SolarPanelBlockEntity.FE_PER_TICK + " FE/t in daylight under open sky")

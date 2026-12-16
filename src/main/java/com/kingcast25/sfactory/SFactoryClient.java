@@ -77,6 +77,7 @@ import com.kingcast25.sfactory.network.CyclePlannerTierPayload;
 import com.kingcast25.sfactory.network.TogglePlannerModePayload;
 import com.kingcast25.sfactory.screen.AssemblerMenu;
 import com.kingcast25.sfactory.screen.BiomassBurnerScreen;
+import com.kingcast25.sfactory.screen.PowerStorageScreen;
 import com.kingcast25.sfactory.screen.BlueprintScreen;
 import com.kingcast25.sfactory.screen.ConstructionToolScreen;
 import com.kingcast25.sfactory.screen.BuildGunScreen;
@@ -392,6 +393,7 @@ public class SFactoryClient {
         event.register(ModMenuTypes.BLENDER_MENU.get(), RefineryScreen::new);
         event.register(ModMenuTypes.BIOMASS_BURNER_MENU.get(), BiomassBurnerScreen::new);
         event.register(ModMenuTypes.COAL_GENERATOR_MENU.get(), CoalGeneratorScreen::new);
+        event.register(ModMenuTypes.POWER_STORAGE_MENU.get(), PowerStorageScreen::new);
         event.register(ModMenuTypes.MARKET_MENU.get(), MarketScreen::new);
         event.register(ModMenuTypes.PACKAGER_MENU.get(), PackagerScreen::new);
         event.register(ModMenuTypes.RESEARCH_BENCH_MENU.get(), ResearchBenchScreen::new);

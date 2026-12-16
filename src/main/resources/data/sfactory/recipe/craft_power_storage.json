@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "MSM",
+    "WWW",
+    "MSM"
+  ],
+  "key": {
+    "M": "sfactory:modular_frame",
+    "S": "sfactory:stator",
+    "W": "sfactory:wire"
+  },
+  "result": {
+    "id": "sfactory:power_storage",
+    "count": 1
+  }
+}
