@@ -11,6 +11,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.neoforged.neoforge.fluids.FluidStack;
+import org.jetbrains.annotations.Nullable;
+import com.kingcast25.sfactory.recipe.RefineryRecipe;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.List;
@@ -25,10 +28,32 @@ public class GreenhouseBlockEntity extends RefineryBlockEntity {
         super(ModBlockEntities.GREENHOUSE.get(), pos, state, ModRecipeTypes.GREENHOUSE.get(), 2, POWER_PER_TICK);
     }
 
+    /** Every plant has its own recipe, so the seed picks it, as the input does in the Smelter. */
+    @Override
+    public @Nullable MachineRecipe currentRecipe() {
+        return recipeFor(inventory.getItem(SEED));
+    }
+
     @Override
     protected boolean acceptsInput(int slot, ItemStack stack) {
         if (slot == FERTILIZER) return stack.is(Items.BONE_MEAL);
-        return inventory.getItem(SEED).isEmpty() && super.acceptsInput(slot, stack); // one seed is enough
+        if (level == null || level.isClientSide()) return true;
+        return (inventory.getItem(SEED).isEmpty() || ItemStack.isSameItemSameComponents(inventory.getItem(SEED), stack)) && recipeFor(stack) != null;
+    }
+
+    /** Water may come in before the seed: whatever a plant could use. */
+    @Override
+    protected boolean accepts(FluidStack fluid) {
+        return recipes().stream().anyMatch(holder -> holder.value() instanceof RefineryRecipe recipe
+                && recipe.fluidIngredient().isPresent() && recipe.fluidIngredient().get().ingredient().test(fluid));
+    }
+
+    private @Nullable MachineRecipe recipeFor(ItemStack seed) {
+        if (seed.isEmpty()) return null;
+        for (var holder : recipes()) {
+            if (holder.value().ingredients().getFirst().ingredient().test(seed)) return holder.value();
+        }
+        return null;
     }
 
     @Override

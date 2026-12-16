@@ -49,7 +49,7 @@ public class RefineryBlockEntity extends AbstractMultiblockControllerBE {
     @Override
     public FluidStacksResourceHandler tank(boolean output) { return output ? out : in; }
 
-    private boolean accepts(FluidStack fluid) {
+    protected boolean accepts(FluidStack fluid) {
         return currentRecipe() instanceof RefineryRecipe recipe && recipe.fluidIngredient().isPresent()
                 && recipe.fluidIngredient().get().ingredient().test(fluid);
     }

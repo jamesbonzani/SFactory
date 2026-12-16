@@ -202,7 +202,7 @@ Iron, copper, limestone and coal nodes lie on the surface; aurite, quartz and ba
 - `JetpackItem.tick()` runs on both sides; fuel and how long it lasts come from the `generator_fuel` data map
 
 ### Farming
-- `GreenhouseBlockEntity` extends `RefineryBlockEntity`: its recipes are `RefineryRecipe`s of the type `greenhouse` (`grows`), whose item is a seed that stays (`craft()` puts it back). Bone meal in slot 1 doubles a harvest. `RecipeInfo.grows` tells screens and JEI not to show a rate for the seed, and `flows()` leaves it out of the overview
+- `GreenhouseBlockEntity` extends `RefineryBlockEntity`: its recipes are `RefineryRecipe`s of the type `greenhouse` (`grows`), whose item is a seed that stays (`craft()` puts it back). Like the Smelter it has no picker: the seed picks the recipe (`currentRecipe()`), and its tank takes any fluid a plant could use. Bone meal in slot 1 doubles a harvest. `RecipeInfo.grows` tells screens and JEI not to show a rate for the seed, and `flows()` leaves it out of the overview
 - Crops have no Market value because the Market skips `RefineryRecipe`s; Biomass has one in the data map
 - Biomass and Solid Biofuel are furnace fuel through `ModItems.fuel()`
 

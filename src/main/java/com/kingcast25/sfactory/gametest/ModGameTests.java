@@ -3459,8 +3459,11 @@ public class ModGameTests {
     /** The seed stays, water and power are used, and bone meal doubles a harvest. */
     private static void greenhouseGrows(GameTestHelper helper) {
         GreenhouseBlockEntity greenhouse = build(helper, ModBlocks.GREENHOUSE.get(), MachineTier.BASIC, new BlockPos(2, 2, 2), GreenhouseBlockEntity.class);
-        greenhouse.selectRecipe(Identifier.fromNamespaceAndPath(SFactory.MODID, "grow_wheat"));
-        greenhouse.inventory.setItem(GreenhouseBlockEntity.SEED, new ItemStack(Items.WHEAT_SEEDS));
+        try (Transaction tx = Transaction.openRoot()) {
+            helper.assertTrue(greenhouse.tank(false).insert(0, FluidResource.of(Fluids.WATER), 1, tx) == 1, "takes no water before the seed");
+        }
+        helper.assertTrue(greenhouse.inventory.canPlaceItem(GreenhouseBlockEntity.SEED, new ItemStack(Items.WHEAT_SEEDS)) && !greenhouse.inventory.canPlaceItem(GreenhouseBlockEntity.SEED, new ItemStack(Items.DIRT)), "the wrong seeds");
+        greenhouse.inventory.setItem(GreenhouseBlockEntity.SEED, new ItemStack(Items.WHEAT_SEEDS)); // picks grow_wheat
         greenhouse.inventory.setItem(GreenhouseBlockEntity.FERTILIZER, new ItemStack(Items.BONE_MEAL));
         greenhouse.tank(false).set(0, FluidResource.of(Fluids.WATER), 7_000);
         helper.onEachTick(() -> greenhouse.energyCap.set(1000));
