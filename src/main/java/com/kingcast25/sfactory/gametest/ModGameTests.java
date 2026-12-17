@@ -232,6 +232,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import net.neoforged.neoforge.network.connection.ConnectionType;
@@ -270,6 +271,7 @@ public class ModGameTests {
         FUNCTIONS.register("splitter_at_machine_outlet", () -> ModGameTests::splitterAtMachineOutlet);
         FUNCTIONS.register("planner_turns_out_of_splitters", () -> ModGameTests::plannerTurnsOutOfSplitters);
         FUNCTIONS.register("tools_use_linked_storage", () -> ModGameTests::toolsUseLinkedStorage);
+        if (ModList.get().isLoaded("ae2")) FUNCTIONS.register("tools_use_ae2_network", () -> Ae2GameTests::toolsUseAe2Network);
         FUNCTIONS.register("wire_places_poles", () -> ModGameTests::wirePlacesPoles);
         FUNCTIONS.register("rotate_before_placing", () -> ModGameTests::rotateBeforePlacing);
         FUNCTIONS.register("slopes_get_feet", () -> ModGameTests::slopesGetFeet);
@@ -2110,7 +2112,7 @@ public class ModGameTests {
     }
 
     /** Uses {@code stack} on one side of a block. */
-    private static void place(GameTestHelper helper, Player player, ItemStack stack, BlockPos clicked, Direction side) {
+    static void place(GameTestHelper helper, Player player, ItemStack stack, BlockPos clicked, Direction side) {
         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
         stack.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(
                 helper.absoluteVec(Vec3.atCenterOf(clicked)), side, helper.absolutePos(clicked), false)));
@@ -2723,7 +2725,7 @@ public class ModGameTests {
                 miner.inventory.getItem(0).is(Items.RAW_IRON), "no raw iron yet"));
     }
 
-    private static ServerPlayer builder(GameTestHelper helper) {
+    static ServerPlayer builder(GameTestHelper helper) {
         ServerPlayer player = (ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
         player.connection = helper.makeMockServerPlayerInLevel().connection; // messages need one
         return player;

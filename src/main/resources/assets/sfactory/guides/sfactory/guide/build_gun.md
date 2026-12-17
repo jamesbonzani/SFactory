@@ -47,6 +47,8 @@ Press <KeyBind id="key.sfactory.undo" /> to highlight what you built last, and a
 
 Sneak and use the gun on a chest, a Storage Container or any storage block from another mod. From then on, the Build Gun, the [Planners](planner.md), the Construction Tool and [Blueprints](blueprints.md) take what they need from your inventory first, then from that storage. It works at any distance, as long as the storage is loaded and in the same world you are in. Sneak and use the gun on it again to unlink it.
 
+With Applied Energistics 2, link any block of an ME network, such as a cable or a terminal, to build from everything the network stores. That block needs power and, if it uses one, a channel.
+
 ## Other tricks
 
 * <KeyBind id="key.pickItem" /> on a machine copies it, tier and recipe included, so the next one you build is already set up.

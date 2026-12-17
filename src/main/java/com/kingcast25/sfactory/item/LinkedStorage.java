@@ -1,6 +1,7 @@
 package com.kingcast25.sfactory.item;
 
 import com.kingcast25.sfactory.SFactory;
+import com.kingcast25.sfactory.compat.Ae2Compat;
 import com.kingcast25.sfactory.world.DimensionalStorage;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -21,6 +22,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
@@ -39,6 +41,7 @@ import org.jetbrains.annotations.Nullable;
 /**
  * A storage block a player linked with the Build Gun (sneak and use it on the block). Building tools take parts from it after the inventory,
  * through the block's item capability, so chests and other mods' storage work, wherever it is, as long as its chunk is loaded.
+ * A block of an AE2 network stands for the whole network ({@link Ae2Compat}), which goes before the capability: an ME Interface has both.
  */
 public final class LinkedStorage {
 
@@ -51,8 +54,13 @@ public final class LinkedStorage {
     /** What the linked storage holds, as the server last told this client. */
     private static Map<ItemResource, Integer> client = Map.of();
 
+    private static final boolean AE2 = ModList.get().isLoaded("ae2");
+
+    /** Whether the block belongs to an AE2 network. Ae2Compat may only be used after this said yes. */
+    private static boolean isNetwork(Level level, BlockPos pos) { return AE2 && Ae2Compat.isNetwork(level, pos); }
+
     /** Whether the block has items to give at all. */
-    public static boolean canLink(Level level, BlockPos pos) { return handler(level, pos) != null; }
+    public static boolean canLink(Level level, BlockPos pos) { return isNetwork(level, pos) || handler(level, pos) != null; }
 
     /** Links the block, or unlinks it if it is the one already linked. */
     public static void toggle(ServerPlayer player, BlockPos pos) {
@@ -72,16 +80,22 @@ public final class LinkedStorage {
         return handler;
     }
 
-    private static @Nullable ResourceHandler<ItemResource> handler(ServerPlayer player) {
+    /** Where the player's storage is, or null if none is linked. */
+    private record Place(ServerLevel level, BlockPos pos) {}
+
+    private static @Nullable Place place(ServerPlayer player) {
         GlobalPos at = player.getData(LINK).orElse(null);
         ServerLevel level = at == null ? null : player.level().getServer().getLevel(at.dimension());
-        return level == null ? null : handler(level, at.pos());
+        return level == null ? null : new Place(level, at.pos());
     }
 
     public static int count(Player player, Item item) {
         ItemResource resource = ItemResource.of(item);
         if (!(player instanceof ServerPlayer server)) return client.getOrDefault(resource, 0);
-        ResourceHandler<ItemResource> handler = handler(server);
+        Place at = place(server);
+        if (at == null) return 0;
+        if (isNetwork(at.level, at.pos)) return Ae2Compat.count(at.level, at.pos, player, resource);
+        ResourceHandler<ItemResource> handler = handler(at.level, at.pos);
         if (handler == null) return 0;
         long count = 0;
         for (int i = 0; i < handler.size(); i++) if (handler.getResource(i).equals(resource)) count += handler.getAmountAsLong(i);
@@ -90,8 +104,11 @@ public final class LinkedStorage {
 
     /** Takes up to {@code count} and says how many it got. */
     public static int take(ServerPlayer player, Item item, int count) {
-        ResourceHandler<ItemResource> handler = handler(player);
-        if (handler == null || count <= 0) return 0;
+        Place at = place(player);
+        if (at == null || count <= 0) return 0;
+        if (isNetwork(at.level, at.pos)) return Ae2Compat.take(at.level, at.pos, player, ItemResource.of(item), count);
+        ResourceHandler<ItemResource> handler = handler(at.level, at.pos);
+        if (handler == null) return 0;
         try (Transaction tx = Transaction.openRoot()) {
             int taken = handler.extract(ItemResource.of(item), count, tx);
             tx.commit();
@@ -105,8 +122,12 @@ public final class LinkedStorage {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % 20 != 0 || player.getData(LINK).isEmpty()) return;
         Item held = player.getMainHandItem().getItem();
         if (!(held instanceof BuildGunItem || held instanceof ConveyorPlannerItem || held instanceof ConstructionToolItem || held instanceof BlueprintItem)) return;
-        ResourceHandler<ItemResource> handler = handler(player);
+        Place at = place(player);
+        if (at == null) return;
         Map<ItemResource, Integer> counts = new LinkedHashMap<>();
+        boolean network = isNetwork(at.level, at.pos);
+        if (network) Ae2Compat.addContents(at.level, at.pos, counts);
+        ResourceHandler<ItemResource> handler = network ? null : handler(at.level, at.pos);
         for (int i = 0; handler != null && i < handler.size(); i++) {
             if (!handler.getResource(i).isEmpty()) counts.merge(handler.getResource(i), handler.getAmountAsInt(i), Integer::sum);
         }

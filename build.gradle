@@ -126,6 +126,9 @@ dependencies {
     localRuntime "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
     compileOnly "maven.modrinth:jade:${jade_version}"
     localRuntime "maven.modrinth:jade:${jade_version}"
+    // optional: building tools take parts from an AE2 network. Only in the dev game with -Pae2, so test worlds get no AE2 world generation by surprise
+    compileOnly "maven.modrinth:ae2:${ae2_version}"
+    if (project.hasProperty('ae2')) localRuntime "maven.modrinth:ae2:${ae2_version}"
     // Example optional mod dependency with JEI
     // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime
     // compileOnly "mezz.jei:jei-${mc_version}-common-api:${jei_version}"
