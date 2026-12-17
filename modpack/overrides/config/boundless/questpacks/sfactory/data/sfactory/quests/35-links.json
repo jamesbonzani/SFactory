@@ -1,0 +1,32 @@
+{
+  "category": "sfactory",
+  "sub-category": "dimensional",
+  "id": "links",
+  "name": "No Distance",
+  "icon": "sfactory:belt_link",
+  "description": "A pair of Belt Links carries items across any distance. Hypertube Gates do the same for you.",
+  "dependencies": [
+    "fluctuator"
+  ],
+  "optional": false,
+  "completion": {
+    "complete": [
+      {
+        "achieve": "sfactory:belt_link"
+      },
+      {
+        "achieve": "sfactory:hypertube_gate"
+      }
+    ]
+  },
+  "reward": {
+    "items": [
+      {
+        "item": "minecraft:ender_pearl",
+        "count": 16
+      }
+    ],
+    "exp": "points",
+    "count": 125
+  }
+}

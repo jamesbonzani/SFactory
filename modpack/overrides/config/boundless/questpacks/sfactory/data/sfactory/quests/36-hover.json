@@ -1,0 +1,30 @@
+{
+  "category": "sfactory",
+  "sub-category": "dimensional",
+  "id": "hover",
+  "name": "Power Trip",
+  "icon": "sfactory:hover_pack",
+  "description": "Craft a Hover Pack. Near powered poles you fly for as long as you like. You built all of this, so enjoy the view.",
+  "dependencies": [
+    "links",
+    "bag"
+  ],
+  "optional": false,
+  "completion": {
+    "complete": [
+      {
+        "achieve": "sfactory:hover_pack"
+      }
+    ]
+  },
+  "reward": {
+    "items": [
+      {
+        "item": "minecraft:netherite_ingot",
+        "count": 1
+      }
+    ],
+    "exp": "points",
+    "count": 125
+  }
+}

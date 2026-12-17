@@ -1,0 +1,29 @@
+{
+  "category": "sfactory",
+  "sub-category": "real_factory",
+  "id": "assembler",
+  "name": "Two Into One",
+  "icon": "sfactory:assembler",
+  "description": "The Assembler takes two different parts. Almost everything from here on goes through one.",
+  "dependencies": [
+    "reinforced"
+  ],
+  "optional": false,
+  "completion": {
+    "complete": [
+      {
+        "achieve": "sfactory:assembler"
+      }
+    ]
+  },
+  "reward": {
+    "items": [
+      {
+        "item": "sfactory:conveyor_mk1",
+        "count": 32
+      }
+    ],
+    "exp": "points",
+    "count": 50
+  }
+}

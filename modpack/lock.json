@@ -1,0 +1,635 @@
+[
+ {
+  "slug": "ae2",
+  "version": "26.3.3-alpha",
+  "client": false,
+  "file": "appliedenergistics2-26.3.3-alpha.jar",
+  "url": "https://cdn.modrinth.com/data/XxWD5pD3/versions/xByGLM4z/appliedenergistics2-26.3.3-alpha.jar",
+  "size": 8414741,
+  "sha1": "e10fbdd9813188e57daf6a4ab5db4e07b3cfbe7d",
+  "sha512": "5224ebdb7afb5395d9a88672306036b9eb1856f395c9bddba53249d2f05264dfeae6bdbad40d6feaab6d4124e91a489be31c927001efa719e9f1571ae62272b8",
+  "needs": [
+   "Ck4E7v7R"
+  ],
+  "incompatible": [
+   "tq47Uqpn"
+  ]
+ },
+ {
+  "slug": "appleskin",
+  "version": "3.0.10+mc26.3",
+  "client": false,
+  "file": "appleskin-neoforge-mc26.3-3.0.10.jar",
+  "url": "https://cdn.modrinth.com/data/EsAfCjCV/versions/6vok7cLb/appleskin-neoforge-mc26.3-3.0.10.jar",
+  "size": 80755,
+  "sha1": "1eaf890236c4d0815a3bd0933fd55174ff6249cd",
+  "sha512": "a454c90af544a63fb904709987513122706b8b26f97bcb2d36458f99697754ae4b32d2e275c77dae9d448cfa236497e0de36677cc0c4e002f78feddbe04449ef",
+  "needs": [],
+  "incompatible": []
+ },
+ {
+  "slug": "balm",
+  "version": "26.3.0.4+neoforge-26.3",
+  "client": false,
+  "file": "balm-neoforge-26.3-26.3.0.4.jar",
+  "url": "https://cdn.modrinth.com/data/MBAkmtvl/versions/7DRZpQu0/balm-neoforge-26.3-26.3.0.4.jar",
+  "size": 1191270,
+  "sha1": "fe0489422af1c3a3df6a3c75389e1af88cf61b4c",
+  "sha512": "f778be18bc029672951b5f0143cb17721eca0b4e0b33bc4f06305d245985685751ddc1957d48237fab6e472981f6cda83e433167d4cdfe033175921f87095112",
+  "needs": [],
+  "incompatible": []
+ },
+ {
+  "slug": "boundless-quests",
+  "version": "26.3-neo-12.2",
+  "client": false,
+  "file": "boundless-26.3-neo-12.2.jar",
+  "url": "https://cdn.modrinth.com/data/Pe7paqrv/versions/ILexH8Q6/boundless-26.3-neo-12.2.jar",
+  "size": 1484935,
+  "sha1": "0332a3bc4abc89f1be3fa89ff9a56dc60c5e6f16",
+  "sha512": "8077004ae779dcaa2d77ef72b6d4c7e1b538cc070938b40f78327555d5279c4c7169ebc0219fada7342f41ad9c5224e783d43fc28d3b8b82c697cf7374b75519",
+  "needs": [],
+  "incompatible": []
+ },
+ {
+  "slug": "carry-on",
+  "version": "2.12.2",
+  "client": false,
+  "file": "carryon-neoforge-26.3-2.12.2.jar",
+  "url": "https://cdn.modrinth.com/data/joEfVgkn/versions/mkfNl8LX/carryon-neoforge-26.3-2.12.2.jar",
+  "size": 376936,
+  "sha1": "6691cfe3af320cad6651027620e9dc73d63acb40",
+  "sha512": "5b6d04fbe0f0aaccfc39ada1c70ad2dc4646aea83b3aecba3cd710d1ed127efd999904cd2c80c470cea5a484f9ea2cf7de9230d28a3ba7f1dc84edf13501f819",
+  "needs": [],
+  "incompatible": []
+ },
+ {
+  "slug": "cc-tweaked",
+  "version": "1.122.0",
+  "client": false,
+  "file": "cc-tweaked-26.3-forge-1.122.0.jar",
+  "url": "https://cdn.modrinth.com/data/gu7yAYhd/versions/dNPuF2s9/cc-tweaked-26.3-forge-1.122.0.jar",
+  "size": 2700791,
+  "sha1": "ce8a70da54d0eb58e83e6cf3c753c025c79f351a",
+  "sha512": "0ef8fabb8315d38bf04a61b35b5f1395c0fb75e0b0d84e46cf14786e693b5382c6e6733f517dee3ca4720b1378b1b79b318a54b95f087d42e550439e74e3cc5c",
+  "needs": [],
+  "incompatible": []
+ },
+ {
+  "slug": "cloth-config",
+  "version": "26.3.172+neoforge",
+  "client": false,
+  "file": "cloth-config-neoforge-26.3.172.jar",
+  "url": "https://cdn.modrinth.com/data/9s6osm5g/versions/me0X3Hfe/cloth-config-neoforge-26.3.172.jar",
+  "size": 1136483,
+  "sha1": "2083672f45d91e9bb9790be794cea9e179a46c27",
+  "sha512": "36a20748f056c3dbed229a8c96c752a7d67c0ef8b70af108ccc31b5ce17164fd3c796cd32f98f06e0d02ac5ed0e48e84870f8febda21189b1e7a306df229984b",
+  "needs": [],
+  "incompatible": []
+ },
+ {
+  "slug": "clumps",
+  "version": "26.3.2",
+  "client": false,
+  "file": "Clumps-neoforge-26.3-26.3.2.jar",
+  "url": "https://cdn.modrinth.com/data/Wnxd13zP/versions/kV095inH/Clumps-neoforge-26.3-26.3.2.jar",
+  "size": 18766,
+  "sha1": "aeb6689f2f3840021a8af0b02248ece388d262ab",
+  "sha512": "710ac1f2ac8f2f6d39b6a4f56a7b0159a32bb64d3ff8337e20fca9eb991b32df54d38c7c0c1e3487a7c220bde80988def8562925fbc5dc5e2c94134244f41b4a",
+  "needs": [],
+  "incompatible": []
+ },
+ {
+  "slug": "controlling",
+  "version": "26.3.4",
+  "client": true,
+  "file": "Controlling-neoforge-26.3-26.3.4.jar",
+  "url": "https://cdn.modrinth.com/data/xv94TkTM/versions/k8C4cEvR/Controlling-neoforge-26.3-26.3.4.jar",
+  "size": 78847,
+  "sha1": "77c21687adefcac6ee231f86ce394cb2c9de664b",
+  "sha512": "c254af0386e1f8d6a5512cd7a25edeefbd02a404d51ec768326cc9f4ba800a57d2f3211046099f70edfb8593070a43d740e822c4ad60973d114d574cc1b61214",
+  "needs": [
+   "fuuu3xnx"
+  ],
+  "incompatible": []
+ },
+ {
+  "slug": "cooking-for-blockheads",
+  "version": "26.3.0.4+neoforge-26.3",
+  "client": false,
+  "file": "cookingforblockheads-neoforge-26.3-26.3.0.4.jar",
+  "url": "https://cdn.modrinth.com/data/vJnhuDde/versions/eSmZcLWW/cookingforblockheads-neoforge-26.3-26.3.0.4.jar",
+  "size": 1685047,
+  "sha1": "68fbd43ba3aaa53b777fe66998953a681bad2ac9",
+  "sha512": "1592a61c5ca315ea78d8238f698d67ca3227cea804d115ee6f2be7606abb82e9871a46ec7daf47a4f5e39948aec88fd932f3739daeae4343b9ed28672e866199",
+  "needs": [
+   "MBAkmtvl"
+  ],
+  "incompatible": []
+ },
+ {
+  "slug": "cristel-lib",
+  "version": "neoforge-26.3-3.1.13",
+  "client": false,
+  "file": "cristellib-neoforge-26.3-3.1.13.jar",
+  "url": "https://cdn.modrinth.com/data/cl223EMc/versions/v197aEhs/cristellib-neoforge-26.3-3.1.13.jar",
+  "size": 581558,
+  "sha1": "4d4ef0d578ca419b0ce1c2bfab38cba66e49e694",
+  "sha512": "efb06f8c5cdc8ec4852e705fab68fb6f1668be0b226058a24d7ae9d511d8eb77800d128f314fb5d7652fc56faef81c430d8becb376d54991fb14ec1ebeb1dea3",
+  "needs": [
+   "9s6osm5g"
+  ],
+  "incompatible": []
+ },
+ {
+  "slug": "default-options",
+  "version": "26.3.0.1+neoforge-26.3",
+  "client": false,
+  "file": "defaultoptions-neoforge-26.3-26.3.0.1.jar",
+  "url": "https://cdn.modrinth.com/data/WEg59z5b/versions/peusN710/defaultoptions-neoforge-26.3-26.3.0.1.jar",
+  "size": 110159,
+  "sha1": "b87d28703d027ca4fdbf1e67156ecf58cda4b9dc",
+  "sha512": "79ed8c0326e5ff5b71638c5c8df23e6e9166c100ad0466c3e6f5e58ca447cd53cb8c70c13a9a7566b0ca2ca44575674caeb0a12e3d237d6a6bb7e541d0418c5a",
+  "needs": [
+   "MBAkmtvl"
+  ],
+  "incompatible": []
+ },
+ {
+  "slug": "dungeons-and-taverns",
+  "version": "6.2.0+mod",
+  "client": false,
+  "file": "dungeons-and-taverns-6.2.0.jar",
+  "url": "https://cdn.modrinth.com/data/tpehi7ww/versions/xIZY0Uqm/dungeons-and-taverns-6.2.0.jar",
+  "size": 42569406,
+  "sha1": "c8efcbd28b3abe9f13b7ff271d33b93465ee3272",
+  "sha512": "cb817d2cbd00b86e06bcf34adbf83652eef840295127fc53c04c567b4f9086e102de4acca57281e1ce07a9e6bc3feaffdd30521f9f2191c22136106d763432d6",
+  "needs": [],
+  "incompatible": []
+ },
+ {
+  "slug": "entityculling",
+  "version": "1.12.3",
+  "client": true,
+  "file": "entityculling-neoforge-1.12.3-mc26.3.jar",
+  "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/uGQoxx7y/entityculling-neoforge-1.12.3-mc26.3.jar",
+  "size": 1515209,
+  "sha1": "150d52f0bc3d9898aa56c9a106001200c6283761",
+  "sha512": "7b1e083dada8c5366af0694674325a8b648e5fba120f8344524c4b1a1c80e32d82d3517345177fbf5e51b470bbb74456b0a4fb5ab6f2f2afc2d32e67093c2092",
+  "needs": [],
+  "incompatible": []
+ },
+ {
+  "slug": "explorers-compass",
+  "version": "26.3-3.3.2-neoforge",
+  "client": false,
+  "file": "ExplorersCompass-26.3-3.3.2-neoforge.jar",
+  "url": "https://cdn.modrinth.com/data/RV1qfVQ8/versions/MhLYpmvJ/ExplorersCompass-26.3-3.3.2-neoforge.jar",
+  "size": 173201,
+  "sha1": "fd8a091bdfb51ff4df1fda5741c3ea18f6a05129",
+  "sha512": "c29e8633cbea1f1debb1f4980fd7894995d0be63925c5e6f63abd295730bfe632c858f6879212289abb7d45345bd0adcb17c91b1189617d0f17ec12b5e933d10",
+  "needs": [],
+  "incompatible": []
+ },
+ {
+  "slug": "ferrite-core",
+  "version": "9.0.0-neoforge",
+  "client": false,
+  "file": "ferritecore-9.0.0-neoforge.jar",
+  "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/LtVvw4uS/ferritecore-9.0.0-neoforge.jar",
+  "size": 71947,
+  "sha1": "b8bfb14ba6ce7068aae08c3a132ca40bda6bd143",
+  "sha512": "e96a99ac5539f56a1f4cd109d62b668ebd5283f0068491ede956f52e67023beba7abe2e40021499352ffc41ead950bebcabce7792352249a1b45c5dccb3cf99c",
+  "needs": [],
+  "incompatible": []
+ },
+ {
+  "slug": "friends-and-foes-forge",
+  "version": "neoforge-5.0.8+mc26.3",
+  "client": false,
+  "file": "friendsandfoes-neoforge-5.0.8+mc26.3.jar",
+  "url": "https://cdn.modrinth.com/data/BOCJKD49/versions/V1RQp1eF/friendsandfoes-neoforge-5.0.8%2Bmc26.3.jar",
+  "size": 4411188,
+  "sha1": "37bd447643c06b47e4ae7bec9ebcc56bac3f76a5",
+  "sha512": "f1d0551493369336e16ab68e20c8f42cd5fd2d2369339a7b6d18f9f0b94e7e565bdb3396e69458dc4cc808912a36e16fb69c4722cfa234394e5113bb184e274f",
+  "needs": [],
+  "incompatible": []
+ },
+ {
+  "slug": "fusion-connected-textures",
+  "version": "1.3.17.1-neoforge-mc26.3",
+  "client": false,
+  "file": "fusion-1.3.17.1-neoforge-mc26.3.jar",
+  "url": "https://cdn.modrinth.com/data/p19vrgc2/versions/rI73UMmV/fusion-1.3.17.1-neoforge-mc26.3.jar",
+  "size": 945217,
+  "sha1": "c0c2b9f6f9972812b5fd11e9ca5c5aed969b502c",
+  "sha512": "6d7d33fde46427fad3b026efd7baa4f6594ec15db3bc2acbed5e04b29e3dc656e263f04a22130d909fea8ef4e37295a36edd440a3830f9f86c22a519b5bdbd7d",
+  "needs": [],
+  "incompatible": []
+ },
+ {
+  "slug": "gravestone-mod",
+  "version": "neoforge-1.0.41+26.3",
+  "client": false,
+  "file": "gravestone-neoforge-1.0.41+26.3.jar",
+  "url": "https://cdn.modrinth.com/data/RYtXKJPr/versions/9Ns9qBAE/gravestone-neoforge-1.0.41%2B26.3.jar",
+  "size": 335428,
+  "sha1": "b0448f93ac74ce259a9c043ac56cab2b63e46377",
+  "sha512": "5d692ea328b548bab3ecf4adf83db79ae559a02d0b197a28c87a4139267efabfb5733373c338c1ba731026fb2a4d5ab33effe67a2f7ba17373bbc9bc0acc3d09",
+  "needs": [],
+  "incompatible": []
+ },
+ {
+  "slug": "guideme",
+  "version": "26.3.7-alpha",
+  "client": false,
+  "file": "guideme-26.3.7-alpha.jar",
+  "url": "https://cdn.modrinth.com/data/Ck4E7v7R/versions/fDhc3PEw/guideme-26.3.7-alpha.jar",
+  "size": 5327448,
+  "sha1": "ce305981c7cb5fc79fe2fe7e75bf95d360646abe",
+  "sha512": "8baf0f39168b59faed239689a220fe041c490c09d71086ec5986e6b34463f0c56230cc0ba48c75fe8aaba9e30716416118d15d27ea938bee816d4f91557466f4",
+  "needs": [],
+  "incompatible": []
+ },
+ {
+  "slug": "immediatelyfast",
+  "version": "1.17.2+26.3-neoforge",
+  "client": true,
+  "file": "ImmediatelyFast-NeoForge-1.17.2+26.3.jar",
+  "url": "https://cdn.modrinth.com/data/5ZwdcRci/versions/IatdXLZk/ImmediatelyFast-NeoForge-1.17.2%2B26.3.jar",
+  "size": 118157,
+  "sha1": "b268c0f66384f57869571bc2f604b7116cc042cd",
+  "sha512": "37bf0799de88f0fe4c259612d37a7fe570ea2cee581c0a0bb3a3ad0ddf08242e5f37a6d3a77c7bf3931abe9606b6483ecc88c60f6043c88000bf746f5a1983a1",
+  "needs": [],
+  "incompatible": []
+ },
+ {
+  "slug": "incendium",
+  "version": "5.5.4+26.3",
+  "client": false,
+  "file": "Incendium_26.3_v5.5.4+26.3.jar",
+  "url": "https://cdn.modrinth.com/data/ZVzW5oNS/versions/D4vWUd23/Incendium_26.3_v5.5.4%2B26.3.jar",
+  "size": 4087185,
+  "sha1": "b1abc09560d5b94deaa2c16a9898bc1a4cb8385e",
+  "sha512": "9be3c614a6abd0d4b71c885cf7823cf4dc6252b006b4a1645a5f8319017275634b9baa22413fcb5f1664eb26a973c73b0439ca6d24669e34ae37965313fbd574",
+  "needs": [],
+  "incompatible": []
+ },
+ {
+  "slug": "iris",
+  "version": "1.12.3+26.3-neoforge",
+  "client": true,
+  "file": "iris-neoforge-1.12.3+mc26.3.jar",
+  "url": "https://cdn.modrinth.com/data/YL57xq9U/versions/FXnlSFOS/iris-neoforge-1.12.3%2Bmc26.3.jar",
+  "size": 3184514,
+  "sha1": "83d92968367233e7bab2fa12544a8a634c122e92",
+  "sha512": "ddb645ad3e4329cc68483fde2b50856b164d56cf4e9907e9ed87b13c0e75ab3a2a088e9155040885213fcaec54d6c600a5139ca333f444483aaea998b8ce579c",
+  "needs": [
+   "AANobbMI"
+  ],
+  "incompatible": []
+ },
+ {
+  "slug": "jade",
+  "version": "26.3.5+neoforge",
+  "client": false,
+  "file": "Jade-mc26.3-NeoForge-26.3.5.jar",
+  "url": "https://cdn.modrinth.com/data/nvQzSEkH/versions/dVB8U7Td/Jade-mc26.3-NeoForge-26.3.5.jar",
+  "size": 1084541,
+  "sha1": "add5199928930724adbe6f9dfaaf646bd1027294",
+  "sha512": "32219fb2a8b004d027179bdf2707647be4c08ab374ca5204432d63601e7e4cbc4f4574273289bb867a8afa476db63a69a5a0d08746e9bc134d52eb41489e3add",
+  "needs": [],
+  "incompatible": []
+ },
+ {
+  "slug": "jei",
+  "version": "31.25.0.136",
+  "client": false,
+  "file": "jei-26.3-neoforge-31.25.0.136.jar",
+  "url": "https://cdn.modrinth.com/data/u6dRKJwZ/versions/h0ChCCm1/jei-26.3-neoforge-31.25.0.136.jar",
+  "size": 7135063,
+  "sha1": "550363026ee8cd5610da4b974155b6bf03590988",
+  "sha512": "58d914a72d7d7f3b95af5ddfafbda95c4ac6b7c7927f10dbba6d944adff26ec00560410a05008ab790ce51e2edde06c575f2641149ba57f6c7569b9b8f264855",
+  "needs": [
+   "7tEfOcA7"
+  ],
+  "incompatible": []
+ },
+ {
+  "slug": "lithium",
+  "version": "mc26.3-0.26.6-neoforge",
+  "client": false,
+  "file": "lithium-neoforge-0.26.6+mc26.3.jar",
+  "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/30ONJwHt/lithium-neoforge-0.26.6%2Bmc26.3.jar",
+  "size": 913301,
+  "sha1": "16cd18033f6b669e3d011675cda6a2609b4c3ab3",
+  "sha512": "c27823fb2adb2812d9db9d341bce348298e9a14ba58a16666d61521585d8fc47fd392060262e311d9c95e58d865dda3a77e97ec2a8f749cdfae9f8c973a68314",
+  "needs": [],
+  "incompatible": []
+ },
+ {
+  "slug": "lithostitched",
+  "version": "2.0.8-neoforge-26.3",
+  "client": false,
+  "file": "lithostitched-2.0.8-neoforge-26.3.jar",
+  "url": "https://cdn.modrinth.com/data/XaDC71GB/versions/Cuk0SODU/lithostitched-2.0.8-neoforge-26.3.jar",
+  "size": 1061719,
+  "sha1": "63f9eb5896f49fc67b5375867bb03055fa1de6bc",
+  "sha512": "87e1b7b26a31b0b1829cc00755b3edca6535510882284ff207e9d72e0e15d38c7e7a3a9516468a47f795971773ac12094ec121bdda49ba5e551f769564e17166",
+  "needs": [],
+  "incompatible": []
+ },
+ {
+  "slug": "lootr",
+  "version": "1.25.42.124",
+  "client": false,
+  "file": "lootr-neoforge-26.3-1.25.42.124.jar",
+  "url": "https://cdn.modrinth.com/data/EltpO5cN/versions/PdFGq3vT/lootr-neoforge-26.3-1.25.42.124.jar",
+  "size": 1526591,
+  "sha1": "3f50747bfbca75afdfe8cb6cb2b1ed0ff8bc7a9c",
+  "sha512": "e4046fb42bc66584c7b3c1c96063afc95bf8fc2bd45a00b53420ac43f0ed593c8bbd7682d8d1c9225f9529dea399423a9935b36692606d52d39f6a29e7b4508d",
+  "needs": [],
+  "incompatible": []
+ },
+ {
+  "slug": "mezzconfig",
+  "version": "0.7.4",
+  "client": false,
+  "file": "mezz_config-26.3-neoforge-0.7.4-standalone.jar",
+  "url": "https://cdn.modrinth.com/data/7tEfOcA7/versions/dV0Czkva/mezz_config-26.3-neoforge-0.7.4-standalone.jar",
+  "size": 347856,
+  "sha1": "74656c4fd7af24f17529df946895f94afbe36d7c",
+  "sha512": "71b81bc7e2ea137c2b1c43c565746e2c74e5b7d7b8431efbfacf20d4b8a1a8ec00c7d2c6b3224e41fbb298c60b300b8b55b41885e9eb72c85a6d0b3b7fe7b871",
+  "needs": [],
+  "incompatible": []
+ },
+ {
+  "slug": "modernfix-mvus",
+  "version": "5.27.23+mc26.3",
+  "client": false,
+  "file": "modernfix-neoforge-5.27.23+mc26.3.jar",
+  "url": "https://cdn.modrinth.com/data/TjSm1wrD/versions/EN1XVG4V/modernfix-neoforge-5.27.23%2Bmc26.3.jar",
+  "size": 490067,
+  "sha1": "f0e63ec7281e6980324f5e8fa134d1aed4f5635e",
+  "sha512": "182083934dca68ca9f4b4ffafb994cf573a429293b590bc5106b1e16fce910e61318a4dc2f888fb1fe2930dd7002336d7530566713e0ead79db1d4abd1a51daa",
+  "needs": [],
+  "incompatible": []
+ },
+ {
+  "slug": "mouse-tweaks",
+  "version": "26.3-2.31-neoforge",
+  "client": true,
+  "file": "MouseTweaks-neoforge-mc26.3-2.31.jar",
+  "url": "https://cdn.modrinth.com/data/aC3cM3Vq/versions/f4tPRGDq/MouseTweaks-neoforge-mc26.3-2.31.jar",
+  "size": 74133,
+  "sha1": "de224d4e3c270b749345c3a6703b51336a3ce5d3",
+  "sha512": "93e7ac34bbc15de635073722054b11fed3981e0f39954286e8a57214ce5ce007e5562882cb81cd230c8ea49970970c84548cfc598332c539777986090b090798",
+  "needs": [],
+  "incompatible": []
+ },
+ {
+  "slug": "mutant-monsters",
+  "version": "26.3.3",
+  "client": false,
+  "file": "mutantmonsters-v26.3.3-mc26.3.x+neoforge.jar",
+  "url": "https://cdn.modrinth.com/data/derP0ten/versions/CcOMG5j5/mutantmonsters-v26.3.3-mc26.3.x%2Bneoforge.jar",
+  "size": 1370395,
+  "sha1": "6a24d17f5d0cd2cbd92b44898cc49ed2d58312ef",
+  "sha512": "40dc2231fa90ae6c7195c758553cc284a3e611a76eff02937563d2376c5ee762c26a5dad71bca3c10bd625430d65bacb40a5e98bf86ca8e049c5feb2819a7d97",
+  "needs": [
+   "QAGBst4M"
+  ],
+  "incompatible": []
+ },
+ {
+  "slug": "naturalist",
+  "version": "2.0.7+26.3-neoforge",
+  "client": false,
+  "file": "naturalist-2.0.7-neoforge-26.3.jar",
+  "url": "https://cdn.modrinth.com/data/F8BQNPWX/versions/UXzcxSCp/naturalist-2.0.7-neoforge-26.3.jar",
+  "size": 11420739,
+  "sha1": "a129f7bda99ca0a178751f13a9c39758428f1df6",
+  "sha512": "b1a220dc6bcb6101911226a57d75d62f2797461c3e529e8cf7110673b69632538c4a129b135f9572411cbc60336c096e056488fbe1528638196c247eef6492cd",
+  "needs": [],
+  "incompatible": []
+ },
+ {
+  "slug": "natures-compass",
+  "version": "26.3-3.3.1-neoforge",
+  "client": false,
+  "file": "NaturesCompass-26.3-3.3.1-neoforge.jar",
+  "url": "https://cdn.modrinth.com/data/fPetb5Kh/versions/PijZPpB6/NaturesCompass-26.3-3.3.1-neoforge.jar",
+  "size": 225483,
+  "sha1": "4f08244647fe9a49e55e17c7b152b51663b0f534",
+  "sha512": "07c93a33bea0692a643c01fa4750497068ec848c341d2b506bc8b4d5de1c5e6f0cd85f98ec863f6758d70232b27be01ab1d5d2fd4824cbcbe2c10a5bf11f0558",
+  "needs": [],
+  "incompatible": []
+ },
+ {
+  "slug": "nullscape",
+  "version": "2.0.1+26.3",
+  "client": false,
+  "file": "Nullscape_26.3_v2.0.1+26.3.jar",
+  "url": "https://cdn.modrinth.com/data/LPjGiSO4/versions/79OyFQtd/Nullscape_26.3_v2.0.1%2B26.3.jar",
+  "size": 259205,
+  "sha1": "51d81f5d986d81ea824c9fc94cc1509a5394beab",
+  "sha512": "ae84946fd6a62ea0863cbc9fd2766ad08635a856d2e15af861af7d00807c98e606d1a2a06eb176ea6275031b66b6a186b245c7a4097797d3c12244ca9a4fe968",
+  "needs": [],
+  "incompatible": []
+ },
+ {
+  "slug": "puzzles-lib",
+  "version": "26.3.19",
+  "client": false,
+  "file": "puzzleslib-v26.3.19-mc26.3.x+neoforge.jar",
+  "url": "https://cdn.modrinth.com/data/QAGBst4M/versions/CgGKiu2a/puzzleslib-v26.3.19-mc26.3.x%2Bneoforge.jar",
+  "size": 1040294,
+  "sha1": "0cd15a8604bb772f4c1d291e00cf38fd973bd6af",
+  "sha512": "0848c8836fa7c04c5bc8c1f06855cb9255154dd05a0467e5d59ea617d0b4bda7a97d63cc890a2e0820fe5fd66367860d5a6c03d6218e8b576500b65f831383cb",
+  "needs": [],
+  "incompatible": []
+ },
+ {
+  "slug": "rechiseled",
+  "version": "1.3.0-neoforge-mc26.3",
+  "client": false,
+  "file": "rechiseled-1.3.0-neoforge-mc26.3.jar",
+  "url": "https://cdn.modrinth.com/data/B0g2vT6l/versions/sZWAoNwi/rechiseled-1.3.0-neoforge-mc26.3.jar",
+  "size": 13795100,
+  "sha1": "85c45a72a2fb396d359abf5a971c4368b66a1253",
+  "sha512": "58f5f80d3b313e0d939662c239a85cb1922cbb48b50b5887e15edea86e233bc740b31c86b606a39f4511e8cac111a6a37d547de426975624e6ef95337097103b",
+  "needs": [
+   "p19vrgc2",
+   "LN9BxssP",
+   "rOUBggPv"
+  ],
+  "incompatible": []
+ },
+ {
+  "slug": "searchables",
+  "version": "1.0.3",
+  "client": true,
+  "file": "Searchables-neoforge-26.3-1.0.3.jar",
+  "url": "https://cdn.modrinth.com/data/fuuu3xnx/versions/V62qRRhH/Searchables-neoforge-26.3-1.0.3.jar",
+  "size": 78423,
+  "sha1": "674a24084048f85403b6541033dbff53c24b662d",
+  "sha512": "6e502811734298c43dba32b38416ce93b6f10ceafe171512d7d332089737eea24d816ec00faf4a55db9996cbdcba40eac40aa22820078409c39073b9207e8c7f",
+  "needs": [],
+  "incompatible": []
+ },
+ {
+  "slug": "shogi",
+  "version": "26.3.0.3+neoforge-26.3",
+  "client": false,
+  "file": "shogi-neoforge-26.3-26.3.0.3.jar",
+  "url": "https://cdn.modrinth.com/data/bi4iCmsw/versions/wFw6qDQV/shogi-neoforge-26.3-26.3.0.3.jar",
+  "size": 465094,
+  "sha1": "b639f1025fc28985aa1f68ea43cc9abcb7784b90",
+  "sha512": "51e57e3f262ad3e055245486a8ea3376db42eee93024492f38554fafae6e75c966df05442ddf96369bff6c8d11415258e2bac8c7b747bb4de40885dfa8e7c05d",
+  "needs": [],
+  "incompatible": []
+ },
+ {
+  "slug": "sodium",
+  "version": "mc26.3-0.9.4-neoforge",
+  "client": true,
+  "file": "sodium-neoforge-0.9.4+mc26.3.jar",
+  "url": "https://cdn.modrinth.com/data/AANobbMI/versions/oDyChBjA/sodium-neoforge-0.9.4%2Bmc26.3.jar",
+  "size": 1213088,
+  "sha1": "ee1199a08c7c2ab33189645a09c33cc9db849af3",
+  "sha512": "d561955f235aeda5cf2ed975ab11d9040c6b0c7422945b476fd6f3911b6ac23a795cea4f898273568dc82b85d59073c10db2044e0c09889171cb8eec61c26f63",
+  "needs": [],
+  "incompatible": []
+ },
+ {
+  "slug": "sophisticated-backpacks",
+  "version": "26.3-3.26.29.2294",
+  "client": false,
+  "file": "sophisticatedbackpacks-26.3-3.26.29.2294.jar",
+  "url": "https://cdn.modrinth.com/data/TyCTlI4b/versions/Hcv9im6q/sophisticatedbackpacks-26.3-3.26.29.2294.jar",
+  "size": 1408320,
+  "sha1": "3d03c9cb2b9fc59a607c39a06a313c4283e7c46c",
+  "sha512": "f4ef8c3d4d34924e2dc4752616d262bd336eb58fe80edbc03b357f38807877f06a9c5947a15c87a16157edbdc4e844e7686cd236fa6ff8d189a690129507f583",
+  "needs": [
+   "nmoqTijg"
+  ],
+  "incompatible": []
+ },
+ {
+  "slug": "sophisticated-core",
+  "version": "26.3-1.5.48.2535",
+  "client": false,
+  "file": "sophisticatedcore-26.3-1.5.48.2535.jar",
+  "url": "https://cdn.modrinth.com/data/nmoqTijg/versions/8VFGxz5m/sophisticatedcore-26.3-1.5.48.2535.jar",
+  "size": 1949320,
+  "sha1": "707bdaa3190be6521b2d504d492c6f83b56ce79f",
+  "sha512": "c95886e5877452103642970fe37568988cb56229c7ed598b838df7ff16a744208f1193e206dd83f44bd71b9636fb93a41f73286d0cc13bf37505222bea4a57d7",
+  "needs": [],
+  "incompatible": []
+ },
+ {
+  "slug": "sophisticated-storage",
+  "version": "26.3-1.5.140.2274",
+  "client": false,
+  "file": "sophisticatedstorage-26.3-1.5.140.2274.jar",
+  "url": "https://cdn.modrinth.com/data/hMlaZH8f/versions/O68qXE0b/sophisticatedstorage-26.3-1.5.140.2274.jar",
+  "size": 2203061,
+  "sha1": "7c63109aa5c60f056447992be2ee94d3bae52b3d",
+  "sha512": "357dfcc48bd05cf3b633dc50973fba4b71ec857bd24255fcda266c892c85b34a0757674733a6a09f1c323dfd7c5a5f9cdcfaf81e065a086f3162b3d596a3c02c",
+  "needs": [
+   "nmoqTijg"
+  ],
+  "incompatible": []
+ },
+ {
+  "slug": "supermartijn642s-config-lib",
+  "version": "1.1.8-neoforge-mc26.3",
+  "client": false,
+  "file": "supermartijn642configlib-1.1.8-neoforge-mc26.3.jar",
+  "url": "https://cdn.modrinth.com/data/LN9BxssP/versions/FWhB6iGJ/supermartijn642configlib-1.1.8-neoforge-mc26.3.jar",
+  "size": 206423,
+  "sha1": "9ffd795d4bef4bd40f861c54a7bf9ba642e15834",
+  "sha512": "82bc2779d435092d29aed256c7ba537a7fbbc2863ab4d2772ac46460b99da4d143dbf75b528c0c5885f3008c816e5743352f4ecb08b897eb860e70a7986f38a1",
+  "needs": [],
+  "incompatible": []
+ },
+ {
+  "slug": "supermartijn642s-core-lib",
+  "version": "1.1.28-neoforge-mc26.3",
+  "client": false,
+  "file": "supermartijn642corelib-1.1.28-neoforge-mc26.3.jar",
+  "url": "https://cdn.modrinth.com/data/rOUBggPv/versions/JJXyjPKy/supermartijn642corelib-1.1.28-neoforge-mc26.3.jar",
+  "size": 624876,
+  "sha1": "6706acaf3e62ae035353d1b27b95658cf7c790ee",
+  "sha512": "d8a98cf6703519c037fd9aedaeeb9302c6abe8f063d5627f28e7e3647055f96c1eeb0c8a8ca5d628981e6c5ba2fa06cc4ded2610b8cbd80fa3ee7980c2246835",
+  "needs": [],
+  "incompatible": []
+ },
+ {
+  "slug": "terralith",
+  "version": "2.6.5+26.3",
+  "client": false,
+  "file": "Terralith_v2.6.5+26.3-neoforge.jar",
+  "url": "https://cdn.modrinth.com/data/8oi3bsk5/versions/GpiePbRq/Terralith_v2.6.5%2B26.3-neoforge.jar",
+  "size": 2954905,
+  "sha1": "cbd676d08637c1d176f88f06ef3e14798746b410",
+  "sha512": "9d9276e01ffd97cd27830d12e23da1f6862365b1babf5c7a92ff2a264c9af69e9c83926c2dc211ecef2ef8d38804641ee5a14444b23be55163508313a8a3b71c",
+  "needs": [
+   "XaDC71GB"
+  ],
+  "incompatible": []
+ },
+ {
+  "slug": "towns-and-towers",
+  "version": "1.13.13",
+  "client": false,
+  "file": "t_and_t-fabric-neoforge-1.13.13.jar",
+  "url": "https://cdn.modrinth.com/data/DjLobEOy/versions/vHZIKy6e/t_and_t-fabric-neoforge-1.13.13.jar",
+  "size": 3194933,
+  "sha1": "02e5907b2a2db5337fc84f56f2221ddc77abd74e",
+  "sha512": "bd0469d23a80d1bbbb0a3696b3c1a62f90cc5ad16e4cc58fe9e0e08e7453c3015ff7619b1d429106a034279b46fe909a0962b6dc9e970920f717fc518d9e292d",
+  "needs": [
+   "cl223EMc"
+  ],
+  "incompatible": []
+ },
+ {
+  "slug": "waystones",
+  "version": "26.3.0.4+neoforge-26.3",
+  "client": false,
+  "file": "waystones-neoforge-26.3-26.3.0.4.jar",
+  "url": "https://cdn.modrinth.com/data/LOpKHB2A/versions/D1XOenHL/waystones-neoforge-26.3-26.3.0.4.jar",
+  "size": 1226932,
+  "sha1": "33e2fc0f400ad0dec6b5d50228dfbe95f9de9712",
+  "sha512": "2e6977b389ec4bb0472e125dc326410a68634233f4e3c9e1d821622dfae525c5987ce00b8bfd1d63aa89206a0320ba1727729c38525c7405e3f31d5e379e6f1a",
+  "needs": [
+   "bi4iCmsw",
+   "MBAkmtvl"
+  ],
+  "incompatible": []
+ },
+ {
+  "slug": "xaeros-minimap",
+  "version": "neoforge-26.3-26.6.3",
+  "client": false,
+  "file": "xaerominimap-neoforge-26.3-26.6.3.jar",
+  "url": "https://cdn.modrinth.com/data/1bokaNcj/versions/i4pchAk0/xaerominimap-neoforge-26.3-26.6.3.jar",
+  "size": 2181584,
+  "sha1": "dbf56109dd8051134b1cc237021eacbb5f4b17c1",
+  "sha512": "be229900077ee03871c01fb5bb1d502823169a82e74e4704948bb19189d8f490d5a31cc84f887f318551154224b8bfc92d37edbe1d9a3c61f0e95fd55c10b419",
+  "needs": [],
+  "incompatible": []
+ },
+ {
+  "slug": "xaeros-world-map",
+  "version": "neoforge-26.3-1.47.3",
+  "client": false,
+  "file": "xaeroworldmap-neoforge-26.3-1.47.3.jar",
+  "url": "https://cdn.modrinth.com/data/NcUtCpym/versions/vvz6ueWO/xaeroworldmap-neoforge-26.3-1.47.3.jar",
+  "size": 1456227,
+  "sha1": "4a5de2e699f45482617133c3ff5bf09004a778f1",
+  "sha512": "8fe0f52ed5dab3070fd228e9c0da7e9f3584433b575d4299368128b99e2cddcc0108fa877a36b279696b0bd4aa125b5bbea4d00e0696337eeaad13c724102591",
+  "needs": [],
+  "incompatible": []
+ }
+]

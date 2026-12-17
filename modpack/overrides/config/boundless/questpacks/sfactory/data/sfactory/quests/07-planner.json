@@ -1,0 +1,30 @@
+{
+  "category": "sfactory",
+  "sub-category": "first_machines",
+  "id": "planner",
+  "name": "Plan Ahead",
+  "icon": "sfactory:conveyor_planner",
+  "description": "Long belts are quicker with the Conveyor Planner. Click where the belt starts and where it ends.",
+  "dependencies": [
+    "smelter"
+  ],
+  "optional": true,
+  "completion": {
+    "complete": [
+      {
+        "collect": "sfactory:conveyor_planner",
+        "count": 1
+      }
+    ]
+  },
+  "reward": {
+    "items": [
+      {
+        "item": "sfactory:conveyor_mk1",
+        "count": 32
+      }
+    ],
+    "exp": "points",
+    "count": 25
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "category": "sfactory",
+  "sub-category": "real_factory",
+  "id": "rotor",
+  "name": "Rotors",
+  "icon": "sfactory:rotor",
+  "description": "Assemble a Rotor from Iron Rods and Screws.",
+  "dependencies": [
+    "assembler"
+  ],
+  "optional": false,
+  "completion": {
+    "complete": [
+      {
+        "achieve": "sfactory:rotor"
+      }
+    ]
+  },
+  "reward": {
+    "items": [
+      {
+        "item": "sfactory:screw",
+        "count": 32
+      }
+    ],
+    "exp": "points",
+    "count": 50
+  }
+}

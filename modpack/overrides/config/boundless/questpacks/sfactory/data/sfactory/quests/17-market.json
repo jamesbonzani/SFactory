@@ -1,0 +1,29 @@
+{
+  "category": "sfactory",
+  "sub-category": "real_factory",
+  "id": "market",
+  "name": "The Market",
+  "icon": "sfactory:market",
+  "description": "The Market buys your spare parts and sells you others. A good use for a line that makes too much.",
+  "dependencies": [
+    "motor"
+  ],
+  "optional": true,
+  "completion": {
+    "complete": [
+      {
+        "achieve": "sfactory:market"
+      }
+    ]
+  },
+  "reward": {
+    "items": [
+      {
+        "item": "sfactory:conveyor_mk2",
+        "count": 32
+      }
+    ],
+    "exp": "points",
+    "count": 50
+  }
+}

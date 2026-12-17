@@ -1,0 +1,2 @@
+# some mods use an old logo setting, which is no reason to greet players with a warning page. Errors still show
+showLoadWarnings = false

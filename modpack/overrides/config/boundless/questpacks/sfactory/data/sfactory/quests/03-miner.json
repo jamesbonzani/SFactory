@@ -1,0 +1,29 @@
+{
+  "category": "sfactory",
+  "sub-category": "first_machines",
+  "id": "miner",
+  "name": "Endless Ore",
+  "icon": "sfactory:miner_mk1",
+  "description": "Resource nodes never run out. Find one on the surface, the Node Scanner helps, and place a Miner on it.",
+  "dependencies": [
+    "build_gun"
+  ],
+  "optional": false,
+  "completion": {
+    "complete": [
+      {
+        "achieve": "sfactory:miner"
+      }
+    ]
+  },
+  "reward": {
+    "items": [
+      {
+        "item": "sfactory:conveyor_mk1",
+        "count": 32
+      }
+    ],
+    "exp": "points",
+    "count": 25
+  }
+}

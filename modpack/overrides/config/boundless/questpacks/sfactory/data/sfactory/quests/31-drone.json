@@ -1,0 +1,36 @@
+{
+  "category": "sfactory",
+  "sub-category": "big_industry",
+  "id": "drone",
+  "name": "By Air",
+  "icon": "sfactory:drone",
+  "description": "Two Drone Ports and a Drone carry parts between factories, over mountains and seas.",
+  "dependencies": [
+    "computer",
+    "heavy",
+    "aluminum"
+  ],
+  "optional": true,
+  "completion": {
+    "complete": [
+      {
+        "collect": "sfactory:drone",
+        "count": 1
+      },
+      {
+        "collect": "sfactory:drone_port",
+        "count": 2
+      }
+    ]
+  },
+  "reward": {
+    "items": [
+      {
+        "item": "sfactory:power_pole_mk3",
+        "count": 4
+      }
+    ],
+    "exp": "points",
+    "count": 100
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "category": "sfactory",
+  "sub-category": "oil",
+  "id": "refinery",
+  "name": "The Refinery",
+  "icon": "sfactory:refinery",
+  "description": "Craft a Refinery. It often makes two things at once, and it stops if one of them has nowhere to go.",
+  "dependencies": [
+    "extractor"
+  ],
+  "optional": false,
+  "completion": {
+    "complete": [
+      {
+        "achieve": "sfactory:refinery"
+      }
+    ]
+  },
+  "reward": {
+    "items": [
+      {
+        "item": "sfactory:pump",
+        "count": 2
+      },
+      {
+        "item": "sfactory:valve",
+        "count": 2
+      }
+    ],
+    "exp": "points",
+    "count": 75
+  }
+}

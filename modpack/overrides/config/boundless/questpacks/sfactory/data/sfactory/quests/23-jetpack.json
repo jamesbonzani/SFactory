@@ -1,0 +1,29 @@
+{
+  "category": "sfactory",
+  "sub-category": "oil",
+  "id": "jetpack",
+  "name": "Off the Ground",
+  "icon": "sfactory:jetpack",
+  "description": "Package some Fuel, fill a Jetpack with it and look at your factory from above.",
+  "dependencies": [
+    "plastic"
+  ],
+  "optional": true,
+  "completion": {
+    "complete": [
+      {
+        "achieve": "sfactory:jetpack"
+      }
+    ]
+  },
+  "reward": {
+    "items": [
+      {
+        "item": "minecraft:firework_rocket",
+        "count": 16
+      }
+    ],
+    "exp": "points",
+    "count": 75
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "category": "sfactory",
+  "sub-category": "big_industry",
+  "id": "truck",
+  "name": "On the Road",
+  "icon": "sfactory:truck",
+  "description": "Craft a Truck and two Truck Stations. Drive the route once, and from then on it drives by itself.",
+  "dependencies": [
+    "motor"
+  ],
+  "optional": true,
+  "completion": {
+    "complete": [
+      {
+        "collect": "sfactory:truck",
+        "count": 1
+      },
+      {
+        "collect": "sfactory:truck_station",
+        "count": 2
+      }
+    ]
+  },
+  "reward": {
+    "items": [
+      {
+        "item": "sfactory:asphalt",
+        "count": 64
+      }
+    ],
+    "exp": "points",
+    "count": 100
+  }
+}

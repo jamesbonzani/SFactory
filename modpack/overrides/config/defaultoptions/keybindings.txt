@@ -1,0 +1,10 @@
+key_gui.xaero_open_map:key.keyboard.j:NONE
+key_gui.xaero_new_waypoint:key.keyboard.h:NONE
+key_gui.xaero_enlarge_map:key.keyboard.unknown:NONE
+key_gui.xaero_open_settings:key.keyboard.unknown:NONE
+key_key.sophisticatedbackpacks.open_backpack:key.keyboard.grave.accent:NONE
+key_key.sophisticatedbackpacks.toggle_upgrade_1:key.keyboard.unknown:NONE
+key_key.sophisticatedbackpacks.toggle_upgrade_2:key.keyboard.unknown:NONE
+key_rechiseled.keys.open_chisel:key.keyboard.unknown:NONE
+key_iris.keybind.reload:key.keyboard.unknown:NONE
+key_key.boundless.open_quest_book:key.keyboard.apostrophe:NONE

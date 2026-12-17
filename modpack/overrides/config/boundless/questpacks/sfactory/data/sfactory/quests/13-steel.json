@@ -1,0 +1,32 @@
+{
+  "category": "sfactory",
+  "sub-category": "real_factory",
+  "id": "steel",
+  "name": "Steel",
+  "icon": "sfactory:steel_beam",
+  "description": "A Foundry makes Steel from iron and coal. Shape it into a Steel Beam to unlock the next tier of machines.",
+  "dependencies": [
+    "concrete"
+  ],
+  "optional": false,
+  "completion": {
+    "complete": [
+      {
+        "achieve": "sfactory:foundry"
+      },
+      {
+        "achieve": "sfactory:steel_beam"
+      }
+    ]
+  },
+  "reward": {
+    "items": [
+      {
+        "item": "sfactory:steel_ingot",
+        "count": 16
+      }
+    ],
+    "exp": "points",
+    "count": 50
+  }
+}

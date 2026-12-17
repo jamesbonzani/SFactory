@@ -1,0 +1,29 @@
+{
+  "category": "sfactory",
+  "sub-category": "real_factory",
+  "id": "concrete",
+  "name": "Concrete",
+  "icon": "sfactory:concrete",
+  "description": "Find a limestone node and make Concrete in a Constructor. You need it for buildings and for better machines.",
+  "dependencies": [
+    "assembler"
+  ],
+  "optional": false,
+  "completion": {
+    "complete": [
+      {
+        "achieve": "sfactory:concrete"
+      }
+    ]
+  },
+  "reward": {
+    "items": [
+      {
+        "item": "sfactory:concrete",
+        "count": 32
+      }
+    ],
+    "exp": "points",
+    "count": 50
+  }
+}

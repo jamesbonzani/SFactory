@@ -265,6 +265,9 @@ Opened by the `umbrite_fluctuator` advancement; everything here needs fluctuator
 ### Other mods
 `compat/JeiCompat` (recipes; a new machine needs a line in `registerCategories`) and `compat/JadeCompat` (status) are only loaded by those mods; don't use them elsewhere. `compat/Ae2Compat` lets `LinkedStorage` use a whole AE2 network through any of its blocks; loading that class without AE2 crashes, so only call it after `LinkedStorage.isNetwork()` said yes. AE2 is only in the dev game with `-Pae2` (`./gradlew runGameTestServer -Pae2` also runs `Ae2GameTests`). `Config` scales flow, lift and power. Our items are in the `c:` tags.
 
+### Modpack
+`modpack/` builds the SFactory Pack (`README.md` there says how). Its quests follow our advancements, so `quests.py` stops when one is renamed. World mods change ground blocks and biomes: give node features a block tag (`*_node_replaceable`) and a biome tag, never single names.
+
 ### Building blocks
 `ModBuilding` registers all decorative blocks (classes in `block/building/`) and `generate_building_blocks.py` writes everything else for them: textures, models, recipes, tags, loot and names. Both list the same blocks, which a game test checks. Painted kinds exist in all 16 colours, foundations also with other tops (`TOPS` in the script: brick, stone brick, tiled, smooth, plated; their slabs have a plain side, so only Smooth's come in colours), and the Banded and Striped Pillars; `Painting` repaints a clicked block with a dye, which isn't used up. `BeltWallBlock` is a Mk.3 belt in a wall that never bends. `RailingBlock` holds up to four railings, so it costs and drops as many (`count()`). Wrecks and the Engineer's houses are made of these blocks.
 

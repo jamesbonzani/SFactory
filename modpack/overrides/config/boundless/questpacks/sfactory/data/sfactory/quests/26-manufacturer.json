@@ -1,0 +1,29 @@
+{
+  "category": "sfactory",
+  "sub-category": "big_industry",
+  "id": "manufacturer",
+  "name": "The Manufacturer",
+  "icon": "sfactory:manufacturer",
+  "description": "The Manufacturer takes more parts than an Assembler. Give it a place with room for many belts.",
+  "dependencies": [
+    "circuits"
+  ],
+  "optional": false,
+  "completion": {
+    "complete": [
+      {
+        "achieve": "sfactory:manufacturer"
+      }
+    ]
+  },
+  "reward": {
+    "items": [
+      {
+        "item": "sfactory:conveyor_mk2",
+        "count": 64
+      }
+    ],
+    "exp": "points",
+    "count": 100
+  }
+}

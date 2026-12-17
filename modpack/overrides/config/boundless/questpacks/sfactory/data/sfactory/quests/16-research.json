@@ -1,0 +1,29 @@
+{
+  "category": "sfactory",
+  "sub-category": "real_factory",
+  "id": "research",
+  "name": "Another Way",
+  "icon": "sfactory:research_bench",
+  "description": "Put the Hard Drive in a powered Research Bench and choose one of three alternate recipes. Some save a lot of ore.",
+  "dependencies": [
+    "crash_site"
+  ],
+  "optional": true,
+  "completion": {
+    "complete": [
+      {
+        "achieve": "sfactory:alternate_recipe"
+      }
+    ]
+  },
+  "reward": {
+    "items": [
+      {
+        "item": "minecraft:experience_bottle",
+        "count": 8
+      }
+    ],
+    "exp": "points",
+    "count": 50
+  }
+}

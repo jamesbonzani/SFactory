@@ -1,0 +1,33 @@
+{
+  "category": "sfactory",
+  "sub-category": "first_machines",
+  "id": "power",
+  "name": "Lights On",
+  "icon": "sfactory:biomass_burner",
+  "description": "Build a Biomass Burner, fill it with anything a furnace burns, and connect it to your machines with Power Poles and Power Wire.",
+  "dependencies": [
+    "miner"
+  ],
+  "optional": false,
+  "completion": {
+    "complete": [
+      {
+        "achieve": "sfactory:power"
+      }
+    ]
+  },
+  "reward": {
+    "items": [
+      {
+        "item": "sfactory:power_pole",
+        "count": 4
+      },
+      {
+        "item": "sfactory:power_wire",
+        "count": 8
+      }
+    ],
+    "exp": "points",
+    "count": 25
+  }
+}

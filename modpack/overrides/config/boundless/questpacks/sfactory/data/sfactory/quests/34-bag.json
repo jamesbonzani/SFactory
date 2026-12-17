@@ -1,0 +1,29 @@
+{
+  "category": "sfactory",
+  "sub-category": "dimensional",
+  "id": "bag",
+  "name": "Always With You",
+  "icon": "sfactory:dimensional_bag",
+  "description": "With a Dimensional Bag you reach that storage from anywhere, and the Build Gun takes parts from it.",
+  "dependencies": [
+    "storage"
+  ],
+  "optional": false,
+  "completion": {
+    "complete": [
+      {
+        "achieve": "sfactory:dimensional_bag"
+      }
+    ]
+  },
+  "reward": {
+    "items": [
+      {
+        "item": "minecraft:diamond",
+        "count": 8
+      }
+    ],
+    "exp": "points",
+    "count": 125
+  }
+}

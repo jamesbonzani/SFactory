@@ -1,0 +1,30 @@
+{
+  "category": "sfactory",
+  "sub-category": "real_factory",
+  "id": "motor",
+  "name": "Motors",
+  "icon": "sfactory:motor",
+  "description": "Rotors and Stators make Motors. Plan a line for them, because you will need many.",
+  "dependencies": [
+    "steel",
+    "rotor"
+  ],
+  "optional": false,
+  "completion": {
+    "complete": [
+      {
+        "achieve": "sfactory:motor"
+      }
+    ]
+  },
+  "reward": {
+    "items": [
+      {
+        "item": "sfactory:copper_sheet",
+        "count": 16
+      }
+    ],
+    "exp": "points",
+    "count": 50
+  }
+}

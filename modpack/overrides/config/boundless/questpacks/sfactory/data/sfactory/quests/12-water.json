@@ -1,0 +1,37 @@
+{
+  "category": "sfactory",
+  "sub-category": "real_factory",
+  "id": "water",
+  "name": "Coal Power",
+  "icon": "sfactory:coal_generator",
+  "description": "Place a Water Extractor on water and pipe it to a Coal Generator. With a coal node beside it, you never fill a burner again.",
+  "dependencies": [
+    "rotor"
+  ],
+  "optional": false,
+  "completion": {
+    "complete": [
+      {
+        "achieve": "sfactory:water_extractor"
+      },
+      {
+        "collect": "sfactory:coal_generator",
+        "count": 1
+      }
+    ]
+  },
+  "reward": {
+    "items": [
+      {
+        "item": "sfactory:pipe",
+        "count": 16
+      },
+      {
+        "item": "sfactory:power_wire",
+        "count": 8
+      }
+    ],
+    "exp": "points",
+    "count": 50
+  }
+}

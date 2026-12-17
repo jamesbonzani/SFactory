@@ -1,0 +1,29 @@
+{
+  "category": "sfactory",
+  "sub-category": "first_machines",
+  "id": "build_gun",
+  "name": "The Build Gun",
+  "icon": "sfactory:build_gun",
+  "description": "Every machine is built with the Build Gun. Craft one. Use it on the ground to build, and hold X to take a machine down for a full refund.",
+  "dependencies": [
+    "plates"
+  ],
+  "optional": false,
+  "completion": {
+    "complete": [
+      {
+        "achieve": "sfactory:build_gun"
+      }
+    ]
+  },
+  "reward": {
+    "items": [
+      {
+        "item": "sfactory:cable",
+        "count": 8
+      }
+    ],
+    "exp": "points",
+    "count": 25
+  }
+}

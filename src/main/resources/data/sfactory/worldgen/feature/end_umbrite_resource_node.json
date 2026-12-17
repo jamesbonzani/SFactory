@@ -10,10 +10,8 @@
           "id": "sfactory:end_umbrite_ore"
         },
         "target": {
-          "type": "minecraft:matching_blocks",
-          "blocks": [
-            "minecraft:end_stone"
-          ]
+          "type": "minecraft:matching_block_tag",
+          "tag": "sfactory:end_node_replaceable"
         }
       },
       "placement": []

@@ -1,0 +1,29 @@
+{
+  "category": "sfactory",
+  "sub-category": "big_industry",
+  "id": "aurite",
+  "name": "Aurite",
+  "icon": "sfactory:aurite_wire",
+  "description": "Aurite nodes are on cave floors. Bring a light and make Aurite Wire.",
+  "dependencies": [
+    "steel"
+  ],
+  "optional": false,
+  "completion": {
+    "complete": [
+      {
+        "achieve": "sfactory:aurite_wire"
+      }
+    ]
+  },
+  "reward": {
+    "items": [
+      {
+        "item": "minecraft:torch",
+        "count": 64
+      }
+    ],
+    "exp": "points",
+    "count": 100
+  }
+}

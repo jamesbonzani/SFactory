@@ -1,0 +1,34 @@
+{
+  "category": "sfactory",
+  "sub-category": "dimensional",
+  "id": "network",
+  "name": "Another Network",
+  "icon": "ae2:drive",
+  "description": "Applied Energistics 2 stores items in a network of its own. Build an ME Drive and a Storage Cell to begin.",
+  "dependencies": [
+    "steel"
+  ],
+  "optional": true,
+  "completion": {
+    "complete": [
+      {
+        "collect": "ae2:drive",
+        "count": 1
+      },
+      {
+        "collect": "ae2:item_storage_cell_1k",
+        "count": 1
+      }
+    ]
+  },
+  "reward": {
+    "items": [
+      {
+        "item": "minecraft:quartz",
+        "count": 32
+      }
+    ],
+    "exp": "points",
+    "count": 125
+  }
+}

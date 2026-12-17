@@ -1,0 +1,8 @@
+{
+  "id": "real_factory",
+  "category": "sfactory",
+  "icon": "sfactory:assembler",
+  "name": "A Real Factory",
+  "order": 1,
+  "default_open": false
+}

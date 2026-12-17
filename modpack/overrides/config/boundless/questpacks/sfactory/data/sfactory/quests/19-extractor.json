@@ -1,0 +1,30 @@
+{
+  "category": "sfactory",
+  "sub-category": "oil",
+  "id": "extractor",
+  "name": "Black Gold",
+  "icon": "sfactory:oil_extractor",
+  "description": "Oil Nodes lie in black pools in deserts, swamps and badlands, and on the sea floor. Place an Oil Extractor on one.",
+  "dependencies": [
+    "beams",
+    "motor"
+  ],
+  "optional": false,
+  "completion": {
+    "complete": [
+      {
+        "achieve": "sfactory:oil_extractor"
+      }
+    ]
+  },
+  "reward": {
+    "items": [
+      {
+        "item": "sfactory:pipe",
+        "count": 32
+      }
+    ],
+    "exp": "points",
+    "count": 75
+  }
+}

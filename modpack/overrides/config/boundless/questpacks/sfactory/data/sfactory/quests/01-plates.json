@@ -1,0 +1,31 @@
+{
+  "category": "sfactory",
+  "sub-category": "first_machines",
+  "id": "plates",
+  "name": "By Hand, For Now",
+  "icon": "sfactory:iron_plate",
+  "description": "Smelt some iron and craft Iron Plates. This is the last part you should make by hand for long.\n\nThe guide book explains everything in detail. Hold G over an item to open its page.",
+  "dependencies": [],
+  "optional": false,
+  "completion": {
+    "complete": [
+      {
+        "achieve": "sfactory:iron_plate"
+      }
+    ]
+  },
+  "reward": {
+    "items": [
+      {
+        "item": "minecraft:iron_ingot",
+        "count": 16
+      },
+      {
+        "item": "minecraft:coal",
+        "count": 16
+      }
+    ],
+    "exp": "points",
+    "count": 25
+  }
+}

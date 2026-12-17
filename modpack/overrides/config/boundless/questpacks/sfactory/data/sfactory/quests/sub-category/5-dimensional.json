@@ -1,0 +1,8 @@
+{
+  "id": "dimensional",
+  "category": "sfactory",
+  "icon": "sfactory:umbrite_fluctuator",
+  "name": "Dimensional",
+  "order": 4,
+  "default_open": false
+}

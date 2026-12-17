@@ -1,0 +1,29 @@
+{
+  "category": "sfactory",
+  "sub-category": "first_machines",
+  "id": "smelter",
+  "name": "First Smelter",
+  "icon": "sfactory:smelter",
+  "description": "Craft a Smelter, build it, and run a belt from your Miner into its blue port. Ingots leave through the orange one.",
+  "dependencies": [
+    "power"
+  ],
+  "optional": false,
+  "completion": {
+    "complete": [
+      {
+        "achieve": "sfactory:smelter"
+      }
+    ]
+  },
+  "reward": {
+    "items": [
+      {
+        "item": "sfactory:conveyor_mk1",
+        "count": 16
+      }
+    ],
+    "exp": "points",
+    "count": 25
+  }
+}

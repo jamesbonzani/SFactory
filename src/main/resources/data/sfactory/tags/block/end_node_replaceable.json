@@ -1,0 +1,13 @@
+{
+  "values": [
+    "minecraft:end_stone",
+    {
+      "id": "#nullscape:dead_corals",
+      "required": false
+    },
+    {
+      "id": "#nullscape:end_soil",
+      "required": false
+    }
+  ]
+}

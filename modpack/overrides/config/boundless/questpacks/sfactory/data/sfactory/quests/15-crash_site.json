@@ -1,0 +1,29 @@
+{
+  "category": "sfactory",
+  "sub-category": "real_factory",
+  "id": "crash_site",
+  "name": "Black Smoke",
+  "icon": "sfactory:hard_drive",
+  "description": "Wrecks lie scattered across the world, and smoke marks them. Find the Hard Drive in the chest.",
+  "dependencies": [
+    "reinforced"
+  ],
+  "optional": true,
+  "completion": {
+    "complete": [
+      {
+        "achieve": "sfactory:hard_drive"
+      }
+    ]
+  },
+  "reward": {
+    "items": [
+      {
+        "item": "minecraft:golden_carrot",
+        "count": 8
+      }
+    ],
+    "exp": "points",
+    "count": 50
+  }
+}

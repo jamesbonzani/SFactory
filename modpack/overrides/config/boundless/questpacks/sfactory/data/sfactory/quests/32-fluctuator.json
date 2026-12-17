@@ -1,0 +1,30 @@
+{
+  "category": "sfactory",
+  "sub-category": "dimensional",
+  "id": "fluctuator",
+  "name": "Fluctuators",
+  "icon": "sfactory:umbrite_fluctuator",
+  "description": "Umbrite lies deep in deepslate caves, and on the outer islands of the End. Make an Umbrite Fluctuator.",
+  "dependencies": [
+    "aluminum",
+    "computer"
+  ],
+  "optional": false,
+  "completion": {
+    "complete": [
+      {
+        "achieve": "sfactory:umbrite_fluctuator"
+      }
+    ]
+  },
+  "reward": {
+    "items": [
+      {
+        "item": "sfactory:umbrite_fragment",
+        "count": 8
+      }
+    ],
+    "exp": "points",
+    "count": 125
+  }
+}
