@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.item;
 
+import com.kingcast25.sfactory.init.ModDataComponents;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -55,15 +56,23 @@ public class ToolBeltItem extends Item {
         return ItemStack.EMPTY;
     }
 
-    /** Puts the tool of the given slot in the main hand, and what was there into the belt (or the inventory, if it isn't a tool). */
+    /** The slot the tool in hand was taken from, which stays empty for it, or -1. */
+    public static int out(ItemStack belt) { return belt.getOrDefault(ModDataComponents.TOOL_BELT_OUT.get(), -1); }
+
+    /**
+     * Puts the tool of the given slot in the main hand, and what was there into the belt (or the inventory, if it isn't a tool).
+     * A tool goes back to the slot it was taken from, so every tool keeps its place.
+     */
     public static void swap(Player player, int slot) {
         ItemStack belt = find(player);
         ItemStack held = player.getMainHandItem();
         if (belt.isEmpty() || slot < 0 || slot >= SLOTS || held.getItem() instanceof ToolBeltItem) return;
         NonNullList<ItemStack> tools = tools(belt);
         ItemStack tool = tools.get(slot);
+        int home = out(belt);
         if (held.isEmpty() || fits(held)) {
-            tools.set(slot, held);
+            tools.set(slot, ItemStack.EMPTY);
+            tools.set(home >= 0 && home < SLOTS && tools.get(home).isEmpty() ? home : slot, held);
         } else {
             if (tool.isEmpty()) return;
             int free = player.getInventory().getFreeSlot();
@@ -76,6 +85,8 @@ public class ToolBeltItem extends Item {
         }
         player.setItemInHand(InteractionHand.MAIN_HAND, tool);
         setTools(belt, tools);
+        if (tool.isEmpty()) belt.remove(ModDataComponents.TOOL_BELT_OUT.get());
+        else belt.set(ModDataComponents.TOOL_BELT_OUT.get(), slot);
     }
 
     @Override

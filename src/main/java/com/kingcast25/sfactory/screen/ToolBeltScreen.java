@@ -12,17 +12,27 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
-/** The Tool Belt's ring: point at a tool and let go of the key (or click) to take it in hand. */
+/**
+ * The Tool Belt's ring: point at a tool and let go of the key (or click) to take it in hand. Letting go without pointing at one
+ * keeps it open, to click one; pressing the key again closes it.
+ */
 public class ToolBeltScreen extends Screen {
 
     private static final int RADIUS = 56, BOX = 24, DEAD_ZONE = 16;
 
     private final NonNullList<ItemStack> tools;
     private int hovered = -1;
+    /** While the press that opened it lasts; the key repeats then. */
+    private boolean held = true;
+    /** Where the tool in hand goes back to, or -1. */
+    private final int out;
 
-    public ToolBeltScreen(ItemStack belt) {
+    public ToolBeltScreen(ItemStack belt, ItemStack inHand) {
         super(belt.getHoverName());
         tools = ToolBeltItem.tools(belt);
+        int out = ToolBeltItem.out(belt);
+        this.out = out >= 0 && tools.get(out).isEmpty() && ToolBeltItem.fits(inHand) ? out : -1;
+        if (this.out >= 0) tools.set(out, inHand); // the held tool shows where it goes back to
     }
 
     private static double angle(int slot) {
@@ -45,7 +55,8 @@ public class ToolBeltScreen extends Screen {
     @Override
     public boolean keyReleased(KeyEvent event) {
         if (SFactoryClient.TOOL_BELT_KEY.matches(event)) {
-            choose();
+            if (hovered >= 0) choose();
+            held = false;
             return true;
         }
         return super.keyReleased(event);
@@ -54,7 +65,7 @@ public class ToolBeltScreen extends Screen {
     @Override
     public boolean keyPressed(KeyEvent event) {
         if (SFactoryClient.TOOL_BELT_KEY.matches(event)) {
-            choose();
+            if (!held) choose();
             return true;
         }
         return super.keyPressed(event);
@@ -79,7 +90,7 @@ public class ToolBeltScreen extends Screen {
             g.item(tools.get(i), x + 4, y + 4);
         }
         Component label = hovered < 0 ? Component.literal("Keep what you hold")
-                : tools.get(hovered).isEmpty() ? Component.literal("Put away what you hold")
+                : tools.get(hovered).isEmpty() || hovered == out ? Component.literal("Put away what you hold")
                 : tools.get(hovered).getHoverName();
         g.centeredText(font, label, cx, cy - 4, Theme.TEXT);
     }

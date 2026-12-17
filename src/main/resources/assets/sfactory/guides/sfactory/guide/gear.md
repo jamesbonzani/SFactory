@@ -23,7 +23,7 @@ item_ids:
 
 ## Tool Belt
 
-A <ItemLink id="tool_belt" /> holds 9 tools. Use it to put tools in. Then, with the belt anywhere in your inventory, hold <KeyBind id="key.sfactory.tool_belt" />, point at a tool and let go: it swaps with what's in your hand. Point at an empty spot to put away what you hold.
+A <ItemLink id="tool_belt" /> holds 9 tools. Use it to put tools in. Then, with the belt anywhere in your inventory, hold <KeyBind id="key.sfactory.tool_belt" />, point at a tool and let go to take it in hand. Or tap the key, then click a tool. Every tool keeps its spot: the one you hold goes back to where it came from, and pointing at that spot puts it away.
 
 <RecipeFor id="tool_belt" />
 

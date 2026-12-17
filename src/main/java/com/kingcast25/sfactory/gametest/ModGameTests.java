@@ -1806,7 +1806,11 @@ public class ModGameTests {
         helper.assertTrue(player.getMainHandItem().is(ModItems.BUILD_GUN.get()), "the tool isn't in hand");
         helper.assertTrue(player.getInventory().countItem(Items.DIRT) == 10 && ToolBeltItem.tools(belt).get(0).isEmpty(), "the dirt went into the belt");
         ToolBeltItem.swap(player, 4);
-        helper.assertTrue(player.getMainHandItem().isEmpty() && ToolBeltItem.tools(belt).get(4).is(ModItems.BUILD_GUN.get()), "the tool wasn't put away");
+        helper.assertTrue(player.getMainHandItem().isEmpty() && ToolBeltItem.tools(belt).get(0).is(ModItems.BUILD_GUN.get()), "the tool didn't go back to its slot");
+        ToolBeltItem.swap(player, 0);
+        ToolBeltItem.swap(player, 4); // nothing there: the gun goes home
+        ToolBeltItem.swap(player, 0);
+        helper.assertTrue(player.getMainHandItem().is(ModItems.BUILD_GUN.get()) && ToolBeltItem.tools(belt).stream().allMatch(ItemStack::isEmpty), "the gun moved");
         helper.assertFalse(ToolBeltItem.fits(belt) || ToolBeltItem.fits(new ItemStack(Items.SHULKER_BOX)), "holds containers");
         helper.succeed();
     }

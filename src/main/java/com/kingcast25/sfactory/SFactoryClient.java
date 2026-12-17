@@ -277,7 +277,7 @@ public class SFactoryClient {
 
         if (TOOL_BELT_KEY.consumeClick()) {
             ItemStack belt = ToolBeltItem.find(mc.player);
-            if (!belt.isEmpty()) mc.gui.setScreen(new ToolBeltScreen(belt));
+            if (!belt.isEmpty()) mc.gui.setScreen(new ToolBeltScreen(belt, mc.player.getMainHandItem()));
         }
 
         // Build Gun: open its menu, or step to the next tier

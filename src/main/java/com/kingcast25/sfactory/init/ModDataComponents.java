@@ -42,6 +42,13 @@ public class ModDataComponents {
                     .networkSynchronized(ByteBufCodecs.VAR_INT)
                     .build());
 
+    /** The Tool Belt slot that the tool in hand came from. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> TOOL_BELT_OUT =
+            DATA_COMPONENT_TYPES.register("tool_belt_out", () -> DataComponentType.<Integer>builder()
+                    .persistent(Codec.INT)
+                    .networkSynchronized(ByteBufCodecs.VAR_INT)
+                    .build());
+
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> CHAINSAW_FUEL =
             DATA_COMPONENT_TYPES.register("chainsaw_fuel", () -> DataComponentType.<Integer>builder()
                     .persistent(Codec.INT)
