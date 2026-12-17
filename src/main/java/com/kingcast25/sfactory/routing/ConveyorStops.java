@@ -50,7 +50,9 @@ public final class ConveyorStops {
                 if (onItemPort && !port.equals(pos)) continue;
                 // item ports are on the machine's left and right sides
                 BlockPos side = MultiblockTemplate.rotateOffset(new BlockPos(Integer.signum(entry.offset().getX()), 0, 0), facing);
-                stops.add(beside(port, Direction.getApproximateNearest(side.getX(), 0, side.getZ()), out));
+                Direction away = Direction.getApproximateNearest(side.getX(), 0, side.getZ());
+                if (out) stops.addAll(outOf(level, port, away));
+                else stops.add(beside(port, away, false));
             }
             return stops;
         }
@@ -76,9 +78,11 @@ public final class ConveyorStops {
         }
         if (state.getBlock() instanceof BeltJunctionBlock junction) {
             Direction facing = state.getValue(BeltJunctionBlock.FACING);
-            if (face.getAxis().isHorizontal() && junction.isOutput(facing, face) == out) return List.of(beside(pos, face, out));
+            if (face.getAxis().isHorizontal() && junction.isOutput(facing, face) == out) return out ? outOf(level, pos, face) : List.of(beside(pos, face, false));
             for (Direction side : Direction.Plane.HORIZONTAL) {
-                if (junction.isOutput(facing, side) == out) stops.add(beside(pos, side, out));
+                if (junction.isOutput(facing, side) != out) continue;
+                if (out) stops.addAll(outOf(level, pos, side));
+                else stops.add(beside(pos, side, false));
             }
             return stops;
         }
@@ -137,6 +141,17 @@ public final class ConveyorStops {
         return level.getBlockEntity(pos) instanceof Container
                 && !(level.getBlockState(pos).getBlock() instanceof MachineFrameBlock || level.getBlockState(pos).getBlock() instanceof MinerBlock
                 || level.getBlockState(pos).getBlock() instanceof BeltJunctionBlock || level.getBlockState(pos).getBlock() instanceof ConveyorBlock || level.getBlockState(pos).getBlock() instanceof LiftBlock);
+    }
+
+    /** Out of a splitter, merger or machine port: straight on, or turning at once where the belt there would turn by itself. */
+    private static List<Stop> outOf(Level level, BlockPos pos, Direction side) {
+        BlockPos space = pos.relative(side);
+        List<Stop> stops = new ArrayList<>(List.of(new Stop(space, side)));
+        for (Direction facing : new Direction[]{side.getClockWise(), side.getCounterClockWise()}) {
+            ConveyorShape shape = ConveyorBlock.determineShape(level, space, facing);
+            if (shape == ConveyorShape.CORNER_LEFT || shape == ConveyorShape.CORNER_RIGHT) stops.add(new Stop(space, facing, true));
+        }
+        return stops;
     }
 
     private static Stop beside(BlockPos pos, Direction side, boolean out) {

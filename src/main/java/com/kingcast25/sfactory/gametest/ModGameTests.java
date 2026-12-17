@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.gametest;
 
+import com.kingcast25.sfactory.block.entity.SplitterBlockEntity;
 import com.kingcast25.sfactory.block.ConveyorShape;
 import com.kingcast25.sfactory.entity.Drone;
 import com.kingcast25.sfactory.block.entity.DronePortBlockEntity;
@@ -266,6 +267,7 @@ public class ModGameTests {
         FUNCTIONS.register("power_storage_evens_out", () -> ModGameTests::powerStorageEvensOut);
         FUNCTIONS.register("drones_carry_both_ways", () -> ModGameTests::dronesCarryBothWays);
         FUNCTIONS.register("splitter_at_machine_outlet", () -> ModGameTests::splitterAtMachineOutlet);
+        FUNCTIONS.register("planner_turns_out_of_splitters", () -> ModGameTests::plannerTurnsOutOfSplitters);
         FUNCTIONS.register("wire_places_poles", () -> ModGameTests::wirePlacesPoles);
         FUNCTIONS.register("rotate_before_placing", () -> ModGameTests::rotateBeforePlacing);
         FUNCTIONS.register("slopes_get_feet", () -> ModGameTests::slopesGetFeet);
@@ -454,6 +456,22 @@ public class ModGameTests {
     }
 
     /** A burner with nothing to do charges the storage; without the burner, the storage runs the smelter. */
+    /** The planner may turn the first belt right at a splitter's side, as that belt turns by itself. */
+    private static void plannerTurnsOutOfSplitters(GameTestHelper helper) {
+        BlockPos splitter = new BlockPos(3, 1, 3), chest = new BlockPos(0, 1, 4);
+        helper.setBlock(splitter, ModBlocks.SPLITTER.get().defaultBlockState().setValue(BeltJunctionBlock.FACING, Direction.EAST));
+        helper.setBlock(chest, Blocks.CHEST);
+        Player player = helper.makeMockPlayer(GameType.CREATIVE);
+        ItemStack planner = new ItemStack(ModItems.CONVEYOR_PLANNER.get());
+        place(helper, player, planner, splitter, Direction.SOUTH);
+        ConveyorRoute route = ConveyorPlannerItem.plan(player, planner, helper.absolutePos(chest), Direction.EAST);
+        helper.assertTrue(route != null && route.length() == 3, "no short route: " + (route == null ? null : route.positions()));
+        place(helper, player, planner, chest, Direction.EAST);
+        helper.assertTrue(helper.getBlockState(splitter.south()).getValue(ConveyorBlock.SHAPE) == ConveyorShape.CORNER_RIGHT, "the first belt doesn't turn");
+        helper.getBlockEntity(splitter, SplitterBlockEntity.class).setItem(0, new ItemStack(Items.IRON_INGOT));
+        helper.succeedWhen(() -> helper.assertContainerContains(chest, Items.IRON_INGOT));
+    }
+
     /** A splitter right at a machine's output port, and a belt that turns to take what leaves its side. */
     private static void splitterAtMachineOutlet(GameTestHelper helper) {
         int y = 2, z = 1;
@@ -1998,7 +2016,7 @@ public class ModGameTests {
                 helper.assertTrue(route != null, "no route");
                 int end = output ? 0 : route.length() - 1;
                 helper.assertTrue(route.positions().get(end).equals(helper.absolutePos(beside))
-                        && route.facings().get(end) == (output ? away : away.getOpposite()),
+                        && (output ? route.facings().get(end) != away.getOpposite() : route.facings().get(end) == away.getOpposite()), // an output's first belt may turn at once
                         (output ? "output" : "input") + " not connected, clicked " + (portFirst ? "first" : "second"));
             }
         }
