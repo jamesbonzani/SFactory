@@ -66,6 +66,12 @@ public abstract class BeltJunctionBlock extends BaseEntityBlock {
             int score = 0;
             for (Direction side : Direction.Plane.HORIZONTAL) {
                 BlockState belt = level.getBlockState(pos.relative(side));
+                if (belt.getBlock() instanceof MachineFrameBlock) { // a machine's belt port: out of it into this, or the other way
+                    MachineFrameBlock.PortType port = belt.getValue(MachineFrameBlock.PORT_TYPE);
+                    boolean in = port == MachineFrameBlock.PortType.INPUT || port == MachineFrameBlock.PortType.INPUT2;
+                    if (in || port == MachineFrameBlock.PortType.OUTPUT) score += in == isOutput(facing, side) ? 1 : -1;
+                    continue;
+                }
                 boolean lift = belt.getBlock() instanceof LiftBlock;
                 if (!lift && !(belt.getBlock() instanceof ConveyorBlock)) continue;
                 Direction flow = belt.getValue(BlockStateProperties.HORIZONTAL_FACING);

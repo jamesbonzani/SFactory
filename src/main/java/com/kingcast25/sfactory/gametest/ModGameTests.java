@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.gametest;
 
+import com.kingcast25.sfactory.block.ConveyorShape;
 import com.kingcast25.sfactory.entity.Drone;
 import com.kingcast25.sfactory.block.entity.DronePortBlockEntity;
 import com.kingcast25.sfactory.item.ToolBeltItem;
@@ -264,6 +265,7 @@ public class ModGameTests {
         FUNCTIONS.register("wires_carry_power", () -> ModGameTests::wiresCarryPower);
         FUNCTIONS.register("power_storage_evens_out", () -> ModGameTests::powerStorageEvensOut);
         FUNCTIONS.register("drones_carry_both_ways", () -> ModGameTests::dronesCarryBothWays);
+        FUNCTIONS.register("splitter_at_machine_outlet", () -> ModGameTests::splitterAtMachineOutlet);
         FUNCTIONS.register("wire_places_poles", () -> ModGameTests::wirePlacesPoles);
         FUNCTIONS.register("rotate_before_placing", () -> ModGameTests::rotateBeforePlacing);
         FUNCTIONS.register("slopes_get_feet", () -> ModGameTests::slopesGetFeet);
@@ -452,6 +454,19 @@ public class ModGameTests {
     }
 
     /** A burner with nothing to do charges the storage; without the burner, the storage runs the smelter. */
+    /** A splitter right at a machine's output port, and a belt that turns to take what leaves its side. */
+    private static void splitterAtMachineOutlet(GameTestHelper helper) {
+        int y = 2, z = 1;
+        SmelterBlockEntity smelter = build(helper, ModBlocks.SMELTER_MK1.get(), MachineTier.BASIC, new BlockPos(0, y, z), Direction.SOUTH, SmelterBlockEntity.class);
+        helper.setBlock(new BlockPos(2, y, z), ModBlocks.SPLITTER.get().defaultBlockState().setValue(BeltJunctionBlock.FACING, Direction.EAST));
+        BlockPos side = new BlockPos(2, y, z + 1), chest = new BlockPos(3, y, z + 1);
+        belt(helper, side, Direction.EAST);
+        helper.setBlock(chest, Blocks.CHEST);
+        helper.assertTrue(helper.getBlockState(side).getValue(ConveyorBlock.SHAPE) == ConveyorShape.CORNER_LEFT, "the belt doesn't turn to the splitter");
+        smelter.inventory.setItem(1, new ItemStack(Items.IRON_INGOT, 2));
+        helper.succeedWhen(() -> helper.assertContainerContains(chest, Items.IRON_INGOT));
+    }
+
     private static void dronesCarryBothWays(GameTestHelper helper) {
         tickEntities(helper);
         ServerPlayer player = builder(helper);

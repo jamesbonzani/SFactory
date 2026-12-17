@@ -180,6 +180,15 @@ public class ConveyorBlock extends BaseEntityBlock {
             return ConveyorShape.CORNER_RIGHT;
         }
 
+        // splitters, mergers and machine ports that put items out beside it, unless something already feeds it from behind
+        BlockPos back = pos.relative(facing.getOpposite());
+        boolean fedFromBehind = level.getBlockState(back).getBlock() instanceof ConveyorBlock || level.getBlockState(back).getBlock() instanceof LiftBlock
+                || level.getBlockState(back.above()).getBlock() instanceof ConveyorBlock || putsOut(level, pos, facing.getOpposite());
+        if (!fedFromBehind) {
+            if (putsOut(level, pos, facing.getCounterClockWise())) return ConveyorShape.CORNER_LEFT;
+            if (putsOut(level, pos, facing.getClockWise())) return ConveyorShape.CORNER_RIGHT;
+        }
+
         // --- Ascending: only when the direct-front slot is free ---
         BlockState frontSame = level.getBlockState(pos.relative(facing));
         if (!(frontSame.getBlock() instanceof ConveyorBlock)) {
@@ -198,6 +207,13 @@ public class ConveyorBlock extends BaseEntityBlock {
         }
 
         return ConveyorShape.STRAIGHT;
+    }
+
+    /** Whether the splitter, merger or machine port on {@code side} of {@code pos} puts items out towards it. */
+    private static boolean putsOut(LevelReader level, BlockPos pos, Direction side) {
+        BlockState state = level.getBlockState(pos.relative(side));
+        if (state.getBlock() instanceof BeltJunctionBlock junction) return junction.isOutput(state.getValue(BeltJunctionBlock.FACING), side.getOpposite());
+        return state.getBlock() instanceof MachineFrameBlock && state.getValue(MachineFrameBlock.PORT_TYPE) == MachineFrameBlock.PortType.OUTPUT;
     }
 
     // -------------------------------------------------------------------------

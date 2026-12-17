@@ -29,7 +29,7 @@ A <ItemLink id="splitter" /> splits one belt into up to three. A <ItemLink id="m
   <BlockAnnotation x="1" color="#ff9c2a">Merger: three in, one out</BlockAnnotation>
 </GameScene>
 
-You can place them straight onto an existing belt. They turn to fit the belts around them; click with an empty hand to turn them yourself.
+You can place them straight onto an existing belt, or right against a machine's port. They turn to fit the belts and ports around them; click with an empty hand to turn them yourself. A belt that starts beside one of their outputs turns to take what comes out, unless a belt already feeds it from behind.
 
 A Splitter skips any side that's full. So the easy way to feed a row of machines is one belt running past them all, with a Splitter at each. The first ones fill up, then the rest get their share.
 

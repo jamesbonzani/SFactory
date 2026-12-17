@@ -86,8 +86,10 @@ public class MachineFrameBlockEntity extends BlockEntity implements WorldlyConta
 
         for (Direction dir : Direction.values()) {
             BlockPos target = pos.relative(dir);
-            // Belts only: pushing into any container would also feed the machine's own input ports.
-            if (!level.isLoaded(target) || !(level.getBlockEntity(target) instanceof ConveyorBlockEntity)) continue;
+            // Belts, lifts, splitters and mergers only: pushing into any container would also feed the machine's own input ports.
+            if (!level.isLoaded(target)) continue;
+            BlockEntity there = level.getBlockEntity(target);
+            if (!(there instanceof BeltBlockEntity || there instanceof SplitterBlockEntity || there instanceof MergerBlockEntity)) continue;
             if (Transfer.pushItem(level, target, dir, output)) {
                 controller.inventory.removeItem(outputSlot, 1);
                 return;
