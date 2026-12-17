@@ -241,6 +241,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.function.Supplier;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.Optional;
@@ -268,6 +269,7 @@ public class ModGameTests {
         FUNCTIONS.register("drones_carry_both_ways", () -> ModGameTests::dronesCarryBothWays);
         FUNCTIONS.register("splitter_at_machine_outlet", () -> ModGameTests::splitterAtMachineOutlet);
         FUNCTIONS.register("planner_turns_out_of_splitters", () -> ModGameTests::plannerTurnsOutOfSplitters);
+        FUNCTIONS.register("tools_use_linked_storage", () -> ModGameTests::toolsUseLinkedStorage);
         FUNCTIONS.register("wire_places_poles", () -> ModGameTests::wirePlacesPoles);
         FUNCTIONS.register("rotate_before_placing", () -> ModGameTests::rotateBeforePlacing);
         FUNCTIONS.register("slopes_get_feet", () -> ModGameTests::slopesGetFeet);
@@ -456,6 +458,27 @@ public class ModGameTests {
     }
 
     /** A burner with nothing to do charges the storage; without the burner, the storage runs the smelter. */
+    /** Sneaking and using the Build Gun on a storage block links it, and building tools take parts from it. */
+    private static void toolsUseLinkedStorage(GameTestHelper helper) {
+        ServerPlayer player = builder(helper);
+        BlockPos chest = new BlockPos(1, 1, 1), container = new BlockPos(3, 1, 1);
+        Item belt = ModItems.CONVEYOR_MK1.get();
+        helper.setBlock(chest, Blocks.CHEST);
+        helper.getBlockEntity(chest, ChestBlockEntity.class).setItem(0, new ItemStack(belt, 10));
+        player.setShiftKeyDown(true);
+        place(helper, player, new ItemStack(ModItems.BUILD_GUN.get()), chest, Direction.UP);
+        helper.assertTrue(BuildingStock.count(player, belt) == 10, "the chest isn't linked");
+        BuildingStock.take(player, belt, 4);
+        helper.assertTrue(helper.getBlockEntity(chest, ChestBlockEntity.class).getItem(0).getCount() == 6, "nothing taken from the chest");
+        helper.setBlock(container, ModBlocks.STORAGE_CONTAINER.get());
+        helper.getBlockEntity(container, StorageContainerBlockEntity.class).setItem(0, new ItemStack(belt, 5));
+        place(helper, player, player.getMainHandItem(), container, Direction.UP);
+        helper.assertTrue(BuildingStock.count(player, belt) == 5, "the Storage Container isn't linked");
+        place(helper, player, player.getMainHandItem(), container, Direction.UP);
+        helper.assertTrue(BuildingStock.count(player, belt) == 0, "clicking it again doesn't unlink it");
+        helper.succeed();
+    }
+
     /** The planner may turn the first belt right at a splitter's side, as that belt turns by itself. */
     private static void plannerTurnsOutOfSplitters(GameTestHelper helper) {
         BlockPos splitter = new BlockPos(3, 1, 3), chest = new BlockPos(0, 1, 4);
@@ -3418,15 +3441,11 @@ public class ModGameTests {
         truck.interact(player, InteractionHand.MAIN_HAND, Vec3.ZERO);
         truck.leave(helper.getLevel());
         AABB area = new AABB(helper.absoluteVec(Vec3.ZERO), helper.absoluteVec(new Vec3(9, 5, 9)));
-        helper.runAfterDelay(20, () -> { // once the forced chunks tick
+        helper.succeedWhen(() -> { // once the forced chunks tick, which can take a while when many tests run
             List<Truck> back = helper.getLevel().getEntitiesOfClass(Truck.class, area);
             helper.assertTrue(back.size() == 1 && back.getFirst().countItem(Items.COBBLESTONE) == 33 && back.getFirst().route().size() == 24,
                     "not back as it was: " + back.size());
-        });
-        helper.runAfterDelay(100, () -> {
-            Truck back = helper.getLevel().getEntitiesOfClass(Truck.class, area).getFirst();
-            helper.assertTrue(back.fuel() < 1600 && back.next() != 0, "didn't drive: point " + back.next() + ", fuel " + back.fuel());
-            helper.succeed();
+            helper.assertTrue(back.getFirst().fuel() < 1600 && back.getFirst().next() != 0, "didn't drive: point " + back.getFirst().next() + ", fuel " + back.getFirst().fuel());
         });
     }
 
@@ -3651,9 +3670,12 @@ public class ModGameTests {
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.BLAST_CHARGE.get(), 2));
         player.getMainHandItem().use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
         helper.assertTrue(player.getMainHandItem().getCount() == 1, "not thrown");
-        helper.runAfterDelay(30, () -> {
-            List<BlastCharge> charges = helper.getLevel().getEntitiesOfClass(BlastCharge.class, new AABB(helper.absolutePos(BlockPos.ZERO)).inflate(12));
+        Supplier<List<BlastCharge>> thrown = () -> helper.getLevel().getEntitiesOfClass(BlastCharge.class, new AABB(helper.absolutePos(BlockPos.ZERO)).inflate(12));
+        helper.startSequence().thenWaitUntil(() -> { // it only flies once the forced chunks tick, which can take a while when many tests run
+            List<BlastCharge> charges = thrown.get();
             helper.assertTrue(charges.size() == 1 && charges.getFirst().getDeltaMovement().equals(Vec3.ZERO), "does not stick: " + charges);
+        }).thenExecute(() -> {
+            List<BlastCharge> charges = thrown.get();
             helper.assertBlockPresent(Blocks.STONE, new BlockPos(4, 6, 4)); // waits
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.DETONATOR.get()));
             player.getMainHandItem().use(helper.getLevel(), player, InteractionHand.MAIN_HAND);

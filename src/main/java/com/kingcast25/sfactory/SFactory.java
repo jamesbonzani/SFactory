@@ -2,6 +2,7 @@ package com.kingcast25.sfactory;
 
 import com.kingcast25.sfactory.item.ChainsawItem;
 import com.kingcast25.sfactory.item.Undo;
+import com.kingcast25.sfactory.item.LinkedStorage;
 import com.kingcast25.sfactory.network.MarkPayload;
 import com.kingcast25.sfactory.network.ToolBeltPayload;
 import com.kingcast25.sfactory.network.ToolLengthPayload;
@@ -316,6 +317,7 @@ public class SFactory {
         CREATIVE_MODE_TABS.register(modEventBus);
         PlacementRotation.ATTACHMENTS.register(modEventBus);
         Undo.ATTACHMENTS.register(modEventBus);
+        LinkedStorage.ATTACHMENTS.register(modEventBus);
         ModGameTests.register(modEventBus);
         modEventBus.addListener(SFactory::onRegisterPayloads);
         modEventBus.addListener(SFactory::onRegisterCapabilities);
@@ -325,6 +327,7 @@ public class SFactory {
         NeoForge.EVENT_BUS.addListener(PoleCharging::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(PoweredArmorItem::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(DimensionalStorage::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(LinkedStorage::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, PowerDrillItem::onBreakBlock); // after whoever may forbid it
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ChainsawItem::onBreakBlock);
         NeoForge.EVENT_BUS.addListener(PipeNetworks::onLevelTick);
@@ -397,6 +400,10 @@ public class SFactory {
                 StoragePayload.TYPE,
                 StoragePayload.CODEC,
                 StoragePayload::handle);
+        registrar.playToClient(
+                LinkedStorage.Payload.TYPE,
+                LinkedStorage.Payload.CODEC,
+                LinkedStorage.Payload::handle);
         registrar.playToClient(
                 OverviewPayload.TYPE,
                 OverviewPayload.CODEC,

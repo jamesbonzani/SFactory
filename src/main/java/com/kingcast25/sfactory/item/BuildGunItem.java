@@ -259,6 +259,10 @@ public class BuildGunItem extends Item {
 
         Player player = ctx.getPlayer();
         if (player == null) return InteractionResult.FAIL;
+        if (player.isSecondaryUseActive() && player instanceof ServerPlayer server && LinkedStorage.canLink(level, ctx.getClickedPos())) {
+            LinkedStorage.toggle(server, ctx.getClickedPos());
+            return InteractionResult.SUCCESS;
+        }
 
         ItemStack stack = ctx.getItemInHand();
         int idx = getTemplateIndex(stack);
