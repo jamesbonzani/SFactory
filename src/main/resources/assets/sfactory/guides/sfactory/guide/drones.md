@@ -17,7 +17,7 @@ Put a <ItemLink id="drone" /> into the slot in the middle of the port's menu. Be
 
 A drone carries 9 stacks and flies about 20 blocks a second. It only leaves when there is something to carry in either direction. The port takes <Value of="use" n="500" /> FE/t while its drone is out, so put it on a power line; a drone with too little power waits at home and never runs out on the way.
 
-Its flight goes on even where nobody is, but the port at the other end has to be loaded when the drone gets there, otherwise it waits there. Keep both ends loaded, with a Factory Beacon for example. Point at the arrow in the menu to see where the other port is and why a drone waits.
+Its flight goes on where nobody is, but the port at the other end has to be loaded when the drone gets there, otherwise it waits there. Keep both ends loaded, with a Factory Beacon for example. Point at the arrow in the menu to see where the other port is and why a drone waits.
 
 Breaking a port drops everything in it, its drone, and whatever that drone was carrying.
 

@@ -14,10 +14,10 @@ Click a <ItemLink id="power_pole" /> with an empty hand to see everything on its
 
 * **Power:** how much is made and used. If "Used" reaches "Made", build another generator.
 * **Power tab:** power used over the last 10 minutes, one column per 10 seconds, with a line showing the most your generators can make. Columns turn red when they reach it. The graph resets when the world loads.
-* **Items:** how much of each item the line makes and uses per minute, and what's missing.
+* **Items:** how much of each item the line makes and uses per minute, and what is missing.
 * **Machines:** how many of each kind, how busy they are, and why any are stopped.
 
-Click a row to outline its buildings for a while, even through walls.
+Click a row to outline its buildings for a while, also through walls.
 
 Numbers cover the last minute, so a new machine takes a moment to show up correctly.
 

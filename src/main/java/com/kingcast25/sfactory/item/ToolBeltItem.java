@@ -77,7 +77,7 @@ public class ToolBeltItem extends Item {
             if (tool.isEmpty()) return;
             int free = player.getInventory().getFreeSlot();
             if (free < 0) {
-                player.sendOverlayMessage(Component.literal("No room in your inventory for what you're holding"));
+                player.sendOverlayMessage(Component.literal("No room in your inventory for what you are holding"));
                 return;
             }
             player.getInventory().setItem(free, held);

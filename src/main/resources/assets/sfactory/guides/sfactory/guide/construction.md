@@ -11,7 +11,7 @@ item_ids:
 
 # Construction Tool
 
-The <ItemLink id="construction_tool" /> places lots of building blocks at once: foundations, walls, pillars, windows and other decoration. Datapacks can add more blocks (like `#c:bricks`) to the `sfactory:building` block tag. Hold the tool in your main hand and the block in your off hand. It uses blocks from your inventory first (and your Dimensional Storage, if you carry the bag), and the off-hand stack last, so you don't run out of the block you're holding.
+The <ItemLink id="construction_tool" /> places lots of building blocks at once: foundations, walls, pillars, windows and other decoration. Datapacks can add more blocks (like `#c:bricks`) to the `sfactory:building` block tag. Hold the tool in your main hand and the block in your off hand. It uses blocks from your inventory first (and your Dimensional Storage, if you carry the bag), and the off-hand stack last, so you do not run out of the block you are holding.
 
 <KeyBind id="key.sfactory.toggle_planner_mode" /> switches mode:
 

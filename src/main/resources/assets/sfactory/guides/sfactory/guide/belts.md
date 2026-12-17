@@ -28,7 +28,7 @@ item_ids:
 
 # Belts and lifts
 
-A belt carries items in the direction you're facing when you place it (<KeyBind id="key.sfactory.rotate" /> turns it first). It feeds whatever is in front of it: another belt, a machine's port, or a chest.
+A belt carries items in the direction you are facing when you place it (<KeyBind id="key.sfactory.rotate" /> turns it first). It feeds whatever is in front of it: another belt, a machine's port, or a chest.
 
 | Belt | Items per minute |
 | --- | --- |
@@ -36,7 +36,7 @@ A belt carries items in the direction you're facing when you place it (<KeyBind 
 | Mk.2 | 240 |
 | Mk.3 | 400 |
 
-Belts don't need power. They turn corners on their own, and slope up or down a block to meet the next belt.
+Belts do not need power. They turn corners on their own, and slope up or down a block to meet the next belt.
 
 <GameScene zoom="3" interactive={true}>
   <Block x="7" id="minecraft:chest" />

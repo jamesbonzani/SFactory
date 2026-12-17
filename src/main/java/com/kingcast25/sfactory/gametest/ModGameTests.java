@@ -1546,7 +1546,7 @@ public class ModGameTests {
         });
         helper.runAfterDelay(400, () -> { // what is left in the buffers doesn't rise by itself
             String text = PipeNetworks.describe(helper.getBlockEntity(new BlockPos(2, 8, 0), PipeBlockEntity.class)).getString();
-            helper.assertTrue(text.contains("can't rise this high"), text);
+            helper.assertTrue(text.contains("cannot rise this high"), text);
             helper.succeed();
         });
     }

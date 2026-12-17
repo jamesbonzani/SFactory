@@ -45,7 +45,7 @@ Ore comes out of the Miner's front, onto a belt or into a chest. It also holds a
 | Sulfur | The Nether, which also has rich aurite and quartz nodes |
 | Umbrite | Caves deep underground, and rich ones on the outer islands of the End |
 
-A <ItemLink id="node_scanner" /> finds nearby nodes that don't have a Miner yet. Use it to scan, or sneak and use it to switch resource. It keeps pointing the way while you hold it.
+A <ItemLink id="node_scanner" /> finds nearby nodes that do not have a Miner yet. Use it to scan, or sneak and use it to switch resource. It keeps pointing the way while you hold it.
 
 <RecipeFor id="node_scanner" />
 
@@ -59,7 +59,7 @@ Click a node with an empty hand to see how rich it is. Items per minute:
 | Mk.2 | 60 | 120 | 240 | <Value of="use" n="75" /> |
 | Mk.3 | 120 | 240 | 480 | <Value of="use" n="225" /> |
 
-Click a Miner with a better one to swap it. [Power Shards](overclocking.md) speed it up even more.
+Click a Miner with a better one to swap it. [Power Shards](overclocking.md) speed it up more.
 
 <Row>
   <RecipeFor id="miner_mk1" />

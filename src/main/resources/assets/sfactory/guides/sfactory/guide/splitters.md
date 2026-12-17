@@ -31,13 +31,13 @@ A <ItemLink id="splitter" /> splits one belt into up to three. A <ItemLink id="m
 
 You can place them straight onto an existing belt, or right against a machine's port. They turn to fit the belts and ports around them; click with an empty hand to turn them yourself. A belt that starts beside one of their outputs turns to take what comes out, unless a belt already feeds it from behind.
 
-A Splitter skips any side that's full. So the easy way to feed a row of machines is one belt running past them all, with a Splitter at each. The first ones fill up, then the rest get their share.
+A Splitter skips any side that is full. So the easy way to feed a row of machines is one belt running past them all, with a Splitter at each. The first ones fill up, then the rest get their share.
 
 ## Sorting
 
 A <ItemLink id="filter_splitter" /> has a slot for each side. Open it and pick which item goes out each way.
 
-* A side with nothing set gets everything that doesn't have a side of its own.
+* A side with nothing set gets everything that does not have a side of its own.
 * When a set side is full, the overflow goes to the empty sides too. Run one of those into a chest or a [Market](market.md) and the belt never jams.
 
 Sneak and click it with an empty hand to turn it.

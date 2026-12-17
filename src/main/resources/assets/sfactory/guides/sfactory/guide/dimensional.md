@@ -15,7 +15,7 @@ item_ids:
 
 # Dimensional tech
 
-Umbrite Fluctuators and Alclad Aluminum Sheets unlock things that work across any distance, even between dimensions.
+Umbrite Fluctuators and Alclad Aluminum Sheets unlock things that work across any distance, also between dimensions.
 
 ## Storage
 

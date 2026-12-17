@@ -11,14 +11,14 @@ item_ids:
 
 # Alternate recipes
 
-There's more than one way to make a Screw. Alternate recipes use different or fewer parts, and you learn them from <ItemLink id="hard_drive" />s.
+There is more than one way to make a Screw. Alternate recipes use different or fewer parts, and you learn them from <ItemLink id="hard_drive" />s.
 
-1. **Find a crash site.** They're in every dimension, and you can see their smoke from far away. Each has a chest with a Hard Drive.
+1. **Find a crash site.** They are in every dimension, and you can see their smoke from far away. Each has a chest with a Hard Drive.
 2. **Build a** <ItemLink id="research_bench" /> and power it (<Value of="use" n="100" /> FE/t).
 3. **Insert the drive.** It takes a minute to read.
-4. **Pick one** of the three recipes it offers. Don't like any? Take the drive out and put it back for a new set.
+4. **Pick one** of the three recipes it offers. None you like? Take the drive out and put it back for a new set.
 
-The recipe now shows up in its machine's list, marked in purple. Copying a machine with the Build Gun copies its alternate recipe too, even for players who haven't learned it.
+The recipe now shows up in its machine's list, marked in purple. Copying a machine with the Build Gun copies its alternate recipe too, also for players who have not learned it.
 
 <RecipeFor id="research_bench" />
 

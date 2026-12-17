@@ -11,7 +11,7 @@ public class Config {
             .define("pumpsNeeded", true);
 
     public static final ModConfigSpec.BooleanValue BYPRODUCTS_BLOCK = BUILDER
-            .comment("Whether a Refinery stops when there is no room for its byproduct. If not, what doesn't fit is lost")
+            .comment("Whether a Refinery stops when there is no room for its byproduct. If not, what does not fit is lost")
             .define("byproductsBlock", true);
 
     public static final ModConfigSpec.DoubleValue PIPE_FLOW = BUILDER

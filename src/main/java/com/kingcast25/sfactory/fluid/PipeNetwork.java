@@ -371,8 +371,8 @@ public final class PipeNetwork {
         if (head == NOWHERE) {
             int missing = pos.getY() - highest;
             return Component.empty().append(name(fluid)).append(missing > 0
-                    ? " can't rise this high: add a Pump, " + missing + (missing == 1 ? " block" : " blocks") + " too high"
-                    : " can't get here: check for a closed Valve, a Pump facing the other way, or a pipe that goes too high");
+                    ? " cannot rise this high: add a Pump, " + missing + (missing == 1 ? " block" : " blocks") + " too high"
+                    : " cannot get here: check for a closed Valve, a Pump facing the other way, or a pipe that goes too high");
         }
         int flow = Math.round(average[node] * PASSES_PER_MINUTE / 1000);
         Component text = Component.empty().append(name(fluid)).append(": " + RecipeInfo.number(flow, true) + " of " + RecipeInfo.withUnit(pipes.get(node).flowPerMinute(), true));

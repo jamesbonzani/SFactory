@@ -183,9 +183,9 @@ public class BlueprintItem extends Item {
         if (player.level() instanceof ServerLevel level) {
             boolean[] allowed = {true};
             blueprint.forEach(at, (pos, state) -> allowed[0] &= player.mayInteract(level, pos));
-            if (!allowed[0]) return "You can't build here";
+            if (!allowed[0]) return "You cannot build here";
         }
-        return canAfford(player, blueprint) ? null : "You don't have all the parts, sneak and click to see which";
+        return canAfford(player, blueprint) ? null : "You do not have all the parts, sneak and click to see which";
     }
 
     private static InteractionResult build(Player player, ItemStack stack, Blueprint blueprint, Blueprint.Placement at) {

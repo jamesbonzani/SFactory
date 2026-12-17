@@ -11,7 +11,7 @@ item_ids:
 
 # Storage
 
-Both keep their contents when broken, like a shulker box, so you can move them full. That's also why they can't go inside each other, shulker boxes or bundles.
+Both keep their contents when broken, like a shulker box, so you can move them full. That is also why they cannot go inside each other, shulker boxes or bundles.
 
 Belts feed them from any side, and both push items out the front onto a belt, so you can put one in a line as a buffer. Hoppers work too.
 

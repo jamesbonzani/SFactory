@@ -244,7 +244,7 @@ public class WireItem extends Item {
         }
         PowerPoleBlockEntity a = pole(level, start), b = pole(level, point);
         if (a == null && b == null) {
-            return Component.empty().append(name(level, start)).append(" can't power ").append(name(level, point)).append(" directly, wire it to a Power Pole");
+            return Component.empty().append(name(level, start)).append(" cannot power ").append(name(level, point)).append(" directly, wire it to a Power Pole");
         }
 
         setStart(stack, null);

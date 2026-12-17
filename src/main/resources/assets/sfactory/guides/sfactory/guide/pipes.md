@@ -43,16 +43,16 @@ Coal Generators and Refineries get their water from a <ItemLink id="fluid_extrac
 
 * **How much:** a Mk.1 pipe carries <Value of="flow" n="300" /> buckets a minute, a Mk.2 <Value of="flow" n="600" />.
 * **How high:** fluid rises <Value of="lift" n="10" /> blocks above the machine it comes from. A <ItemLink id="pump" /> lifts it <Value of="lift" n="20" /> blocks above itself, a Mk.2 <Value of="lift" n="50" />. Going down is free.
-* **Pumps don't stack.** Put the next one where the last one runs out, not right after it.
+* **Pumps do not stack.** Put the next one where the last one runs out, not right after it.
 * **One line carries one fluid.**
 
-Click a pipe with an empty hand to see how much is flowing, how much higher it can go, or why nothing's arriving.
+Click a pipe with an empty hand to see how much is flowing, how much higher it can go, or why nothing is arriving.
 
 ## Good to know
 
 * Pipes connect on their own. Sneak and click with an empty hand to disconnect two, so lines can run side by side.
 * A <ItemLink id="valve" /> limits the flow to what you set (0 shuts it) and stops backflow. [Redstone](redstone.md) closes it.
-* A <ItemLink id="fluid_buffer" /> holds 400 buckets, a large one 2,400. Both keep their contents when picked up. They don't add any lift.
+* A <ItemLink id="fluid_buffer" /> holds 400 buckets, a large one 2,400. Both keep their contents when picked up. They do not add any lift.
 
 <Row>
   <RecipeFor id="pipe" />

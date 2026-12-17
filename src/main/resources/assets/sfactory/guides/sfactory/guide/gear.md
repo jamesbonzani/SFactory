@@ -29,7 +29,7 @@ A <ItemLink id="tool_belt" /> holds 9 tools. Use it to put tools in. Then, with 
 
 ## Gear
 
-Anything with a battery charges while you're within 8 blocks of a powered [Power Pole](power.md), including items from other mods.
+Anything with a battery charges while you are within 8 blocks of a powered [Power Pole](power.md), including items from other mods.
 
 * <ItemLink id="power_drill" />: digs 3×3, or one block while sneaking. A full charge digs 2,000 blocks.
 * <ItemLink id="chainsaw" />: fells a whole tree, leaves and all, or one log while sneaking. It hits as hard as a Netherite Axe. Logs and hits use fuel, and without it, it hits like a fist. It ignores logs with no leaves on them, like your house. To fuel it, pick up coal, wood or other furnace fuel in your inventory and right-click the Chainsaw with it. One coal cuts 32 logs.
@@ -38,7 +38,7 @@ Anything with a battery charges while you're within 8 blocks of a powered [Power
 * <ItemLink id="item_magnet" />: pulls in items within 8 blocks. Use it to turn it on or off.
 * <ItemLink id="jetpack" />: hold <KeyBind id="key.jump" /> to fly. A full tank lasts a minute and refills from Fuel or Turbofuel canisters you carry.
 * <ItemLink id="blade_runners" />: boots for running faster, jumping higher and landing softly.
-* <ItemLink id="hover_pack" />: creative-style flight within 24 blocks of a powered pole. Double-tap <KeyBind id="key.jump" />. Anywhere else, you just fall slowly.
+* <ItemLink id="hover_pack" />: creative-style flight within 24 blocks of a powered pole. Double-tap <KeyBind id="key.jump" />. Anywhere else, you fall slowly.
 
 <Row>
   <RecipeFor id="power_drill" />

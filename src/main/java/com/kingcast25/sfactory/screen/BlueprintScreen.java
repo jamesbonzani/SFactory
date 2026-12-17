@@ -84,7 +84,7 @@ public class BlueprintScreen extends Screen {
         g.text(font, title, left + PAD, top + PAD, Theme.TEXT);
         String size = BlueprintItem.describe(blueprint.size());
         g.text(font, size, left + WIDTH - PAD - font.width(size), top + PAD, Theme.DIM);
-        if (leftOut > 0) g.text(font, leftOut + (leftOut == 1 ? " block" : " blocks") + " can't be saved, marked in red", left + PAD, top + 48, Theme.BAD);
+        if (leftOut > 0) g.text(font, leftOut + (leftOut == 1 ? " block" : " blocks") + " cannot be saved, marked in red", left + PAD, top + 48, Theme.BAD);
         else g.text(font, parts.isEmpty() ? "There is nothing here that can be saved" : "Takes these parts", left + PAD, top + 48, Theme.TEXT);
 
         boolean free = minecraft.player.isCreative(), more = parts.size() > COLUMNS * ROWS;

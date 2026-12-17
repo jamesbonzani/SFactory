@@ -12,7 +12,7 @@ item_ids:
 
 # Tiers and upgrades
 
-A machine is only as fast as the frames it's built from.
+A machine is only as fast as the frames it is built from.
 
 | Frames | Speed | Power | Unlocked by making |
 | --- | --- | --- | --- |

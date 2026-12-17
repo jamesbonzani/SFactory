@@ -19,7 +19,7 @@ A <ItemLink id="blueprint" /> saves a section of your factory so you can build c
 1. Click blocks with a blank Blueprint. A box grows to fit everything you click.
 2. Sneak and click to open the menu, name it and save.
 
-The box can be up to <Value of="blueprint" /> blocks in each direction, or <Value of="blueprint_aluminum" /> once you've unlocked Aluminum frames.
+The box can be up to <Value of="blueprint" /> blocks in each direction, or <Value of="blueprint_aluminum" /> once you have unlocked Aluminum frames.
 
 It saves machines (with recipe and speed), belts, pipes, wires and building blocks, but not their contents, and not blocks from other mods that hold items.
 

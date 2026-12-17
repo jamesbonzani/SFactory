@@ -25,6 +25,6 @@ The panel on the left of a machine's screen sets its speed, from 10% up. Use the
 
 ## Where to get Power Shards
 
-They can't be crafted. <ItemLink id="power_shard_ore" /> glows in the ring of ore around umbrite nodes, deep underground. Fortune gives up to 3 per ore.
+They cannot be crafted. <ItemLink id="power_shard_ore" /> glows in the ring of ore around umbrite nodes, deep underground. Fortune gives up to 3 per ore.
 
 Shards are never used up, so move them between machines whenever you like.

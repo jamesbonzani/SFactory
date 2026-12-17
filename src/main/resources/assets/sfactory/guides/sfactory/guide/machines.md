@@ -28,7 +28,7 @@ Every machine works the same way. Parts go in one side, products come out the ot
   <BoxAnnotation min="1 1 1" max="2 2 2" color="#ffd83a" alwaysOnTop={true}>The wire goes here</BoxAnnotation>
 </GameScene>
 
-**Blue ports** take parts in and **orange ports** put them out. The wire goes to the white insulator on top. With two blue ports, it doesn't matter which part goes where.
+**Blue ports** take parts in and **orange ports** put them out. The wire goes to the white insulator on top. With two blue ports, it does not matter which part goes where.
 
 | Machine | Takes | Power (FE/t) | Makes |
 | --- | --- | --- | --- |
@@ -43,15 +43,15 @@ Power is for Basic frames. Better [tiers](tiers.md) are faster and use more.
 
 ## Choosing a recipe
 
-Click a recipe to select it, or point at it to see what goes in, what comes out, and how much per minute. Like Satisfactory, this guide counts per minute. If you'd rather see items per second and fluids in mB per tick, turn on "Rates per Second" in the config (Mods, SFactory, Config). The machine remembers its recipe, and copies made with the Build Gun get it too.
+Click a recipe to select it, or point at it to see what goes in, what comes out, and how much per minute. Like Satisfactory, this guide counts per minute. If you would rather see items per second and fluids in mB per tick, turn on "Rates per Second" in the config (Mods, SFactory, Config). The machine remembers its recipe, and copies made with the Build Gun get it too.
 
 ## When it stands still
 
-A running machine's window glows. If it's dark, open it to see why:
+A running machine's window glows. If it is dark, open it to see why:
 
 * **Waiting for ingredients:** not enough is coming in. Ports only accept what the recipe needs, so a wrong item will block the belt.
 * **Not enough power:** build another generator or check the wires.
-* **No room for what it makes:** the output belt is full. That's fine if you have enough already.
+* **No room for what it makes:** the output belt is full. That is fine if you have enough already.
 
 <Row>
   <RecipeFor id="smelter" />

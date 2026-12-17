@@ -27,11 +27,11 @@ Machines run on FE, like most other mods. "FE/t" is how much they use each tick,
 2. Click the pole with <ItemLink id="power_wire" />, then click a machine or the next pole.
 3. To remove a wire, click both ends again. Sneak and click to remove every wire on a block.
 
-A wire reaches 8 blocks, and one end is always a pole. If you're carrying poles, click the ground with the wire to place a pole there and wire it up in one go.
+A wire reaches 8 blocks, and one end is always a pole. If you are carrying poles, click the ground with the wire to place a pole there and wire it up in one go.
 
-A Mk.1 pole takes 4 wires, a Mk.2 takes 8 and a Mk.3 takes 12. Click a pole with a higher Mk. to swap it, wires and all. Every pole on a line shares power, so the length of the line doesn't matter.
+A Mk.1 pole takes 4 wires, a Mk.2 takes 8 and a Mk.3 takes 12. Click a pole with a higher Mk. to swap it, wires and all. Every pole on a line shares power, so the length of the line does not matter.
 
-Poles just pass power along. A Mk.1 handles up to <Value of="pole" n="1000" /> FE a tick, a Mk.2 <Value of="pole" n="5000" /> and a Mk.3 <Value of="pole" n="20000" />. They only hold about two ticks' worth, so generators only make what your machines use. To store power, build a Power Storage (below). Mk.1 poles are fine for a few small generators; use a higher Mk. where big ones feed the line.
+Poles only pass power along. A Mk.1 handles up to <Value of="pole" n="1000" /> FE a tick, a Mk.2 <Value of="pole" n="5000" /> and a Mk.3 <Value of="pole" n="20000" />. They only hold about two ticks' worth, so generators only make what your machines use. To store power, build a Power Storage (below). Mk.1 poles are fine for a few small generators; use a higher Mk. where big ones feed the line.
 
 Click any pole with an empty hand to open the [Factory Overview](overview.md).
 
@@ -41,7 +41,7 @@ To send power a long way, build a line of <ItemLink id="transmission_tower" />s.
 
 A Transformer connects a tower line to ordinary poles. It takes one wire from a tower and 4 to poles. Put one at each end of the line.
 
-Power can't pass through unloaded chunks. A distant factory needs a <ItemLink id="factory_beacon" /> to keep running while you're away.
+Power cannot pass through unloaded chunks. A distant factory needs a <ItemLink id="factory_beacon" /> to keep running while you are away.
 
 ## Generators
 
@@ -52,7 +52,7 @@ Power can't pass through unloaded chunks. A distant factory needs a <ItemLink id
 | <ItemLink id="coal_generator" /> | <Value of="made" n="375" /> | 9 coal and 45 buckets of water per minute |
 | <ItemLink id="fuel_generator" /> | <Value of="made" n="1250" /> | 20 buckets of Fuel per minute, or 7.5 of Turbofuel |
 
-Generators don't burn anything while nobody needs their power.
+Generators do not burn anything while nobody needs their power.
 
 ## Coal power
 
@@ -91,7 +91,7 @@ A <ItemLink id="power_storage" /> is a battery you build with the Build Gun and 
 - It charges from whatever your generators could make on top of what the machines use, at up to 500 FE/t. Generators burn faster while it charges.
 - When the generators fall short, it makes up the difference, as much as the line needs.
 
-Use one to get solar panels through the night, or to keep a line running while you refuel a generator. Open it to see its charge and how long until it's full or empty. Breaking it loses the stored power.
+Use one to get solar panels through the night, or to keep a line running while you refuel a generator. Open it to see its charge and how long until it is full or empty. Breaking it loses the stored power.
 
 <Row>
   <RecipeFor id="power_pole" />

@@ -10,14 +10,14 @@ item_ids:
 
 # Blender
 
-The <ItemLink id="blender" /> mixes two items with water. Build it with the [Build Gun](build_gun.md) once you've made a Reinforced Iron Plate. It uses <Value of="use" n="40" /> FE/t, and gets water by pipe like a [Greenhouse](farming.md).
+The <ItemLink id="blender" /> mixes two items with water. Build it with the [Build Gun](build_gun.md) once you have made a Reinforced Iron Plate. It uses <Value of="use" n="40" /> FE/t, and gets water by pipe like a [Greenhouse](farming.md).
 
-There's no recipe to pick; it makes whatever matches what you put in.
+There is no recipe to pick; it makes whatever matches what you put in.
 
 * **Concrete:** concrete powder and water make concrete, in every colour. Dirt and water make mud.
 * **Dyes:** 8 wool, carpet, terracotta, glass or glass panes plus a dye make 8 in that colour; a candle and a dye make one. Already-coloured blocks can be re-dyed.
 * **Potions:** glass bottles and water make water bottles. Then 3 potions and an ingredient make 3 potions, using Brewing Stand rules, so modded potions work too. A row of Blenders can brew the whole chain: water bottles, Awkward Potions, the potion you want, then splash or lingering.
 
-Its slots hold 64 of anything, potions included, so belts can move them a stack at a time. Outside the Blender, potions don't stack as usual.
+Its slots hold 64 of anything, potions included, so belts can move them a stack at a time. Outside the Blender, potions do not stack as usual.
 
 <RecipeFor id="blender" />

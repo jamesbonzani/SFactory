@@ -50,6 +50,6 @@ Together the machines use <Value of="use" n="65" /> FE/t. The burner makes up to
 ## What next
 
 * A normal iron node gives 60 ore a minute, but a Smelter only takes 30. Split the belt with a <ItemLink id="splitter" /> and build a second line, say for Iron Rods.
-* Something not running? Click the pole with an empty hand. The [Factory Overview](overview.md) tells you what's wrong and where.
+* Something not running? Click the pole with an empty hand. The [Factory Overview](overview.md) tells you what is wrong and where.
 * Iron Plates and Screws make Reinforced Iron Plates, which unlock faster [tiers](tiers.md).
 * A Coal Generator runs itself on water and coal. See [Power](power.md).

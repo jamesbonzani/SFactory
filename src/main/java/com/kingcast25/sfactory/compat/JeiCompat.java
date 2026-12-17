@@ -136,10 +136,10 @@ public class JeiCompat implements IModPlugin {
         }
         registration.addRecipes(PACKAGER, filling);
         registration.addIngredientInfo(ModBlocks.PACKAGER.get(), Component.literal("Put full canisters or buckets in at the back and it empties them into its pipes."));
-        registration.addIngredientInfo(ModBlocks.MARKET.get(), Component.literal("Belt parts into the back or sides to sell them. Pick a part and it comes out the front, for more than it costs to make. You can only buy parts you've sold before. Teams share credits."));
+        registration.addIngredientInfo(ModBlocks.MARKET.get(), Component.literal("Belt parts into the back or sides to sell them. Pick a part and it comes out the front, for more than it costs to make. You can only buy parts you have sold before. Teams share credits."));
         for (var pole : List.of(ModBlocks.POWER_POLE, ModBlocks.POWER_POLE_MK2)) registration.addIngredientInfo(pole.get(), Component.literal("Click it with an empty hand to see the power, production and stopped machines on its line."));
         registration.addIngredientInfo(ModBlocks.POWER_INTERFACE.get(), Component.literal("Put it on a machine or generator from another mod and wire it to a pole, and the Factory Overview shows its power. Machines that take power on every side can be wired directly."));
-        registration.addIngredientInfo(ModBlocks.FACTORY_BEACON.get(), Component.literal("Keeps the 5×5 chunks around it running while powered, even with nobody nearby."));
+        registration.addIngredientInfo(ModBlocks.FACTORY_BEACON.get(), Component.literal("Keeps the 5×5 chunks around it running while powered, also with nobody nearby."));
         registration.addIngredientInfo(ModItems.HARD_DRIVE.get(), Component.literal("Found in crash sites in every dimension; look for the smoke. A Research Bench reads it and lets you pick one of three alternate recipes. Village Engineers sell maps to crash sites."));
         registration.addIngredientInfo(ModItems.POWER_SHARD.get(), Component.literal("Up to 2 go in the slot beside a machine, miner or extractor. Each allows 50% more speed, for more power. Mine them from the glowing ore around umbrite nodes, deep underground."));
     }

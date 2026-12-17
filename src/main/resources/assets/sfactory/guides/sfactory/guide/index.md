@@ -43,4 +43,4 @@ Stuck on what to make next? Check the advancements.
 
 * Hover over an item in your inventory and hold <KeyBind id="key.guideme.guide" /> to open its page.
 * Drag the pictures to turn them, and point at parts to see what they are.
-* With JEI you can look up every recipe, and with Jade you can see what a machine is doing just by looking at it.
+* With JEI you can look up every recipe, and with Jade you can see what a machine is doing by looking at it.

@@ -13,7 +13,7 @@ item_ids:
 
 ## The Greenhouse
 
-The <ItemLink id="greenhouse" /> grows crops and trees. Build it with the [Build Gun](build_gun.md) once you've made a Reinforced Iron Plate. Put in a seed, sapling or other plant and it grows that; there's no recipe to pick, and the seed is never used up. It needs [piped](pipes.md) water (10 buckets a minute) and power (<Value of="use" n="20" /> FE/t). Better frames make it faster.
+The <ItemLink id="greenhouse" /> grows crops and trees. Build it with the [Build Gun](build_gun.md) once you have made a Reinforced Iron Plate. Put in a seed, sapling or other plant and it grows that; there is no recipe to pick, and the seed is never used up. It needs [piped](pipes.md) water (10 buckets a minute) and power (<Value of="use" n="20" /> FE/t). Better frames make it faster.
 
 | Plant | Each harvest |
 | --- | --- |
