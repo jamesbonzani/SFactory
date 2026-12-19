@@ -3,6 +3,7 @@ package com.kingcast25.sfactory.init;
 import com.kingcast25.sfactory.entity.Drone;
 import com.kingcast25.sfactory.entity.BlastCharge;
 import com.kingcast25.sfactory.SFactory;
+import com.kingcast25.sfactory.entity.Hog;
 import com.kingcast25.sfactory.entity.Rebar;
 import com.kingcast25.sfactory.entity.Truck;
 import net.minecraft.world.entity.EntityType;
@@ -29,4 +30,7 @@ public class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<Drone>> DRONE =
             ENTITY_TYPES.registerEntityType("drone", Drone::new, MobCategory.MISC,
                     builder -> builder.noLootTable().noSummon().sized(1.5f, 0.75f).clientTrackingRange(10).updateInterval(2));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Hog>> HOG =
+            ENTITY_TYPES.registerEntityType("hog", Hog::new, MobCategory.MONSTER, builder -> builder.sized(1.4f, 1.4f).eyeHeight(1.0f).clientTrackingRange(8));
 }

@@ -2,7 +2,18 @@
   "type": "sfactory:crash_site",
   "biomes": "#minecraft:is_overworld",
   "pool": "sfactory:crash_site",
-  "spawn_overrides": {},
+  "spawn_overrides": {
+    "monster": {
+      "bounding_box": "full",
+      "spawns": [
+        {
+          "type": "sfactory:hog",
+          "count": 1,
+          "weight": 1
+        }
+      ]
+    }
+  },
   "step": "surface_structures",
   "terrain_adaptation": "beard_thin"
 }

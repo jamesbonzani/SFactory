@@ -421,6 +421,7 @@ public class SFactoryClient {
         event.registerEntityRenderer(ModEntities.BLAST_CHARGE.get(), ThrownItemRenderer::new);
         event.registerEntityRenderer(ModEntities.TRUCK.get(), TruckRenderer::new);
         event.registerEntityRenderer(ModEntities.DRONE.get(), DroneRenderer::new);
+        event.registerEntityRenderer(ModEntities.HOG.get(), com.kingcast25.sfactory.client.renderer.HogRenderer::new);
     }
 
     @SubscribeEvent

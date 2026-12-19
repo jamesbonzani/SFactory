@@ -23,8 +23,12 @@ def string(s):
 
 def tag(value):
     """The id and the bytes of a value."""
+    if isinstance(value, bool):
+        return 1, bytes([value])
     if isinstance(value, int):
         return 3, struct.pack('>i', value)
+    if isinstance(value, float):
+        return 6, struct.pack('>d', value)
     if isinstance(value, str):
         return 8, string(value)
     if isinstance(value, dict):
@@ -33,7 +37,7 @@ def tag(value):
     return 9, bytes([items[0][0] if items else 0]) + struct.pack('>i', len(items)) + b''.join(b for _, b in items)
 
 
-def save(name, blocks):
+def save(name, blocks, entities=()):
     size = [max(p[i] for p in blocks) + 1 for i in range(3)]
     palette, entries = [], []
     for pos, (block, properties, nbt) in sorted(blocks.items(), key=lambda b: (b[0][1], b[0][2], b[0][0])):
@@ -41,7 +45,7 @@ def save(name, blocks):
         if state not in palette:
             palette.append(state)
         entries.append({'pos': list(pos), 'state': palette.index(state)} | ({'nbt': nbt} if nbt else {}))
-    root = {'size': size, 'entities': [], 'blocks': entries, 'palette': palette, 'DataVersion': DATA_VERSION}
+    root = {'size': size, 'entities': [{'pos': [x + 0.5, float(y), z + 0.5], 'blockPos': [x, y, z], 'nbt': nbt} for (x, y, z), nbt in entities], 'blocks': entries, 'palette': palette, 'DataVersion': DATA_VERSION}
     path = OUT / f'{name}.nbt'
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(gzip.compress(b'\x0a' + string('') + tag(root)[1], mtime=0))
@@ -152,7 +156,10 @@ def wreck(name, seed, size, nose, tail, radius, gap=None, fins=True, hatch=1):
               b('sfactory:torn_cables', facing='up')]
     for (x, z), block in zip(rim, debris):
         blocks[on_ground(x, z)] = block
-    save('crash_site/' + name, blocks)
+    # a Hog guards it; it stays when nobody is near, unlike the ones that come at night
+    x, y, z = on_ground(*rim[len(debris)])
+    hog = {'id': 'sfactory:hog', 'PersistenceRequired': True, 'IsImmuneToZombification': True}
+    save('crash_site/' + name, blocks, [((x, y, z), hog)])
 
 
 # ---------------------------------------------------------------- the Engineer's house

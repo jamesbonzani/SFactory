@@ -321,6 +321,9 @@ public class SFactory {
         Undo.ATTACHMENTS.register(modEventBus);
         LinkedStorage.ATTACHMENTS.register(modEventBus);
         ModGameTests.register(modEventBus);
+        modEventBus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent event) -> event.put(ModEntities.HOG.get(), com.kingcast25.sfactory.entity.Hog.createAttributes().build()));
+        modEventBus.addListener((net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent event) -> event.register(ModEntities.HOG.get(), net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
+                net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, com.kingcast25.sfactory.entity.Hog::canSpawn, net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent.Operation.REPLACE));
         modEventBus.addListener(SFactory::onRegisterPayloads);
         modEventBus.addListener(SFactory::onRegisterCapabilities);
         NeoForge.EVENT_BUS.addListener(MarkUpgrade::onClickBlock);

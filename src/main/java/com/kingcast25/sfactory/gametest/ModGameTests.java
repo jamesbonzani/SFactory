@@ -333,6 +333,7 @@ public class ModGameTests {
         FUNCTIONS.register("research_teaches_recipes", () -> ModGameTests::researchTeachesRecipes);
         FUNCTIONS.register("engineer_works_and_trades", () -> ModGameTests::engineerWorksAndTrades);
         FUNCTIONS.register("crash_sites_hold_drives", () -> ModGameTests::crashSitesHoldDrives);
+        FUNCTIONS.register("hogs_stay_hogs", () -> ModGameTests::hogsStayHogs);
         FUNCTIONS.register("assembler_line", () -> ModGameTests::assemblerLine);
         FUNCTIONS.register("build_gun_copies_machine", () -> ModGameTests::buildGunCopiesMachine);
         FUNCTIONS.register("build_gun_refunds", () -> ModGameTests::buildGunRefunds);
@@ -1414,6 +1415,16 @@ public class ModGameTests {
     }
 
     /** Every wreck has a chest with a drive in it, and villages know the Engineer's house. */
+    /** A Hoglin turns into a Zoglin outside the Nether after 15 seconds; a Hog never does, and it goes for players. */
+    private static void hogsStayHogs(GameTestHelper helper) {
+        var hog = helper.spawn(ModEntities.HOG.get(), new BlockPos(2, 1, 2));
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setPos(helper.absoluteVec(new Vec3(5, 1, 5)));
+        helper.startSequence().thenIdle(400).thenExecute(() -> {
+            helper.assertTrue(hog.isAlive() && !hog.isConverting(), "the Hog turned into something else");
+        }).thenSucceed();
+    }
+
     private static void crashSitesHoldDrives(GameTestHelper helper) {
         var level = helper.getLevel();
         for (String name : List.of("pod", "broken", "capsule")) {
@@ -1430,6 +1441,9 @@ public class ModGameTests {
                 helper.assertTrue(!chest.isEmpty() && level.getBlockState(pos.above()).isAir(), name + ": the chest can't be opened");
             }
             helper.assertTrue(chests == 1, name + " has " + chests + " chests");
+            var hogs = level.getEntitiesOfClass(com.kingcast25.sfactory.entity.Hog.class, net.minecraft.world.phys.AABB.encapsulatingFullBlocks(corner, corner.offset(wreck.getSize())).inflate(1));
+            helper.assertTrue(hogs.size() == 1 && hogs.getFirst().isPersistenceRequired(), name + " has " + hogs.size() + " guards, or one that goes away");
+            hogs.forEach(hog -> hog.discard());
             for (BlockPos pos : BlockPos.betweenClosed(corner, corner.offset(wreck.getSize()))) level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_SUPPRESS_DROPS);
         }
         var pools = level.registryAccess().lookupOrThrow(Registries.TEMPLATE_POOL);
