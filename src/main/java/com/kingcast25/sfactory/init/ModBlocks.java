@@ -318,6 +318,20 @@ public class ModBlocks {
                             .strength(50f, 1200f)
                             .sound(SoundType.STONE)
                             .noLootTable()
+                            .randomTicks()
+            );
+
+    // Uranium resource node — rare, deep in caves, glows
+    public static final DeferredBlock<ResourceNodeBlock> URANIUM_RESOURCE_NODE =
+            BLOCKS.registerBlock("uranium_resource_node", ResourceNodeBlock::new, () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.COLOR_LIGHT_GREEN)
+                            .requiresCorrectToolForDrops()
+                            .strength(50f, 1200f)
+                            .sound(SoundType.STONE)
+                            .lightLevel(state -> 7)
+                            .noLootTable()
+                            .randomTicks()
             );
 
     // -------------------------------------------------------------------------

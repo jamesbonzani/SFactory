@@ -1,0 +1,16 @@
+{
+  "type": "sfactory:assembler",
+  "ingredient1": {
+    "ingredient": "sfactory:raw_uranium",
+    "count": 10
+  },
+  "ingredient2": {
+    "ingredient": "sfactory:concrete",
+    "count": 3
+  },
+  "result": {
+    "id": "sfactory:encased_uranium_cell",
+    "count": 5
+  },
+  "duration": 240
+}

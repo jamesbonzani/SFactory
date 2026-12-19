@@ -31,6 +31,7 @@ RAMPS = {
     'resin':    ('|-_^?', '#4a2f52 #7d5189 #b184bd #dcb9e3 #f9e9fc'),
     'board':    ('gGh', '#0b3820 #17683a #2b9a55'),
     'leaves':   (';:,`#', '#1d3b12 #33661c #4c9128 #78c043 #bdeb86'),
+    'uranium':  ('ÀÁÂÃÄ', '#123d0e #2b7a1c #4fbf2a #94f25a #e2ffc4'),
 }
 COLORS = {'a': '#24272d'}  # the outline
 for _letters, _colors in RAMPS.values():
@@ -950,6 +951,26 @@ CONSTRUCTION_TOOL = art(
     '...aaa..........',
 )
 
+# a concrete case with a glowing window
+URANIUM_CELL = outline(art(
+    '................',
+    '.....JJJJJJ.....',
+    '....JMMMMMMJ....',
+    '....JIIIIIIJ....',
+    '....JMÂÂÂÂMJ....',
+    '....JMÂÄÄÂMJ....',
+    '....JMÂÄÄÂMJ....',
+    '....JIÁÂÂÁIJ....',
+    '....JMÂÄÄÂMJ....',
+    '....JMÂÄÄÂMJ....',
+    '....JMÁÂÂÁMJ....',
+    '....JIIIIIIJ....',
+    '....JMMMMMMJ....',
+    '.....JJJJJJ.....',
+    '................',
+    '................',
+))
+
 COMPACTED_COAL = art(
     '................',
     '................',
@@ -1178,14 +1199,14 @@ TEXTURES = {
     'aluminum_casing': ALUMINUM_CASING, 'alclad_aluminum_sheet': ALCLAD_SHEET,
     'sulfur_crystal': made_of('sulfur', CRYSTALS),
     'fluid_canister': CANISTER, 'fluid_canister_window': CANISTER_WINDOW, 'jetpack': JETPACK, 'dimensional_bag': DIMENSIONAL_BAG, 'blade_runners': BLADE_RUNNERS, 'hover_pack': HOVER_PACK,
-    'umbrite_fragment': made_of('umbrite', LUMP), 'umbrite_fluctuator': umbrite_fluctuator(), 'power_shard': power_shard(),
+    'umbrite_fragment': made_of('umbrite', LUMP), 'raw_uranium': made_of('uranium', LUMP), 'encased_uranium_cell': URANIUM_CELL, 'umbrite_fluctuator': umbrite_fluctuator(), 'power_shard': power_shard(),
     'plastic': PLASTIC, 'rubber': rubber(), 'polymer_resin': polymer_resin(), 'compacted_coal': COMPACTED_COAL, 'pipe_planner': outline(PIPE_PLANNER), 'build_gun': BUILD_GUN, 'conveyor_planner': outline(CONVEYOR_PLANNER), 'node_scanner': NODE_SCANNER, 'item_magnet': ITEM_MAGNET, 'tool_belt': TOOL_BELT,
     'power_drill': power_drill(), 'chainsaw': chainsaw(), 'black_powder': BLACK_POWDER, 'biomass': BIOMASS, 'solid_biofuel': SOLID_BIOFUEL, 'detonator': DETONATOR, 'construction_tool': CONSTRUCTION_TOOL, 'blast_charge': blast_charge(), 'rebar_gun': rebar_gun(), 'steel_rebar': rebar(), 'explosive_rebar': rebar(charge=True),
     'hard_drive': hard_drive(),
 }
 
 ORES = ('aurite', 'bauxite', 'quartz', 'sulfur', 'umbrite')
-NODES = ORES + ('raw iron', 'copper', 'stone', 'rubber')
+NODES = ORES + ('raw iron', 'copper', 'stone', 'rubber', 'uranium')
 BLOCK_NAMES = {'quartz': 'raw_quartz', 'raw iron': 'iron', 'stone': 'limestone', 'rubber': 'coal'}
 
 

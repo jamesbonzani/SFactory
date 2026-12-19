@@ -45,6 +45,8 @@ public class MinerBlockEntity extends BlockEntity implements MenuProvider, World
 
     private int progress    = 0;
     private int maxProgress = 100;
+    /** Progress is counted in tenths of a tick, so that a pure node under a Miner Mk.3 (2.5 ticks an item) is not rounded to 3. */
+    private static final int STEPS = 10;
 
     private final RecipeManager.CachedCheck<MinerRecipe.Input, MinerRecipe> recipes = RecipeManager.createCheck(ModRecipeTypes.MINER.get());
 
@@ -76,7 +78,7 @@ public class MinerBlockEntity extends BlockEntity implements MenuProvider, World
 
     @Override
     public List<Overview.Flow> flows() {
-        return mined.isEmpty() ? List.of() : List.of(Overview.Flow.of(mined, 1200.0 * mined.getCount() / maxProgress * clock.speed() / Clock.NORMAL));
+        return mined.isEmpty() ? List.of() : List.of(Overview.Flow.of(mined, 1200.0 * STEPS * mined.getCount() / maxProgress * clock.speed() / Clock.NORMAL));
     }
 
     @Override
@@ -107,7 +109,7 @@ public class MinerBlockEntity extends BlockEntity implements MenuProvider, World
         Transfer.pullEnergy(level, pos, be.energyCap);
 
         float multiplier = nodeState.getBlock() instanceof ResourceNodeBlock node ? node.getExtractionMultiplier(nodeState) : 1;
-        be.maxProgress = Math.round(recipe.duration() / (multiplier * miner.speed));
+        be.maxProgress = Math.round(recipe.duration() * STEPS / (multiplier * miner.speed));
 
         ItemStack toOutput = recipe.result().create();
         be.mined = toOutput;
@@ -115,7 +117,7 @@ public class MinerBlockEntity extends BlockEntity implements MenuProvider, World
         be.running.tick(level, pos, state, stop);
         if (stop == null) {
             be.energyCap.set(be.energyCap.getAmountAsInt() - power);
-            be.progress += be.clock.work(1);
+            be.progress += be.clock.work(STEPS);
             if (be.progress >= be.maxProgress) {
                 be.progress -= be.maxProgress;
                 be.inventory.addItem(toOutput); // SimpleContainer handles slot selection

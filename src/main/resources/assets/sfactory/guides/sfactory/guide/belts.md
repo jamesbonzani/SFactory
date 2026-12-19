@@ -40,7 +40,7 @@ A belt carries items in the direction you are facing when you place it (<KeyBind
 | Mk.4 | 600 |
 | Mk.5 | 1,200 |
 
-A Miner Mk.3 on a pure node makes 400 a minute, which fills a Mk.3 belt. With two Power Shards it makes 800, which needs a Mk.5.
+A Miner Mk.3 on a pure node makes 480 a minute, more than a Mk.3 belt carries, so use a Mk.4. With two Power Shards it makes 960, which needs a Mk.5.
 
 Belts do not need power. They turn corners on their own, and slope up or down a block to meet the next belt.
 

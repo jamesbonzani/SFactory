@@ -1,0 +1,9 @@
+{
+  "type": "sfactory:miner",
+  "block": "sfactory:uranium_resource_node",
+  "result": {
+    "id": "sfactory:raw_uranium",
+    "count": 1
+  },
+  "duration": 40
+}

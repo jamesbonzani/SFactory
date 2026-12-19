@@ -5,6 +5,7 @@
     "sfactory:deepslate_umbrite_ore",
     "sfactory:end_umbrite_ore",
     "sfactory:power_shard_ore",
-    "sfactory:umbrite_resource_node"
+    "sfactory:umbrite_resource_node",
+    "sfactory:uranium_resource_node"
   ]
 }

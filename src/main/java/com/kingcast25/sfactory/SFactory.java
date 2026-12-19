@@ -116,6 +116,7 @@ public class SFactory {
                         output.accept(ModItems.OIL_RESOURCE_NODE.get());
                         output.accept(ModItems.SULFUR_RESOURCE_NODE.get());
                         output.accept(ModItems.UMBRITE_RESOURCE_NODE.get());
+                        output.accept(ModItems.URANIUM_RESOURCE_NODE.get());
                         // --- Raw Resources ---
                         output.accept(ModItems.LIMESTONE.get());
                         output.accept(ModItems.RAW_AURITE.get());
@@ -123,6 +124,8 @@ public class SFactory {
                         output.accept(ModItems.RAW_QUARTZ.get());
                         output.accept(ModItems.SULFUR_CRYSTAL.get());
                         output.accept(ModItems.UMBRITE_FRAGMENT.get());
+                        output.accept(ModItems.RAW_URANIUM.get());
+                        output.accept(ModItems.ENCASED_URANIUM_CELL.get());
                         // --- Concrete ---
                         output.accept(ModItems.CONCRETE.get());
                         // --- Iron Chain ---

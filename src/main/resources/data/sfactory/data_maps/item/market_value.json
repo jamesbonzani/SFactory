@@ -32,6 +32,10 @@
       "value": 40,
       "for_sale": false
     },
+    "sfactory:raw_uranium": {
+      "value": 60,
+      "for_sale": false
+    },
     "sfactory:umbrite_fragment": {
       "value": 100,
       "for_sale": false

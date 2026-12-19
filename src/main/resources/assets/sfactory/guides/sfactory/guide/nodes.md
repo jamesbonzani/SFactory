@@ -18,6 +18,9 @@ item_ids:
   - bauxite_resource_node
   - sulfur_resource_node
   - umbrite_resource_node
+  - uranium_resource_node
+  - raw_uranium
+  - encased_uranium_cell
 ---
 
 # Resource nodes and Miners
@@ -44,6 +47,11 @@ Ore comes out of the Miner's front, onto a belt or into a chest. It also holds a
 | Oil | Pools in deserts, swamps and badlands, and on the sea floor. Needs an [Oil Extractor](oil.md) |
 | Sulfur | The Nether, which also has rich aurite and quartz nodes |
 | Umbrite | Caves deep underground, and rich ones on the outer islands of the End |
+| Uranium | Rare, on cave floors deep underground. It glows, so look for green light |
+
+Cave spiders gather around umbrite and uranium nodes while you are near, up to three at a time. Light up the cave and they stop coming.
+
+An Assembler makes <ItemLink id="encased_uranium_cell" />s from Raw Uranium and Concrete. One burns as long as 20 coal in a Biomass Burner.
 
 A <ItemLink id="node_scanner" /> finds nearby nodes that do not have a Miner yet. Use it to scan, or sneak and use it to switch resource. It keeps pointing the way while you hold it.
 

@@ -25,6 +25,18 @@ import net.minecraft.world.phys.BlockHitResult;
  * Purity is set during world generation via the blockstate's Properties field
  * in the ConfiguredFeature JSON.
  */
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.TagKey;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.monster.spider.CaveSpider;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.phys.AABB;
+
 public class ResourceNodeBlock extends Block {
 
     public static final EnumProperty<Purity> PURITY =
@@ -49,6 +61,22 @@ public class ResourceNodeBlock extends Block {
             player.sendOverlayMessage(getName().append(": " + purity + ", gives " + (int) (getExtractionMultiplier(state) * 100) + "%"));
         }
         return InteractionResult.SUCCESS;
+    }
+
+    /** Nodes in this tag (and registered with random ticks) bring cave spiders while a player is near and fewer than {@link #SPIDERS} are around. */
+    public static final TagKey<Block> SPAWNS_CAVE_SPIDERS = TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("sfactory", "spawns_cave_spiders"));
+    private static final int SPIDERS = 3, PLAYER_RANGE = 24;
+
+    @Override
+    protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        BlockPos at = pos.above();
+        if (!state.is(SPAWNS_CAVE_SPIDERS) || level.getDifficulty() == Difficulty.PEACEFUL || !level.getBlockState(at).isAir()
+                || level.getMaxLocalRawBrightness(at) > 7 || !level.hasNearbyAlivePlayer(pos.getX(), pos.getY(), pos.getZ(), PLAYER_RANGE)
+                || level.getEntitiesOfClass(CaveSpider.class, new AABB(pos).inflate(8)).size() >= SPIDERS) return;
+        CaveSpider spider = EntityTypes.CAVE_SPIDER.create(level, EntitySpawnReason.SPAWNER);
+        if (spider == null) return;
+        spider.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, random.nextFloat() * 360, 0);
+        if (level.noCollision(spider)) level.addFreshEntity(spider);
     }
 
     /** Returns the extraction rate multiplier for the Miner machine to use. */

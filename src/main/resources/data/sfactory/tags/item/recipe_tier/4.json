@@ -11,6 +11,7 @@
     "sfactory:heavy_oil_residue_bucket",
     "sfactory:fuel_bucket",
     "sfactory:fluid_canister",
-    "sfactory:power_pole_mk2"
+    "sfactory:power_pole_mk2",
+    "sfactory:encased_uranium_cell"
   ]
 }

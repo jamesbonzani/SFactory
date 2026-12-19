@@ -121,6 +121,8 @@ public class ModItems {
             ITEMS.registerSimpleBlockItem("sulfur_resource_node", ModBlocks.SULFUR_RESOURCE_NODE);
     public static final DeferredItem<BlockItem> UMBRITE_RESOURCE_NODE =
             ITEMS.registerSimpleBlockItem("umbrite_resource_node", ModBlocks.UMBRITE_RESOURCE_NODE);
+    public static final DeferredItem<BlockItem> URANIUM_RESOURCE_NODE =
+            ITEMS.registerSimpleBlockItem("uranium_resource_node", ModBlocks.URANIUM_RESOURCE_NODE);
 
     // =========================================================================
     // RAW RESOURCES — dropped by ore blocks; Miner output from resource nodes
@@ -136,6 +138,11 @@ public class ModItems {
             ITEMS.registerSimpleItem("sulfur_crystal");
     public static final DeferredItem<Item> UMBRITE_FRAGMENT =
             ITEMS.registerSimpleItem("umbrite_fragment");
+    public static final DeferredItem<Item> RAW_URANIUM =
+            ITEMS.registerSimpleItem("raw_uranium");
+    /** Burns as long as 20 coal, in anything that burns furnace fuel. */
+    public static final DeferredItem<Item> ENCASED_URANIUM_CELL =
+            ITEMS.registerSimpleItem("encased_uranium_cell", p -> p.component(DataComponents.COOKING_FUEL, fuel(32_000)));
     // Produced by Miner on Limestone Resource Node; crafted from stone as an early-game bootstrap.
     public static final DeferredItem<Item> LIMESTONE =
             ITEMS.registerSimpleItem("limestone");

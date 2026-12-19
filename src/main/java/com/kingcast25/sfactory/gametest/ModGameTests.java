@@ -334,6 +334,8 @@ public class ModGameTests {
         FUNCTIONS.register("engineer_works_and_trades", () -> ModGameTests::engineerWorksAndTrades);
         FUNCTIONS.register("crash_sites_hold_drives", () -> ModGameTests::crashSitesHoldDrives);
         FUNCTIONS.register("hogs_stay_hogs", () -> ModGameTests::hogsStayHogs);
+        FUNCTIONS.register("miners_dig_their_rate", () -> ModGameTests::minersDigTheirRate);
+        FUNCTIONS.register("nodes_bring_cave_spiders", () -> ModGameTests::nodesBringCaveSpiders);
         FUNCTIONS.register("assembler_line", () -> ModGameTests::assemblerLine);
         FUNCTIONS.register("build_gun_copies_machine", () -> ModGameTests::buildGunCopiesMachine);
         FUNCTIONS.register("build_gun_refunds", () -> ModGameTests::buildGunRefunds);
@@ -628,7 +630,7 @@ public class ModGameTests {
         }
 
         // no dead ends: every part that can be made goes into something else, or is shot, thrown or burned, or strung as wire
-        Set<Item> used = new HashSet<>(Set.of(ModItems.EXPLOSIVE_REBAR.get(), ModItems.BLAST_CHARGE.get(), ModItems.SOLID_BIOFUEL.get(), ModItems.POWER_WIRE.get()));
+        Set<Item> used = new HashSet<>(Set.of(ModItems.EXPLOSIVE_REBAR.get(), ModItems.BLAST_CHARGE.get(), ModItems.SOLID_BIOFUEL.get(), ModItems.ENCASED_URANIUM_CELL.get(), ModItems.POWER_WIRE.get()));
         for (RecipeHolder<?> holder : recipes) {
             List<Ingredient> needs = holder.value() instanceof MachineRecipe recipe ? recipe.ingredients().stream().map(SizedIngredient::ingredient).toList()
                     : holder.value() instanceof ShapedRecipe recipe ? recipe.getIngredients().stream().flatMap(Optional::stream).toList() : List.of();
@@ -1422,6 +1424,49 @@ public class ModGameTests {
         player.setPos(helper.absoluteVec(new Vec3(5, 1, 5)));
         helper.startSequence().thenIdle(400).thenExecute(() -> {
             helper.assertTrue(hog.isAlive() && !hog.isConverting(), "the Hog turned into something else");
+            hog.discard(); // or it wanders into other tests
+        }).thenSucceed();
+    }
+
+    /** In a minute: what the guide's table says, also where the time an item takes is not a whole number of ticks. */
+    private static void minersDigTheirRate(GameTestHelper helper) {
+        record Case(Block miner, com.kingcast25.sfactory.world.Purity purity, int perMinute) {}
+        int x = 0;
+        for (Case c : List.of(new Case(ModBlocks.MINER_MK3.get(), com.kingcast25.sfactory.world.Purity.PURE, 480), new Case(ModBlocks.MINER_MK1.get(), com.kingcast25.sfactory.world.Purity.IMPURE, 30))) {
+            BlockPos node = new BlockPos(x, 1, 1);
+            helper.setBlock(node, ModBlocks.IRON_RESOURCE_NODE.get().defaultBlockState().setValue(com.kingcast25.sfactory.block.ResourceNodeBlock.PURITY, c.purity()));
+            helper.setBlock(node.above(), c.miner());
+            MinerBlockEntity miner = helper.getBlockEntity(node.above(), MinerBlockEntity.class);
+            for (int t = 0; t < 1200; t++) {
+                miner.energyCap.set(miner.energyCap.getCapacityAsInt());
+                MinerBlockEntity.serverTick(helper.getLevel(), miner.getBlockPos(), miner.getBlockState(), miner);
+            }
+            int dug = miner.inventory.countItem(Items.RAW_IRON);
+            helper.assertTrue(Math.abs(dug - c.perMinute()) <= 1, c.miner() + " on a " + c.purity() + " node dug " + dug + " in a minute, not " + c.perMinute());
+            x += 3;
+        }
+        helper.succeed();
+    }
+
+    /** A uranium node in the dark brings cave spiders while a player is near, never more than three. */
+    private static void nodesBringCaveSpiders(GameTestHelper helper) {
+        BlockPos node = new BlockPos(3, 1, 3);
+        for (BlockPos pos : BlockPos.betweenClosed(new BlockPos(1, 1, 1), new BlockPos(5, 4, 5))) helper.setBlock(pos, Blocks.STONE);
+        for (BlockPos pos : BlockPos.betweenClosed(new BlockPos(2, 2, 2), new BlockPos(4, 3, 4))) helper.setBlock(pos, Blocks.AIR);
+        helper.setBlock(node, ModBlocks.URANIUM_RESOURCE_NODE.get());
+        BlockPos at = helper.absolutePos(node);
+        java.util.function.IntSupplier spiders = () -> helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.monster.spider.CaveSpider.class, new net.minecraft.world.phys.AABB(at).inflate(8)).size();
+        Runnable ticks = () -> { for (int i = 0; i < 10; i++) helper.getBlockState(node).randomTick(helper.getLevel(), at, helper.getLevel().getRandom()); };
+        helper.startSequence().thenIdle(20).thenExecute(() -> { // until the light inside is known
+            ticks.run();
+            helper.assertTrue(spiders.getAsInt() == 0, "spiders come with nobody near");
+            ServerPlayer near = helper.makeMockServerPlayerInLevel();
+            near.setPos(helper.absoluteVec(new Vec3(3, 6, 3)));
+            ticks.run();
+            int count = spiders.getAsInt();
+            helper.getLevel().getServer().getPlayerList().remove(near);
+            helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.monster.spider.CaveSpider.class, new net.minecraft.world.phys.AABB(at).inflate(8)).forEach(spider -> spider.discard());
+            helper.assertTrue(count == 3, count + " spiders came, not 3");
         }).thenSucceed();
     }
 
