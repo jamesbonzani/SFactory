@@ -4,6 +4,7 @@ import com.kingcast25.sfactory.block.entity.SplitterBlockEntity;
 import com.kingcast25.sfactory.block.ConveyorShape;
 import com.kingcast25.sfactory.entity.Drone;
 import com.kingcast25.sfactory.block.entity.DronePortBlockEntity;
+import com.kingcast25.sfactory.screen.DronePortMenu;
 import com.kingcast25.sfactory.item.ToolBeltItem;
 
 import com.kingcast25.sfactory.block.entity.GreenhouseBlockEntity;
@@ -268,6 +269,7 @@ public class ModGameTests {
         FUNCTIONS.register("wires_carry_power", () -> ModGameTests::wiresCarryPower);
         FUNCTIONS.register("power_storage_evens_out", () -> ModGameTests::powerStorageEvensOut);
         FUNCTIONS.register("drones_carry_both_ways", () -> ModGameTests::dronesCarryBothWays);
+        FUNCTIONS.register("drones_follow_routes", () -> ModGameTests::dronesFollowRoutes);
         FUNCTIONS.register("splitter_at_machine_outlet", () -> ModGameTests::splitterAtMachineOutlet);
         FUNCTIONS.register("planner_turns_out_of_splitters", () -> ModGameTests::plannerTurnsOutOfSplitters);
         FUNCTIONS.register("tools_use_linked_storage", () -> ModGameTests::toolsUseLinkedStorage);
@@ -534,6 +536,33 @@ public class ModGameTests {
             helper.assertTrue(b.getItem(DronePortBlockEntity.RECEIVED).is(ModItems.IRON_PLATE.get()) && b.getItem(DronePortBlockEntity.RECEIVED).getCount() == 64, "nothing delivered");
             helper.assertTrue(a.getItem(DronePortBlockEntity.RECEIVED).getCount() == 32 && a.isHome() && b.getItem(0).isEmpty(), "nothing brought back");
             helper.assertTrue(seen[0] && seen[1], "no drone seen");
+        });
+    }
+
+    /** Home → first stop (takes only plates) → second stop (takes the rest, sends rotors) → home, set in the menu. */
+    private static void dronesFollowRoutes(GameTestHelper helper) {
+        ServerPlayer player = builder(helper);
+        player.setUUID(UUID.randomUUID());
+        BlockPos home = new BlockPos(1, 1, 1), first = new BlockPos(7, 1, 7), second = new BlockPos(1, 1, 7);
+        for (BlockPos pos : List.of(home, first, second)) placeAs(helper, helper.getLevel(), helper.absolutePos(pos), ModBlocks.DRONE_PORT.get(), Direction.NORTH, player);
+        DronePortBlockEntity a = helper.getBlockEntity(home, DronePortBlockEntity.class), b = helper.getBlockEntity(first, DronePortBlockEntity.class),
+                c = helper.getBlockEntity(second, DronePortBlockEntity.class);
+        DronePortMenu menu = (DronePortMenu) a.createMenu(0, player.getInventory(), player);
+        helper.assertTrue(menu.ports.equals(List.of(helper.absolutePos(first), helper.absolutePos(second))), "wrong ports to pick from: " + menu.ports);
+        menu.clickMenuButton(player, 0);
+        menu.clickMenuButton(player, 1);
+        menu.clickMenuButton(player, 1);
+        helper.assertTrue(helper.absolutePos(second).equals(menu.stop(1)), "the second stop was not picked");
+        a.filters.setItem(0, new ItemStack(ModItems.IRON_PLATE.get()));
+        a.setItem(DronePortBlockEntity.DRONE, new ItemStack(ModItems.DRONE.get()));
+        a.setItem(0, new ItemStack(ModItems.IRON_PLATE.get(), 64));
+        a.setItem(1, new ItemStack(ModItems.COPPER_SHEET.get(), 16));
+        c.setItem(0, new ItemStack(ModItems.ROTOR.get(), 8));
+        helper.onEachTick(() -> a.energyCap.set(10_000));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(a.getItem(DronePortBlockEntity.RECEIVED).is(ModItems.ROTOR.get()) && a.isHome(), "nothing brought home");
+            helper.assertTrue(b.getItem(DronePortBlockEntity.RECEIVED).getCount() == 64 && b.getItem(DronePortBlockEntity.RECEIVED + 1).isEmpty(), "the first stop got the wrong items");
+            helper.assertTrue(c.getItem(DronePortBlockEntity.RECEIVED).is(ModItems.COPPER_SHEET.get()), "the second stop got nothing");
         });
     }
 

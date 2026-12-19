@@ -7,7 +7,10 @@ import com.kingcast25.sfactory.init.ModEntities;
 import com.kingcast25.sfactory.init.ModItems;
 import com.kingcast25.sfactory.screen.DronePortMenu;
 import com.kingcast25.sfactory.world.Links;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
@@ -18,6 +21,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.Containers;
 import net.minecraft.world.MenuProvider;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.player.Inventory;
@@ -33,8 +37,10 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * A port whose drone flies what came in to the linked port, and brings back what that one has to send. The trip is kept here,
- * so it goes on where nobody is; {@link Drone} only shows it. The other port has to be loaded when the drone gets there.
+ * A port whose drone flies what came in along its route, and brings back what the stops have to send. The route is up to
+ * {@link #STOPS} other ports of the same owner, set in the menu, or else the linked port. At each stop the drone drops what that
+ * stop's filter lets through (everything without one) and takes what the stop has to send; it brings the rest home. The trip is
+ * kept here, so it goes on where nobody is; {@link Drone} only shows it. A stop has to be loaded when the drone gets there.
  */
 public class DronePortBlockEntity extends BlockEntity implements LinkEnd, WorldlyContainer, MenuProvider {
 
@@ -42,20 +48,29 @@ public class DronePortBlockEntity extends BlockEntity implements LinkEnd, Worldl
     private static final int POWER = 500;
     /** Blocks per tick. */
     private static final double SPEED = 1;
-    public static final int CARGO = 9, RECEIVED = 9, DRONE = 18;
+    public static final int CARGO = 9, RECEIVED = 9, DRONE = 18, STOPS = 4;
+    /** Seconds the drone waits at home between trips, so that it leaves with more. */
+    public static final int[] WAITS = {0, 10, 30, 60};
     public static final int HOME = 0, OUT = 1, AWAY = 2, BACK = 3;
     /** The problem that is none: nothing to carry either way. */
     public static final int IDLE = 7;
     /** Why the drone waits, for the menu. */
     public static final List<String> PROBLEMS = List.of("", "Place another Drone Port to link it to this one", "Put a Drone in",
-            "Needs power", "The other port is in another dimension", "The other port is not loaded", "The other port is full", "Nothing to send", "This port is full");
+            "Needs power", "The other port is in another dimension", "The other port is not loaded", "The other port is full", "Nothing to send", "This port is full", "Waits before it leaves again");
     private static final int[] SIDES = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17};
 
     public final BurstPower energyCap = new BurstPower(POWER, this::setChanged);
     /** To send, received, and the drone. */
     private final NonNullList<ItemStack> items = NonNullList.withSize(DRONE + 1, ItemStack.EMPTY);
     private final NonNullList<ItemStack> cargo = NonNullList.withSize(CARGO, ItemStack.EMPTY);
-    private int phase = HOME, ticks, trip, problem;
+    private final BlockPos[] stops = new BlockPos[STOPS];
+    /** What each stop takes; empty takes everything. Ghost items, set in the menu. */
+    public final SimpleContainer filters = new SimpleContainer(STOPS) {
+        @Override public void setChanged() { DronePortBlockEntity.this.setChanged(); }
+    };
+    private int phase = HOME, ticks, trip, problem, wait, waited, leg;
+    /** Where the drone flies from and to, or where it is while away. */
+    private BlockPos from = BlockPos.ZERO, to = BlockPos.ZERO;
     private @Nullable Drone drone;
 
     public DronePortBlockEntity(BlockPos pos, BlockState state) { super(ModBlockEntities.DRONE_PORT.get(), pos, state); }
@@ -85,6 +100,23 @@ public class DronePortBlockEntity extends BlockEntity implements LinkEnd, Worldl
         showDrone();
     }
 
+    private record Stop(BlockPos pos, ItemStack filter) {
+        boolean takes(ItemStack stack) { return filter.isEmpty() || stack.is(filter.getItem()); }
+    }
+
+    /** The stops set in the menu, or the linked port if there are none and it is in this dimension. */
+    private List<Stop> route() {
+        List<Stop> route = new ArrayList<>();
+        for (int i = 0; i < STOPS; i++) if (stops[i] != null) route.add(new Stop(stops[i], filters.getItem(i)));
+        GlobalPos at = Links.partner((ServerLevel) level, worldPosition);
+        if (route.isEmpty() && at != null && at.dimension().equals(level.dimension())) route.add(new Stop(at.pos(), ItemStack.EMPTY));
+        return route;
+    }
+
+    private @Nullable DronePortBlockEntity port(BlockPos pos) {
+        return level.isLoaded(pos) && level.getBlockEntity(pos) instanceof DronePortBlockEntity port ? port : null;
+    }
+
     /** Takes the trip a tick further. Says why the drone waits, if it does. */
     private int fly() {
         if (phase == OUT || phase == BACK) {
@@ -92,47 +124,51 @@ public class DronePortBlockEntity extends BlockEntity implements LinkEnd, Worldl
             phase = phase == OUT ? AWAY : HOME;
             ticks = 0;
         }
-        GlobalPos at = Links.partner((ServerLevel) level, worldPosition);
+        List<Stop> route = route();
         if (phase == HOME) {
-            if (!move(cargo, received())) return 8;
+            if (!move(cargo, received(), stack -> true)) return 8;
             if (!hasDrone()) return 2;
-            if (at == null) return 1;
-            if (!at.dimension().equals(level.dimension())) return 4;
+            if (route.isEmpty()) return Links.partner((ServerLevel) level, worldPosition) == null ? 1 : 4;
             if (!energyCap.ready()) return 3;
-            DronePortBlockEntity other = Links.partner((ServerLevel) level, worldPosition, DronePortBlockEntity.class);
-            if (isEmpty(toSend()) && (other == null || isEmpty(other.toSend()))) return IDLE;
-            move(toSend(), cargo);
-            phase = OUT;
-            trip = (int) Math.max(40, Math.sqrt(at.pos().distSqr(worldPosition)) / SPEED);
-            return 0;
+            waited++;
+            if (isEmpty(toSend()) && route.stream().map(stop -> port(stop.pos())).noneMatch(p -> p != null && !isEmpty(p.toSend()))) return IDLE;
+            if (waited < WAITS[wait] * 20) return 9;
+            move(toSend(), cargo, stack -> true);
+            waited = 0;
+            leg = 0;
+            return flyTo(worldPosition, route.getFirst().pos(), OUT);
         }
         // AWAY
-        if (at == null || !at.dimension().equals(level.dimension())) return comeBack();
-        DronePortBlockEntity other = Links.partner((ServerLevel) level, worldPosition, DronePortBlockEntity.class);
-        if (other == null) return 5;
-        boolean emptied = move(cargo, other.received());
-        other.setChanged();
-        if (!emptied) return 6;
-        move(other.toSend(), cargo);
-        return comeBack();
+        if (leg >= route.size()) return flyTo(to, worldPosition, BACK); // the route changed
+        Stop stop = route.get(leg);
+        if (Links.isKnown((ServerLevel) level, stop.pos())) {
+            DronePortBlockEntity other = port(stop.pos());
+            if (other == null) return 5;
+            boolean emptied = move(cargo, other.received(), stop::takes);
+            other.setChanged();
+            if (!emptied) return 6;
+            move(other.toSend(), cargo, stack -> true);
+        } // else the port is gone, and the drone flies on
+        leg++;
+        return leg < route.size() ? flyTo(to, route.get(leg).pos(), OUT) : flyTo(to, worldPosition, BACK);
     }
 
-    private int comeBack() {
-        phase = BACK;
+    private int flyTo(BlockPos start, BlockPos end, int flying) {
+        from = start;
+        to = end;
+        phase = flying;
         ticks = 0;
+        trip = (int) Math.max(40, Math.sqrt(start.distSqr(end)) / SPEED);
         return 0;
     }
 
     /** Where the drone is: on a pad, or on an arc between them. */
-    private @Nullable Vec3 dronePosition() {
-        Vec3 home = Vec3.atBottomCenterOf(worldPosition.above());
-        GlobalPos other = Links.partner((ServerLevel) level, worldPosition);
-        if (other == null || !other.dimension().equals(level.dimension())) return phase == HOME ? home : null;
-        Vec3 away = Vec3.atBottomCenterOf(other.pos().above());
-        if (phase == HOME || phase == AWAY) return phase == HOME ? home : away;
+    private Vec3 dronePosition() {
+        if (phase == HOME) return Vec3.atBottomCenterOf(worldPosition.above());
+        Vec3 to = Vec3.atBottomCenterOf(this.to.above());
+        if (phase == AWAY) return to;
         double t = (double) ticks / trip;
-        Vec3 from = phase == OUT ? home : away, to = phase == OUT ? away : home;
-        return from.lerp(to, t).add(0, Math.sin(Math.PI * t) * Math.min(48, 4 + trip / 3.0), 0);
+        return Vec3.atBottomCenterOf(from.above()).lerp(to, t).add(0, Math.sin(Math.PI * t) * Math.min(48, 4 + trip / 3.0), 0);
     }
 
     /** Keeps the drone that shows the trip where it should be, while that is a place where entities tick. */
@@ -153,11 +189,12 @@ public class DronePortBlockEntity extends BlockEntity implements LinkEnd, Worldl
         drone.flyTo(at, heading.horizontalDistanceSqr() > 1e-4 ? (float) (Mth.atan2(-heading.x, heading.z) * Mth.RAD_TO_DEG) : drone.getYRot());
     }
 
-    /** Moves as much as fits. Returns whether everything did. */
-    static boolean move(List<ItemStack> from, List<ItemStack> to) {
+    /** Moves as much as fits of what {@code moves}. Returns whether all of that did. */
+    static boolean move(List<ItemStack> from, List<ItemStack> to, Predicate<ItemStack> moves) {
         boolean all = true;
         for (int i = 0; i < from.size(); i++) {
             ItemStack stack = from.get(i);
+            if (stack.isEmpty() || !moves.test(stack)) continue;
             for (int j = 0; j < to.size() && !stack.isEmpty(); j++) {
                 ItemStack there = to.get(j);
                 if (there.isEmpty()) {
@@ -190,7 +227,34 @@ public class DronePortBlockEntity extends BlockEntity implements LinkEnd, Worldl
     public Component getDisplayName() { return Component.translatable("block.sfactory.drone_port"); }
 
     @Override
-    public AbstractContainerMenu createMenu(int id, Inventory inventory, Player player) { return new DronePortMenu(id, inventory, this, worldPosition, data, partner()); }
+    public AbstractContainerMenu createMenu(int id, Inventory inventory, Player player) {
+        List<BlockPos> ports = ports();
+        ContainerData shown = new ContainerData() {
+            @Override public int get(int i) { return i < 3 ? data.get(i) : i < 3 + STOPS ? ports.indexOf(stops[i - 3]) + 1 : wait; }
+            @Override public void set(int i, int value) {}
+            @Override public int getCount() { return 4 + STOPS; }
+        };
+        return new DronePortMenu(id, inventory, this, worldPosition, shown, partner(), ports, this);
+    }
+
+    /** The other ports that can be stops: those of this one's owner in this dimension. */
+    public List<BlockPos> ports() {
+        UUID owner = Links.owner((ServerLevel) level, worldPosition);
+        if (owner == null) return List.of();
+        return Links.ends((ServerLevel) level, getBlockState().getBlock(), owner).stream().filter(pos -> !pos.equals(worldPosition)).toList();
+    }
+
+    /** Sets stop {@code i} to the next of {@code ports}, or to none after the last. */
+    public void nextStop(int i, List<BlockPos> ports) {
+        int next = (ports.indexOf(stops[i]) + 2) % (ports.size() + 1);
+        stops[i] = next == 0 ? null : ports.get(next - 1);
+        setChanged();
+    }
+
+    public void nextWait() {
+        wait = (wait + 1) % WAITS.length;
+        setChanged();
+    }
 
     /** Where the linked port is, or "". */
     public String partner() {
@@ -240,6 +304,13 @@ public class DronePortBlockEntity extends BlockEntity implements LinkEnd, Worldl
         output.putInt("phase", phase);
         output.putInt("ticks", ticks);
         output.putInt("trip", trip);
+        for (int i = 0; i < STOPS; i++) if (stops[i] != null) output.putLong("stop" + i, stops[i].asLong());
+        ContainerHelper.saveAllItems(output.child("filters"), filters.getItems());
+        output.putInt("wait", wait);
+        output.putInt("waited", waited);
+        output.putInt("leg", leg);
+        output.putLong("from", from.asLong());
+        output.putLong("to", to.asLong());
     }
 
     @Override
@@ -253,5 +324,13 @@ public class DronePortBlockEntity extends BlockEntity implements LinkEnd, Worldl
         phase = input.getIntOr("phase", HOME);
         ticks = input.getIntOr("ticks", 0);
         trip = input.getIntOr("trip", 0);
+        for (int i = 0; i < STOPS; i++) stops[i] = input.getLong("stop" + i).map(BlockPos::of).orElse(null);
+        filters.clearContent();
+        input.child("filters").ifPresent(f -> ContainerHelper.loadAllItems(f, filters.getItems()));
+        wait = input.getIntOr("wait", 0);
+        waited = input.getIntOr("waited", 0);
+        leg = input.getIntOr("leg", 0);
+        from = BlockPos.of(input.getLongOr("from", worldPosition.asLong()));
+        to = BlockPos.of(input.getLongOr("to", worldPosition.asLong()));
     }
 }

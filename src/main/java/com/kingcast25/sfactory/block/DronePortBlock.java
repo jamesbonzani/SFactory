@@ -20,7 +20,10 @@ public class DronePortBlock extends LinkBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (level instanceof ServerLevel server && level.getBlockEntity(pos) instanceof DronePortBlockEntity port) {
             if (!Links.isKnown(server, pos)) Links.place(server, pos, this, player.getUUID()); // placed by something that isn't a player
-            player.openMenu(port, buf -> buf.writeUtf(port.partner()));
+            player.openMenu(port, buf -> {
+                buf.writeUtf(port.partner());
+                net.minecraft.network.codec.ByteBufCodecs.<io.netty.buffer.ByteBuf, BlockPos>list().apply(BlockPos.STREAM_CODEC).encode(buf, port.ports());
+            });
         }
         return InteractionResult.SUCCESS;
     }

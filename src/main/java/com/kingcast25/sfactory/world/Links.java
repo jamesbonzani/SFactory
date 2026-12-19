@@ -87,6 +87,18 @@ public class Links extends SavedData {
         return there != null && there.isLoaded(at.pos()) && type.isInstance(there.getBlockEntity(at.pos())) ? type.cast(there.getBlockEntity(at.pos())) : null;
     }
 
+    /** Who placed the end at {@code pos}, or null. */
+    public static @Nullable UUID owner(ServerLevel level, BlockPos pos) {
+        End end = get(level).ends.get(GlobalPos.of(level.dimension(), pos));
+        return end == null ? null : end.owner;
+    }
+
+    /** Every end of that kind the owner placed in this dimension. */
+    public static List<BlockPos> ends(ServerLevel level, Block kind, UUID owner) {
+        return get(level).ends.values().stream().filter(e -> e.kind == kind && e.owner.equals(owner) && e.pos.dimension().equals(level.dimension()))
+                .map(e -> e.pos.pos()).toList();
+    }
+
     /** "120, 64, -300", and the dimension if it is another one than {@code from}. */
     public static String describe(GlobalPos at, ServerLevel from) {
         return at.pos().toShortString() + (at.dimension().equals(from.dimension()) ? "" : " in " + at.dimension().identifier().getPath().replace('_', ' '));
