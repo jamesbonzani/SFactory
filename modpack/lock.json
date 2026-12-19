@@ -328,6 +328,18 @@
   "incompatible": []
  },
  {
+  "slug": "journeymap",
+  "version": "26.3-6.0.12+neoforge",
+  "client": true,
+  "file": "journeymap-neoforge-26.3-6.0.12.jar",
+  "url": "https://cdn.modrinth.com/data/lfHFW1mp/versions/ZZivSEyR/journeymap-neoforge-26.3-6.0.12.jar",
+  "size": 4384504,
+  "sha1": "9d68b4f7f176f7aae73d665151f5026f1e7ef0fd",
+  "sha512": "337d2b9b82cb20c3b9b6d585c7aab74583d04ae52bb5d39572ffd135569c25ae8c991d1537d3fd4554bcc908e43a5eb19a1ced4837e990062f6e563dbabf9f2f",
+  "needs": [],
+  "incompatible": []
+ },
+ {
   "slug": "lithium",
   "version": "mc26.3-0.26.6-neoforge",
   "client": false,
@@ -618,30 +630,6 @@
    "bi4iCmsw",
    "MBAkmtvl"
   ],
-  "incompatible": []
- },
- {
-  "slug": "xaeros-minimap",
-  "version": "neoforge-26.3-26.6.3",
-  "client": false,
-  "file": "xaerominimap-neoforge-26.3-26.6.3.jar",
-  "url": "https://cdn.modrinth.com/data/1bokaNcj/versions/i4pchAk0/xaerominimap-neoforge-26.3-26.6.3.jar",
-  "size": 2181584,
-  "sha1": "dbf56109dd8051134b1cc237021eacbb5f4b17c1",
-  "sha512": "be229900077ee03871c01fb5bb1d502823169a82e74e4704948bb19189d8f490d5a31cc84f887f318551154224b8bfc92d37edbe1d9a3c61f0e95fd55c10b419",
-  "needs": [],
-  "incompatible": []
- },
- {
-  "slug": "xaeros-world-map",
-  "version": "neoforge-26.3-1.47.3",
-  "client": false,
-  "file": "xaeroworldmap-neoforge-26.3-1.47.3.jar",
-  "url": "https://cdn.modrinth.com/data/NcUtCpym/versions/vvz6ueWO/xaeroworldmap-neoforge-26.3-1.47.3.jar",
-  "size": 1456227,
-  "sha1": "4a5de2e699f45482617133c3ff5bf09004a778f1",
-  "sha512": "8fe0f52ed5dab3070fd228e9c0da7e9f3584433b575d4299368128b99e2cddcc0108fa877a36b279696b0bd4aa125b5bbea4d00e0696337eeaad13c724102591",
-  "needs": [],
   "incompatible": []
  }
 ]

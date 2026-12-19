@@ -270,6 +270,7 @@ public class ModGameTests {
         FUNCTIONS.register("power_storage_evens_out", () -> ModGameTests::powerStorageEvensOut);
         FUNCTIONS.register("drones_carry_both_ways", () -> ModGameTests::dronesCarryBothWays);
         FUNCTIONS.register("drones_follow_routes", () -> ModGameTests::dronesFollowRoutes);
+        FUNCTIONS.register("drones_do_what_stops_say", () -> ModGameTests::dronesDoWhatStopsSay);
         FUNCTIONS.register("splitter_at_machine_outlet", () -> ModGameTests::splitterAtMachineOutlet);
         FUNCTIONS.register("planner_turns_out_of_splitters", () -> ModGameTests::plannerTurnsOutOfSplitters);
         FUNCTIONS.register("tools_use_linked_storage", () -> ModGameTests::toolsUseLinkedStorage);
@@ -564,6 +565,52 @@ public class ModGameTests {
             helper.assertTrue(b.getItem(DronePortBlockEntity.RECEIVED).getCount() == 64 && b.getItem(DronePortBlockEntity.RECEIVED + 1).isEmpty(), "the first stop got the wrong items");
             helper.assertTrue(c.getItem(DronePortBlockEntity.RECEIVED).is(ModItems.COPPER_SHEET.get()), "the second stop got nothing");
         });
+    }
+
+    /** A stop that only drops and one that only picks up; a redstone signal and a wait for a full load keep the drone home. */
+    private static void dronesDoWhatStopsSay(GameTestHelper helper) {
+        ServerPlayer player = builder(helper);
+        player.setUUID(UUID.randomUUID());
+        BlockPos home = new BlockPos(1, 1, 1), first = new BlockPos(7, 1, 7), second = new BlockPos(1, 1, 7), signal = new BlockPos(0, 1, 1);
+        for (BlockPos pos : List.of(home, first, second)) placeAs(helper, helper.getLevel(), helper.absolutePos(pos), ModBlocks.DRONE_PORT.get(), Direction.NORTH, player);
+        DronePortBlockEntity a = helper.getBlockEntity(home, DronePortBlockEntity.class), b = helper.getBlockEntity(first, DronePortBlockEntity.class),
+                c = helper.getBlockEntity(second, DronePortBlockEntity.class);
+        DronePortMenu menu = (DronePortMenu) a.createMenu(0, player.getInventory(), player);
+        menu.clickMenuButton(player, 0);
+        menu.clickMenuButton(player, 1);
+        menu.clickMenuButton(player, 1);
+        menu.clickMenuButton(player, DronePortMenu.ACTION_BUTTON);
+        menu.clickMenuButton(player, DronePortMenu.ACTION_BUTTON + 1);
+        menu.clickMenuButton(player, DronePortMenu.ACTION_BUTTON + 1);
+        helper.assertTrue(menu.action(0) == DronePortBlockEntity.DROP && menu.action(1) == DronePortBlockEntity.PICK_UP, "stop actions not set");
+        a.setItem(DronePortBlockEntity.DRONE, new ItemStack(ModItems.DRONE.get()));
+        a.setItem(0, new ItemStack(ModItems.IRON_PLATE.get(), 32));
+        b.setItem(0, new ItemStack(ModItems.ROTOR.get(), 8));
+        c.setItem(0, new ItemStack(ModItems.IRON_ROD.get(), 8));
+        helper.setBlock(signal, Blocks.REDSTONE_BLOCK);
+        helper.onEachTick(() -> a.energyCap.set(10_000));
+        helper.startSequence()
+                .thenIdle(5)
+                .thenExecute(() -> {
+                    helper.assertTrue(a.isHome() && DronePortBlockEntity.PROBLEMS.get(11).equals(a.problem()), "flew with a redstone signal: " + a.problem());
+                    helper.setBlock(signal, Blocks.AIR);
+                    for (int i = 0; i < 4; i++) menu.clickMenuButton(player, DronePortMenu.WAIT_BUTTON);
+                    helper.assertTrue(menu.waitSeconds() == DronePortBlockEntity.FULL, "no full load wait");
+                })
+                .thenIdle(5)
+                .thenExecute(() -> {
+                    helper.assertTrue(a.isHome() && DronePortBlockEntity.PROBLEMS.get(10).equals(a.problem()), "left without a full load: " + a.problem());
+                    menu.clickMenuButton(player, DronePortMenu.WAIT_BUTTON);
+                })
+                .thenWaitUntil(() -> {
+                    helper.assertTrue(a.getItem(DronePortBlockEntity.RECEIVED).is(ModItems.IRON_ROD.get()) && a.isHome(), "nothing picked up");
+                    helper.assertTrue(b.getItem(DronePortBlockEntity.RECEIVED).getCount() == 32, "the first stop got nothing");
+                })
+                .thenExecute(() -> {
+                    helper.assertTrue(b.getItem(0).is(ModItems.ROTOR.get()), "picked up at a stop that only drops");
+                    helper.assertTrue(c.getItem(DronePortBlockEntity.RECEIVED).isEmpty(), "dropped at a stop that only picks up");
+                })
+                .thenSucceed();
     }
 
     private static void powerStorageEvensOut(GameTestHelper helper) {

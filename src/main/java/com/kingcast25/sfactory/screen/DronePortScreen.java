@@ -12,6 +12,8 @@ import net.minecraft.world.inventory.Slot;
 
 public class DronePortScreen extends ThemedContainerScreen<DronePortMenu> {
 
+    /** Drop and pick up, drop only, pick up only. */
+    private static final String[] ACTION_ICONS = {"\u2195", "\u2193", "\u2191"};
     private static final String[] PHASES = {"At home", "Flying out", "At the other", "Flying back"};
 
     private static final int GAP = DronePortMenu.ROUTE_X - WIDTH, SIDE = 128;
@@ -26,7 +28,12 @@ public class DronePortScreen extends ThemedContainerScreen<DronePortMenu> {
         int x = leftPos + DronePortMenu.ROUTE_X;
         for (int i = 0; i < DronePortBlockEntity.STOPS; i++) {
             int stop = i;
-            ThemeButton button = addRenderableWidget(new ThemeButton(x + 26, topPos + DronePortMenu.ROUTE_Y - 1 + i * DronePortMenu.ROW, SIDE - 32, 18,
+            int y = topPos + DronePortMenu.ROUTE_Y - 1 + i * DronePortMenu.ROW;
+            ThemeButton action = addRenderableWidget(new ThemeButton(x + 26, y, 18, 18, Component.literal("Action " + (i + 1)), () -> false,
+                    (g, b, mx, my) -> g.centeredText(font, ACTION_ICONS[menu.action(stop)], b.getX() + 9, b.getY() + 5, Theme.TEXT),
+                    () -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, DronePortMenu.ACTION_BUTTON + stop)));
+            action.setTooltip(Tooltip.create(Component.literal("Click to change what the drone does here: drop and pick up, drop only, or pick up only")));
+            ThemeButton button = addRenderableWidget(new ThemeButton(x + 46, y, SIDE - 51, 18,
                     Component.literal("Stop " + (i + 1)), () -> false, (g, b, mx, my) -> {
                 BlockPos at = menu.stop(stop);
                 g.text(font, at == null ? "No stop" : at.toShortString(), b.getX() + 5, b.getY() + 5, at == null ? Theme.DIM : Theme.TEXT);
@@ -36,9 +43,9 @@ public class DronePortScreen extends ThemedContainerScreen<DronePortMenu> {
         }
         ThemeButton wait = addRenderableWidget(new ThemeButton(x + 5, topPos + DronePortMenu.ROUTE_Y - 1 + DronePortBlockEntity.STOPS * DronePortMenu.ROW, SIDE - 10, 18,
                 Component.literal("Wait"), () -> false, (g, b, mx, my) -> g.centeredText(font, menu.waitSeconds() == 0 ? "Leaves at once"
-                : "Waits " + menu.waitSeconds() + " s at home", b.getX() + b.getWidth() / 2, b.getY() + 5, Theme.TEXT),
+                : menu.waitSeconds() == DronePortBlockEntity.FULL ? "Waits for a full load" : "Waits " + menu.waitSeconds() + " s at home", b.getX() + b.getWidth() / 2, b.getY() + 5, Theme.TEXT),
                 () -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, DronePortMenu.WAIT_BUTTON)));
-        wait.setTooltip(Tooltip.create(Component.literal("How long the drone waits between trips, to carry more at once")));
+        wait.setTooltip(Tooltip.create(Component.literal("How long the drone waits between trips, to carry more at once. A full load is 9 full stacks to send. A redstone signal keeps it at home.")));
     }
 
     @Override

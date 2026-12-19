@@ -24,8 +24,8 @@ public class DronePortMenu extends AbstractContainerMenu {
     private static final int SLOTS = DronePortBlockEntity.DRONE + 1, INVENTORY_END = SLOTS + 36;
     /** Where the route is, right of the main panel. */
     public static final int ROUTE_X = 186, ROUTE_Y = 18, ROW = 22;
-    /** Button ids: 0 to 3 pick the next port for that stop, this one the next wait. */
-    public static final int WAIT_BUTTON = DronePortBlockEntity.STOPS;
+    /** Button ids: 0 to 3 pick the next port for that stop, this one the next wait, the 4 after it what each stop does. */
+    public static final int WAIT_BUTTON = DronePortBlockEntity.STOPS, ACTION_BUTTON = WAIT_BUTTON + 1;
 
     public final ContainerData data;
     private final Container port;
@@ -37,7 +37,7 @@ public class DronePortMenu extends AbstractContainerMenu {
     private final @Nullable DronePortBlockEntity owner;
 
     public DronePortMenu(int id, Inventory playerInv, FriendlyByteBuf buf) {
-        this(id, playerInv, new SimpleContainer(SLOTS), BlockPos.ZERO, new SimpleContainerData(4 + DronePortBlockEntity.STOPS), buf.readUtf(),
+        this(id, playerInv, new SimpleContainer(SLOTS), BlockPos.ZERO, new SimpleContainerData(4 + 2 * DronePortBlockEntity.STOPS), buf.readUtf(),
                 net.minecraft.network.codec.ByteBufCodecs.<io.netty.buffer.ByteBuf, BlockPos>list().apply(BlockPos.STREAM_CODEC).decode(buf), null);
     }
 
@@ -86,13 +86,18 @@ public class DronePortMenu extends AbstractContainerMenu {
         return at > 0 && at <= ports.size() ? ports.get(at - 1) : null;
     }
 
+    /** Seconds, or {@link DronePortBlockEntity#FULL}. */
     public int waitSeconds() { return DronePortBlockEntity.WAITS[data.get(3 + DronePortBlockEntity.STOPS)]; }
+
+    /** What stop {@code i} does: {@link DronePortBlockEntity#BOTH}, {@code DROP} or {@code PICK_UP}. */
+    public int action(int i) { return data.get(4 + DronePortBlockEntity.STOPS + i); }
 
     @Override
     public boolean clickMenuButton(Player player, int id) {
         if (owner == null) return false;
         if (id < DronePortBlockEntity.STOPS) owner.nextStop(id, ports);
         else if (id == WAIT_BUTTON) owner.nextWait();
+        else if (id >= ACTION_BUTTON && id < ACTION_BUTTON + DronePortBlockEntity.STOPS) owner.nextAction(id - ACTION_BUTTON);
         else return false;
         return true;
     }

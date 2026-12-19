@@ -19,8 +19,7 @@ mutant-monsters
 rechiseled
 # travel
 waystones
-xaeros-minimap
-xaeros-world-map
+journeymap client
 explorers-compass
 natures-compass
 # comfort

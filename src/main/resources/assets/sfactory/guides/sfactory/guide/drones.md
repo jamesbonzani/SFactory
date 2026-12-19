@@ -23,7 +23,10 @@ The panel on the right of the menu sets a route of up to four stops. Click a sto
 
 * At each stop it drops what the stop's filter lets through. Click an item onto the slot beside the stop to set the filter; an empty filter drops everything.
 * Then it picks up what that stop has to send, and carries it on: later stops can take it, and what is left comes home.
-* The button below the stops sets how long the drone waits at home between trips: at once, or 10, 30 or 60 seconds. A longer wait means fuller trips and less power.
+* The arrow button between the filter and the stop says what the drone does there: drop and pick up (both arrows), drop only (down), or pick up only (up). A stop that only picks up is a mine; a stop that only drops is a store.
+* The button below the stops sets how long the drone waits at home between trips: at once, 10, 30 or 60 seconds, or until it has a full load, which is all 9 slots to send full. A longer wait means fuller trips and less power.
+
+A redstone signal keeps the drone at home; a drone that is out finishes its trip first.
 
 For example, a mine with a route of "smelter port, then factory port" and a filter of Raw Iron on the first stop sends ore to the smelters, the rest to the factory, and brings back what both have to send.
 

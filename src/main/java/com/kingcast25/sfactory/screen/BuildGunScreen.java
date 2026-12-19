@@ -7,6 +7,7 @@ import com.kingcast25.sfactory.block.MultiblockTemplate;
 import com.kingcast25.sfactory.block.MultiblockTemplates;
 import com.kingcast25.sfactory.init.ModItems;
 import com.kingcast25.sfactory.item.BuildGunItem;
+import com.kingcast25.sfactory.item.BuildingStock;
 import com.kingcast25.sfactory.network.SelectMachinePayload;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -130,7 +131,7 @@ public class BuildGunScreen extends Screen {
     private void cost(GuiGraphicsExtractor g, ItemStack item, int need, int x, int y) {
         g.item(item, x, y);
         boolean free = minecraft.player.isCreative();
-        int have = minecraft.player.getInventory().countItem(item.getItem());
+        int have = BuildingStock.count(minecraft.player, item.getItem());
         g.text(font, free ? "" + need : Math.min(have, 99) + "/" + need, x + 18, y + 4,
                 free || have >= need ? Theme.GOOD : Theme.BAD);
     }
