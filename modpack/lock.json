@@ -142,6 +142,18 @@
   "incompatible": []
  },
  {
+  "slug": "curios",
+  "version": "17.0.2+26.3",
+  "client": false,
+  "file": "curios-neoforge-17.0.2+26.3.jar",
+  "url": "https://cdn.modrinth.com/data/vvuO3ImH/versions/bSnCUKKF/curios-neoforge-17.0.2%2B26.3.jar",
+  "size": 431794,
+  "sha1": "f7c3d7e1482349b5e0bb45d54f2d32f882472c67",
+  "sha512": "c643b99e9e1600d0de5a04bd35fb1def89b04254ddb3564d78ffbea13a29cb1932e6c299880afc20af97f38601bf96806165f2c6066ee70cbe8c3d36528ae1d1",
+  "needs": [],
+  "incompatible": []
+ },
+ {
   "slug": "default-options",
   "version": "26.3.0.1+neoforge-26.3",
   "client": false,

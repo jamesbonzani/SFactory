@@ -28,6 +28,7 @@ boundless-quests
 default-options
 jei
 jade
+curios
 appleskin
 mouse-tweaks client
 controlling client
