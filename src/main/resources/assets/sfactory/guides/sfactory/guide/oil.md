@@ -12,7 +12,7 @@ item_ids:
   - fluid_canister
 ---
 
-# Oil and aluminum
+# Oil and Aluminum
 
 Oil nodes sit in black pools in deserts, swamps and badlands, and on the sea floor. Put an <ItemLink id="oil_extractor" /> on one. On a normal node it pumps 120 buckets of Crude Oil a minute (half on impure, double on pure) and uses <Value of="use" n="200" /> FE/t.
 
@@ -60,6 +60,8 @@ Aluminum Casings unlock the fastest [machine frames](tiers.md).
 ## Canisters
 
 A <ItemLink id="packager" /> fills canisters and buckets from a pipe, or empties full ones into it, depending on what you put in at the back. A Constructor makes <ItemLink id="fluid_canister" />s from Plastic. Fuel canisters refill a [Jetpack](gear.md).
+
+## Recipes
 
 <Row>
   <RecipeFor id="oil_extractor" />

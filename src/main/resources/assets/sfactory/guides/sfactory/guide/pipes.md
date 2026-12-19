@@ -15,7 +15,7 @@ item_ids:
   - fluid_extractor
 ---
 
-# Pipes and pumps
+# Pipes and Pumps
 
 Coal Generators and Refineries get their water from a <ItemLink id="fluid_extractor" />. Place it on water with at least two source blocks next to or under it. It pumps 120 buckets a minute and uses <Value of="use" n="100" /> FE/t.
 
@@ -39,7 +39,7 @@ Coal Generators and Refineries get their water from a <ItemLink id="fluid_extrac
   <BlockAnnotation x="2" y="4" color="#3a9cff">Fluid Buffer</BlockAnnotation>
 </GameScene>
 
-## How it flows
+## How It Flows
 
 * **How much:** a Mk.1 pipe carries <Value of="flow" n="300" /> buckets a minute, a Mk.2 <Value of="flow" n="600" />.
 * **How high:** fluid rises <Value of="lift" n="10" /> blocks above the machine it comes from. A <ItemLink id="pump" /> lifts it <Value of="lift" n="20" /> blocks above itself, a Mk.2 <Value of="lift" n="50" />. Going down is free.
@@ -48,11 +48,13 @@ Coal Generators and Refineries get their water from a <ItemLink id="fluid_extrac
 
 Click a pipe with an empty hand to see how much is flowing, how much higher it can go, or why nothing is arriving.
 
-## Good to know
+## Good to Know
 
 * Pipes connect on their own. Sneak and click with an empty hand to disconnect two, so lines can run side by side.
 * A <ItemLink id="valve" /> limits the flow to what you set (0 shuts it) and stops backflow. [Redstone](redstone.md) closes it.
 * A <ItemLink id="fluid_buffer" /> holds 400 buckets, a large one 2,400. Both keep their contents when picked up. They do not add any lift.
+
+## Recipes
 
 <Row>
   <RecipeFor id="pipe" />

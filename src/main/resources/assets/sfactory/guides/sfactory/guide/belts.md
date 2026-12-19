@@ -28,9 +28,11 @@ item_ids:
   - black_belt_wall
 ---
 
-# Belts and lifts
+# Belts and Lifts
 
-A belt carries items in the direction you are facing when you place it (<KeyBind id="key.sfactory.rotate" /> turns it first). It feeds whatever is in front of it: another belt, a machine's port, or a chest.
+Belts are the backbone of any factory, and the reason yours will look like spaghetti by the end. A belt carries items in the direction you are facing when you place it (<KeyBind id="key.sfactory.rotate" /> turns it first) and feeds whatever is in front of it: another belt, a machine's port, or a chest.
+
+## Speeds
 
 | Belt | Items per minute |
 | --- | --- |
@@ -59,7 +61,7 @@ Belts do not need power. They turn corners on their own, and slope up or down a 
   <BoxAnnotation min="4 0 0" max="5 3 1" color="#ff9c2a" alwaysOnTop={true}>Three Conveyor Lifts</BoxAnnotation>
 </GameScene>
 
-## Out of a chest
+## Out of a Chest
 
 Click a belt with an empty hand to turn on import, and it pulls items out of the chest behind it.
 
@@ -69,9 +71,11 @@ A <ItemLink id="conveyor_lift" /> carries items straight up or down. Place one, 
 
 Click a lift with an empty hand to switch between up and down. A lift keeps up with any belt.
 
-## Through walls
+## Through Walls
 
 The <ItemLink id="orange_belt_wall" /> is a wall with a Mk.3 belt running through it. It comes in every color, and you can place it straight onto an existing belt.
+
+## Recipes
 
 <Row>
   <RecipeFor id="conveyor_mk1" />

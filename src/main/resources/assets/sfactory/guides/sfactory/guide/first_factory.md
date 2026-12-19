@@ -1,14 +1,14 @@
 ---
 navigation:
-  title: Your first factory
+  title: Your First Factory
   icon: iron_plate
   parent: getting_started.md
   position: 3
 ---
 
-# Your first factory
+# Your First Factory
 
-This little factory turns an iron node into 10 Iron Plates a minute, all on its own.
+This is a very basic factory: no splitting, no overclocking, no fancy logistics. It turns an iron node into 10 Iron Plates a minute, all on its own, and it teaches you everything the bigger ones need.
 
 <GameScene zoom="2.5" interactive={true}>
   <Block x="9" y="-1" id="iron_resource_node" />
@@ -39,17 +39,27 @@ This little factory turns an iron node into 10 Iron Plates a minute, all on its 
   <BoxAnnotation min="8 0 4" max="10 2 6" color="#ff9c2a" alwaysOnTop={true}>The Biomass Burner makes power</BoxAnnotation>
 </GameScene>
 
-1. **Miner.** Put a <ItemLink id="miner_mk1" /> on an iron node, facing where you want the factory.
-2. **Power.** Build a <ItemLink id="biomass_burner" /> with the [Build Gun](build_gun.md) and fuel it with coal, wood or anything else a furnace burns. Put a <ItemLink id="power_pole" /> in the middle, then use <ItemLink id="power_wire" /> to connect the burner to the pole, and the pole to each machine.
-3. **Smelter.** Build a <ItemLink id="smelter" />. It smelts whatever you feed it.
-4. **Constructor.** Build a <ItemLink id="constructor" /> next to it, open it and pick Iron Plate.
-5. **Belts.** Run <ItemLink id="conveyor_mk1" /> from the Miner into the Smelter's blue port, from its orange port into the Constructor's blue port, and from there into a chest.
+* Your ingredients list:
+  * 1x <ItemLink id="miner_mk1" />
+  * 1x <ItemLink id="smelter" /> and 1x <ItemLink id="constructor" />
+  * 1x <ItemLink id="biomass_burner" /> and some fuel: coal, wood, or anything else a furnace burns
+  * 1x <ItemLink id="power_pole" /> and a few <ItemLink id="power_wire" />
+  * 29 <ItemLink id="machine_frame" />s for the three Build Gun buildings
+  * About 10 <ItemLink id="conveyor_mk1" />s and a chest
 
-Together the machines use <Value of="use" n="65" /> FE/t. The burner makes up to <Value of="made" n="150" />, so you have some to spare.
+---
 
-## What next
+1. **Miner.** Put the Miner on an iron node, facing where you want the factory.
+2. **Power.** Build the Biomass Burner with the [Build Gun](build_gun.md) and put some fuel in. Place the Power Pole in the middle of everything, then click the burner and then the pole with Power Wire. Do the same from the pole to each machine.
+3. **Smelter.** Build the Smelter. It smelts whatever you feed it, so there is no recipe to pick.
+4. **Constructor.** Build the Constructor next to it, open it and pick Iron Plate.
+5. **Belts.** Run belts from the Miner into the Smelter's blue port, from its orange port into the Constructor's blue port, and from there into the chest.
+
+Together the machines use <Value of="use" n="65" /> FE/t. The burner makes up to <Value of="made" n="150" />, so you have some to spare. Congratulations, you are now an industrialist.
+
+## What Next
 
 * A normal iron node gives 60 ore a minute, but a Smelter only takes 30. Split the belt with a <ItemLink id="splitter" /> and build a second line, say for Iron Rods.
 * Something not running? Click the pole with an empty hand. The [Factory Overview](overview.md) tells you what is wrong and where.
 * Iron Plates and Screws make Reinforced Iron Plates, which unlock faster [tiers](tiers.md).
-* A Coal Generator runs itself on water and coal. See [Power](power.md).
+* Feeding a Biomass Burner by hand gets old fast. A Coal Generator runs on water and coal by itself; see [Power](power.md).

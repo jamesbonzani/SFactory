@@ -32,4 +32,6 @@ Keep the generators and Miners that feed it inside that area too. If it goes 10 
 
 You can run <Value of="beacons" /> at once. Each uses <Value of="use" n="100" /> FE/t.
 
+## Recipe
+
 <RecipeFor id="factory_beacon" />

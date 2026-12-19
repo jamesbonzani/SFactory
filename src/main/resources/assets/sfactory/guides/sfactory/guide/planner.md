@@ -25,6 +25,8 @@ These lay a whole line for you, corners, slopes and lifts included.
 
 Click a machine and the planner finds the right port itself. The <ItemLink id="pipe_planner" /> does all this for pipes.
 
+## Recipes
+
 <Row>
   <RecipeFor id="conveyor_planner" />
   <RecipeFor id="pipe_planner" />

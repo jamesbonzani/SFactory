@@ -8,7 +8,7 @@ item_ids:
   - power_interface
 ---
 
-# Factory Overview
+# The Factory Overview
 
 Click a <ItemLink id="power_pole" /> with an empty hand to see everything on its line:
 
@@ -21,7 +21,7 @@ Click a row to outline its buildings for a while, also through walls.
 
 Numbers cover the last minute, so a new machine takes a moment to show up correctly.
 
-## Machines of other mods
+## Machines of Other Mods
 
 Power Wire connects straight to other mods' machines if they take power on every side. For the rest, use a <ItemLink id="power_interface" />: place it on the side that takes or makes power, then wire it to a pole.
 
@@ -37,5 +37,7 @@ Power Wire connects straight to other mods' machines if they take power on every
 </GameScene>
 
 The overview then shows that machine's power too.
+
+## Recipe
 
 <RecipeFor id="power_interface" />

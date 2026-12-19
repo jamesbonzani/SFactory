@@ -8,7 +8,7 @@ navigation:
 
 # Redstone
 
-## Switching things off
+## Switching Things Off
 
 A redstone signal pauses a building until it turns off. A lever on any block of a machine works.
 
@@ -18,7 +18,7 @@ A redstone signal pauses a building until it turns off. A lever on any block of 
 
 If something stops for no clear reason, check for redstone nearby. The [Factory Overview](overview.md) shows "Stopped by redstone".
 
-## Reading how full things are
+## Reading How Full Things Are
 
 A comparator next to these gives a stronger signal the fuller they are:
 

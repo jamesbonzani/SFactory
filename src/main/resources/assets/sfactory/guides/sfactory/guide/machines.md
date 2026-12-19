@@ -13,7 +13,7 @@ item_ids:
 
 # Machines
 
-Every machine works the same way. Parts go in one side, products come out the other, and a wire brings power. Build them with the [Build Gun](build_gun.md), then click one to pick what it makes.
+Every crafting machine works the same way: parts go in one side, products come out the other, and a wire brings power. Build them with the [Build Gun](build_gun.md), then click one to pick what it makes.
 
 <GameScene zoom="3" interactive={true}>
   <Block x="3" z="-1" id="conveyor_mk1" p:facing="west" />
@@ -28,7 +28,15 @@ Every machine works the same way. Parts go in one side, products come out the ot
   <BoxAnnotation min="1 1 1" max="2 2 2" color="#ffd83a" alwaysOnTop={true}>The wire goes here</BoxAnnotation>
 </GameScene>
 
-**Blue ports** take parts in and **orange ports** put them out. The wire goes to the white insulator on top. With two blue ports, it does not matter which part goes where.
+## Ports and Sidedness
+
+Machines are sided, but not in a way you have to think about much:
+
+A. **Blue ports** (input) take parts in from belts, hoppers and pipes of other mods. They only accept what the current recipe needs, so a wrong item stays on the belt and blocks it. With two blue ports, it does not matter which part goes where.
+
+B. **Orange ports** (output) push products into a belt, lift, Splitter or Merger in front of them. Anything else, such as a chest, has to be fed by a belt.
+
+C. **The white insulator** on top takes the power wire.
 
 | Machine | Takes | Power (FE/t) | Makes |
 | --- | --- | --- | --- |
@@ -41,17 +49,26 @@ Every machine works the same way. Parts go in one side, products come out the ot
 
 Power is for Basic frames. Better [tiers](tiers.md) are faster and use more.
 
-## Choosing a recipe
+## The GUI
 
-Click a recipe to select it, or point at it to see what goes in, what comes out, and how much per minute. Like Satisfactory, this guide counts per minute. If you would rather see items per second and fluids in mB per tick, turn on "Rates per Second" in the config (Mods, SFactory, Config). The machine remembers its recipe, and copies made with the Build Gun get it too.
+Click a recipe to select it, or point at it to see what goes in, what comes out, and how much per minute. Like Satisfactory, this guide counts per minute. If you would rather see items per second and fluids in mB per tick, turn on "Rates per Second" in the config (Mods, SFactory, Config).
 
-## When it stands still
+The machine remembers its recipe, and copies made with the Build Gun get it too. The panel on the left sets its speed; see [Overclocking](overclocking.md).
 
-A running machine's window glows. If it is dark, open it to see why:
+## When It Stands Still
 
-* **Waiting for ingredients:** not enough is coming in. Ports only accept what the recipe needs, so a wrong item will block the belt.
+A running machine's window glows. If it is dark, open it and read the status line:
+
+* **Waiting for ingredients:** not enough is coming in.
 * **Not enough power:** build another generator or check the wires.
 * **No room for what it makes:** the output belt is full. That is fine if you have enough already.
+
+## Upgrades
+
+* Build it again from better frames to make it faster; see [Tiers and upgrades](tiers.md).
+* Put up to two Power Shards in its clock panel to run it at up to 200%; see [Overclocking](overclocking.md).
+
+## Recipes
 
 <Row>
   <RecipeFor id="smelter" />

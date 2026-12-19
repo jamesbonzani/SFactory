@@ -23,7 +23,7 @@ The panel on the left of a machine's screen sets its speed, from 10% up. Use the
 | 150% | 1.7x |
 | 200% | 2.5x |
 
-## Where to get Power Shards
+## Where to Get Power Shards
 
 They cannot be crafted. <ItemLink id="power_shard_ore" /> glows in the ring of ore around umbrite nodes, deep underground. Fortune gives up to 3 per ore.
 

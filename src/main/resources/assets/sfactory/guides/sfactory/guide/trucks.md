@@ -23,6 +23,8 @@ In unloaded chunks, a truck keeps moving along its route (burning fuel as normal
 
 A <ItemLink id="truck_station" /> loads or unloads a truck parked next to it, 16 items a tick, and holds a self-driving truck until it is done. Sneak and use it with an empty hand to switch modes. To load, belt items in; to unload, belt them away from its front. Like a Storage Container, it holds 54 stacks and keeps them when broken.
 
+## Recipes
+
 <RecipeFor id="truck" />
 
 <RecipeFor id="truck_station" />

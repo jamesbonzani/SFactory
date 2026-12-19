@@ -13,7 +13,7 @@ item_ids:
   - hypertube_gate
 ---
 
-# Dimensional tech
+# Dimensional Tech
 
 Umbrite Fluctuators and Alclad Aluminum Sheets unlock things that work across any distance, also between dimensions.
 
@@ -44,6 +44,8 @@ Links work in pairs: each one you place connects to the last.
 * Step into a <ItemLink id="hypertube_gate" /> and you shoot out of the other one. Each trip costs <Value of="use" n="10000" /> FE.
 
 Both ends of a Belt, Pipe or Power Link must be loaded, so put a [Factory Beacon](market.md) at a distant end. Click a link with an empty hand to see where its other end is and what it needs.
+
+## Recipes
 
 <Row>
   <RecipeFor id="dimensional_storage" />

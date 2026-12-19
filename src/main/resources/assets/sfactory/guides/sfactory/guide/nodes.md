@@ -23,7 +23,7 @@ item_ids:
   - encased_uranium_cell
 ---
 
-# Resource nodes and Miners
+# Resource Nodes and Miners
 
 A resource node is a special block in the middle of a patch of ore, and it never runs out. Put a <ItemLink id="miner_mk1" /> on it, give it power, and it digs forever.
 
@@ -38,7 +38,7 @@ A resource node is a special block in the middle of a patch of ore, and it never
 
 Ore comes out of the Miner's front, onto a belt or into a chest. It also holds a little itself, which you can take out by hand.
 
-## Where to find them
+## Where to Find Them
 
 | Node | Where |
 | --- | --- |
@@ -57,7 +57,7 @@ A <ItemLink id="node_scanner" /> finds nearby nodes that do not have a Miner yet
 
 <RecipeFor id="node_scanner" />
 
-## How fast
+## How Fast
 
 Click a node with an empty hand to see how rich it is. Items per minute:
 
@@ -68,6 +68,8 @@ Click a node with an empty hand to see how rich it is. Items per minute:
 | Mk.3 | 120 | 240 | 480 | <Value of="use" n="225" /> |
 
 Click a Miner with a better one to swap it. [Power Shards](overclocking.md) speed it up more.
+
+## Recipes
 
 <Row>
   <RecipeFor id="miner_mk1" />

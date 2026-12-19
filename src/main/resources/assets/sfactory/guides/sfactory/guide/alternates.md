@@ -9,7 +9,7 @@ item_ids:
   - research_bench
 ---
 
-# Alternate recipes
+# Alternate Recipes
 
 There is more than one way to make a Screw. Alternate recipes use different or fewer parts, and you learn them from <ItemLink id="hard_drive" />s.
 

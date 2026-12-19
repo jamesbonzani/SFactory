@@ -19,9 +19,9 @@ item_ids:
 
 # Power
 
-Machines run on FE, like most other mods. "FE/t" is how much they use each tick, and there are 20 ticks a second.
+Machines run on FE, like most other mods, so generators and cables of other mods work too. "FE/t" is how much something uses each tick, and there are 20 ticks a second. As a rule of thumb, 5 FE/t is 1 MW in Satisfactory, so a first machine takes 20 FE/t.
 
-## Poles and wires
+## Poles and Wires
 
 1. Place a <ItemLink id="power_pole" />.
 2. Click the pole with <ItemLink id="power_wire" />, then click a machine or the next pole.
@@ -35,7 +35,7 @@ Poles only pass power along. A Mk.1 handles up to <Value of="pole" n="1000" /> F
 
 Click any pole with an empty hand to open the [Factory Overview](overview.md).
 
-## Transmission lines
+## Transmission Lines
 
 To send power a long way, build a line of <ItemLink id="transmission_tower" />s. Their wires reach 32 blocks and cost a Power Wire per 8 blocks, so a full-length wire costs 4. A tower takes 2 wires, and only connects to other towers and to a <ItemLink id="transformer" />.
 
@@ -54,7 +54,7 @@ Power cannot pass through unloaded chunks. A distant factory needs a <ItemLink i
 
 Generators do not burn anything while nobody needs their power.
 
-## Coal power
+## Coal Power
 
 <GameScene zoom="2.5" interactive={true}>
   <Block x="6" y="-1" z="1" id="minecraft:water" /><Block x="6" y="-1" z="2" id="minecraft:water" /><Block x="7" y="-1" z="1" id="minecraft:water" /><Block x="7" y="-1" z="2" id="minecraft:water" />
@@ -92,6 +92,8 @@ A <ItemLink id="power_storage" /> is a battery you build with the Build Gun and 
 - When the generators fall short, it makes up the difference, as much as the line needs.
 
 Use one to get solar panels through the night, or to keep a line running while you refuel a generator. Open it to see its charge and how long until it is full or empty. Breaking it loses the stored power.
+
+## Recipes
 
 <Row>
   <RecipeFor id="power_pole" />

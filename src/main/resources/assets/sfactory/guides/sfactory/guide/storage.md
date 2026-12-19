@@ -20,6 +20,8 @@ Belts feed them from any side, and both push items out the front onto a belt, so
 
 A comparator reads how full either one is.
 
+## Recipes
+
 <RecipeFor id="storage_container" />
 
 <RecipeFor id="bulk_bin" />

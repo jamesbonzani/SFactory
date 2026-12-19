@@ -19,7 +19,7 @@ item_ids:
   - hover_pack
 ---
 
-# Tools and gear
+# Tools and Gear
 
 ## Tool Belt
 
@@ -39,6 +39,8 @@ Anything with a battery charges while you are within 8 blocks of a powered [Powe
 * <ItemLink id="jetpack" />: hold <KeyBind id="key.jump" /> to fly. A full tank lasts a minute and refills from Fuel or Turbofuel canisters you carry.
 * <ItemLink id="blade_runners" />: boots for running faster, jumping higher and landing softly.
 * <ItemLink id="hover_pack" />: creative-style flight within 24 blocks of a powered pole. Double-tap <KeyBind id="key.jump" />. Anywhere else, you fall slowly.
+
+## Recipes
 
 <Row>
   <RecipeFor id="power_drill" />
