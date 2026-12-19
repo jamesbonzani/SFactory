@@ -129,6 +129,9 @@ dependencies {
     // optional: building tools take parts from an AE2 network. Only in the dev game with -Pae2, so test worlds get no AE2 world generation by surprise
     compileOnly "maven.modrinth:ae2:${ae2_version}"
     if (project.hasProperty('ae2')) localRuntime "maven.modrinth:ae2:${ae2_version}"
+    // optional: worn gear also works in Curios slots. In the dev game only with -Pcurios
+    compileOnly "maven.modrinth:curios:${curios_version}"
+    if (project.hasProperty('curios')) localRuntime "maven.modrinth:curios:${curios_version}"
     // Example optional mod dependency with JEI
     // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime
     // compileOnly "mezz.jei:jei-${mc_version}-common-api:${jei_version}"

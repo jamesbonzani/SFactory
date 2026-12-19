@@ -53,7 +53,7 @@ public class ToolBeltItem extends Item {
         for (int i = 0; i < inventory.getContainerSize(); i++) {
             if (inventory.getItem(i).getItem() instanceof ToolBeltItem) return inventory.getItem(i);
         }
-        return ItemStack.EMPTY;
+        return Worn.CURIOS ? com.kingcast25.sfactory.compat.CuriosCompat.find(player, s -> s.getItem() instanceof ToolBeltItem) : ItemStack.EMPTY;
     }
 
     /** The slot the tool in hand was taken from, which stays empty for it, or -1. */

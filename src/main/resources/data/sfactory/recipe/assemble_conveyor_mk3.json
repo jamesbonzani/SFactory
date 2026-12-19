@@ -1,0 +1,13 @@
+{
+  "type": "sfactory:assembler",
+  "ingredient1": {
+    "ingredient": "sfactory:conveyor_mk2",
+    "count": 8
+  },
+  "ingredient2": "sfactory:steel_beam",
+  "result": {
+    "id": "sfactory:conveyor_mk3",
+    "count": 8
+  },
+  "duration": 240
+}

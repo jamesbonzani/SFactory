@@ -14,6 +14,12 @@
     "sfactory:concrete",
     "sfactory:machine_frame",
     "sfactory:biomass",
-    "sfactory:solid_biofuel"
+    "sfactory:solid_biofuel",
+    "sfactory:conveyor_mk1",
+    "sfactory:power_pole",
+    "sfactory:splitter",
+    "sfactory:merger",
+    "sfactory:pipe",
+    "sfactory:power_wire"
   ]
 }

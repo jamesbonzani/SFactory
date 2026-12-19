@@ -34,9 +34,13 @@ public final class PoleCharging {
     public static void charge(Player player) {
         int left = FE_PER_TICK * INTERVAL;
         PowerPoleBlockEntity pole = null;
-        for (int slot = 0; slot < player.getInventory().getContainerSize() && left > 0; slot++) {
-            if (player.getInventory().getItem(slot).isEmpty()) continue;
-            EnergyHandler item = ItemAccess.forPlayerSlot(player, slot).getCapability(Capabilities.Energy.ITEM);
+        var carried = new java.util.ArrayList<ItemAccess>(Worn.curios(player));
+        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+            if (!player.getInventory().getItem(slot).isEmpty()) carried.add(ItemAccess.forPlayerSlot(player, slot));
+        }
+        for (ItemAccess access : carried) {
+            if (left <= 0) break;
+            EnergyHandler item = access.getCapability(Capabilities.Energy.ITEM);
             if (item == null || item.getAmountAsLong() >= item.getCapacityAsLong()) continue;
             if (pole == null && (pole = poweredPole(player, RANGE)) == null) return;
             try (Transaction tx = Transaction.openRoot()) {

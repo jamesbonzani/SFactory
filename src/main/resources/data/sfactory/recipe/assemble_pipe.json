@@ -1,0 +1,16 @@
+{
+  "type": "sfactory:assembler",
+  "ingredient1": {
+    "ingredient": "minecraft:copper_ingot",
+    "count": 4
+  },
+  "ingredient2": {
+    "ingredient": "sfactory:iron_plate",
+    "count": 2
+  },
+  "result": {
+    "id": "sfactory:pipe",
+    "count": 8
+  },
+  "duration": 240
+}

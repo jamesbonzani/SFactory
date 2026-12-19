@@ -26,7 +26,7 @@ public class HoverPackItem extends PoweredArmorItem {
     }
 
     static void tick(Player player) {
-        ItemStack pack = player.getItemBySlot(EquipmentSlot.CHEST);
+        ItemStack pack = Worn.get(player, EquipmentSlot.CHEST, HoverPackItem.class);
         boolean powered = pack.getItem() instanceof HoverPackItem && energy(pack) > 0, check = player.tickCount % INTERVAL == 0;
         if (!player.level().isClientSide() && (check || !powered)) {
             modify(player, NeoForgeMod.CREATIVE_FLIGHT, "hover_pack", 1, AttributeModifier.Operation.ADD_VALUE, powered && PoleCharging.poweredPole(player, RANGE) != null);

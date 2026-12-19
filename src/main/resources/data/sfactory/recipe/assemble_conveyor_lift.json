@@ -1,0 +1,13 @@
+{
+  "type": "sfactory:assembler",
+  "ingredient1": {
+    "ingredient": "sfactory:conveyor_mk1",
+    "count": 2
+  },
+  "ingredient2": "sfactory:reinforced_iron_plate",
+  "result": {
+    "id": "sfactory:conveyor_lift",
+    "count": 4
+  },
+  "duration": 240
+}

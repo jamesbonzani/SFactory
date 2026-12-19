@@ -626,8 +626,8 @@ public class ModGameTests {
             helper.assertTrue(have.contains(tool), "no way to get " + tool);
         }
 
-        // no dead ends: every part that can be made goes into something else, or is shot, thrown or burned
-        Set<Item> used = new HashSet<>(Set.of(ModItems.EXPLOSIVE_REBAR.get(), ModItems.BLAST_CHARGE.get(), ModItems.SOLID_BIOFUEL.get()));
+        // no dead ends: every part that can be made goes into something else, or is shot, thrown or burned, or strung as wire
+        Set<Item> used = new HashSet<>(Set.of(ModItems.EXPLOSIVE_REBAR.get(), ModItems.BLAST_CHARGE.get(), ModItems.SOLID_BIOFUEL.get(), ModItems.POWER_WIRE.get()));
         for (RecipeHolder<?> holder : recipes) {
             List<Ingredient> needs = holder.value() instanceof MachineRecipe recipe ? recipe.ingredients().stream().map(SizedIngredient::ingredient).toList()
                     : holder.value() instanceof ShapedRecipe recipe ? recipe.getIngredients().stream().flatMap(Optional::stream).toList() : List.of();

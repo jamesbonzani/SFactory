@@ -1,6 +1,8 @@
 package com.kingcast25.sfactory.client;
 
+import com.kingcast25.sfactory.item.BladeRunnersItem;
 import com.kingcast25.sfactory.item.HoverPackItem;
+import com.kingcast25.sfactory.item.Worn;
 import com.kingcast25.sfactory.item.JetpackItem;
 import com.kingcast25.sfactory.item.PoweredArmorItem;
 import com.kingcast25.sfactory.screen.Theme;
@@ -22,7 +24,8 @@ public final class GearOverlay {
         if (player == null || player.isSpectator()) return;
         int y = g.guiHeight() - FROM_BOTTOM;
         for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.FEET, EquipmentSlot.CHEST}) {
-            ItemStack worn = player.getItemBySlot(slot);
+            ItemStack worn = Worn.get(player, slot, slot == EquipmentSlot.FEET ? BladeRunnersItem.class : JetpackItem.class);
+            if (worn.isEmpty() && slot == EquipmentSlot.CHEST) worn = Worn.get(player, slot, HoverPackItem.class);
             if (worn.getItem() instanceof JetpackItem) {
                 int fuel = JetpackItem.fuel(worn);
                 row(g, worn, y, fuel, JetpackItem.FULL, Theme.OUTPUT, fuel == 0 ? "No fuel" : fuel / 20 + " s");

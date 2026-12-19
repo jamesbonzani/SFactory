@@ -43,7 +43,7 @@ public class JetpackItem extends Item {
 
     /** Runs on both sides: the client moves its own player, the server uses up the fuel. */
     public static void tick(Player player) {
-        ItemStack pack = player.getItemBySlot(EquipmentSlot.CHEST);
+        ItemStack pack = Worn.get(player, EquipmentSlot.CHEST, JetpackItem.class);
         if (!(pack.getItem() instanceof JetpackItem)) return;
         ServerPlayer server = player instanceof ServerPlayer s ? s : null;
         if (server != null && player.tickCount % 20 == 0) refuel(player, pack);

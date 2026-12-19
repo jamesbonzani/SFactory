@@ -17,7 +17,7 @@ public class BladeRunnersItem extends PoweredArmorItem {
 
     static void tick(Player player) {
         if (player.level().isClientSide()) return;
-        ItemStack boots = player.getItemBySlot(EquipmentSlot.FEET);
+        ItemStack boots = Worn.get(player, EquipmentSlot.FEET, BladeRunnersItem.class);
         boolean on = boots.getItem() instanceof BladeRunnersItem && energy(boots) > 0;
         modify(player, Attributes.MOVEMENT_SPEED, "blade_runners_speed", 0.5, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, on);
         modify(player, Attributes.STEP_HEIGHT, "blade_runners_step", 0.5, AttributeModifier.Operation.ADD_VALUE, on);

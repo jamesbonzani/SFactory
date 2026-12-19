@@ -1,0 +1,10 @@
+{
+  "type": "sfactory:assembler",
+  "ingredient1": "sfactory:power_pole_mk2",
+  "ingredient2": "sfactory:high_speed_connector",
+  "result": {
+    "id": "sfactory:power_pole_mk3",
+    "count": 1
+  },
+  "duration": 160
+}
