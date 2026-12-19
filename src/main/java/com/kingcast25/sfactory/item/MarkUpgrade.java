@@ -29,7 +29,7 @@ public final class MarkUpgrade {
 
     /** Lowest first. All blocks in a row share their block entity and properties. */
     private static List<List<? extends Block>> families() {
-        return List.of(List.of(ModBlocks.CONVEYOR_MK1.get(), ModBlocks.CONVEYOR_MK2.get(), ModBlocks.CONVEYOR_MK3.get()),
+        return List.of(List.of(ModBlocks.CONVEYOR_MK1.get(), ModBlocks.CONVEYOR_MK2.get(), ModBlocks.CONVEYOR_MK3.get(), ModBlocks.CONVEYOR_MK4.get(), ModBlocks.CONVEYOR_MK5.get()),
                 List.of(ModBlocks.MINER_MK1.get(), ModBlocks.MINER_MK2.get(), ModBlocks.MINER_MK3.get()),
                 List.of(ModBlocks.PIPE.get(), ModBlocks.PIPE_MK2.get()),
                 List.of(ModBlocks.PUMP.get(), ModBlocks.PUMP_MK2.get()),

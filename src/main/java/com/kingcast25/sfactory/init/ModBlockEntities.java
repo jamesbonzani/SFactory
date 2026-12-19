@@ -106,7 +106,7 @@ public class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ConveyorBlockEntity>> CONVEYOR =
             BLOCK_ENTITY_TYPES.register("conveyor", () ->
                     new BlockEntityType<>(ConveyorBlockEntity::new,
-                            Stream.concat(Stream.of(ModBlocks.CONVEYOR_MK1.get(), ModBlocks.CONVEYOR_MK2.get(), ModBlocks.CONVEYOR_MK3.get()),
+                            Stream.concat(Stream.of(ModBlocks.CONVEYOR_MK1.get(), ModBlocks.CONVEYOR_MK2.get(), ModBlocks.CONVEYOR_MK3.get(), ModBlocks.CONVEYOR_MK4.get(), ModBlocks.CONVEYOR_MK5.get()),
                                     ModBuilding.beltWalls()).collect(Collectors.toSet())));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<LiftBlockEntity>> CONVEYOR_LIFT =

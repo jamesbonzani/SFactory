@@ -27,7 +27,7 @@ public class LiftBlockEntity extends BeltBlockEntity {
     }
 
     @Override
-    public ConveyorBlock.Tier tier() { return ConveyorBlock.Tier.MK3; }
+    public ConveyorBlock.Tier tier() { return ConveyorBlock.Tier.MK5; }
 
     /** Whether item {@code i} lies on the same tray as the one before it. */
     public boolean sharesTray(int i) {

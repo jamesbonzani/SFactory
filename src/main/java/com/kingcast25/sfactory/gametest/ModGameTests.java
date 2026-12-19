@@ -771,22 +771,22 @@ public class ModGameTests {
     /** From chest to chest, a belt carries close to the rate its tier promises. */
     private static void beltsCarryTheirRate(GameTestHelper helper) {
         int z = 0;
-        for (Block belt : List.of(ModBlocks.CONVEYOR_MK1.get(), ModBlocks.CONVEYOR_MK2.get(), ModBlocks.CONVEYOR_MK3.get())) {
+        for (Block belt : List.of(ModBlocks.CONVEYOR_MK1.get(), ModBlocks.CONVEYOR_MK2.get(), ModBlocks.CONVEYOR_MK3.get(), ModBlocks.CONVEYOR_MK4.get(), ModBlocks.CONVEYOR_MK5.get())) {
             helper.setBlock(new BlockPos(0, 1, z), Blocks.CHEST);
             for (int x = 1; x <= 4; x++) helper.setBlock(new BlockPos(x, 1, z), belt.defaultBlockState()
                     .setValue(ConveyorBlock.FACING, Direction.EAST).setValue(ConveyorBlock.IMPORTING, x == 1));
             helper.setBlock(new BlockPos(5, 1, z), Blocks.CHEST);
             ChestBlockEntity from = helper.getBlockEntity(new BlockPos(0, 1, z), ChestBlockEntity.class);
-            for (int i = 0; i < 8; i++) from.setItem(i, new ItemStack(Items.COAL, 64));
+            for (int i = 0; i < 27; i++) from.setItem(i, new ItemStack(Items.COAL, 64));
             z += 2;
         }
-        int[] before = new int[3], promises = {120, 240, 400};
+        int[] before = new int[5], promises = {120, 240, 400, 600, 1200};
         helper.startSequence()
                 .thenIdle(120)
-                .thenExecute(() -> { for (int i = 0; i < 3; i++) before[i] = coal(helper, i); })
+                .thenExecute(() -> { for (int i = 0; i < 5; i++) before[i] = coal(helper, i); })
                 .thenIdle(600)
                 .thenExecute(() -> {
-                    for (int i = 0; i < 3; i++) {
+                    for (int i = 0; i < 5; i++) {
                         int perMinute = (coal(helper, i) - before[i]) * 2, promised = promises[i];
                         helper.assertTrue(Math.abs(perMinute - promised) <= promised / 20, "carries " + perMinute + " a minute, not " + promised);
                     }

@@ -18,5 +18,10 @@
     },
     "title": "Lighter Than Steel",
     "description": "Make an Aluminum Ingot. It starts with bauxite from cave floors"
+  },
+  "rewards": {
+    "recipes": [
+      "sfactory:craft_conveyor_mk5"
+    ]
   }
 }

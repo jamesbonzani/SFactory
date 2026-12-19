@@ -176,7 +176,7 @@ Iron, copper, limestone and coal nodes lie on the surface; aurite, quartz and ba
 ### Conveyor System
 - `ConveyorBlock`: FACING + SHAPE (STRAIGHT/CORNER_LEFT/CORNER_RIGHT/ASCENDING/DESCENDING) — shape auto-detected on placement and neighbor update
 - `BeltBlockEntity`: what belts and lifts share (items, hand-off, saving, `line()`)
-- `LiftBlock` / `LiftBlockEntity`: one block of a vertical column. Lifts above each other with the same FACING and UP join; belts enter at the back of one end and leave at the front of the other. One tier, as fast as a Mk.3 belt. `LiftItem` extends a clicked column
+- `LiftBlock` / `LiftBlockEntity`: one block of a vertical column. Lifts above each other with the same FACING and UP join; belts enter at the back of one end and leave at the front of the other. One tier, as fast as a Mk.5 belt. `LiftItem` extends a clicked column
 - `ConveyorBlockEntity`: hands items on with `Transfer.pushItem`; BER renders items in transit
 - `ConveyorBER`: extracts render state then submits; 5 shape-specific item paths
 - `BeltJunctionBlock`: base of `SplitterBlock` and `MergerBlock`; turns to fit the belts, lifts and machine ports around it when placed, and `isOutput()` says which way each side runs. A machine's output port pushes into belts, lifts and these, nothing else. A belt with nothing feeding it from behind turns into a corner towards a junction or output port beside it (`putsOut()`). `BeltJunctionItem` can replace a belt. Models come from `generate_machine_models.py`

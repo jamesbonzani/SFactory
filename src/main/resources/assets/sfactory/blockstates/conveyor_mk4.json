@@ -1,0 +1,285 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north",
+        "shape": "straight|slope_receive"
+      },
+      "apply": {
+        "model": "sfactory:block/conveyor_mk4"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "shape": "straight|slope_receive"
+      },
+      "apply": {
+        "model": "sfactory:block/conveyor_mk4",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "shape": "straight|slope_receive"
+      },
+      "apply": {
+        "model": "sfactory:block/conveyor_mk4",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "shape": "straight|slope_receive"
+      },
+      "apply": {
+        "model": "sfactory:block/conveyor_mk4",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "shape": "corner_left"
+      },
+      "apply": {
+        "model": "sfactory:block/conveyor_mk4_corner_left"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "shape": "corner_left"
+      },
+      "apply": {
+        "model": "sfactory:block/conveyor_mk4_corner_left",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "shape": "corner_left"
+      },
+      "apply": {
+        "model": "sfactory:block/conveyor_mk4_corner_left",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "shape": "corner_left"
+      },
+      "apply": {
+        "model": "sfactory:block/conveyor_mk4_corner_left",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "shape": "corner_right"
+      },
+      "apply": {
+        "model": "sfactory:block/conveyor_mk4_corner_right"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "shape": "corner_right"
+      },
+      "apply": {
+        "model": "sfactory:block/conveyor_mk4_corner_right",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "shape": "corner_right"
+      },
+      "apply": {
+        "model": "sfactory:block/conveyor_mk4_corner_right",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "shape": "corner_right"
+      },
+      "apply": {
+        "model": "sfactory:block/conveyor_mk4_corner_right",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "shape": "ascending"
+      },
+      "apply": {
+        "model": "sfactory:block/conveyor_mk4_ascending"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "shape": "ascending"
+      },
+      "apply": {
+        "model": "sfactory:block/conveyor_mk4_ascending",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "shape": "ascending"
+      },
+      "apply": {
+        "model": "sfactory:block/conveyor_mk4_ascending",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "shape": "ascending"
+      },
+      "apply": {
+        "model": "sfactory:block/conveyor_mk4_ascending",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "shape": "descending"
+      },
+      "apply": {
+        "model": "sfactory:block/conveyor_mk4_descending"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "shape": "descending"
+      },
+      "apply": {
+        "model": "sfactory:block/conveyor_mk4_descending",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "shape": "descending"
+      },
+      "apply": {
+        "model": "sfactory:block/conveyor_mk4_descending",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "shape": "descending"
+      },
+      "apply": {
+        "model": "sfactory:block/conveyor_mk4_descending",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "shape": "ascending",
+        "feet": "true"
+      },
+      "apply": {
+        "model": "sfactory:block/conveyor_mk4_ascending_feet"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "shape": "ascending",
+        "feet": "true"
+      },
+      "apply": {
+        "model": "sfactory:block/conveyor_mk4_ascending_feet",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "shape": "ascending",
+        "feet": "true"
+      },
+      "apply": {
+        "model": "sfactory:block/conveyor_mk4_ascending_feet",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "shape": "ascending",
+        "feet": "true"
+      },
+      "apply": {
+        "model": "sfactory:block/conveyor_mk4_ascending_feet",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "shape": "descending",
+        "feet": "true"
+      },
+      "apply": {
+        "model": "sfactory:block/conveyor_mk4_descending_feet"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "shape": "descending",
+        "feet": "true"
+      },
+      "apply": {
+        "model": "sfactory:block/conveyor_mk4_descending_feet",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "shape": "descending",
+        "feet": "true"
+      },
+      "apply": {
+        "model": "sfactory:block/conveyor_mk4_descending_feet",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "shape": "descending",
+        "feet": "true"
+      },
+      "apply": {
+        "model": "sfactory:block/conveyor_mk4_descending_feet",
+        "y": 270
+      }
+    }
+  ]
+}

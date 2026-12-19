@@ -22,7 +22,7 @@ TIERS = {
     'steel':      (58, 92, 152),
     'aluminum':   (122, 168, 172),
 }
-BELTS = {'mk1': (222, 122, 40), 'mk2': (30, 155, 175), 'mk3': (138, 92, 204)}
+BELTS = {'mk1': (222, 122, 40), 'mk2': (30, 155, 175), 'mk3': (138, 92, 204), 'mk4': (70, 176, 84), 'mk5': (214, 64, 64)}
 SIZE = 32  # texture size; model UVs run 0..16 over it
 
 
@@ -335,7 +335,7 @@ def corner_pixel(x, y, trim, rolled=0):
 
 
 # pixels per tick, as fast as the items in ConveyorBlock.Tier, and the number of ticks after which the pattern repeats
-BELT_SPEED = {'mk1': (16 / 20, 10), 'mk2': (16 / 15, 15), 'mk3': (16 / 12, 6)}
+BELT_SPEED = {'mk1': (16 / 20, 10), 'mk2': (16 / 15, 15), 'mk3': (16 / 12, 6), 'mk4': (16 / 10, 5), 'mk5': (16 / 6, 3)}
 
 
 def belt_textures(tier, trim):
@@ -356,7 +356,7 @@ def belt_textures(tier, trim):
 
 def lift_belt(name, down):
     """The strip on the side of a lift, 4 wide: dark rubber with chevrons that point where items go."""
-    speed, count = BELT_SPEED['mk3']
+    speed, count = BELT_SPEED['mk5']
     frames = []
     for tick in range(count):
         im = Image.new('RGBA', (SIZE, SIZE))

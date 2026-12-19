@@ -50,7 +50,9 @@ public class ConveyorBlock extends BaseEntityBlock {
     public enum Tier {
         MK1(1.0f / 20, 2),  // 120 items/min
         MK2(1.0f / 15, 3),  // 240 items/min
-        MK3(1.0f / 12, 4);  // 400 items/min
+        MK3(1.0f / 12, 4),  // 400 items/min
+        MK4(1.0f / 10, 5),  // 600 items/min, a pure node under a Miner Mk.3
+        MK5(1.0f / 6, 6);   // 1200 items/min, one a tick, the most a belt can take
         /** Blocks per tick. Faster belts also carry items closer together, or they would be a blur. */
         public final float speed;
         public final int itemsPerBlock;

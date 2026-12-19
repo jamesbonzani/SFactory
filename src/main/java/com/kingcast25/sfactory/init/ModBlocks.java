@@ -827,6 +827,28 @@ public class ModBlocks {
                             .noOcclusion()
             );
 
+    public static final DeferredBlock<ConveyorBlock> CONVEYOR_MK4 =
+            BLOCKS.registerBlock("conveyor_mk4",
+                    props -> new ConveyorBlock(props, ConveyorBlock.Tier.MK4), () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .requiresCorrectToolForDrops()
+                            .strength(2f, 6f)
+                            .sound(SoundType.METAL)
+                            .noOcclusion()
+            );
+
+    public static final DeferredBlock<ConveyorBlock> CONVEYOR_MK5 =
+            BLOCKS.registerBlock("conveyor_mk5",
+                    props -> new ConveyorBlock(props, ConveyorBlock.Tier.MK5), () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .requiresCorrectToolForDrops()
+                            .strength(2f, 6f)
+                            .sound(SoundType.METAL)
+                            .noOcclusion()
+            );
+
     public static final DeferredBlock<LiftBlock> CONVEYOR_LIFT =
             BLOCKS.registerBlock("conveyor_lift", LiftBlock::new, () ->
                     BlockBehaviour.Properties.of()
@@ -903,6 +925,6 @@ public class ModBlocks {
 
     /** The belt of a tier, 0 for Mk.1. */
     public static ConveyorBlock conveyor(int tier) {
-        return List.of(CONVEYOR_MK1, CONVEYOR_MK2, CONVEYOR_MK3).get(tier).get();
+        return List.of(CONVEYOR_MK1, CONVEYOR_MK2, CONVEYOR_MK3, CONVEYOR_MK4, CONVEYOR_MK5).get(tier).get();
     }
 }

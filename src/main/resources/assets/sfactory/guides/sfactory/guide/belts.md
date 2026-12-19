@@ -7,6 +7,8 @@ item_ids:
   - conveyor_mk1
   - conveyor_mk2
   - conveyor_mk3
+  - conveyor_mk4
+  - conveyor_mk5
   - conveyor_lift
   - white_belt_wall
   - orange_belt_wall
@@ -35,6 +37,10 @@ A belt carries items in the direction you are facing when you place it (<KeyBind
 | Mk.1 | 120 |
 | Mk.2 | 240 |
 | Mk.3 | 400 |
+| Mk.4 | 600 |
+| Mk.5 | 1,200 |
+
+A Miner Mk.3 on a pure node makes 400 a minute, which fills a Mk.3 belt. With two Power Shards it makes 800, which needs a Mk.5.
 
 Belts do not need power. They turn corners on their own, and slope up or down a block to meet the next belt.
 
@@ -71,6 +77,10 @@ The <ItemLink id="orange_belt_wall" /> is a wall with a Mk.3 belt running throug
   <RecipeFor id="conveyor_mk1" />
   <RecipeFor id="conveyor_mk2" />
   <RecipeFor id="conveyor_mk3" />
+</Row>
+<Row>
+  <RecipeFor id="conveyor_mk4" />
+  <RecipeFor id="conveyor_mk5" />
 </Row>
 <RecipeFor id="conveyor_lift" />
 

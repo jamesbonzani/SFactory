@@ -1,0 +1,13 @@
+{
+  "type": "sfactory:assembler",
+  "ingredient1": {
+    "ingredient": "sfactory:conveyor_mk3",
+    "count": 8
+  },
+  "ingredient2": "sfactory:encased_industrial_beam",
+  "result": {
+    "id": "sfactory:conveyor_mk4",
+    "count": 8
+  },
+  "duration": 240
+}

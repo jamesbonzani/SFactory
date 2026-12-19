@@ -1,0 +1,16 @@
+{
+  "type": "sfactory:assembler",
+  "ingredient1": {
+    "ingredient": "sfactory:conveyor_mk4",
+    "count": 6
+  },
+  "ingredient2": {
+    "ingredient": "sfactory:alclad_aluminum_sheet",
+    "count": 2
+  },
+  "result": {
+    "id": "sfactory:conveyor_mk5",
+    "count": 6
+  },
+  "duration": 240
+}

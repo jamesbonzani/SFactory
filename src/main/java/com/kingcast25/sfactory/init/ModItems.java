@@ -363,6 +363,10 @@ public class ModItems {
 
     public static final DeferredItem<BlockItem> CONVEYOR_MK3 =
             ITEMS.registerSimpleBlockItem("conveyor_mk3", ModBlocks.CONVEYOR_MK3);
+    public static final DeferredItem<BlockItem> CONVEYOR_MK4 =
+            ITEMS.registerSimpleBlockItem("conveyor_mk4", ModBlocks.CONVEYOR_MK4);
+    public static final DeferredItem<BlockItem> CONVEYOR_MK5 =
+            ITEMS.registerSimpleBlockItem("conveyor_mk5", ModBlocks.CONVEYOR_MK5);
 
     public static final DeferredItem<BlockItem> CONVEYOR_LIFT =
             ITEMS.registerItem("conveyor_lift", p -> new LiftItem(ModBlocks.CONVEYOR_LIFT.get(), p.useBlockDescriptionPrefix()));

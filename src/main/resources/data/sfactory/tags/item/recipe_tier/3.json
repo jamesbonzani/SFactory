@@ -10,6 +10,7 @@
     "sfactory:machine_frame_steel",
     "sfactory:steel_rebar",
     "sfactory:conveyor_mk3",
-    "sfactory:pipe_mk2"
+    "sfactory:pipe_mk2",
+    "sfactory:conveyor_mk4"
   ]
 }

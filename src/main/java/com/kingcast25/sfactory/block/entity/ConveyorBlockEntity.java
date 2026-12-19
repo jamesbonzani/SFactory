@@ -19,7 +19,7 @@ import org.jetbrains.annotations.Nullable;
 
 public class ConveyorBlockEntity extends BeltBlockEntity {
 
-    private static final int IMPORT_COOLDOWN = 2; // ticks between imports; one every 3 ticks keeps a Mk.3 belt full
+    private static final int IMPORT_COOLDOWN = 0; // the belt only takes an item when the last one has moved far enough, which sets the rate
 
     private int importCooldown = 0;
     private boolean isChunkUnloading = false;

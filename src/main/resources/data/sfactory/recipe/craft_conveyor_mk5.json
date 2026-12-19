@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ZZZ",
+    "LPL",
+    "ZZZ"
+  ],
+  "key": {
+    "L": "sfactory:alclad_aluminum_sheet",
+    "P": "sfactory:plastic",
+    "Z": "sfactory:conveyor_mk4"
+  },
+  "result": {
+    "id": "sfactory:conveyor_mk5",
+    "count": 6
+  }
+}

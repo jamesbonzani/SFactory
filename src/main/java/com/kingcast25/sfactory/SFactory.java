@@ -232,6 +232,8 @@ public class SFactory {
                         output.accept(ModItems.CONVEYOR_MK1.get());
                         output.accept(ModItems.CONVEYOR_MK2.get());
                         output.accept(ModItems.CONVEYOR_MK3.get());
+                        output.accept(ModItems.CONVEYOR_MK4.get());
+                        output.accept(ModItems.CONVEYOR_MK5.get());
                         output.accept(ModItems.CONVEYOR_LIFT.get());
                         output.accept(ModItems.CONVEYOR_PLANNER.get());
                         output.accept(ModItems.CONSTRUCTION_TOOL.get());
