@@ -28,6 +28,20 @@
   "incompatible": []
  },
  {
+  "slug": "applied-energistics-2-wireless-terminals",
+  "version": "26.3.3-beta",
+  "client": false,
+  "file": "ae2wtlib-26.3.3-beta.jar",
+  "url": "https://cdn.modrinth.com/data/pNabrMMw/versions/da18jNAV/ae2wtlib-26.3.3-beta.jar",
+  "size": 248534,
+  "sha1": "1937d5452c5d205517e381d0f0bf382b3e9e45ca",
+  "sha512": "269394e2d283fd21aae32238aee3f69065596c2823788027b62b2656aae8eda82de0830b2f014d882ec79bae3479a18f1afcb87cee541c270dedc64c4b278c6a",
+  "needs": [
+   "XxWD5pD3"
+  ],
+  "incompatible": []
+ },
+ {
   "slug": "balm",
   "version": "26.3.0.4+neoforge-26.3",
   "client": false,
@@ -49,6 +63,20 @@
   "sha1": "0332a3bc4abc89f1be3fa89ff9a56dc60c5e6f16",
   "sha512": "8077004ae779dcaa2d77ef72b6d4c7e1b538cc070938b40f78327555d5279c4c7169ebc0219fada7342f41ad9c5224e783d43fc28d3b8b82c697cf7374b75519",
   "needs": [],
+  "incompatible": []
+ },
+ {
+  "slug": "building-wands",
+  "version": "3.3.4_release_neoforge_26.3",
+  "client": false,
+  "file": "BuildingWands_3.3.4_release_neoforge_26.3.jar",
+  "url": "https://cdn.modrinth.com/data/XkisZUfp/versions/no8yqPKL/BuildingWands_3.3.4_release_neoforge_26.3.jar",
+  "size": 1864236,
+  "sha1": "013551f46a2dc2d4691937017a485fe07c1a5d90",
+  "sha512": "48f129b34c17262f130e32d3dfb085551763a25a2a84ba5c7b69aa7bb34cc24866f98c56f5ed615902f02b2f91f00df2895e1c74cb8f9d21ef2de3c7da4dbe5e",
+  "needs": [
+   "9s6osm5g"
+  ],
   "incompatible": []
  },
  {
@@ -288,6 +316,20 @@
   "incompatible": []
  },
  {
+  "slug": "inventory-profiles-next",
+  "version": "neoforge-26.3-2.3.9",
+  "client": true,
+  "file": "InventoryProfilesNext-neoforge-26.3-2.3.9.jar",
+  "url": "https://cdn.modrinth.com/data/O7RBXm3n/versions/sN8pQZr1/InventoryProfilesNext-neoforge-26.3-2.3.9.jar",
+  "size": 1447054,
+  "sha1": "043d6f8df35ed0ba735b9017db9e0c4aeb0574c3",
+  "sha512": "1d6575e5eb998a8fb6b858fbc7bd3ab7f349d97855b45655527e2b67f86cc92e25ef812c05474e1c85f70836448618d66c7767cd82106799a9493c42e4c11f28",
+  "needs": [
+   "onSQdWhM"
+  ],
+  "incompatible": []
+ },
+ {
   "slug": "iris",
   "version": "1.12.3+26.3-neoforge",
   "client": true,
@@ -340,6 +382,30 @@
   "incompatible": []
  },
  {
+  "slug": "kotlin-lang-forge",
+  "version": "2.20.2-k2.5.0-3.1+neoforge",
+  "client": false,
+  "file": "KotlinLangForge-2.20.2-k2.5.0-3.1+neoforge.jar",
+  "url": "https://cdn.modrinth.com/data/1vrSzlao/versions/1rpE7ByS/KotlinLangForge-2.20.2-k2.5.0-3.1%2Bneoforge.jar",
+  "size": 8429876,
+  "sha1": "2c761024256ebdc4423da3c6d74da449294577ae",
+  "sha512": "19be3bb65edf982f8030ce02342ea3c7e9d4dff7c058c83a86584959d12ca50550fd833177f4068f1f3bf724ec03483a62d46d23cdbda0a7f544a51bedd45243",
+  "needs": [],
+  "incompatible": []
+ },
+ {
+  "slug": "libipn",
+  "version": "neoforge-26.3-6.10.0",
+  "client": true,
+  "file": "libIPN-neoforge-26.3-6.10.0.jar",
+  "url": "https://cdn.modrinth.com/data/onSQdWhM/versions/HwMT8WUQ/libIPN-neoforge-26.3-6.10.0.jar",
+  "size": 7778918,
+  "sha1": "8f350da95f7e6f5fed5f8578f0a6bf42506f9fe2",
+  "sha512": "9875d00e480554949c82869ccece17cabde413e1cd1fc367f0ef76a19aca8c006b9dddc16c9ca280651b49983f08b5d4ee4492d9ecf10d165e090e7ef65d0727",
+  "needs": [],
+  "incompatible": []
+ },
+ {
   "slug": "lithium",
   "version": "mc26.3-0.26.6-neoforge",
   "client": false,
@@ -372,6 +438,18 @@
   "size": 1526591,
   "sha1": "3f50747bfbca75afdfe8cb6cb2b1ed0ff8bc7a9c",
   "sha512": "e4046fb42bc66584c7b3c1c96063afc95bf8fc2bd45a00b53420ac43f0ed593c8bbd7682d8d1c9225f9529dea399423a9935b36692606d52d39f6a29e7b4508d",
+  "needs": [],
+  "incompatible": []
+ },
+ {
+  "slug": "mcjtylib",
+  "version": "26.3-11.0.6",
+  "client": false,
+  "file": "mcjtylib-26.3-11.0.6.jar",
+  "url": "https://cdn.modrinth.com/data/1Zu0uTEE/versions/3Zqq4ael/mcjtylib-26.3-11.0.6.jar",
+  "size": 728200,
+  "sha1": "075150ab1252d95b48de8e4f982ff30770bb50a6",
+  "sha512": "493eb3e541d0d5ffc3d3a6ed849c9dfe166f90cefe2da373cf9dd7bd5a121cca9be17fa9d0b05c2b312a0a2b4e785fd75273457e23e1bc18c5c18c5c3653fcd2",
   "needs": [],
   "incompatible": []
  },
@@ -490,6 +568,80 @@
   "incompatible": []
  },
  {
+  "slug": "rftools-base",
+  "version": "26.3-9.0.4",
+  "client": false,
+  "file": "rftoolsbase-26.3-9.0.4.jar",
+  "url": "https://cdn.modrinth.com/data/hIO8IsD8/versions/SyamvmEF/rftoolsbase-26.3-9.0.4.jar",
+  "size": 488311,
+  "sha1": "39b65b4decf0495e84d18f989d777c301e3756d8",
+  "sha512": "fea1348de673937a76f6b6c76f3640364d1d9dcc56b8bf834a65e2c569740da359ff95cc628da136b27246de7382bc66c821b37147161376661ad3e5e00ad817",
+  "needs": [
+   "1Zu0uTEE"
+  ],
+  "incompatible": []
+ },
+ {
+  "slug": "rftools-builder",
+  "version": "26.3-10.0.4",
+  "client": false,
+  "file": "rftoolsbuilder-26.3-10.0.4.jar",
+  "url": "https://cdn.modrinth.com/data/e0IclJLr/versions/8eGEe4zv/rftoolsbuilder-26.3-10.0.4.jar",
+  "size": 1119129,
+  "sha1": "be8978dc0a6b20cc04e7fbbe13a61a16c1de7f6b",
+  "sha512": "6cd1a07003042e444e7c93b128684d393ea01576586a7a5e58b71cf484cfbe353e6998fd7fb23e0fae457281f90823b3c53ab29fe9b1df4626bc14a9fd4a8e8b",
+  "needs": [
+   "hIO8IsD8",
+   "1Zu0uTEE"
+  ],
+  "incompatible": []
+ },
+ {
+  "slug": "rftools-power",
+  "version": "26.3-10.0.6",
+  "client": false,
+  "file": "rftoolspower-26.3-10.0.6.jar",
+  "url": "https://cdn.modrinth.com/data/YWbLuPa1/versions/xkezIKR1/rftoolspower-26.3-10.0.6.jar",
+  "size": 612005,
+  "sha1": "32389ca699ad403404bf006d3e6b52efdfada1b7",
+  "sha512": "c39aedcfe846d74316d519ae77ec0f0b50c9e50e341466bbb68366499909ec4d528fbc4d356a925b0180e7a2ded52bdf18f24a2da9e9bf94666bac2e4796d80a",
+  "needs": [
+   "1Zu0uTEE",
+   "hIO8IsD8"
+  ],
+  "incompatible": []
+ },
+ {
+  "slug": "rftools-storage",
+  "version": "26.3-9.0.0",
+  "client": false,
+  "file": "rftoolsstorage-26.3-9.0.0.jar",
+  "url": "https://cdn.modrinth.com/data/tx4M6qRg/versions/Fyi1y2l1/rftoolsstorage-26.3-9.0.0.jar",
+  "size": 398284,
+  "sha1": "564096997c645bac0919523e8d0cafb029fba2eb",
+  "sha512": "b14d3b2972b0b48564a507b71964dae8c4f8809502a5b54c436657eba175509348a179143eb597ea257c5b9561c84199a2dbba3657e04a39f36e4fd2dd4fcff5",
+  "needs": [
+   "hIO8IsD8",
+   "1Zu0uTEE"
+  ],
+  "incompatible": []
+ },
+ {
+  "slug": "rftools-utility",
+  "version": "26.3-10.0.4",
+  "client": false,
+  "file": "rftoolsutility-26.3-10.0.4.jar",
+  "url": "https://cdn.modrinth.com/data/7n3HbHSE/versions/GRbq0p9p/rftoolsutility-26.3-10.0.4.jar",
+  "size": 1483435,
+  "sha1": "c8d24cb52d80a69ec055d5ddaf111f6f6d5a033a",
+  "sha512": "220c065c18bac79aa201593b6650a4705d329edf1095fe1894955b3b04cde36b6ae5bc9d86b74ce5a87f49993b8f62bf50499fe2186eabe97d6b74e2d7c4e93f",
+  "needs": [
+   "hIO8IsD8",
+   "1Zu0uTEE"
+  ],
+  "incompatible": []
+ },
+ {
   "slug": "searchables",
   "version": "1.0.3",
   "client": true,
@@ -566,6 +718,18 @@
   "incompatible": []
  },
  {
+  "slug": "storagedrawers",
+  "version": "26.3.0.2+neoforge",
+  "client": false,
+  "file": "StorageDrawers-neoforge-26.3.0.2.jar",
+  "url": "https://cdn.modrinth.com/data/guitPqEi/versions/AOJN7xlI/StorageDrawers-neoforge-26.3.0.2.jar",
+  "size": 1187888,
+  "sha1": "cfd11f238e6cccaa47d749effac0e8a8e82c175e",
+  "sha512": "9efd5a7738366ea86a8be0fb8d30d401d9213d47c41a854ad3c019cd45e752a7e725552826926abc0f5cc24e8d5b2bfc1e42ae3b48a8e70f03ef3dfd9c67a891",
+  "needs": [],
+  "incompatible": []
+ },
+ {
   "slug": "supermartijn642s-config-lib",
   "version": "1.1.8-neoforge-mc26.3",
   "client": false,
@@ -604,6 +768,18 @@
   "incompatible": []
  },
  {
+  "slug": "toms-storage",
+  "version": "26.3-2.12.4",
+  "client": false,
+  "file": "toms_storage-26.3-2.12.4.jar",
+  "url": "https://cdn.modrinth.com/data/XZNI4Cpy/versions/Ul4WBjra/toms_storage-26.3-2.12.4.jar",
+  "size": 875212,
+  "sha1": "8cf2de13d339733a08b17b3d734ea578035cee64",
+  "sha512": "853a0dcdb85e6b689f23c55da7baa15f47bbd5c0609de07c2f3de9185fa4a08360ba6dfddf0c439bbddddcd6fa8760e96501f028ae356547920a3dbf3552a3a9",
+  "needs": [],
+  "incompatible": []
+ },
+ {
   "slug": "towns-and-towers",
   "version": "1.13.13",
   "client": false,
@@ -614,6 +790,35 @@
   "sha512": "bd0469d23a80d1bbbb0a3696b3c1a62f90cc5ad16e4cc58fe9e0e08e7453c3015ff7619b1d429106a034279b46fe909a0962b6dc9e970920f717fc518d9e292d",
   "needs": [
    "cl223EMc"
+  ],
+  "incompatible": []
+ },
+ {
+  "slug": "veinminer",
+  "version": "2.14.1",
+  "client": false,
+  "file": "veinminer-neoforge-2.14.1.jar",
+  "url": "https://cdn.modrinth.com/data/OhduvhIc/versions/6LP7NYWv/veinminer-neoforge-2.14.1.jar",
+  "size": 1245546,
+  "sha1": "122532bb8f85399f6ea3f87925b0e30317c356fe",
+  "sha512": "2709a005d4a20c314435adcf7c8daf92015c5c65335104eb9209b35c2593a270d4e5e50a5c9c0711de1fca96b7af6bc1bdd7f75ab5ad87c47e07791f78fafcea",
+  "needs": [
+   "1vrSzlao"
+  ],
+  "incompatible": []
+ },
+ {
+  "slug": "veinminer-client",
+  "version": "2.14.1",
+  "client": true,
+  "file": "veinminer-client-neoforge-2.14.1.jar",
+  "url": "https://cdn.modrinth.com/data/dxa0Bm8m/versions/78nREeur/veinminer-client-neoforge-2.14.1.jar",
+  "size": 256308,
+  "sha1": "53b142c00097145cf8556dfcd502275ac357641a",
+  "sha512": "584c35e55e1e6d53ccdb7739e8c9799057de820d4555f9b5df4263c03d498e67698d0348ea4b427f39f66629b8bff51f2c5eafc9952da3f7e8c15d3731438451",
+  "needs": [
+   "1vrSzlao",
+   "OhduvhIc"
   ],
   "incompatible": []
  },

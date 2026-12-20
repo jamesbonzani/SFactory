@@ -5,6 +5,13 @@ sophisticated-backpacks
 sophisticated-storage
 cc-tweaked
 cooking-for-blockheads
+storagedrawers
+toms-storage
+rftools-builder
+rftools-utility
+rftools-storage
+rftools-power
+applied-energistics-2-wireless-terminals
 # world
 terralith
 incendium
@@ -17,6 +24,7 @@ friends-and-foes-forge
 mutant-monsters
 # building
 rechiseled
+building-wands
 # travel
 waystones
 journeymap client
@@ -32,6 +40,9 @@ appleskin
 mouse-tweaks client
 controlling client
 carry-on
+veinminer
+veinminer-client client
+inventory-profiles-next client
 gravestone-mod
 clumps
 # speed
