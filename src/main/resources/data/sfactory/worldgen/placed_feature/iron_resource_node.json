@@ -3,32 +3,10 @@
   "placement": [
     {
       "type": "minecraft:rarity_filter",
-      "chance": 60
+      "chance": 24
     },
     {
       "type": "minecraft:in_square"
-    },
-    {
-      "type": "minecraft:count",
-      "count": {
-        "type": "minecraft:uniform",
-        "min_inclusive": 2,
-        "max_inclusive": 5
-      }
-    },
-    {
-      "type": "minecraft:offset",
-      "x": {
-        "type": "minecraft:uniform",
-        "min_inclusive": -6,
-        "max_inclusive": 6
-      },
-      "y": 0,
-      "z": {
-        "type": "minecraft:uniform",
-        "min_inclusive": -6,
-        "max_inclusive": 6
-      }
     },
     {
       "type": "minecraft:heightmap",
@@ -155,6 +133,45 @@
     },
     {
       "type": "minecraft:biome"
+    },
+    {
+      "type": "minecraft:count",
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 1,
+        "max_inclusive": 4
+      }
+    },
+    {
+      "type": "minecraft:offset",
+      "x": {
+        "type": "minecraft:uniform",
+        "min_inclusive": -6,
+        "max_inclusive": 6
+      },
+      "y": 0,
+      "z": {
+        "type": "minecraft:uniform",
+        "min_inclusive": -6,
+        "max_inclusive": 6
+      }
+    },
+    {
+      "type": "minecraft:heightmap",
+      "heightmap": "WORLD_SURFACE_WG"
+    },
+    {
+      "type": "minecraft:offset",
+      "x": 0,
+      "y": -1,
+      "z": 0
+    },
+    {
+      "type": "minecraft:block_predicate_filter",
+      "predicate": {
+        "type": "minecraft:matching_block_tag",
+        "tag": "sfactory:surface_node_replaceable"
+      }
     }
   ]
 }
