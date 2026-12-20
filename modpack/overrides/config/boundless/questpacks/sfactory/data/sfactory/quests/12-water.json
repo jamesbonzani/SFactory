@@ -4,7 +4,7 @@
   "id": "water",
   "name": "Coal Power",
   "icon": "sfactory:coal_generator",
-  "description": "Place a Water Extractor on water and pipe it to a Coal Generator. With a coal node beside it, you never fill a burner again.",
+  "description": "Burning things by hand does not scale. Find power that feeds itself.",
   "dependencies": [
     "rotor"
   ],

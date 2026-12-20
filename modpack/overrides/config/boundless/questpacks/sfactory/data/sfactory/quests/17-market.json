@@ -4,7 +4,7 @@
   "id": "market",
   "name": "The Market",
   "icon": "sfactory:market",
-  "description": "The Market buys your spare parts and sells you others. A good use for a line that makes too much.",
+  "description": "Too much of one part, not enough of another? Someone will trade.",
   "dependencies": [
     "motor"
   ],

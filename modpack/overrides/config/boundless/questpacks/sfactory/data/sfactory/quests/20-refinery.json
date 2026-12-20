@@ -4,7 +4,7 @@
   "id": "refinery",
   "name": "The Refinery",
   "icon": "sfactory:refinery",
-  "description": "Craft a Refinery. It often makes two things at once, and it stops if one of them has nowhere to go.",
+  "description": "Refine your oil. Watch what comes out, all of it.",
   "dependencies": [
     "extractor"
   ],

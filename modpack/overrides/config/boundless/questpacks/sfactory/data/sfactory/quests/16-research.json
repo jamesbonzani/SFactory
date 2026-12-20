@@ -4,7 +4,7 @@
   "id": "research",
   "name": "Another Way",
   "icon": "sfactory:research_bench",
-  "description": "Put the Hard Drive in a powered Research Bench and choose one of three alternate recipes. Some save a lot of ore.",
+  "description": "That Hard Drive holds more than it shows. Find a way to read it.",
   "dependencies": [
     "crash_site"
   ],

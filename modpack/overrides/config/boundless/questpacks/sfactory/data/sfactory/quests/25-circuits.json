@@ -4,7 +4,7 @@
   "id": "circuits",
   "name": "Circuit Boards",
   "icon": "sfactory:circuit_board",
-  "description": "Assemble Circuit Boards. They are the first step to every computer.",
+  "description": "Assemble Circuit Boards.",
   "dependencies": [
     "aurite",
     "plastic"

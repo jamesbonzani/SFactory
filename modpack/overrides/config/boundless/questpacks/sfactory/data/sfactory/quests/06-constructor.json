@@ -4,7 +4,7 @@
   "id": "constructor",
   "name": "Constructor",
   "icon": "sfactory:constructor",
-  "description": "A Constructor turns ingots into plates, rods, wire and more. Build one after your Smelter, open it and pick a recipe.",
+  "description": "Ingots are not parts yet. Find a machine that changes that.",
   "dependencies": [
     "smelter"
   ],

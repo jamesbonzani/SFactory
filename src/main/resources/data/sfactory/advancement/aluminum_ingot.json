@@ -17,7 +17,7 @@
       "id": "sfactory:aluminum_ingot"
     },
     "title": "Lighter Than Steel",
-    "description": "Make an Aluminum Ingot. It starts with bauxite from cave floors"
+    "description": "Turn bauxite into an Aluminum Ingot"
   },
   "rewards": {
     "recipes": [

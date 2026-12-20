@@ -4,7 +4,7 @@
   "id": "miner",
   "name": "Endless Ore",
   "icon": "sfactory:miner_mk1",
-  "description": "Resource nodes never run out. Find one on the surface, the Node Scanner helps, and place a Miner on it.",
+  "description": "Some ore never runs out. Find it and put a Miner on it.",
   "dependencies": [
     "build_gun"
   ],

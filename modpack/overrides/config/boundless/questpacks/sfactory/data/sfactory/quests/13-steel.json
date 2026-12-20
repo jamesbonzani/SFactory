@@ -4,7 +4,7 @@
   "id": "steel",
   "name": "Steel",
   "icon": "sfactory:steel_beam",
-  "description": "A Foundry makes Steel from iron and coal. Shape it into a Steel Beam to unlock the next tier of machines.",
+  "description": "Make a Steel Beam. Iron alone will not do.",
   "dependencies": [
     "concrete"
   ],

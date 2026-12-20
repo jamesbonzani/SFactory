@@ -4,7 +4,7 @@
   "id": "crash_site",
   "name": "Black Smoke",
   "icon": "sfactory:hard_drive",
-  "description": "Wrecks lie scattered across the world, and smoke marks them. Find the Hard Drive in the chest.",
+  "description": "Something fell out of the sky. Follow the smoke and see what is left.",
   "dependencies": [
     "reinforced"
   ],

@@ -4,7 +4,7 @@
   "id": "heavy",
   "name": "Heavy Lifting",
   "icon": "sfactory:heavy_modular_frame",
-  "description": "Make a Heavy Modular Frame. The fastest Miner needs them.",
+  "description": "Make a Heavy Modular Frame.",
   "dependencies": [
     "manufacturer"
   ],

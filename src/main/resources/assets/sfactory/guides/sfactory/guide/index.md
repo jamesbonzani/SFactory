@@ -21,7 +21,7 @@ SFactory plays well with other mods. Its machines take and give FE, its belts fe
 
 # Where to Start
 
-1. [Getting Started](getting_started.md), from ore to your first factory
+1. [Getting Started](getting_started.md), the first steps
 2. [Tips and Tricks](tips_and_tricks.md), a load of little things worth knowing
 
 **[Getting Started](getting_started.md)**

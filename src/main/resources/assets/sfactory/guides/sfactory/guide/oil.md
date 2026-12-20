@@ -36,7 +36,7 @@ Oil nodes sit in black pools in deserts, swamps and badlands, and on the sea flo
   <BlockAnnotation x="-1" z="1" color="#3a9cff">Fluid out</BlockAnnotation>
 </GameScene>
 
-Most recipes make two things, and **the Refinery stops if either one has nowhere to go**. So pipe or belt both away:
+Most recipes make two things, and **the Refinery stops if either one has nowhere to go**.
 
 | Made | Also comes out | What to do with it |
 | --- | --- | --- |
@@ -45,15 +45,11 @@ Most recipes make two things, and **the Refinery stops if either one has nowhere
 
 If you still have too much, a [Market](market.md) buys Polymer Resin, Plastic and Rubber.
 
-**A good start:** one normal oil node feeds two Steel Refineries making Fuel, which runs four <ItemLink id="fuel_generator" />s for <Value of="made" n="5000" /> FE/t.
+One normal oil node feeds two Steel Refineries making Fuel. That runs four <ItemLink id="fuel_generator" />s, for <Value of="made" n="5000" /> FE/t.
 
 ## Aluminum
 
-It takes three steps and plenty of water:
-
-1. A Refinery makes Alumina Solution from bauxite and water. It also makes Silica, which you need in step 3.
-2. A second Refinery turns the solution and coal into Aluminum Scrap. It gives back some water you can pipe to the first one.
-3. A Foundry melts scrap and Silica into Aluminum Ingots.
+Aluminum takes two Refineries and a Foundry, and a lot of water. The second Refinery gives some water back. JEI shows every step.
 
 Aluminum Casings unlock the fastest [machine frames](tiers.md).
 

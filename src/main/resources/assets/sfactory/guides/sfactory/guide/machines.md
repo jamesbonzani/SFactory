@@ -13,7 +13,7 @@ item_ids:
 
 # Machines
 
-Every crafting machine works the same way: parts go in one side, products come out the other, and a wire brings power. Build them with the [Build Gun](build_gun.md), then click one to pick what it makes.
+Crafting machines take parts in, put products out and run on power. Only the [Build Gun](build_gun.md) builds them. Most need a recipe picked before they start.
 
 <GameScene zoom="3" interactive={true}>
   <Block x="3" z="-1" id="conveyor_mk1" p:facing="west" />
@@ -30,7 +30,6 @@ Every crafting machine works the same way: parts go in one side, products come o
 
 ## Ports and Sidedness
 
-Machines are sided, but not in a way you have to think about much:
 
 A. **Blue ports** (input) take parts in from belts, hoppers and pipes of other mods. They only accept what the current recipe needs, so a wrong item stays on the belt and blocks it. With two blue ports, it does not matter which part goes where.
 
@@ -60,8 +59,8 @@ The machine remembers its recipe, and copies made with the Build Gun get it too.
 A running machine's window glows. If it is dark, open it and read the status line:
 
 * **Waiting for ingredients:** not enough is coming in.
-* **Not enough power:** build another generator or check the wires.
-* **No room for what it makes:** the output belt is full. That is fine if you have enough already.
+* **Not enough power:** the line makes less than its machines use, or a wire is missing.
+* **No room for what it makes:** the output belt is full.
 
 ## Upgrades
 

@@ -4,7 +4,7 @@
   "id": "reinforced",
   "name": "Reinforced",
   "icon": "sfactory:reinforced_iron_plate",
-  "description": "Iron Plates and Screws make a Reinforced Iron Plate. It unlocks machines that are faster than the basic ones.",
+  "description": "Make a Reinforced Iron Plate. Better machines are built from them.",
   "dependencies": [
     "constructor"
   ],

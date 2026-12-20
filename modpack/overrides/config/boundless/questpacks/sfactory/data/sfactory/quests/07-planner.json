@@ -4,7 +4,7 @@
   "id": "planner",
   "name": "Plan Ahead",
   "icon": "sfactory:conveyor_planner",
-  "description": "Long belts are quicker with the Conveyor Planner. Click where the belt starts and where it ends.",
+  "description": "Laying belts one block at a time gets old. There is a tool for long ones.",
   "dependencies": [
     "smelter"
   ],

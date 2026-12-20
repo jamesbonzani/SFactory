@@ -4,7 +4,7 @@
   "id": "links",
   "name": "No Distance",
   "icon": "sfactory:belt_link",
-  "description": "A pair of Belt Links carries items across any distance. Hypertube Gates do the same for you.",
+  "description": "Send items across any distance. Then send yourself.",
   "dependencies": [
     "fluctuator"
   ],

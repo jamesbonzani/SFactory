@@ -4,7 +4,7 @@
   "id": "aurite",
   "name": "Aurite",
   "icon": "sfactory:aurite_wire",
-  "description": "Aurite nodes are on cave floors. Bring a light and make Aurite Wire.",
+  "description": "Make Aurite Wire. Bring a light.",
   "dependencies": [
     "steel"
   ],

@@ -4,7 +4,7 @@
   "id": "drone",
   "name": "By Air",
   "icon": "sfactory:drone",
-  "description": "Two Drone Ports and a Drone carry parts between factories, over mountains and seas.",
+  "description": "Move parts between factories over anything in the way.",
   "dependencies": [
     "computer",
     "heavy",

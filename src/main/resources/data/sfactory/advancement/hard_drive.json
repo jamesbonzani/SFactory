@@ -17,7 +17,7 @@
       "id": "sfactory:hard_drive"
     },
     "title": "Black Box",
-    "description": "Find a Hard Drive in a crash site. Look for the smoke"
+    "description": "Find a Hard Drive. Follow the smoke"
   },
   "rewards": {
     "recipes": [

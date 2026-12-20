@@ -4,7 +4,7 @@
   "id": "hover",
   "name": "Power Trip",
   "icon": "sfactory:hover_pack",
-  "description": "Craft a Hover Pack. Near powered poles you fly for as long as you like. You built all of this, so enjoy the view.",
+  "description": "Fly over everything you built, for as long as you like.",
   "dependencies": [
     "links",
     "bag"

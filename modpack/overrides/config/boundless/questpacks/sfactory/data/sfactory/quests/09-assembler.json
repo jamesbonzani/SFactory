@@ -4,7 +4,7 @@
   "id": "assembler",
   "name": "Two Into One",
   "icon": "sfactory:assembler",
-  "description": "The Assembler takes two different parts. Almost everything from here on goes through one.",
+  "description": "Some parts need two ingredients at once. Build the machine that takes two.",
   "dependencies": [
     "reinforced"
   ],

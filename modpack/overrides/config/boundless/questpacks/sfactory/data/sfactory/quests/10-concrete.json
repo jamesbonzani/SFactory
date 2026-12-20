@@ -4,7 +4,7 @@
   "id": "concrete",
   "name": "Concrete",
   "icon": "sfactory:concrete",
-  "description": "Find a limestone node and make Concrete in a Constructor. You need it for buildings and for better machines.",
+  "description": "Make Concrete. Not all nodes are metal.",
   "dependencies": [
     "assembler"
   ],

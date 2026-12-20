@@ -4,7 +4,7 @@
   "id": "fluctuator",
   "name": "Fluctuators",
   "icon": "sfactory:umbrite_fluctuator",
-  "description": "Umbrite lies deep in deepslate caves, and on the outer islands of the End. Make an Umbrite Fluctuator.",
+  "description": "Make an Umbrite Fluctuator. Umbrite does not like the light.",
   "dependencies": [
     "aluminum",
     "computer"

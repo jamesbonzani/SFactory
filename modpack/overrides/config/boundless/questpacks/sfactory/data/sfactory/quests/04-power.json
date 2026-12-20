@@ -4,7 +4,7 @@
   "id": "power",
   "name": "Lights On",
   "icon": "sfactory:biomass_burner",
-  "description": "Build a Biomass Burner, fill it with anything a furnace burns, and connect it to your machines with Power Poles and Power Wire.",
+  "description": "Machines need power. Get some to them.",
   "dependencies": [
     "miner"
   ],

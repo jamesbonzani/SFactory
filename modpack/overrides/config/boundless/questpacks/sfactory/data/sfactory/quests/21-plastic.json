@@ -4,7 +4,7 @@
   "id": "plastic",
   "name": "Plastic, Rubber",
   "icon": "sfactory:plastic",
-  "description": "Make both. They are in every machine and part that comes after this.",
+  "description": "Make Plastic and Rubber.",
   "dependencies": [
     "refinery"
   ],

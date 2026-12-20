@@ -4,7 +4,7 @@
   "id": "storage",
   "name": "Bigger Inside",
   "icon": "sfactory:dimensional_storage",
-  "description": "Power a Dimensional Storage and run your belts into it. Everything you own is in one place.",
+  "description": "Put everything you own in one place.",
   "dependencies": [
     "fluctuator"
   ],

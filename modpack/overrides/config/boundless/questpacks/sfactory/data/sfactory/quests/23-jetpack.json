@@ -4,7 +4,7 @@
   "id": "jetpack",
   "name": "Off the Ground",
   "icon": "sfactory:jetpack",
-  "description": "Package some Fuel, fill a Jetpack with it and look at your factory from above.",
+  "description": "See your factory from above.",
   "dependencies": [
     "plastic"
   ],

@@ -4,7 +4,7 @@
   "id": "fuel",
   "name": "Burn It",
   "icon": "sfactory:fuel_generator",
-  "description": "Pipe Fuel into a Fuel Generator. A few of them carry a factory for a long time.",
+  "description": "Oil burns. Make power from it.",
   "dependencies": [
     "plastic"
   ],

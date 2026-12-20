@@ -4,7 +4,7 @@
   "id": "beams",
   "name": "Encased Beams",
   "icon": "sfactory:encased_industrial_beam",
-  "description": "Assemble an Encased Industrial Beam. Oil Extractors and better Miners are made of them.",
+  "description": "Assemble an Encased Industrial Beam.",
   "dependencies": [
     "steel"
   ],

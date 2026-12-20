@@ -4,7 +4,7 @@
   "id": "smelter",
   "name": "First Smelter",
   "icon": "sfactory:smelter",
-  "description": "Craft a Smelter, build it, and run a belt from your Miner into its blue port. Ingots leave through the orange one.",
+  "description": "Get ore from your Miner into a Smelter without carrying it.",
   "dependencies": [
     "power"
   ],

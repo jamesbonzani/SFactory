@@ -4,7 +4,7 @@
   "id": "motor",
   "name": "Motors",
   "icon": "sfactory:motor",
-  "description": "Rotors and Stators make Motors. Plan a line for them, because you will need many.",
+  "description": "Make Motors. You will want a lot of them, so think about a line.",
   "dependencies": [
     "steel",
     "rotor"

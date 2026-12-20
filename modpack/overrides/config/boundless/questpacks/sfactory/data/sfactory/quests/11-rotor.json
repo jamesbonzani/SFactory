@@ -4,7 +4,7 @@
   "id": "rotor",
   "name": "Rotors",
   "icon": "sfactory:rotor",
-  "description": "Assemble a Rotor from Iron Rods and Screws.",
+  "description": "Assemble a Rotor.",
   "dependencies": [
     "assembler"
   ],

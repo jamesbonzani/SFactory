@@ -4,7 +4,7 @@
   "id": "extractor",
   "name": "Black Gold",
   "icon": "sfactory:oil_extractor",
-  "description": "Oil Nodes lie in black pools in deserts, swamps and badlands, and on the sea floor. Place an Oil Extractor on one.",
+  "description": "Find crude oil and pump it. It pools where the ground is dark.",
   "dependencies": [
     "beams",
     "motor"

@@ -4,7 +4,7 @@
   "id": "bag",
   "name": "Always With You",
   "icon": "sfactory:dimensional_bag",
-  "description": "With a Dimensional Bag you reach that storage from anywhere, and the Build Gun takes parts from it.",
+  "description": "Reach that place from anywhere.",
   "dependencies": [
     "storage"
   ],

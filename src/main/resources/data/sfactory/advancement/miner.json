@@ -40,7 +40,7 @@
       "id": "sfactory:miner_mk1"
     },
     "title": "Strike the Earth",
-    "description": "Place a Miner on a Resource Node"
+    "description": "Put a Miner on ore that never runs out"
   },
   "rewards": {
     "recipes": [

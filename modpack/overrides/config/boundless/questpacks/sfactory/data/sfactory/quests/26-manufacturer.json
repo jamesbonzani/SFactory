@@ -4,7 +4,7 @@
   "id": "manufacturer",
   "name": "The Manufacturer",
   "icon": "sfactory:manufacturer",
-  "description": "The Manufacturer takes more parts than an Assembler. Give it a place with room for many belts.",
+  "description": "Some parts need more than two ingredients. Leave room for belts.",
   "dependencies": [
     "circuits"
   ],

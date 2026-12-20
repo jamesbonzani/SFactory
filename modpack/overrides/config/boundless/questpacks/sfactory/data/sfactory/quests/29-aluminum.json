@@ -4,7 +4,7 @@
   "id": "aluminum",
   "name": "Aluminum",
   "icon": "sfactory:aluminum_casing",
-  "description": "Bauxite from cave floors becomes aluminum in two Refineries that pass water around. An Aluminum Casing unlocks the fastest machines.",
+  "description": "Make an Aluminum Casing. The bauxite has a long way to go first.",
   "dependencies": [
     "circuits"
   ],
