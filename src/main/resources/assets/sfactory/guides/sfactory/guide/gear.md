@@ -26,6 +26,16 @@ item_ids:
   - alclad_chestplate
   - alclad_leggings
   - alclad_boots
+  - reinforcement_kit
+  - reinforced_alclad_sword
+  - reinforced_alclad_pickaxe
+  - reinforced_alclad_axe
+  - reinforced_alclad_shovel
+  - reinforced_alclad_hoe
+  - reinforced_alclad_helmet
+  - reinforced_alclad_chestplate
+  - reinforced_alclad_leggings
+  - reinforced_alclad_boots
   - chainsaw
   - blast_charge
   - detonator
@@ -61,7 +71,9 @@ Anything with a battery charges while you are within 8 blocks of a powered [Powe
 
 ## Steel and Alclad Gear
 
-Steel tools and armor are as good as diamond. Alclad gear is as good as Netherite, digs faster and swings faster. Alclad armor is lighter than Netherite, so it does less against knockback. Steel tools have Iron Rod handles and Alclad tools have Steel Pipe handles. The armor recipes are the same as for iron.
+Steel tools and armor are as good as diamond. Alclad gear is a step better and digs everything a Netherite Pickaxe gets. Steel tools have Iron Rod handles and Alclad tools have Steel Pipe handles. The armor recipes are the same as for iron.
+
+Chests at crash sites in the Nether hold 1 or 2 <ItemLink id="reinforcement_kit" />s. In a Smithing Table, a kit and an Alclad Aluminum Sheet turn an alclad piece into Reinforced Alclad, which keeps its enchantments. Reinforced Alclad is as good as Netherite, digs faster and swings faster, and does not burn in lava. Its armor is lighter than Netherite, so it does less against knockback.
 
 <Row>
   <ItemLink id="steel_pickaxe" /> <ItemLink id="steel_sword" /> <ItemLink id="steel_axe" /> <ItemLink id="steel_shovel" /> <ItemLink id="steel_hoe" />

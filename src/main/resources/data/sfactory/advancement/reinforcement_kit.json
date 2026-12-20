@@ -1,0 +1,22 @@
+{
+  "parent": "sfactory:aluminum_ingot",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sfactory:reinforcement_kit"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "sfactory:reinforcement_kit"
+    },
+    "title": "Salvage Rights",
+    "description": "Find a Reinforcement Kit at a crash site in the Nether"
+  }
+}

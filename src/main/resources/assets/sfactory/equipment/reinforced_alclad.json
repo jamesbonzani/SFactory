@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "sfactory:reinforced_alclad"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "sfactory:reinforced_alclad"
+      }
+    ]
+  }
+}

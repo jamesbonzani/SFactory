@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smithing_transform",
+  "addition": "sfactory:alclad_aluminum_sheet",
+  "base": "sfactory:alclad_boots",
+  "result": {
+    "id": "sfactory:reinforced_alclad_boots"
+  },
+  "template": "sfactory:reinforcement_kit"
+}

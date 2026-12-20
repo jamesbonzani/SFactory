@@ -560,5 +560,15 @@
   "item.sfactory.alclad_helmet": "Alclad Helmet",
   "item.sfactory.alclad_chestplate": "Alclad Chestplate",
   "item.sfactory.alclad_leggings": "Alclad Leggings",
-  "item.sfactory.alclad_boots": "Alclad Boots"
+  "item.sfactory.alclad_boots": "Alclad Boots",
+  "item.sfactory.reinforced_alclad_sword": "Reinforced Alclad Sword",
+  "item.sfactory.reinforced_alclad_pickaxe": "Reinforced Alclad Pickaxe",
+  "item.sfactory.reinforced_alclad_axe": "Reinforced Alclad Axe",
+  "item.sfactory.reinforced_alclad_shovel": "Reinforced Alclad Shovel",
+  "item.sfactory.reinforced_alclad_hoe": "Reinforced Alclad Hoe",
+  "item.sfactory.reinforced_alclad_helmet": "Reinforced Alclad Helmet",
+  "item.sfactory.reinforced_alclad_chestplate": "Reinforced Alclad Chestplate",
+  "item.sfactory.reinforced_alclad_leggings": "Reinforced Alclad Leggings",
+  "item.sfactory.reinforced_alclad_boots": "Reinforced Alclad Boots",
+  "item.sfactory.reinforcement_kit": "Reinforcement Kit"
 }

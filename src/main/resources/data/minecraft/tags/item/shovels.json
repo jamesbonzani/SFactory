@@ -1,6 +1,7 @@
 {
   "values": [
     "sfactory:steel_shovel",
-    "sfactory:alclad_shovel"
+    "sfactory:alclad_shovel",
+    "sfactory:reinforced_alclad_shovel"
   ]
 }

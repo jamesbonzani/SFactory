@@ -220,7 +220,8 @@ public class SFactory {
                         ItemStack chargedMk2 = new ItemStack(ModItems.POWER_DRILL_MK2.get());
                         chargedMk2.set(ModDataComponents.ENERGY.get(), PowerDrillItem.CAPACITY);
                         output.accept(chargedMk2);
-                        for (String metal : List.of("steel", "alclad")) for (String part : List.of("sword", "pickaxe", "axe", "shovel", "hoe", "helmet", "chestplate", "leggings", "boots"))
+                        output.accept(ModItems.REINFORCEMENT_KIT.get());
+                        for (String metal : List.of("steel", "alclad", "reinforced_alclad")) for (String part : List.of("sword", "pickaxe", "axe", "shovel", "hoe", "helmet", "chestplate", "leggings", "boots"))
                             output.accept(BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath(MODID, metal + "_" + part)));
                         output.accept(ModItems.REBAR_GUN.get());
                         output.accept(ModItems.STEEL_REBAR.get());

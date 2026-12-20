@@ -1337,10 +1337,34 @@ BOOTS = art(
 )
 
 
+# the darkest parts of each kind of gear: alclad has copper there, Reinforced Alclad copper and dark steel plates
+TRIM = {'steel': {}, 'alclad': {'b': '3'}, 'reinforced_alclad': {'b': '3', 'c': 'm', 'd': 'n'}}
+
+
 def gear(metal, pixels):
-    """Steel gear is plain; alclad gear is aluminum with copper where it ends dark."""
-    if metal == 'steel': return made_of('steel', pixels)
-    return made_of('aluminum', {p: '3' if c == 'b' else c for p, c in pixels.items()})
+    """Steel gear is plain, the others are aluminum with their trim."""
+    return made_of('steel' if metal == 'steel' else 'aluminum', {p: TRIM[metal].get(c, c) for p, c in pixels.items()})
+
+
+# a bolted case of plates with a copper strap, from a crash site in the Nether
+REINFORCEMENT_KIT = art(
+    '................',
+    '................',
+    '..aaaaaaaaaaaa..',
+    '.afffffffffffda.',
+    '.afeeeeeeeeedca.',
+    '.afeaeeeeeeadca.',
+    '.afeeeeeeeeedca.',
+    '.a345454545432a.',
+    '.a232323232321a.',
+    '.afeeeeeeeeedca.',
+    '.afeaeeeeeeadca.',
+    '.afeeeeeeeeedca.',
+    '.adddddddddddca.',
+    '.acccccccccccba.',
+    '..aaaaaaaaaaaa..',
+    '................',
+)
 
 
 GEAR = {'sword': sword(), 'pickaxe': tool(pickaxe_head), 'axe': AXE(), 'shovel': SHOVEL(), 'hoe': tool(hoe_head),
@@ -1352,13 +1376,12 @@ def worn_armor():
     # (x, y, width, height) of each face of a box at u, v, w by h by d: top, bottom, right, front, left, back
     def faces(u, v, w, h, d):
         return [(u + d, v, w, d), (u + d + w, v, w, d), (u, v + d, d, h), (u + d, v + d, w, h), (u + d + w, v + d, d, h), (u + 2 * d + w, v + d, w, h)]
-    for metal in ('steel', 'alclad'):
-        trim = '3' if metal == 'alclad' else 'b'
+    for metal in TRIM:
         for layer, parts in (('humanoid', [((0, 0, 8, 8, 8), 0, 8), ((16, 16, 8, 12, 4), 0, 10), ((40, 16, 4, 12, 4), 0, 6), ((0, 16, 4, 12, 4), 8, 12)]),
                              ('humanoid_leggings', [((16, 16, 8, 12, 4), 7, 12), ((0, 16, 4, 12, 4), 0, 10)])):
             image = Image.new('RGBA', (64, 32))
             def put(x, y, letter):
-                image.putpixel((x, y), tuple(bytes.fromhex(COLORS[made_of('steel' if metal == 'steel' else 'aluminum', {0: letter})[0]][1:])) + (255,))
+                image.putpixel((x, y), tuple(bytes.fromhex(COLORS[gear(metal, {0: letter})[0]][1:])) + (255,))
             for box, first, last in parts:
                 for i, (x, y, w, h) in enumerate(faces(*box)):
                     if i == 1 and not (layer == 'humanoid' and box[:2] == (0, 16)): continue  # only boots have soles
@@ -1367,9 +1390,8 @@ def worn_armor():
                         for col in range(w):
                             if box[:2] == (0, 0) and i == 3 and r >= 3 and 1 <= col <= w - 2: continue  # the face stays open
                             edge = i >= 2 and (r == rows[-1] or col in (0, w - 1))
-                            letter = trim if edge and r == rows[-1] else 'c' if edge else 'f' if i >= 2 and r == rows[0] else 'e' if (r + col) % 5 else 'd'
-                            if letter == '3': image.putpixel((x + col, y + r), tuple(bytes.fromhex(COLORS['3'][1:])) + (255,))
-                            else: put(x + col, y + r, letter)
+                            letter = 'b' if edge and r == rows[-1] else 'c' if edge else 'f' if i >= 2 and r == rows[0] else 'e' if (r + col) % 5 else 'd'
+                            put(x + col, y + r, letter)
             path = f'src/main/resources/assets/sfactory/textures/entity/equipment/{layer}/{metal}.png'
             os.makedirs(os.path.dirname(path), exist_ok=True)
             image.save(path)
@@ -1396,7 +1418,8 @@ TEXTURES = {
     'plastic': PLASTIC, 'rubber': rubber(), 'polymer_resin': polymer_resin(), 'compacted_coal': COMPACTED_COAL, 'pipe_planner': outline(PIPE_PLANNER), 'build_gun': BUILD_GUN, 'conveyor_planner': outline(CONVEYOR_PLANNER), 'node_scanner': NODE_SCANNER, 'item_magnet': ITEM_MAGNET, 'tool_belt': TOOL_BELT,
     'power_drill': power_drill(), 'chainsaw': chainsaw(), 'black_powder': BLACK_POWDER, 'biomass': BIOMASS, 'solid_biofuel': SOLID_BIOFUEL, 'detonator': DETONATOR, 'construction_tool': CONSTRUCTION_TOOL, 'blast_charge': blast_charge(), 'rebar_gun': rebar_gun(), 'steel_rebar': rebar(), 'explosive_rebar': rebar(charge=True),
     'hard_drive': hard_drive(), 'power_drill_mk2': power_drill('aluminum', 'steel'),
-    **{f'{metal}_{part}': gear(metal, pixels) for metal in ('steel', 'alclad') for part, pixels in GEAR.items()},
+    **{f'{metal}_{part}': gear(metal, pixels) for metal in TRIM for part, pixels in GEAR.items()},
+    'reinforcement_kit': made_of('steel', REINFORCEMENT_KIT),
 }
 
 ORES = ('aurite', 'bauxite', 'quartz', 'sulfur', 'umbrite')

@@ -583,13 +583,20 @@ public class ModItems {
     public static final DeferredItem<HoverPackItem> HOVER_PACK =
             ITEMS.registerItem("hover_pack", HoverPackItem::new, p -> poweredArmor(p, "hover_pack", EquipmentSlot.CHEST, 8));
 
-    // STEEL AND ALCLAD GEAR: steel digs like diamond, alclad like netherite but faster and lighter
+    // STEEL AND ALCLAD GEAR: steel is about diamond, alclad between diamond and netherite, Reinforced Alclad (a Reinforcement Kit from a
+    // Nether crash site upgrades alclad in a Smithing Table) like netherite but faster and lighter
     private static final ToolMaterial STEEL_TOOLS = new ToolMaterial(BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 1200, 7.5F, 3, 14, itemTag("steel_tool_materials"));
-    private static final ToolMaterial ALCLAD_TOOLS = new ToolMaterial(BlockTags.INCORRECT_FOR_NETHERITE_TOOL, 1800, 10, 3.5F, 16, itemTag("alclad_tool_materials"));
+    private static final ToolMaterial ALCLAD_TOOLS = new ToolMaterial(BlockTags.INCORRECT_FOR_NETHERITE_TOOL, 1600, 8.5F, 3, 16, itemTag("alclad_tool_materials"));
+    private static final ToolMaterial REINFORCED_ALCLAD_TOOLS = new ToolMaterial(BlockTags.INCORRECT_FOR_NETHERITE_TOOL, 2100, 10, 4, 16, itemTag("alclad_tool_materials"));
     private static final ArmorMaterial STEEL_ARMOR = new ArmorMaterial(30, defense(3, 6, 8, 3), 12, SoundEvents.ARMOR_EQUIP_IRON, 1.5F, 0,
             itemTag("steel_tool_materials"), ResourceKey.create(EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath(SFactory.MODID, "steel")));
-    private static final ArmorMaterial ALCLAD_ARMOR = new ArmorMaterial(35, defense(3, 6, 8, 3), 16, SoundEvents.ARMOR_EQUIP_NETHERITE, 3, 0.05F,
+    private static final ArmorMaterial ALCLAD_ARMOR = new ArmorMaterial(34, defense(3, 6, 8, 3), 16, SoundEvents.ARMOR_EQUIP_IRON, 2.5F, 0,
             itemTag("alclad_tool_materials"), ResourceKey.create(EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath(SFactory.MODID, "alclad")));
+    private static final ArmorMaterial REINFORCED_ALCLAD_ARMOR = new ArmorMaterial(37, defense(3, 6, 8, 3), 16, SoundEvents.ARMOR_EQUIP_NETHERITE, 3, 0.05F,
+            itemTag("alclad_tool_materials"), ResourceKey.create(EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath(SFactory.MODID, "reinforced_alclad")));
+
+    /** Only in chests of Nether crash sites; upgrades alclad gear. */
+    public static final DeferredItem<Item> REINFORCEMENT_KIT = ITEMS.registerItem("reinforcement_kit", Item::new, p -> p.fireResistant());
 
     public static final DeferredItem<Item> STEEL_SWORD = ITEMS.registerItem("steel_sword", Item::new, p -> p.sword(STEEL_TOOLS, 3, -2.4F));
     public static final DeferredItem<Item> STEEL_PICKAXE = ITEMS.registerItem("steel_pickaxe", Item::new, p -> p.pickaxe(STEEL_TOOLS, 1, -2.8F));
@@ -600,7 +607,7 @@ public class ModItems {
     public static final DeferredItem<Item> STEEL_CHESTPLATE = ITEMS.registerItem("steel_chestplate", Item::new, p -> p.humanoidArmor(STEEL_ARMOR, ArmorType.CHESTPLATE));
     public static final DeferredItem<Item> STEEL_LEGGINGS = ITEMS.registerItem("steel_leggings", Item::new, p -> p.humanoidArmor(STEEL_ARMOR, ArmorType.LEGGINGS));
     public static final DeferredItem<Item> STEEL_BOOTS = ITEMS.registerItem("steel_boots", Item::new, p -> p.humanoidArmor(STEEL_ARMOR, ArmorType.BOOTS));
-    public static final DeferredItem<Item> ALCLAD_SWORD = ITEMS.registerItem("alclad_sword", Item::new, p -> p.sword(ALCLAD_TOOLS, 3, -2.2F));
+    public static final DeferredItem<Item> ALCLAD_SWORD = ITEMS.registerItem("alclad_sword", Item::new, p -> p.sword(ALCLAD_TOOLS, 3, -2.3F));
     public static final DeferredItem<Item> ALCLAD_PICKAXE = ITEMS.registerItem("alclad_pickaxe", Item::new, p -> p.pickaxe(ALCLAD_TOOLS, 1, -2.7F));
     public static final DeferredItem<Item> ALCLAD_AXE = ITEMS.registerItem("alclad_axe", Item::new, p -> p.axe(ALCLAD_TOOLS, 5, -2.9F));
     public static final DeferredItem<Item> ALCLAD_SHOVEL = ITEMS.registerItem("alclad_shovel", Item::new, p -> p.shovel(ALCLAD_TOOLS, 1.5F, -2.9F));
@@ -609,6 +616,15 @@ public class ModItems {
     public static final DeferredItem<Item> ALCLAD_CHESTPLATE = ITEMS.registerItem("alclad_chestplate", Item::new, p -> p.humanoidArmor(ALCLAD_ARMOR, ArmorType.CHESTPLATE));
     public static final DeferredItem<Item> ALCLAD_LEGGINGS = ITEMS.registerItem("alclad_leggings", Item::new, p -> p.humanoidArmor(ALCLAD_ARMOR, ArmorType.LEGGINGS));
     public static final DeferredItem<Item> ALCLAD_BOOTS = ITEMS.registerItem("alclad_boots", Item::new, p -> p.humanoidArmor(ALCLAD_ARMOR, ArmorType.BOOTS));
+    public static final DeferredItem<Item> REINFORCED_ALCLAD_SWORD = ITEMS.registerItem("reinforced_alclad_sword", Item::new, p -> p.sword(REINFORCED_ALCLAD_TOOLS, 3, -2.2F).fireResistant());
+    public static final DeferredItem<Item> REINFORCED_ALCLAD_PICKAXE = ITEMS.registerItem("reinforced_alclad_pickaxe", Item::new, p -> p.pickaxe(REINFORCED_ALCLAD_TOOLS, 1, -2.7F).fireResistant());
+    public static final DeferredItem<Item> REINFORCED_ALCLAD_AXE = ITEMS.registerItem("reinforced_alclad_axe", Item::new, p -> p.axe(REINFORCED_ALCLAD_TOOLS, 5, -2.9F).fireResistant());
+    public static final DeferredItem<Item> REINFORCED_ALCLAD_SHOVEL = ITEMS.registerItem("reinforced_alclad_shovel", Item::new, p -> p.shovel(REINFORCED_ALCLAD_TOOLS, 1.5F, -2.9F).fireResistant());
+    public static final DeferredItem<Item> REINFORCED_ALCLAD_HOE = ITEMS.registerItem("reinforced_alclad_hoe", Item::new, p -> p.hoe(REINFORCED_ALCLAD_TOOLS, -4, 0).fireResistant());
+    public static final DeferredItem<Item> REINFORCED_ALCLAD_HELMET = ITEMS.registerItem("reinforced_alclad_helmet", Item::new, p -> p.humanoidArmor(REINFORCED_ALCLAD_ARMOR, ArmorType.HELMET).fireResistant());
+    public static final DeferredItem<Item> REINFORCED_ALCLAD_CHESTPLATE = ITEMS.registerItem("reinforced_alclad_chestplate", Item::new, p -> p.humanoidArmor(REINFORCED_ALCLAD_ARMOR, ArmorType.CHESTPLATE).fireResistant());
+    public static final DeferredItem<Item> REINFORCED_ALCLAD_LEGGINGS = ITEMS.registerItem("reinforced_alclad_leggings", Item::new, p -> p.humanoidArmor(REINFORCED_ALCLAD_ARMOR, ArmorType.LEGGINGS).fireResistant());
+    public static final DeferredItem<Item> REINFORCED_ALCLAD_BOOTS = ITEMS.registerItem("reinforced_alclad_boots", Item::new, p -> p.humanoidArmor(REINFORCED_ALCLAD_ARMOR, ArmorType.BOOTS).fireResistant());
 
     private static TagKey<Item> itemTag(String name) {
         return TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(SFactory.MODID, name));

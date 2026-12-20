@@ -1,5 +1,8 @@
 package com.kingcast25.sfactory.gametest;
 
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.level.storage.loot.LootParams;
 import com.kingcast25.sfactory.block.entity.SplitterBlockEntity;
 import com.kingcast25.sfactory.block.ConveyorShape;
 import com.kingcast25.sfactory.entity.Drone;
@@ -1338,7 +1341,12 @@ public class ModGameTests {
         for (Item tool : List.of(ModItems.POWER_DRILL_MK2.get(), ModItems.STEEL_PICKAXE.get(), ModItems.ALCLAD_PICKAXE.get())) {
             helper.assertTrue(new ItemStack(tool).isCorrectToolForDrops(obsidian), tool + " does not get obsidian");
         }
-        helper.assertTrue(new ItemStack(ModItems.ALCLAD_PICKAXE.get()).getDestroySpeed(obsidian) > new ItemStack(Items.NETHERITE_PICKAXE).getDestroySpeed(obsidian), "alclad is not faster than netherite");
+        helper.assertTrue(new ItemStack(ModItems.REINFORCED_ALCLAD_PICKAXE.get()).getDestroySpeed(obsidian) > new ItemStack(Items.NETHERITE_PICKAXE).getDestroySpeed(obsidian)
+                && new ItemStack(ModItems.ALCLAD_PICKAXE.get()).getDestroySpeed(obsidian) < new ItemStack(Items.NETHERITE_PICKAXE).getDestroySpeed(obsidian), "alclad tiers are in the wrong order");
+        var loot = helper.getLevel().getServer().reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE, Identifier.fromNamespaceAndPath("sfactory", "chests/crash_site")));
+        java.util.function.Function<ServerLevel, Boolean> kits = level -> loot.getRandomItems(new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, Vec3.ZERO)
+                .create(LootContextParamSets.CHEST)).stream().anyMatch(stack -> stack.is(ModItems.REINFORCEMENT_KIT.get()));
+        helper.assertTrue(kits.apply(helper.getLevel().getServer().getLevel(Level.NETHER)) && !kits.apply(helper.getLevel()), "Reinforcement Kits are not only in Nether crash sites");
         helper.assertTrue(new ItemStack(ModItems.STEEL_AXE.get()).has(DataComponents.BLOCK_TRANSFORMER), "the steel axe does not strip logs");
         helper.assertTrue(ModItems.ALCLAD_CHESTPLATE.get().getDefaultInstance().has(DataComponents.EQUIPPABLE), "the alclad chestplate cannot be worn");
         var crystal = helper.getLevel().recipeAccess().recipeMap().values().stream()

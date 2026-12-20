@@ -1,6 +1,7 @@
 {
   "values": [
     "sfactory:steel_chestplate",
-    "sfactory:alclad_chestplate"
+    "sfactory:alclad_chestplate",
+    "sfactory:reinforced_alclad_chestplate"
   ]
 }
