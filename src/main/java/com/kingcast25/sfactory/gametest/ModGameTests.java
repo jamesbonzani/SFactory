@@ -172,6 +172,7 @@ import com.kingcast25.sfactory.block.entity.ResearchBenchBlockEntity;
 import com.kingcast25.sfactory.init.ModWorld;
 import com.kingcast25.sfactory.recipe.Alternates;
 import com.kingcast25.sfactory.recipe.ConstructorRecipe;
+import com.kingcast25.sfactory.world.PoleWires;
 import com.kingcast25.sfactory.recipe.MachineRecipe;
 import com.kingcast25.sfactory.recipe.MinerRecipe;
 import com.kingcast25.sfactory.recipe.RecipeInfo;
@@ -329,6 +330,7 @@ public class ModGameTests {
         FUNCTIONS.register("jetpack_flies_on_fuel", () -> ModGameTests::jetpackFliesOnFuel);
         FUNCTIONS.register("power_drill_digs_around", () -> ModGameTests::powerDrillDigsAround);
         FUNCTIONS.register("gear_digs_by_tier", () -> ModGameTests::gearDigsByTier);
+        FUNCTIONS.register("power_crosses_unloaded_poles", () -> ModGameTests::powerCrossesUnloadedPoles);
         FUNCTIONS.register("poles_charge_items", () -> ModGameTests::polesChargeItems);
         FUNCTIONS.register("rebar_gun_shoots", () -> ModGameTests::rebarGunShoots);
         FUNCTIONS.register("building_blocks_have_data", () -> ModGameTests::buildingBlocksHaveData);
@@ -1343,6 +1345,24 @@ public class ModGameTests {
                 .filter(r -> r.value() instanceof ConstructorRecipe c && c.result().create().is(ModItems.QUARTZ_CRYSTAL.get())).findFirst().orElseThrow();
         helper.assertTrue(((ConstructorRecipe) crystal.value()).matches(new SingleRecipeInput(new ItemStack(Items.QUARTZ, 10)), helper.getLevel()), "nether quartz makes no quartz crystal");
         helper.succeed();
+    }
+
+    /** Two poles wired only through a pole whose chunk isn't loaded still share their power. */
+    private static void powerCrossesUnloadedPoles(GameTestHelper helper) {
+        helper.setBlock(new BlockPos(1, 1, 1), ModBlocks.POWER_POLE.get());
+        helper.setBlock(new BlockPos(5, 1, 1), ModBlocks.POWER_POLE.get());
+        PowerPoleBlockEntity a = helper.getBlockEntity(new BlockPos(1, 1, 1), PowerPoleBlockEntity.class), b = helper.getBlockEntity(new BlockPos(5, 1, 1), PowerPoleBlockEntity.class);
+        BlockPos far = helper.absolutePos(new BlockPos(1, 1, 1)).offset(0, 0, 100_000);
+        helper.assertFalse(helper.getLevel().isLoaded(far), "the far pole is loaded");
+        a.addConnection(far);
+        b.addConnection(far);
+        PoleWires.set(helper.getLevel(), far, List.of(a.getBlockPos(), b.getBlockPos()));
+        helper.onEachTick(() -> a.energyCap.set(1_000));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(b.energyCap.getAmountAsInt() > 0, "no power came through the unloaded pole");
+            helper.assertTrue(a.connections.contains(far), "the wire to the unloaded pole was dropped");
+            PoleWires.remove(helper.getLevel(), far);
+        });
     }
 
     private static void polesChargeItems(GameTestHelper helper) {

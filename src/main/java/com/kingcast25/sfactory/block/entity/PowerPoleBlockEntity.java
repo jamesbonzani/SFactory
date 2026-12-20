@@ -27,7 +27,13 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.transfer.energy.EnergyHandler;
 import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
 
+import com.kingcast25.sfactory.world.PoleWires;
+import net.minecraft.server.level.ServerLevel;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -168,13 +174,21 @@ public class PowerPoleBlockEntity extends BlockEntity {
 
     private void connectionsChanged() {
         setChanged();
+        if (level instanceof ServerLevel server) PoleWires.set(server, worldPosition, connections);
         level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        if (level instanceof ServerLevel server) PoleWires.set(server, worldPosition, connections);
     }
 
     /** A broken pole drops all its wires, also the ones it shared with other poles. */
     @Override
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
         super.preRemoveSideEffects(pos, state);
+        if (level instanceof ServerLevel server) PoleWires.remove(server, pos);
         if (connections.isEmpty()) return;
         Block.popResource(level, pos, new ItemStack(ModItems.POWER_WIRE.get(), connections.stream().mapToInt(other -> WireItem.cost(pos, other)).sum()));
         for (BlockPos other : connections) {
@@ -194,7 +208,8 @@ public class PowerPoleBlockEntity extends BlockEntity {
      * to hold about two ticks of what went through it. Power goes first to the poles that machines took it from, by how much
      * they took, and the rest is spread evenly, so poles that generators give to keep room. What no longer fits is lost.
      * Power Storage wired to the line first evens it out: it gives what the poles lack of what the machines took, and takes
-     * the rest, which makes the generators burn more to fill the room it left.
+     * the rest, which makes the generators burn more to fill the room it left. Wires through poles whose chunks aren't loaded
+     * still join the line ({@link PoleWires}); those poles hold nothing meanwhile.
      */
     private void share() {
         long now = level.getGameTime(), total = 0, room = 0;
@@ -203,12 +218,19 @@ public class PowerPoleBlockEntity extends BlockEntity {
         List<PowerPoleBlockEntity> poles = new ArrayList<>(List.of(this));
         Map<PowerStorageBlockEntity, BlockPos> storages = new LinkedHashMap<>();
         Map<PowerStorageBlockEntity, PowerPoleBlockEntity> storagePoles = new HashMap<>();
-        for (int i = 0; i < poles.size(); i++) {
-            total += poles.get(i).energyCap.getAmountAsInt();
-            for (BlockPos pos : poles.get(i).connections) {
-                if (!level.isLoaded(pos)) continue;
-                PowerStorageBlockEntity storage = PowerStorageBlockEntity.at(level, pos);
-                if (storage != null && storages.putIfAbsent(storage, pos) == null) storagePoles.put(storage, poles.get(i));
+        // ponytail: walks the unloaded part of a line every tick; cache it per line if long unloaded lines get slow
+        Deque<BlockPos> far = new ArrayDeque<>();
+        Set<BlockPos> farSeen = new HashSet<>();
+        for (int i = 0; i < poles.size() || !far.isEmpty(); ) {
+            PowerPoleBlockEntity from = i < poles.size() ? poles.get(i++) : null;
+            if (from != null) total += from.energyCap.getAmountAsInt();
+            for (BlockPos pos : from != null ? from.connections : PoleWires.of((ServerLevel) level, far.pop())) {
+                if (!level.isLoaded(pos)) {
+                    if (farSeen.add(pos)) far.add(pos);
+                    continue;
+                }
+                PowerStorageBlockEntity storage = from == null ? null : PowerStorageBlockEntity.at(level, pos);
+                if (storage != null && storages.putIfAbsent(storage, pos) == null) storagePoles.put(storage, from);
                 if (!(level.getBlockEntity(pos) instanceof PowerPoleBlockEntity pole) || pole.sharedAt == now) continue;
                 pole.sharedAt = now;
                 poles.add(pole);

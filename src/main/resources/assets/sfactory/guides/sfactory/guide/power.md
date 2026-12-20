@@ -41,7 +41,7 @@ To send power a long way, build a line of <ItemLink id="transmission_tower" />s.
 
 A Transformer connects a tower line to ordinary poles. It takes one wire from a tower and 4 to poles. Put one at each end of the line.
 
-Power cannot pass through unloaded chunks. A distant factory needs a <ItemLink id="factory_beacon" /> to keep running while you are away.
+Power passes through poles in unloaded chunks, so a line can reach a distant mine while you work there. Machines and generators in unloaded chunks stop, so a distant factory needs a <ItemLink id="factory_beacon" /> to keep running while you are away.
 
 ## Generators
 
