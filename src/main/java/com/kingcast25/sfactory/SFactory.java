@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.kingcast25.sfactory.item.ChainsawItem;
 import com.kingcast25.sfactory.item.Undo;
 import com.kingcast25.sfactory.item.LinkedStorage;
@@ -215,6 +216,12 @@ public class SFactory {
                         ItemStack charged = new ItemStack(ModItems.POWER_DRILL.get());
                         charged.set(ModDataComponents.ENERGY.get(), PowerDrillItem.CAPACITY);
                         output.accept(charged);
+                        output.accept(ModItems.POWER_DRILL_MK2.get());
+                        ItemStack chargedMk2 = new ItemStack(ModItems.POWER_DRILL_MK2.get());
+                        chargedMk2.set(ModDataComponents.ENERGY.get(), PowerDrillItem.CAPACITY);
+                        output.accept(chargedMk2);
+                        for (String metal : List.of("steel", "alclad")) for (String part : List.of("sword", "pickaxe", "axe", "shovel", "hoe", "helmet", "chestplate", "leggings", "boots"))
+                            output.accept(BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath(MODID, metal + "_" + part)));
                         output.accept(ModItems.REBAR_GUN.get());
                         output.accept(ModItems.STEEL_REBAR.get());
                         output.accept(ModItems.EXPLOSIVE_REBAR.get());
@@ -379,7 +386,7 @@ public class SFactory {
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.RESEARCH_BENCH.get(),   (be, side) -> be.energyCap);
         event.registerBlockEntity(Capabilities.Fluid.BLOCK,  ModBlockEntities.PACKAGER.get(),         (be, side) ->
                 side != null && side.getAxis() == be.getBlockState().getValue(PackagerBlock.FACING).getAxis() ? null : be.tank);
-        event.registerItem(Capabilities.Energy.ITEM, (stack, access) -> new ItemAccessEnergyHandler(access, ModDataComponents.ENERGY.get(), PowerDrillItem.CAPACITY), ModItems.POWER_DRILL.get());
+        event.registerItem(Capabilities.Energy.ITEM, (stack, access) -> new ItemAccessEnergyHandler(access, ModDataComponents.ENERGY.get(), PowerDrillItem.CAPACITY), ModItems.POWER_DRILL.get(), ModItems.POWER_DRILL_MK2.get());
         event.registerItem(Capabilities.Fluid.ITEM, (stack, access) -> new ItemAccessFluidHandler(access, ModDataComponents.FLUID.get(), CanisterItem.CAPACITY), ModItems.FLUID_CANISTER.get());
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.PUMP.get(),             (be, side) -> be.energyCap);
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.DIMENSIONAL_STORAGE.get(), (be, side) -> be.energyCap);

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "  P",
+    "AMP",
+    "DA "
+  ],
+  "key": {
+    "A": "sfactory:alclad_aluminum_sheet",
+    "M": "sfactory:motor",
+    "P": "sfactory:steel_pipe",
+    "D": "sfactory:power_drill"
+  },
+  "result": {
+    "id": "sfactory:power_drill_mk2",
+    "count": 1
+  }
+}

@@ -7,6 +7,25 @@ navigation:
 item_ids:
   - tool_belt
   - power_drill
+  - power_drill_mk2
+  - steel_sword
+  - steel_pickaxe
+  - steel_axe
+  - steel_shovel
+  - steel_hoe
+  - steel_helmet
+  - steel_chestplate
+  - steel_leggings
+  - steel_boots
+  - alclad_sword
+  - alclad_pickaxe
+  - alclad_axe
+  - alclad_shovel
+  - alclad_hoe
+  - alclad_helmet
+  - alclad_chestplate
+  - alclad_leggings
+  - alclad_boots
   - chainsaw
   - blast_charge
   - detonator
@@ -31,7 +50,7 @@ A <ItemLink id="tool_belt" /> holds 9 tools. Use it to put tools in. Then, with 
 
 Anything with a battery charges while you are within 8 blocks of a powered [Power Pole](power.md), including items from other mods.
 
-* <ItemLink id="power_drill" />: digs 3×3, or one block while sneaking. A full charge digs 2,000 blocks.
+* <ItemLink id="power_drill" />: digs 3×3, or one block while sneaking. A full charge digs 2,000 blocks. The <ItemLink id="power_drill_mk2" /> digs as fast as Netherite and gets everything a Netherite Pickaxe gets. You make it from a Power Drill, but the charge and enchantments do not carry over.
 * <ItemLink id="chainsaw" />: fells a whole tree, leaves and all, or one log while sneaking. It hits as hard as a Netherite Axe. Logs and hits use fuel, and without it, it hits like a fist. It ignores logs with no leaves on them, like your house. To fuel it, pick up coal, wood or other furnace fuel in your inventory and right-click the Chainsaw with it. One coal cuts 32 logs.
 * <ItemLink id="blast_charge" />: throw it and it sticks where it lands. Throw as many as you like, then use the <ItemLink id="detonator" /> to set off all of yours within 64 blocks. Broken blocks drop as if mined with an iron pickaxe. Anything tougher (like obsidian) survives, and so do machines, chests and other containers. They also hurt anyone nearby. The Assembler makes them from Black Powder (which needs Sulfur from the Nether) and Steel Pipes.
 * <ItemLink id="rebar_gun" />: shoots the ammo in your other hand, or the first you carry. An Iron Rod does 8 damage and <ItemLink id="steel_rebar" /> 14. <ItemLink id="explosive_rebar" /> damages everything nearby without breaking blocks.
@@ -40,10 +59,27 @@ Anything with a battery charges while you are within 8 blocks of a powered [Powe
 * <ItemLink id="blade_runners" />: boots for running faster, jumping higher and landing softly.
 * <ItemLink id="hover_pack" />: creative-style flight within 24 blocks of a powered pole. Double-tap <KeyBind id="key.jump" />. Anywhere else, you fall slowly.
 
+## Steel and Alclad Gear
+
+Steel tools and armor are as good as diamond. Alclad gear is as good as Netherite, digs faster and swings faster. Alclad armor is lighter than Netherite, so it does less against knockback. Steel tools have Iron Rod handles and Alclad tools have Steel Pipe handles. The armor recipes are the same as for iron.
+
+<Row>
+  <ItemLink id="steel_pickaxe" /> <ItemLink id="steel_sword" /> <ItemLink id="steel_axe" /> <ItemLink id="steel_shovel" /> <ItemLink id="steel_hoe" />
+</Row>
+<Row>
+  <ItemLink id="alclad_pickaxe" /> <ItemLink id="alclad_sword" /> <ItemLink id="alclad_axe" /> <ItemLink id="alclad_shovel" /> <ItemLink id="alclad_hoe" />
+</Row>
+<Row>
+  <RecipeFor id="steel_pickaxe" />
+  <RecipeFor id="alclad_pickaxe" />
+  <RecipeFor id="steel_chestplate" />
+</Row>
+
 ## Recipes
 
 <Row>
   <RecipeFor id="power_drill" />
+  <RecipeFor id="power_drill_mk2" />
   <RecipeFor id="chainsaw" />
   <RecipeFor id="detonator" />
   <RecipeFor id="rebar_gun" />

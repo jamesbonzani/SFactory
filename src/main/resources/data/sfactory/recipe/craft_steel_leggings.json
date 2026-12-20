@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "XXX",
+    "X X",
+    "X X"
+  ],
+  "key": {
+    "X": "#sfactory:steel_tool_materials"
+  },
+  "result": {
+    "id": "sfactory:steel_leggings",
+    "count": 1
+  }
+}

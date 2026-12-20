@@ -328,6 +328,7 @@ public class ModGameTests {
         FUNCTIONS.register("packager_fills_and_empties", () -> ModGameTests::packagerFillsAndEmpties);
         FUNCTIONS.register("jetpack_flies_on_fuel", () -> ModGameTests::jetpackFliesOnFuel);
         FUNCTIONS.register("power_drill_digs_around", () -> ModGameTests::powerDrillDigsAround);
+        FUNCTIONS.register("gear_digs_by_tier", () -> ModGameTests::gearDigsByTier);
         FUNCTIONS.register("poles_charge_items", () -> ModGameTests::polesChargeItems);
         FUNCTIONS.register("rebar_gun_shoots", () -> ModGameTests::rebarGunShoots);
         FUNCTIONS.register("building_blocks_have_data", () -> ModGameTests::buildingBlocksHaveData);
@@ -1325,6 +1326,22 @@ public class ModGameTests {
         player.setShiftKeyDown(true);
         helper.assertTrue(dig.getAsInt() == 17, "digs more than one block while sneaking");
         helper.getLevel().getServer().getPlayerList().remove(connected);
+        helper.succeed();
+    }
+
+    /** Steel digs like diamond, alclad and the Mk.2 drill like netherite, and nether quartz goes where raw quartz does. */
+    private static void gearDigsByTier(GameTestHelper helper) {
+        BlockState obsidian = Blocks.OBSIDIAN.defaultBlockState();
+        helper.assertFalse(new ItemStack(ModItems.POWER_DRILL.get()).isCorrectToolForDrops(obsidian), "the Mk.1 drill gets obsidian");
+        for (Item tool : List.of(ModItems.POWER_DRILL_MK2.get(), ModItems.STEEL_PICKAXE.get(), ModItems.ALCLAD_PICKAXE.get())) {
+            helper.assertTrue(new ItemStack(tool).isCorrectToolForDrops(obsidian), tool + " does not get obsidian");
+        }
+        helper.assertTrue(new ItemStack(ModItems.ALCLAD_PICKAXE.get()).getDestroySpeed(obsidian) > new ItemStack(Items.NETHERITE_PICKAXE).getDestroySpeed(obsidian), "alclad is not faster than netherite");
+        helper.assertTrue(new ItemStack(ModItems.STEEL_AXE.get()).has(DataComponents.BLOCK_TRANSFORMER), "the steel axe does not strip logs");
+        helper.assertTrue(ModItems.ALCLAD_CHESTPLATE.get().getDefaultInstance().has(DataComponents.EQUIPPABLE), "the alclad chestplate cannot be worn");
+        var crystal = helper.getLevel().recipeAccess().recipeMap().values().stream()
+                .filter(r -> r.value() instanceof ConstructorRecipe c && c.result().create().is(ModItems.QUARTZ_CRYSTAL.get())).findFirst().orElseThrow();
+        helper.assertTrue(((ConstructorRecipe) crystal.value()).matches(new SingleRecipeInput(new ItemStack(Items.QUARTZ, 10)), helper.getLevel()), "nether quartz makes no quartz crystal");
         helper.succeed();
     }
 

@@ -21,7 +21,17 @@
   },
   "rewards": {
     "recipes": [
-      "sfactory:craft_conveyor_mk5"
+      "sfactory:craft_conveyor_mk5",
+      "sfactory:craft_alclad_sword",
+      "sfactory:craft_alclad_pickaxe",
+      "sfactory:craft_alclad_axe",
+      "sfactory:craft_alclad_shovel",
+      "sfactory:craft_alclad_hoe",
+      "sfactory:craft_alclad_helmet",
+      "sfactory:craft_alclad_chestplate",
+      "sfactory:craft_alclad_leggings",
+      "sfactory:craft_alclad_boots",
+      "sfactory:craft_power_drill_mk2"
     ]
   }
 }

@@ -1,7 +1,7 @@
 {
   "type": "sfactory:constructor",
   "ingredient": {
-    "ingredient": "sfactory:raw_quartz",
+    "ingredient": "#sfactory:raw_quartz",
     "count": 10
   },
   "result": {

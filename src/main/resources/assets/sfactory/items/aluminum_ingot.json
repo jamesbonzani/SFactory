@@ -1,6 +1,12 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "sfactory:item/aluminum_ingot"
+    "model": "minecraft:item/iron_ingot",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -1510152
+      }
+    ]
   }
 }

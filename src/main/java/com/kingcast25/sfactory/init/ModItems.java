@@ -57,6 +57,13 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import java.util.List;
+import java.util.Map;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.ToolMaterial;
+import net.minecraft.world.item.equipment.ArmorMaterial;
+import net.minecraft.world.item.equipment.ArmorType;
+import net.minecraft.world.level.block.Block;
 
 public class ModItems {
 
@@ -388,10 +395,18 @@ public class ModItems {
             ITEMS.registerItem("tool_belt", ToolBeltItem::new, p -> p.stacksTo(1));
 
     public static final DeferredItem<PowerDrillItem> POWER_DRILL =
-            ITEMS.registerItem("power_drill", PowerDrillItem::new, p -> p.stacksTo(1).enchantable(14).component(DataComponents.TOOL, new Tool(List.of(
-                    Tool.Rule.deniesDrops(BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.BLOCK).getOrThrow(BlockTags.INCORRECT_FOR_IRON_TOOL)),
-                    Tool.Rule.minesAndDrops(BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.BLOCK).getOrThrow(BlockTags.MINEABLE_WITH_PICKAXE), 6),
-                    Tool.Rule.minesAndDrops(BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.BLOCK).getOrThrow(BlockTags.MINEABLE_WITH_SHOVEL), 6)), 1, 0, true)));
+            ITEMS.registerItem("power_drill", PowerDrillItem::new, p -> drill(p, BlockTags.INCORRECT_FOR_IRON_TOOL, 6));
+    /** Digs like netherite. */
+    public static final DeferredItem<PowerDrillItem> POWER_DRILL_MK2 =
+            ITEMS.registerItem("power_drill_mk2", PowerDrillItem::new, p -> drill(p, BlockTags.INCORRECT_FOR_NETHERITE_TOOL, 9));
+
+    private static Item.Properties drill(Item.Properties p, TagKey<Block> incorrect, float speed) {
+        var blocks = BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.BLOCK);
+        return p.stacksTo(1).enchantable(14).component(DataComponents.TOOL, new Tool(List.of(
+                Tool.Rule.deniesDrops(blocks.getOrThrow(incorrect)),
+                Tool.Rule.minesAndDrops(blocks.getOrThrow(BlockTags.MINEABLE_WITH_PICKAXE), speed),
+                Tool.Rule.minesAndDrops(blocks.getOrThrow(BlockTags.MINEABLE_WITH_SHOVEL), speed)), 1, 0, true));
+    }
 
     public static final DeferredItem<ChainsawItem> CHAINSAW =
             ITEMS.registerItem("chainsaw", ChainsawItem::new, p -> p.stacksTo(1).enchantable(14).component(DataComponents.TOOL, new Tool(List.of(
@@ -567,6 +582,41 @@ public class ModItems {
 
     public static final DeferredItem<HoverPackItem> HOVER_PACK =
             ITEMS.registerItem("hover_pack", HoverPackItem::new, p -> poweredArmor(p, "hover_pack", EquipmentSlot.CHEST, 8));
+
+    // STEEL AND ALCLAD GEAR: steel digs like diamond, alclad like netherite but faster and lighter
+    private static final ToolMaterial STEEL_TOOLS = new ToolMaterial(BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 1200, 7.5F, 3, 14, itemTag("steel_tool_materials"));
+    private static final ToolMaterial ALCLAD_TOOLS = new ToolMaterial(BlockTags.INCORRECT_FOR_NETHERITE_TOOL, 1800, 10, 3.5F, 16, itemTag("alclad_tool_materials"));
+    private static final ArmorMaterial STEEL_ARMOR = new ArmorMaterial(30, defense(3, 6, 8, 3), 12, SoundEvents.ARMOR_EQUIP_IRON, 1.5F, 0,
+            itemTag("steel_tool_materials"), ResourceKey.create(EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath(SFactory.MODID, "steel")));
+    private static final ArmorMaterial ALCLAD_ARMOR = new ArmorMaterial(35, defense(3, 6, 8, 3), 16, SoundEvents.ARMOR_EQUIP_NETHERITE, 3, 0.05F,
+            itemTag("alclad_tool_materials"), ResourceKey.create(EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath(SFactory.MODID, "alclad")));
+
+    public static final DeferredItem<Item> STEEL_SWORD = ITEMS.registerItem("steel_sword", Item::new, p -> p.sword(STEEL_TOOLS, 3, -2.4F));
+    public static final DeferredItem<Item> STEEL_PICKAXE = ITEMS.registerItem("steel_pickaxe", Item::new, p -> p.pickaxe(STEEL_TOOLS, 1, -2.8F));
+    public static final DeferredItem<Item> STEEL_AXE = ITEMS.registerItem("steel_axe", Item::new, p -> p.axe(STEEL_TOOLS, 5, -3));
+    public static final DeferredItem<Item> STEEL_SHOVEL = ITEMS.registerItem("steel_shovel", Item::new, p -> p.shovel(STEEL_TOOLS, 1.5F, -3));
+    public static final DeferredItem<Item> STEEL_HOE = ITEMS.registerItem("steel_hoe", Item::new, p -> p.hoe(STEEL_TOOLS, -3, 0));
+    public static final DeferredItem<Item> STEEL_HELMET = ITEMS.registerItem("steel_helmet", Item::new, p -> p.humanoidArmor(STEEL_ARMOR, ArmorType.HELMET));
+    public static final DeferredItem<Item> STEEL_CHESTPLATE = ITEMS.registerItem("steel_chestplate", Item::new, p -> p.humanoidArmor(STEEL_ARMOR, ArmorType.CHESTPLATE));
+    public static final DeferredItem<Item> STEEL_LEGGINGS = ITEMS.registerItem("steel_leggings", Item::new, p -> p.humanoidArmor(STEEL_ARMOR, ArmorType.LEGGINGS));
+    public static final DeferredItem<Item> STEEL_BOOTS = ITEMS.registerItem("steel_boots", Item::new, p -> p.humanoidArmor(STEEL_ARMOR, ArmorType.BOOTS));
+    public static final DeferredItem<Item> ALCLAD_SWORD = ITEMS.registerItem("alclad_sword", Item::new, p -> p.sword(ALCLAD_TOOLS, 3, -2.2F));
+    public static final DeferredItem<Item> ALCLAD_PICKAXE = ITEMS.registerItem("alclad_pickaxe", Item::new, p -> p.pickaxe(ALCLAD_TOOLS, 1, -2.7F));
+    public static final DeferredItem<Item> ALCLAD_AXE = ITEMS.registerItem("alclad_axe", Item::new, p -> p.axe(ALCLAD_TOOLS, 5, -2.9F));
+    public static final DeferredItem<Item> ALCLAD_SHOVEL = ITEMS.registerItem("alclad_shovel", Item::new, p -> p.shovel(ALCLAD_TOOLS, 1.5F, -2.9F));
+    public static final DeferredItem<Item> ALCLAD_HOE = ITEMS.registerItem("alclad_hoe", Item::new, p -> p.hoe(ALCLAD_TOOLS, -3.5F, 0));
+    public static final DeferredItem<Item> ALCLAD_HELMET = ITEMS.registerItem("alclad_helmet", Item::new, p -> p.humanoidArmor(ALCLAD_ARMOR, ArmorType.HELMET));
+    public static final DeferredItem<Item> ALCLAD_CHESTPLATE = ITEMS.registerItem("alclad_chestplate", Item::new, p -> p.humanoidArmor(ALCLAD_ARMOR, ArmorType.CHESTPLATE));
+    public static final DeferredItem<Item> ALCLAD_LEGGINGS = ITEMS.registerItem("alclad_leggings", Item::new, p -> p.humanoidArmor(ALCLAD_ARMOR, ArmorType.LEGGINGS));
+    public static final DeferredItem<Item> ALCLAD_BOOTS = ITEMS.registerItem("alclad_boots", Item::new, p -> p.humanoidArmor(ALCLAD_ARMOR, ArmorType.BOOTS));
+
+    private static TagKey<Item> itemTag(String name) {
+        return TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(SFactory.MODID, name));
+    }
+
+    private static Map<ArmorType, Integer> defense(int boots, int legs, int chest, int helmet) {
+        return Map.of(ArmorType.BOOTS, boots, ArmorType.LEGGINGS, legs, ArmorType.CHESTPLATE, chest, ArmorType.HELMET, helmet, ArmorType.BODY, chest);
+    }
 
     /** As tough as diamond armor. */
     private static Item.Properties poweredArmor(Item.Properties props, String name, EquipmentSlot slot, int armor) {

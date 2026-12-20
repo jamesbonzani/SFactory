@@ -18,5 +18,18 @@
     },
     "title": "Forged Together",
     "description": "Craft a Foundry and make Steel"
+  },
+  "rewards": {
+    "recipes": [
+      "sfactory:craft_steel_sword",
+      "sfactory:craft_steel_pickaxe",
+      "sfactory:craft_steel_axe",
+      "sfactory:craft_steel_shovel",
+      "sfactory:craft_steel_hoe",
+      "sfactory:craft_steel_helmet",
+      "sfactory:craft_steel_chestplate",
+      "sfactory:craft_steel_leggings",
+      "sfactory:craft_steel_boots"
+    ]
   }
 }

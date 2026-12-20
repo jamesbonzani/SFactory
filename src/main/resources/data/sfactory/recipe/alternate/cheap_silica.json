@@ -1,7 +1,7 @@
 {
   "type": "sfactory:assembler",
   "ingredient1": {
-    "ingredient": "sfactory:raw_quartz",
+    "ingredient": "#sfactory:raw_quartz",
     "count": 6
   },
   "ingredient2": {

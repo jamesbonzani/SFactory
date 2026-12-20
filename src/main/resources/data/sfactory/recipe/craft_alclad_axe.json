@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "XX",
+    "X#",
+    " #"
+  ],
+  "key": {
+    "X": "#sfactory:alclad_tool_materials",
+    "#": "sfactory:steel_pipe"
+  },
+  "result": {
+    "id": "sfactory:alclad_axe",
+    "count": 1
+  }
+}

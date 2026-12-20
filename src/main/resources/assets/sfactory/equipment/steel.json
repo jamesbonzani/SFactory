@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "sfactory:steel"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "sfactory:steel"
+      }
+    ]
+  }
+}

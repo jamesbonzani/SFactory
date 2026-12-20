@@ -133,25 +133,6 @@ CONVEYOR_PLANNER = art(
     '................',
 )
 
-INGOT = art(
-    '................',
-    '................',
-    '................',
-    '....aaaaaaaa....',
-    '...affffffffa...',
-    '...aeffffffea...',
-    '..aeeeeeeeeeea..',
-    '..aeeeeeeeeeda..',
-    '.affffffffffffa.',
-    '.aeddddddddddca.',
-    'aeddddddddddddca',
-    'adddddddddddccba',
-    'acccccccccccbbba',
-    '.aaaaaaaaaaaaaa.',
-    '................',
-    '................',
-)
-
 LUMP = art(
     '................',
     '.....aaaa.......',
@@ -1056,14 +1037,16 @@ def along(f):
     return outline(grid(lambda x, y: f(x - y, x + y - 15)))
 
 
-def power_drill():
-    """An iron drill with a spiral groove, a copper coil and a grip."""
+def power_drill(bit=None, body=None):
+    """An iron drill with a spiral groove, a copper coil and a grip. The Mk.2 has another metal for the bit and the body."""
     def f(a, c):
         if 2 <= a <= 13: return None if abs(c) > (14 - a) / 2.4 else 'b' if (a + c) % 8 in (1, 2) else 'fedcc'[min(4, max(0, c + 2))]
         if 0 <= a < 2: return '54321'[(c + 4) // 2] if abs(c) <= 4 else None
         if -8 <= a < 0: return 'feedccb'[c + 3] if abs(c) <= 3 else 'b' if -7 <= a <= -5 and 3 < c <= 8 else None
         if -11 <= a < -8: return 'c' if abs(c) <= 1 else None
-    return along(f)
+    drill = along(f)
+    if bit: drill = {(x, y): made_of(bit if x - y >= 2 else body, {0: c})[0] for (x, y), c in drill.items()}
+    return drill
 
 
 def chainsaw():
@@ -1182,27 +1165,238 @@ PLAN = ('............',
         '............',
         '............')
 
+
+# ---- raw quartz and bauxite, steel and alclad gear (ingots use the vanilla iron ingot, tinted) ----
+
+RAW_QUARTZ = art(
+    '................',
+    '.........aa.....',
+    '........a*+a....',
+    '...aa...a+Za.aa.',
+    '..a*+a..a+ZXa*+a',
+    '..a+Za.a*+ZXa+Za',
+    '..a+ZXaa+ZXVa+Xa',
+    '...a+ZXa+ZXVZXa.',
+    '...a+ZXa+ZXVXVa.',
+    '..aMa+ZXZXVaXa..',
+    '.aMMJa+XZXVJaa..',
+    '.aMJJJaXXVJJIa..',
+    '.aJJJIIaVaJIIHa.',
+    '..aIIIHHaIIHHa..',
+    '...aaaaaaaaaa...',
+    '................',
+)
+
+RAW_BAUXITE = art(
+    '................',
+    '.....aaaa.......',
+    '....aSRRQa......',
+    '...aSRDRRQaaa...',
+    '..aSRRRRQQaRRa..',
+    '..aRRCDRQQaSRQa.',
+    '.aSRRRRQPQRRDQQa',
+    '.aRRDRQQPRRCRQQa',
+    '.aRRRQQPaRRRRQPa',
+    'aQRRaSRRRQDRQPa.',
+    'aQRaSRDRRQQQPa..',
+    '.aPaRRRCRQQPaa..',
+    '..aaQRRRQQPPa...',
+    '....aQQPPaa.....',
+    '.....aaaa.......',
+    '................',
+)
+
+
+def tool(head):
+    """A tool lying diagonally with its head at the upper right. `head` gives a letter from the place along and across."""
+    def f(a, c):
+        if (h := head(a, c)): return h
+        if -13 <= a <= 9 and c in (0, 1): return 'K' if a < -6 else 'lL'[c] if a > 6 else 'LK'[c]   # handle with a grip
+    return along(f)
+
+
+def pickaxe_head(a, c):
+    bend = 10 - c * c // 12
+    if abs(c) <= 9 and bend - 1 <= a <= bend + 1: return 'fed'[a - bend + 1] if c < 6 else 'dcb'[a - bend + 1]
+
+
+def drawn_head(*rows):
+    """A tool head drawn in pixels, on top of the handle."""
+    head = art(*rows, *['.' * 16] * (16 - len(rows)))
+    return lambda: outline({**{p: c for p, c in tool(lambda a, c: None).items() if c != 'a'}, **head})
+
+
+AXE = drawn_head(
+    '................',
+    '.....ff.........',
+    '....feeed.......',
+    '....feeddcl.....',
+    '....feddcc......',
+    '.....fdcbc......',
+    '......cb........',
+)
+
+SHOVEL = drawn_head(
+    '...........ff...',
+    '..........feeed.',
+    '.........feeedd.',
+    '.........eeddc..',
+    '.........ddcc...',
+    '..........cc....',
+)
+
+
+def hoe_head(a, c):
+    if 10 <= a <= 11 and -6 <= c <= 1: return 'fe'[a - 10] if c < 0 else 'dc'[a - 10]
+    if c in (-6, -5) and 7 <= a <= 9: return 'ed'[c + 6]
+
+
+def sword():
+    def f(a, c):
+        if -3 <= a <= 13 and -1 <= c <= 2 and (13 - a) >= abs(2 * c - 1) - 3: return 'f' if c == -1 else 'e' if c == 0 else 'd' if c == 1 else 'c'
+        if a in (-5, -4) and -3 <= c <= 4: return 'dc'[a + 5]
+        if -11 <= a <= -6 and c in (0, 1): return 'LK'[c]
+        if a in (-13, -12) and c in (0, 1): return 'd'
+    return along(f)
+
+
+HELMET = art(
+    '................',
+    '................',
+    '................',
+    '....aaaaaaaa....',
+    '...affffeeeea...',
+    '..afeeeeeeedda..',
+    '..aeedddddddca..',
+    '..aedcbbbbbdca..',
+    '..aeda....adca..',
+    '..aeda....adca..',
+    '..aeda....adca..',
+    '..aaaa....aaaa..',
+    '................',
+    '................',
+    '................',
+    '................',
+)
+
+CHESTPLATE = art(
+    '................',
+    '..aaaa....aaaa..',
+    '.afffeaaaafeeda.',
+    'afeeeeffffeeeeda',
+    'aeedeeeeeeeedcda',
+    'aedaaeeeeeedaaca',
+    '.aa.aeeeeeeda.a.',
+    '....aeeeeeeda...',
+    '....aeeeeeeda...',
+    '....aeddddddca..',
+    '....aedddddcca..',
+    '....aedddddcca..',
+    '....aeccccccba..',
+    '.....aaaaaaaa...',
+    '................',
+    '................',
+)
+
+LEGGINGS = art(
+    '................',
+    '................',
+    '...aaaaaaaaaa...',
+    '...affffeeeea...',
+    '...aeeccccdda...',
+    '...aeeddddcda...',
+    '...aeeda.adda...',
+    '...aeeda.adca...',
+    '...aeeda.adca...',
+    '...aeeda.adca...',
+    '...aeeda.adca...',
+    '...aeeda.adca...',
+    '...aeeda.adca...',
+    '...aaaaa.aaaa...',
+    '................',
+    '................',
+)
+
+BOOTS = art(
+    '................',
+    '................',
+    '................',
+    '................',
+    '................',
+    '...aaaa..aaaa...',
+    '...afea..afda...',
+    '...aeda..adca...',
+    '...aeda..adca...',
+    '...aeda..adca...',
+    '..afeda..adcaa..',
+    '.afeedda.adccca.',
+    '.aeeddca.adcbba.',
+    '.aaaaaaa.aaaaaa.',
+    '................',
+    '................',
+)
+
+
+def gear(metal, pixels):
+    """Steel gear is plain; alclad gear is aluminum with copper where it ends dark."""
+    if metal == 'steel': return made_of('steel', pixels)
+    return made_of('aluminum', {p: '3' if c == 'b' else c for p, c in pixels.items()})
+
+
+GEAR = {'sword': sword(), 'pickaxe': tool(pickaxe_head), 'axe': AXE(), 'shovel': SHOVEL(), 'hoe': tool(hoe_head),
+        'helmet': HELMET, 'chestplate': CHESTPLATE, 'leggings': LEGGINGS, 'boots': BOOTS}
+
+
+def worn_armor():
+    """Steel and alclad armour on a player, in the 64 by 32 layout: one picture for helmet, chest and boots, one for leggings."""
+    # (x, y, width, height) of each face of a box at u, v, w by h by d: top, bottom, right, front, left, back
+    def faces(u, v, w, h, d):
+        return [(u + d, v, w, d), (u + d + w, v, w, d), (u, v + d, d, h), (u + d, v + d, w, h), (u + d + w, v + d, d, h), (u + 2 * d + w, v + d, w, h)]
+    for metal in ('steel', 'alclad'):
+        trim = '3' if metal == 'alclad' else 'b'
+        for layer, parts in (('humanoid', [((0, 0, 8, 8, 8), 0, 8), ((16, 16, 8, 12, 4), 0, 10), ((40, 16, 4, 12, 4), 0, 6), ((0, 16, 4, 12, 4), 8, 12)]),
+                             ('humanoid_leggings', [((16, 16, 8, 12, 4), 7, 12), ((0, 16, 4, 12, 4), 0, 10)])):
+            image = Image.new('RGBA', (64, 32))
+            def put(x, y, letter):
+                image.putpixel((x, y), tuple(bytes.fromhex(COLORS[made_of('steel' if metal == 'steel' else 'aluminum', {0: letter})[0]][1:])) + (255,))
+            for box, first, last in parts:
+                for i, (x, y, w, h) in enumerate(faces(*box)):
+                    if i == 1 and not (layer == 'humanoid' and box[:2] == (0, 16)): continue  # only boots have soles
+                    rows = range(h) if i < 2 else range(first, min(last, h))
+                    for r in rows:
+                        for col in range(w):
+                            if box[:2] == (0, 0) and i == 3 and r >= 3 and 1 <= col <= w - 2: continue  # the face stays open
+                            edge = i >= 2 and (r == rows[-1] or col in (0, w - 1))
+                            letter = trim if edge and r == rows[-1] else 'c' if edge else 'f' if i >= 2 and r == rows[0] else 'e' if (r + col) % 5 else 'd'
+                            if letter == '3': image.putpixel((x + col, y + r), tuple(bytes.fromhex(COLORS['3'][1:])) + (255,))
+                            else: put(x + col, y + r, letter)
+            path = f'src/main/resources/assets/sfactory/textures/entity/equipment/{layer}/{metal}.png'
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            image.save(path)
+
+
 TEXTURES = {
     'blueprint': blueprint(['.' * 12] * 12), 'blueprint_saved': blueprint(PLAN),
     'screw': screw(), 'iron_plate': IRON_PLATE, 'reinforced_iron_plate': REINFORCED_IRON_PLATE,
     'iron_rod': bar('feedc'), 'rotor': rotor(), 'modular_frame': MODULAR_FRAME,
     'wire': WIRE, 'cable': CABLE, 'copper_sheet': COPPER_SHEET, 'power_wire': power_wire(),
-    'raw_aurite': made_of('aurite', LUMP), 'aurite_ingot': made_of('aurite', INGOT), 'aurite_wire': aurite_wire(),
-    'steel_ingot': made_of('steel', INGOT), 'steel_beam': bar('ssramnnarrq', -11, 11, 'ssssssssssr'),
+    'raw_aurite': made_of('aurite', LUMP), 'aurite_wire': aurite_wire(),
+    'steel_beam': bar('ssramnnarrq', -11, 11, 'ssssssssssr'),
     'steel_pipe': steel_pipe(), 'steel_framework': steel_framework(), 'heavy_modular_frame': HEAVY_FRAME,
     'stator': stator(), 'motor': MOTOR, 'encased_industrial_beam': ENCASED_BEAM,
     'limestone': made_of('stone', LUMP), 'concrete': CONCRETE,
-    'raw_quartz': made_of('quartz', LUMP), 'quartz_crystal': made_of('quartz', CRYSTALS), 'silica': silica(),
+    'raw_quartz': RAW_QUARTZ, 'quartz_crystal': made_of('quartz', CRYSTALS), 'silica': silica(),
     'crystal_oscillator': CRYSTAL_OSCILLATOR,
     'circuit_board': CIRCUIT_BOARD, 'ai_limiter': AI_LIMITER, 'computer': COMPUTER, 'high_speed_connector': HIGH_SPEED_CONNECTOR,
-    'raw_bauxite': made_of('bauxite', LUMP), 'aluminum_scrap': ALUMINUM_SCRAP, 'aluminum_ingot': made_of('aluminum', INGOT),
+    'raw_bauxite': RAW_BAUXITE, 'aluminum_scrap': ALUMINUM_SCRAP,
     'aluminum_casing': ALUMINUM_CASING, 'alclad_aluminum_sheet': ALCLAD_SHEET,
     'sulfur_crystal': made_of('sulfur', CRYSTALS),
     'fluid_canister': CANISTER, 'fluid_canister_window': CANISTER_WINDOW, 'jetpack': JETPACK, 'dimensional_bag': DIMENSIONAL_BAG, 'blade_runners': BLADE_RUNNERS, 'hover_pack': HOVER_PACK,
     'umbrite_fragment': made_of('umbrite', LUMP), 'raw_uranium': made_of('uranium', LUMP), 'encased_uranium_cell': URANIUM_CELL, 'umbrite_fluctuator': umbrite_fluctuator(), 'power_shard': power_shard(),
     'plastic': PLASTIC, 'rubber': rubber(), 'polymer_resin': polymer_resin(), 'compacted_coal': COMPACTED_COAL, 'pipe_planner': outline(PIPE_PLANNER), 'build_gun': BUILD_GUN, 'conveyor_planner': outline(CONVEYOR_PLANNER), 'node_scanner': NODE_SCANNER, 'item_magnet': ITEM_MAGNET, 'tool_belt': TOOL_BELT,
     'power_drill': power_drill(), 'chainsaw': chainsaw(), 'black_powder': BLACK_POWDER, 'biomass': BIOMASS, 'solid_biofuel': SOLID_BIOFUEL, 'detonator': DETONATOR, 'construction_tool': CONSTRUCTION_TOOL, 'blast_charge': blast_charge(), 'rebar_gun': rebar_gun(), 'steel_rebar': rebar(), 'explosive_rebar': rebar(charge=True),
-    'hard_drive': hard_drive(),
+    'hard_drive': hard_drive(), 'power_drill_mk2': power_drill('aluminum', 'steel'),
+    **{f'{metal}_{part}': gear(metal, pixels) for metal in ('steel', 'alclad') for part, pixels in GEAR.items()},
 }
 
 ORES = ('aurite', 'bauxite', 'quartz', 'sulfur', 'umbrite')
@@ -1302,6 +1496,7 @@ if __name__ == '__main__':
         image.save(file)
     worn_jetpack()
     worn_gear()
+    worn_armor()
     flying_rebar()
     engineer()
     print(len(files), 'textures')
