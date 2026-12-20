@@ -37,7 +37,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-import java.util.stream.Stream;
 import java.util.function.Consumer;
 
 /** Fells a whole tree at once, or cuts one log while sneaking. Burns what a furnace burns, put in by clicking it with the fuel. */
@@ -118,11 +117,12 @@ public class ChainsawItem extends Item {
     // ---------------------------------------------------------------- trees
 
     /**
-     * The other logs of the tree that the log at {@code pos} belongs to, nearest first, or none if it isn't one.
+     * The logs of the tree that the log at {@code pos} belongs to, nearest first and starting with that one, or none if it isn't a tree.
+     * A bush may have only that one.
      * A tree has leaves that grew there; logs below the one cut stay, so that a log house is safe.
      */
     public static List<BlockPos> tree(Level level, BlockPos pos) {
-        List<BlockPos> logs = new ArrayList<>();
+        List<BlockPos> logs = new ArrayList<>(List.of(pos));
         Set<BlockPos> seen = new HashSet<>(List.of(pos));
         Deque<BlockPos> next = new ArrayDeque<>(List.of(pos));
         boolean leaves = false;
@@ -141,7 +141,7 @@ public class ChainsawItem extends Item {
         return leaves ? logs : List.of();
     }
 
-    /** The leaves that grew on these logs: natural ones joined to them, at most as far as leaves reach from a log. */
+    /** The leaves that grew on these logs: natural ones joined to them, at most as far as leaves reach from a log, and not those nearer to another tree. */
     public static List<BlockPos> leaves(Level level, List<BlockPos> logs) {
         List<BlockPos> found = new ArrayList<>();
         Set<BlockPos> seen = new HashSet<>(logs);
@@ -152,7 +152,7 @@ public class ChainsawItem extends Item {
                 for (Direction side : Direction.values()) {
                     BlockPos near = from.relative(side);
                     BlockState state = level.getBlockState(near);
-                    if (state.getBlock() instanceof LeavesBlock && !state.getValue(LeavesBlock.PERSISTENT) && seen.add(near)) ring.add(near);
+                    if (state.getBlock() instanceof LeavesBlock && !state.getValue(LeavesBlock.PERSISTENT) && state.getValue(LeavesBlock.DISTANCE) >= distance && seen.add(near)) ring.add(near);
                 }
             }
             found.addAll(ring);
@@ -172,8 +172,8 @@ public class ChainsawItem extends Item {
         try {
             List<BlockPos> logs = tree(player.level(), event.getPos());
             if (logs.isEmpty()) return;
-            List<BlockPos> leaves = leaves(player.level(), Stream.concat(Stream.of(event.getPos()), logs.stream()).toList());
-            for (BlockPos log : logs) {
+            List<BlockPos> leaves = leaves(player.level(), logs);
+            for (BlockPos log : logs.subList(1, logs.size())) { // the first is being broken already
                 if (!player.hasInfiniteMaterials() && !hasFuel(player.getMainHandItem())) return; // a tree cut halfway keeps its leaves
                 player.gameMode.destroyBlock(log);
             }

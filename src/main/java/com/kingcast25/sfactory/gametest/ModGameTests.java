@@ -1367,6 +1367,12 @@ public class ModGameTests {
     private static void paintingAndRailings(GameTestHelper helper) {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         BlockPos stairs = new BlockPos(1, 1, 1), rails = new BlockPos(3, 1, 1);
+        for (Direction side : Direction.Plane.HORIZONTAL) { // ramps are walked on like stairs
+            var ramp = block("orange_foundation_ramp").defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, side);
+            var stair = Blocks.STONE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, side);
+            helper.assertTrue(!net.minecraft.world.phys.shapes.Shapes.joinIsNotEmpty(ramp.getCollisionShape(helper.getLevel(), BlockPos.ZERO), stair.getCollisionShape(helper.getLevel(), BlockPos.ZERO),
+                    net.minecraft.world.phys.shapes.BooleanOp.NOT_SAME), "a ramp to the " + side + " is not like a stair");
+        }
         helper.setBlock(stairs, block("orange_foundation_stairs").defaultBlockState().setValue(StairBlock.FACING, Direction.WEST).setValue(StairBlock.HALF, Half.TOP));
         ItemStack dye = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse("minecraft:blue_dye")));
         helper.assertTrue(Painting.tryPaint(player, dye, helper.getLevel(), helper.absolutePos(stairs)), "not painted");
@@ -3786,6 +3792,14 @@ public class ModGameTests {
 
         player.gameMode.destroyBlock(helper.absolutePos(new BlockPos(6, 1, 2)));
         helper.assertBlockPresent(Blocks.SPRUCE_LOG, new BlockPos(6, 2, 2));
+
+        // a bush with one log, whose leaves touch those of the next bush
+        helper.setBlock(new BlockPos(2, 1, 6), Blocks.OAK_LOG);
+        helper.setBlock(new BlockPos(6, 1, 6), Blocks.OAK_LOG);
+        for (int x = 3; x <= 5; x++) helper.setBlock(new BlockPos(x, 1, 6), Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.DISTANCE, Math.min(x - 2, 6 - x)));
+        player.gameMode.destroyBlock(helper.absolutePos(new BlockPos(2, 1, 6)));
+        for (int x = 2; x <= 4; x++) helper.assertBlockPresent(Blocks.AIR, new BlockPos(x, 1, 6));
+        helper.assertBlockPresent(Blocks.OAK_LEAVES, new BlockPos(5, 1, 6));
         player.setShiftKeyDown(true);
         player.gameMode.destroyBlock(helper.absolutePos(new BlockPos(2, 1, 2)));
         helper.assertBlockPresent(Blocks.AIR, new BlockPos(2, 1, 2));

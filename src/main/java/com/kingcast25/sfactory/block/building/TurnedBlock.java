@@ -28,11 +28,15 @@ public class TurnedBlock extends Block {
     public static final VoxelShape RAMP = steps(y -> 0), BRACE = Shapes.rotateHorizontal(steps(y -> Math.max(0, y - 4))).get(Direction.SOUTH),
             STAIRS = Shapes.or(Block.box(0, 6, 8, 16, 8, 16), Block.box(0, 14, 0, 16, 16, 8));
 
-    private final Map<Direction, VoxelShape> shapes;
+    /** What a ramp feels like to walk on: a stair, because many tiny steps slow the player down. */
+    private static final VoxelShape RAMP_STEPS = Shapes.or(Block.box(0, 0, 0, 16, 8, 16), Block.box(0, 8, 0, 16, 16, 8));
+
+    private final Map<Direction, VoxelShape> shapes, collisions;
 
     public TurnedBlock(BlockBehaviour.Properties props, VoxelShape north) {
         super(props);
         shapes = Shapes.rotateHorizontal(north);
+        collisions = north == RAMP ? Shapes.rotateHorizontal(RAMP_STEPS) : shapes;
         registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH));
     }
 
@@ -48,6 +52,9 @@ public class TurnedBlock extends Block {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) { return shapes.get(state.getValue(FACING)); }
+
+    @Override
+    protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) { return collisions.get(state.getValue(FACING)); }
 
     @Override
     protected BlockState rotate(BlockState state, Rotation rotation) { return state.setValue(FACING, rotation.rotate(state.getValue(FACING))); }
