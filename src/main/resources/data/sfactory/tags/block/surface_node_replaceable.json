@@ -10,6 +10,9 @@
     "minecraft:sandstone",
     "minecraft:red_sandstone",
     "minecraft:calcite",
+    "minecraft:iron_ore",
+    "minecraft:copper_ore",
+    "minecraft:coal_ore",
     "sfactory:limestone_block"
   ]
 }

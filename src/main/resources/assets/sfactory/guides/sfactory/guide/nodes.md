@@ -42,7 +42,7 @@ Ore comes out of the Miner's front, onto a belt or into a chest. It also holds a
 
 | Node | Where |
 | --- | --- |
-| Iron, copper, limestone, coal | On the surface |
+| Iron, copper, limestone, coal | On the surface, in groups of up to four, with some ore around them |
 | Aurite, raw quartz, bauxite | On the floors of caves |
 | Oil | Pools in deserts, swamps and badlands, and on the sea floor. Needs an [Oil Extractor](oil.md) |
 | Sulfur | The Nether, which also has rich aurite and quartz nodes |
