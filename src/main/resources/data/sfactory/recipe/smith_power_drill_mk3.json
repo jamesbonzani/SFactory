@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smithing_transform",
+  "addition": "sfactory:alclad_aluminum_sheet",
+  "base": "sfactory:power_drill_mk2",
+  "result": {
+    "id": "sfactory:power_drill_mk3"
+  },
+  "template": "sfactory:reinforcement_kit"
+}

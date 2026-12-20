@@ -1330,6 +1330,12 @@ public class ModGameTests {
         helper.assertTrue(PowerDrillItem.energy(player.getMainHandItem()) == 300, "has " + PowerDrillItem.energy(player.getMainHandItem()) + " FE left");
         player.setShiftKeyDown(true);
         helper.assertTrue(dig.getAsInt() == 17, "digs more than one block while sneaking");
+        player.setShiftKeyDown(false);
+        ItemStack mk3 = new ItemStack(ModItems.POWER_DRILL_MK3.get());
+        mk3.set(ModDataComponents.ENERGY.get(), 10_000);
+        player.setItemInHand(InteractionHand.MAIN_HAND, mk3);
+        for (BlockPos pos : BlockPos.betweenClosed(0, 1, 3, 4, 5, 3)) helper.setBlock(pos, Blocks.STONE);
+        helper.assertTrue(PowerDrillItem.around(player, helper.absolutePos(middle)).size() == 24, "the Mk.3 does not dig 5 by 5");
         helper.getLevel().getServer().getPlayerList().remove(connected);
         helper.succeed();
     }

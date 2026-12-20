@@ -21,14 +21,23 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
-/** Digs 3 by 3 blocks at once, or one while sneaking. Runs on power and is as slow as a hand without it. */
+/** Digs 3 by 3 blocks at once (the Mk.3 5 by 5), or one while sneaking. Runs on power and is as slow as a hand without it. */
 public class PowerDrillItem extends Item {
 
     public static final int CAPACITY = 200_000, FE_PER_BLOCK = 100;
     /** Blocks around the aimed one may be this much harder, so ore in deepslate comes along but obsidian doesn't. */
     private static final float HARDER = 3;
 
-    public PowerDrillItem(Properties props) { super(props); }
+    /** How many blocks it digs on each side of the aimed one, and the FE it holds. */
+    public final int reach, capacity;
+
+    public PowerDrillItem(Properties props) { this(props, 1, CAPACITY); }
+
+    public PowerDrillItem(Properties props, int reach, int capacity) {
+        super(props);
+        this.reach = reach;
+        this.capacity = capacity;
+    }
 
     public static int energy(ItemStack stack) { return stack.getOrDefault(ModDataComponents.ENERGY.get(), 0); }
 
@@ -52,11 +61,11 @@ public class PowerDrillItem extends Item {
         ItemStack drill = player.getMainHandItem();
         Level level = player.level();
         BlockState dug = level.getBlockState(pos);
-        if (!(drill.getItem() instanceof PowerDrillItem) || player.isShiftKeyDown()
+        if (!(drill.getItem() instanceof PowerDrillItem item) || player.isShiftKeyDown()
                 || !player.hasInfiniteMaterials() && !hasPower(drill) || !drill.isCorrectToolForDrops(dug)) return List.of();
         Direction.Axis axis = player.pick(player.blockInteractionRange() + 1, 1, false) instanceof BlockHitResult hit && hit.getBlockPos().equals(pos)
                 ? hit.getDirection().getAxis() : Direction.getApproximateNearest(player.getLookAngle()).getAxis();
-        int x = axis == Direction.Axis.X ? 0 : 1, y = axis == Direction.Axis.Y ? 0 : 1, z = axis == Direction.Axis.Z ? 0 : 1;
+        int x = axis == Direction.Axis.X ? 0 : item.reach, y = axis == Direction.Axis.Y ? 0 : item.reach, z = axis == Direction.Axis.Z ? 0 : item.reach;
         List<BlockPos> found = new ArrayList<>();
         for (BlockPos other : BlockPos.betweenClosed(pos.offset(-x, -y, -z), pos.offset(x, y, z))) {
             BlockState state = level.getBlockState(other);
@@ -97,15 +106,15 @@ public class PowerDrillItem extends Item {
     public boolean isBarVisible(ItemStack stack) { return true; }
 
     @Override
-    public int getBarWidth(ItemStack stack) { return Math.round(13f * energy(stack) / CAPACITY); }
+    public int getBarWidth(ItemStack stack) { return Math.round(13f * energy(stack) / capacity); }
 
     @Override
     public int getBarColor(ItemStack stack) { return 0xFFF7CB45; }
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> lines, TooltipFlag flag) {
-        lines.accept(Component.literal(String.format("%,d / %,d FE", energy(stack), CAPACITY)).withStyle(ChatFormatting.GRAY));
-        lines.accept(Component.literal("Digs 3 by 3 blocks   [Sneak] One block").withStyle(ChatFormatting.DARK_GRAY));
+        lines.accept(Component.literal(String.format("%,d / %,d FE", energy(stack), capacity)).withStyle(ChatFormatting.GRAY));
+        lines.accept(Component.literal("Digs " + (2 * reach + 1) + " by " + (2 * reach + 1) + " blocks   [Sneak] One block").withStyle(ChatFormatting.DARK_GRAY));
         lines.accept(Component.literal("Charges within " + PoleCharging.RANGE + " blocks of a powered pole").withStyle(ChatFormatting.DARK_GRAY));
     }
 }

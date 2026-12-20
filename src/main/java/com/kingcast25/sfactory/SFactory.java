@@ -220,6 +220,10 @@ public class SFactory {
                         ItemStack chargedMk2 = new ItemStack(ModItems.POWER_DRILL_MK2.get());
                         chargedMk2.set(ModDataComponents.ENERGY.get(), PowerDrillItem.CAPACITY);
                         output.accept(chargedMk2);
+                        output.accept(ModItems.POWER_DRILL_MK3.get());
+                        ItemStack chargedMk3 = new ItemStack(ModItems.POWER_DRILL_MK3.get());
+                        chargedMk3.set(ModDataComponents.ENERGY.get(), ModItems.POWER_DRILL_MK3.get().capacity);
+                        output.accept(chargedMk3);
                         output.accept(ModItems.REINFORCEMENT_KIT.get());
                         for (String metal : List.of("steel", "alclad", "reinforced_alclad")) for (String part : List.of("sword", "pickaxe", "axe", "shovel", "hoe", "helmet", "chestplate", "leggings", "boots"))
                             output.accept(BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath(MODID, metal + "_" + part)));
@@ -387,7 +391,8 @@ public class SFactory {
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.RESEARCH_BENCH.get(),   (be, side) -> be.energyCap);
         event.registerBlockEntity(Capabilities.Fluid.BLOCK,  ModBlockEntities.PACKAGER.get(),         (be, side) ->
                 side != null && side.getAxis() == be.getBlockState().getValue(PackagerBlock.FACING).getAxis() ? null : be.tank);
-        event.registerItem(Capabilities.Energy.ITEM, (stack, access) -> new ItemAccessEnergyHandler(access, ModDataComponents.ENERGY.get(), PowerDrillItem.CAPACITY), ModItems.POWER_DRILL.get(), ModItems.POWER_DRILL_MK2.get());
+        for (var drill : List.of(ModItems.POWER_DRILL, ModItems.POWER_DRILL_MK2, ModItems.POWER_DRILL_MK3))
+            event.registerItem(Capabilities.Energy.ITEM, (stack, access) -> new ItemAccessEnergyHandler(access, ModDataComponents.ENERGY.get(), drill.get().capacity), drill.get());
         event.registerItem(Capabilities.Fluid.ITEM, (stack, access) -> new ItemAccessFluidHandler(access, ModDataComponents.FLUID.get(), CanisterItem.CAPACITY), ModItems.FLUID_CANISTER.get());
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.PUMP.get(),             (be, side) -> be.energyCap);
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.DIMENSIONAL_STORAGE.get(), (be, side) -> be.energyCap);

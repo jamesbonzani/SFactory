@@ -399,6 +399,9 @@ public class ModItems {
     /** Digs like netherite. */
     public static final DeferredItem<PowerDrillItem> POWER_DRILL_MK2 =
             ITEMS.registerItem("power_drill_mk2", PowerDrillItem::new, p -> drill(p, BlockTags.INCORRECT_FOR_NETHERITE_TOOL, 9));
+    /** A Mk.2 upgraded with a Reinforcement Kit: digs 5 by 5 and holds twice as much. */
+    public static final DeferredItem<PowerDrillItem> POWER_DRILL_MK3 =
+            ITEMS.registerItem("power_drill_mk3", p -> new PowerDrillItem(p, 2, 2 * PowerDrillItem.CAPACITY), p -> drill(p, BlockTags.INCORRECT_FOR_NETHERITE_TOOL, 10).fireResistant());
 
     private static Item.Properties drill(Item.Properties p, TagKey<Block> incorrect, float speed) {
         var blocks = BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.BLOCK);
