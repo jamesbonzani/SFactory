@@ -44,6 +44,7 @@ import com.kingcast25.sfactory.item.ConveyorPlannerItem;
 import com.kingcast25.sfactory.item.LiftItem;
 import com.kingcast25.sfactory.item.ItemMagnetItem;
 import com.kingcast25.sfactory.item.MachineItem;
+import com.kingcast25.sfactory.item.DimensionalWrenchItem;
 import com.kingcast25.sfactory.item.NodeScannerItem;
 import com.kingcast25.sfactory.item.StorageUpgradeItem;
 import com.kingcast25.sfactory.item.PipePlannerItem;
@@ -574,6 +575,8 @@ public class ModItems {
             ITEMS.registerItem("dimensional_expansion", p -> new StorageUpgradeItem(p, true));
     public static final DeferredItem<StorageUpgradeItem> DIMENSIONAL_COMPRESSOR =
             ITEMS.registerItem("dimensional_compressor", p -> new StorageUpgradeItem(p, false));
+    public static final DeferredItem<DimensionalWrenchItem> DIMENSIONAL_WRENCH =
+            ITEMS.registerItem("dimensional_wrench", DimensionalWrenchItem::new, p -> p.stacksTo(1));
 
     public static final DeferredItem<BlockItem> BELT_LINK =
             ITEMS.registerSimpleBlockItem("belt_link", ModBlocks.BELT_LINK);

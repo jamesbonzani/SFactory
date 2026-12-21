@@ -4,6 +4,7 @@ import net.neoforged.neoforge.fluids.SimpleFluidContent;
 import com.kingcast25.sfactory.SFactory;
 import com.kingcast25.sfactory.item.Blueprint;
 import com.mojang.serialization.Codec;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -25,6 +26,13 @@ public class ModDataComponents {
             DATA_COMPONENT_TYPES.register("blueprint", () -> DataComponentType.<Blueprint>builder()
                     .persistent(Blueprint.CODEC)
                     .networkSynchronized(ByteBufCodecs.fromCodecWithRegistriesTrusted(Blueprint.CODEC))
+                    .build());
+
+    /** The link end a Dimensional Wrench picked first. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<GlobalPos>> WRENCH_PICK =
+            DATA_COMPONENT_TYPES.register("wrench_pick", () -> DataComponentType.<GlobalPos>builder()
+                    .persistent(GlobalPos.CODEC)
+                    .networkSynchronized(GlobalPos.STREAM_CODEC)
                     .build());
 
     /** Ticks of flight left in a Jetpack. */

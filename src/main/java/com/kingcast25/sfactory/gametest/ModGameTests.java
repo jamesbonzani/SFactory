@@ -364,6 +364,7 @@ public class ModGameTests {
         FUNCTIONS.register("storage_is_shared", () -> ModGameTests::storageIsShared);
         FUNCTIONS.register("storage_survives_saving", () -> ModGameTests::storageSurvivesSaving);
         FUNCTIONS.register("links_reach_other_dimensions", () -> ModGameTests::linksReachOtherDimensions);
+        FUNCTIONS.register("wrench_relinks", () -> ModGameTests::wrenchRelinks);
         FUNCTIONS.register("gates_send_players", () -> ModGameTests::gatesSendPlayers);
         FUNCTIONS.register("powered_gear_works", () -> ModGameTests::poweredGearWorks);
         FUNCTIONS.register("gun_upgrades_machines", () -> ModGameTests::gunUpgradesMachines);
@@ -3068,6 +3069,30 @@ public class ModGameTests {
         DimensionalStorage again = DimensionalStorage.copyForTest(helper.getLevel().getServer());
         DimensionalStorage.Store loaded = again.storeOf(player.getUUID());
         helper.assertTrue(loaded.entries().equals(store.entries()) && loaded.kinds() == 32 && loaded.stacks() == 1, "not the same after loading: " + loaded.entries());
+        helper.succeed();
+    }
+
+    private static void wrenchRelinks(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = builder(helper);
+        player.setUUID(UUID.randomUUID());
+        BlockPos a = new BlockPos(1, 1, 1), b = new BlockPos(3, 1, 1), c = new BlockPos(1, 1, 3);
+        for (BlockPos pos : List.of(a, b, c)) placeAs(helper, level, helper.absolutePos(pos), ModBlocks.BELT_LINK.get(), Direction.NORTH, player);
+        ItemStack wrench = new ItemStack(ModItems.DIMENSIONAL_WRENCH.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, wrench);
+        Consumer<BlockPos> click = pos -> ModItems.DIMENSIONAL_WRENCH.get().useOn(new UseOnContext(player, InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(helper.absolutePos(pos)), Direction.UP, helper.absolutePos(pos), false)));
+        Function<BlockPos, BlockPos> partner = pos -> {
+            GlobalPos at = Links.partner(level, helper.absolutePos(pos));
+            return at == null ? null : helper.relativePos(at.pos());
+        };
+        helper.assertTrue(b.equals(partner.apply(a)) && partner.apply(c) == null, "not linked as placed");
+        click.accept(a);
+        click.accept(c);
+        helper.assertTrue(c.equals(partner.apply(a)) && a.equals(partner.apply(c)) && partner.apply(b) == null, "not linked by the wrench");
+        player.setShiftKeyDown(true);
+        click.accept(c);
+        helper.assertTrue(partner.apply(a) == null && partner.apply(c) == null, "not unlinked");
         helper.succeed();
     }
 

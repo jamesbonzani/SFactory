@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " A0",
+    " AA",
+    "A  "
+  ],
+  "key": {
+    "A": "sfactory:alclad_aluminum_sheet",
+    "0": "sfactory:umbrite_fluctuator"
+  },
+  "result": {
+    "id": "sfactory:dimensional_wrench",
+    "count": 1
+  }
+}

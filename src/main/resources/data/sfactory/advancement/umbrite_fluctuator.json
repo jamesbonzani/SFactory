@@ -32,7 +32,8 @@
       "sfactory:craft_power_link",
       "sfactory:craft_hypertube_gate",
       "sfactory:craft_hover_pack",
-      "sfactory:craft_node_scanner_mk2"
+      "sfactory:craft_node_scanner_mk2",
+      "sfactory:craft_dimensional_wrench"
     ]
   }
 }

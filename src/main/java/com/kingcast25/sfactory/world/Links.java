@@ -72,6 +72,30 @@ public class Links extends SavedData {
         end.partner.map(ends::get).ifPresent(other -> put(other.linkedTo(null)));
     }
 
+    /** Takes the end at {@code pos} from its partner. */
+    public static void unlink(ServerLevel level, BlockPos pos) {
+        Links links = get(level);
+        End end = links.ends.get(GlobalPos.of(level.dimension(), pos));
+        if (end == null || end.partner.isEmpty()) return;
+        End other = links.ends.get(end.partner.get());
+        links.put(end.linkedTo(null));
+        if (other != null) links.put(other.linkedTo(null));
+    }
+
+    /** Links two ends of the same kind, which leave their partners. Returns false if they are not two ends of one kind. */
+    public static boolean link(ServerLevel level, GlobalPos a, GlobalPos b) {
+        Links links = get(level);
+        End first = links.ends.get(a), second = links.ends.get(b);
+        if (first == null || second == null || a.equals(b) || first.kind != second.kind) return false;
+        ServerLevel there = level.getServer().getLevel(a.dimension());
+        if (there != null) unlink(there, a.pos());
+        there = level.getServer().getLevel(b.dimension());
+        if (there != null) unlink(there, b.pos());
+        links.put(links.ends.get(a).linkedTo(b));
+        links.put(links.ends.get(b).linkedTo(a));
+        return true;
+    }
+
     public static boolean isKnown(ServerLevel level, BlockPos pos) { return get(level).ends.containsKey(GlobalPos.of(level.dimension(), pos)); }
 
     /** Where the other end is, or null if there is none. */
