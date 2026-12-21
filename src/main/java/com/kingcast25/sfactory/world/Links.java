@@ -26,14 +26,15 @@ import org.jetbrains.annotations.Nullable;
  */
 public class Links extends SavedData {
 
-    private record End(GlobalPos pos, Block kind, UUID owner, Optional<GlobalPos> partner) {
+    private record End(GlobalPos pos, Block kind, UUID owner, Optional<GlobalPos> partner, Optional<String> name) {
         private static final Codec<End> CODEC = RecordCodecBuilder.create(i -> i.group(
                 GlobalPos.CODEC.fieldOf("at").forGetter(End::pos),
                 BuiltInRegistries.BLOCK.byNameCodec().fieldOf("kind").forGetter(End::kind),
                 UUIDUtil.CODEC.fieldOf("owner").forGetter(End::owner),
-                GlobalPos.CODEC.optionalFieldOf("partner").forGetter(End::partner)).apply(i, End::new));
+                GlobalPos.CODEC.optionalFieldOf("partner").forGetter(End::partner),
+                Codec.STRING.optionalFieldOf("name").forGetter(End::name)).apply(i, End::new));
 
-        private End linkedTo(@Nullable GlobalPos other) { return new End(pos, kind, owner, Optional.ofNullable(other)); }
+        private End linkedTo(@Nullable GlobalPos other) { return new End(pos, kind, owner, Optional.ofNullable(other), name); }
     }
 
     /** The last one that was placed or lost its partner comes last. */
@@ -57,7 +58,7 @@ public class Links extends SavedData {
     public static void place(ServerLevel level, BlockPos pos, Block kind, UUID owner) {
         Links links = get(level);
         links.remove(GlobalPos.of(level.dimension(), pos));
-        End end = new End(GlobalPos.of(level.dimension(), pos), kind, owner, Optional.empty()), free = null;
+        End end = new End(GlobalPos.of(level.dimension(), pos), kind, owner, Optional.empty(), Optional.empty()), free = null;
         for (End other : links.ends.values()) if (other.partner.isEmpty() && other.kind == kind && other.owner.equals(owner)) free = other;
         links.put(end.linkedTo(free == null ? null : free.pos));
         if (free != null) links.put(free.linkedTo(end.pos));
@@ -94,6 +95,21 @@ public class Links extends SavedData {
         links.put(links.ends.get(a).linkedTo(b));
         links.put(links.ends.get(b).linkedTo(a));
         return true;
+    }
+
+    /** Names the end at {@code pos}, as a Name Tag or a renamed item does. */
+    public static void setName(ServerLevel level, BlockPos pos, String name) {
+        Links links = get(level);
+        End end = links.ends.get(GlobalPos.of(level.dimension(), pos));
+        if (end == null) return;
+        links.ends.put(end.pos, new End(end.pos, end.kind, end.owner, end.partner, Optional.of(name)));
+        links.setDirty();
+    }
+
+    /** The name of the end at {@code pos}, or null if it has none. */
+    public static @Nullable String name(ServerLevel level, BlockPos pos) {
+        End end = get(level).ends.get(GlobalPos.of(level.dimension(), pos));
+        return end == null ? null : end.name.orElse(null);
     }
 
     public static boolean isKnown(ServerLevel level, BlockPos pos) { return get(level).ends.containsKey(GlobalPos.of(level.dimension(), pos)); }

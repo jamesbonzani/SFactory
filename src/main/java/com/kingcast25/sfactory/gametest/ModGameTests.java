@@ -366,6 +366,8 @@ public class ModGameTests {
         FUNCTIONS.register("storage_survives_saving", () -> ModGameTests::storageSurvivesSaving);
         FUNCTIONS.register("links_reach_other_dimensions", () -> ModGameTests::linksReachOtherDimensions);
         FUNCTIONS.register("wrench_relinks", () -> ModGameTests::wrenchRelinks);
+        FUNCTIONS.register("drone_ports_have_names", () -> ModGameTests::dronePortsHaveNames);
+        FUNCTIONS.register("branches_show_true_flow", () -> ModGameTests::branchesShowTrueFlow);
         FUNCTIONS.register("personal_link_charges_anywhere", () -> ModGameTests::personalLinkChargesAnywhere);
         FUNCTIONS.register("gates_send_players", () -> ModGameTests::gatesSendPlayers);
         FUNCTIONS.register("powered_gear_works", () -> ModGameTests::poweredGearWorks);
@@ -1871,6 +1873,28 @@ public class ModGameTests {
         });
     }
 
+    /** An extractor makes 120 buckets a minute; no pipe after it may say that more goes through. */
+    private static void branchesShowTrueFlow(GameTestHelper helper) {
+        BlockPos extractor = new BlockPos(1, 2, 1);
+        for (BlockPos pos : BlockPos.betweenClosed(0, 1, 0, 2, 1, 2)) helper.setBlock(pos, Blocks.WATER);
+        helper.setBlock(extractor, ModBlocks.FLUID_EXTRACTOR.get());
+        FluidExtractorBlockEntity pump = helper.getBlockEntity(extractor, FluidExtractorBlockEntity.class);
+        for (int x = 2; x < 6; x++) pipe(helper, new BlockPos(x, 2, 1), ModBlocks.PIPE.get(), Direction.EAST);
+        pipe(helper, new BlockPos(5, 2, 0), ModBlocks.PIPE.get(), Direction.NORTH);
+        pipe(helper, new BlockPos(5, 2, 2), ModBlocks.PIPE.get(), Direction.SOUTH);
+        buffer(helper, new BlockPos(5, 2, 3), Fluids.WATER, 0);
+        buffer(helper, new BlockPos(6, 2, 1), Fluids.WATER, 0);
+        helper.onEachTick(() -> pump.energyCap.set(2000));
+        helper.runAfterDelay(200, () -> {
+            for (BlockPos pos : List.of(new BlockPos(2, 2, 1), new BlockPos(5, 2, 1), new BlockPos(5, 2, 2))) {
+                String said = PipeNetworks.describe(helper.getBlockEntity(pos, PipeBlockEntity.class)).getString();
+                int flow = Integer.parseInt(said.replaceAll("^Water: (\\d+) of.*", "$1"));
+                helper.assertTrue(flow <= 121, pos.toShortString() + " says " + said);
+            }
+            helper.succeed();
+        });
+    }
+
     /** Three extractors feed eight generators, as in Satisfactory; here one of each. */
     private static void waterReachesGenerator(GameTestHelper helper) {
         BlockPos extractor = new BlockPos(1, 2, 1);
@@ -3090,6 +3114,22 @@ public class ModGameTests {
         int rate = PersonalPowerLinkBlockEntity.RATE;
         helper.assertTrue(PowerDrillItem.energy(player.getInventory().getItem(5)) == rate && link.energyCap.getAmountAsInt() == 3_000 - rate, "wrong charge");
         helper.assertTrue(PowerDrillItem.energy(other.getInventory().getItem(5)) == 0, "charged someone else");
+        helper.succeed();
+    }
+
+    private static void dronePortsHaveNames(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = builder(helper);
+        player.setUUID(UUID.randomUUID());
+        BlockPos home = new BlockPos(1, 1, 1), mine = new BlockPos(3, 1, 1);
+        for (BlockPos pos : List.of(home, mine)) placeAs(helper, level, helper.absolutePos(pos), ModBlocks.DRONE_PORT.get(), Direction.NORTH, player);
+        ItemStack tag = new ItemStack(Items.NAME_TAG);
+        tag.set(DataComponents.CUSTOM_NAME, Component.literal("Iron Mine"));
+        BlockState state = helper.getBlockState(mine);
+        BlockPos at = helper.absolutePos(mine);
+        state.useItemOn(tag, level, player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(at), Direction.UP, at, false));
+        helper.assertTrue(DronePortBlockEntity.label(level, at).equals("Iron Mine") && tag.getCount() == 1, "not named, or the tag was used up");
+        helper.assertTrue(DronePortBlockEntity.label(level, helper.absolutePos(home)).equals(helper.absolutePos(home).toShortString()), "a port without a name");
         helper.succeed();
     }
 

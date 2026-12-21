@@ -234,7 +234,16 @@ public class DronePortBlockEntity extends BlockEntity implements LinkEnd, Worldl
     };
 
     @Override
-    public Component getDisplayName() { return Component.translatable("block.sfactory.drone_port"); }
+    public Component getDisplayName() {
+        String name = level instanceof ServerLevel server ? Links.name(server, worldPosition) : null;
+        return name != null ? Component.literal(name) : Component.translatable("block.sfactory.drone_port");
+    }
+
+    /** What the route shows for the port at {@code at}: its name, or where it is. */
+    public static String label(ServerLevel level, BlockPos at) {
+        String name = Links.name(level, at);
+        return name != null ? name : at.toShortString();
+    }
 
     @Override
     public AbstractContainerMenu createMenu(int id, Inventory inventory, Player player) {
@@ -244,7 +253,7 @@ public class DronePortBlockEntity extends BlockEntity implements LinkEnd, Worldl
             @Override public void set(int i, int value) {}
             @Override public int getCount() { return 4 + 2 * STOPS; }
         };
-        return new DronePortMenu(id, inventory, this, worldPosition, shown, partner(), ports, this);
+        return new DronePortMenu(id, inventory, this, worldPosition, shown, partner(), ports, List.of(), this);
     }
 
     /** The other ports that can be stops: those of this one's owner in this dimension. */

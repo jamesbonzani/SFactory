@@ -34,21 +34,25 @@ public class DronePortMenu extends AbstractContainerMenu {
     public final String partner;
     /** The ports that can be stops, as they were when the menu opened. */
     public final List<BlockPos> ports;
+    /** What to call each of them: its name or where it is. Only known to the client. */
+    private final List<String> labels;
     private final @Nullable DronePortBlockEntity owner;
 
     public DronePortMenu(int id, Inventory playerInv, FriendlyByteBuf buf) {
         this(id, playerInv, new SimpleContainer(SLOTS), BlockPos.ZERO, new SimpleContainerData(4 + 2 * DronePortBlockEntity.STOPS), buf.readUtf(),
-                net.minecraft.network.codec.ByteBufCodecs.<io.netty.buffer.ByteBuf, BlockPos>list().apply(BlockPos.STREAM_CODEC).decode(buf), null);
+                net.minecraft.network.codec.ByteBufCodecs.<io.netty.buffer.ByteBuf, BlockPos>list().apply(BlockPos.STREAM_CODEC).decode(buf),
+                net.minecraft.network.codec.ByteBufCodecs.<io.netty.buffer.ByteBuf, String>list().apply(net.minecraft.network.codec.ByteBufCodecs.STRING_UTF8).decode(buf), null);
     }
 
     public DronePortMenu(int id, Inventory playerInv, Container port, BlockPos pos, ContainerData data, String partner, List<BlockPos> ports,
-                         @Nullable DronePortBlockEntity owner) {
+                         List<String> labels, @Nullable DronePortBlockEntity owner) {
         super(ModMenuTypes.DRONE_PORT_MENU.get(), id);
         this.port = port;
         this.pos = pos;
         this.data = data;
         this.partner = partner;
         this.ports = ports;
+        this.labels = labels;
         this.owner = owner;
         for (int i = 0; i < DronePortBlockEntity.CARGO; i++) {
             addSlot(new Slot(port, i, 8 + i % 3 * 18, 17 + i / 3 * 18));
@@ -84,6 +88,12 @@ public class DronePortMenu extends AbstractContainerMenu {
     public @Nullable BlockPos stop(int i) {
         int at = data.get(3 + i);
         return at > 0 && at <= ports.size() ? ports.get(at - 1) : null;
+    }
+
+    /** The name of stop {@code i}, or where it is; null if it has none. */
+    public @Nullable String label(int i) {
+        int at = data.get(3 + i);
+        return at > 0 && at <= labels.size() ? labels.get(at - 1) : null;
     }
 
     /** Seconds, or {@link DronePortBlockEntity#FULL}. */

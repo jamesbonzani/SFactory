@@ -5,7 +5,6 @@ import java.util.List;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.renderer.Rect2i;
-import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
@@ -35,11 +34,11 @@ public class DronePortScreen extends ThemedContainerScreen<DronePortMenu> {
             action.setTooltip(Tooltip.create(Component.literal("Click to change what the drone does here: drop and pick up, drop only, or pick up only")));
             ThemeButton button = addRenderableWidget(new ThemeButton(x + 46, y, SIDE - 51, 18,
                     Component.literal("Stop " + (i + 1)), () -> false, (g, b, mx, my) -> {
-                BlockPos at = menu.stop(stop);
-                g.text(font, at == null ? "No stop" : at.toShortString(), b.getX() + 5, b.getY() + 5, at == null ? Theme.DIM : Theme.TEXT);
+                String at = menu.label(stop);
+                g.text(font, at == null ? "No stop" : font.plainSubstrByWidth(at, b.getWidth() - 10), b.getX() + 5, b.getY() + 5, at == null ? Theme.DIM : Theme.TEXT);
             }, () -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, stop)));
             button.setTooltip(Tooltip.create(Component.literal(menu.ports.isEmpty() ? "Place more Drone Ports to fly to"
-                    : "Click to pick the next of your Drone Ports. The drone flies to the stops in order, then home.")));
+                    : "Click to pick the next of your Drone Ports. The drone flies to the stops in order, then home. Name a port with a Name Tag or an anvil.")));
         }
         ThemeButton wait = addRenderableWidget(new ThemeButton(x + 5, topPos + DronePortMenu.ROUTE_Y - 1 + DronePortBlockEntity.STOPS * DronePortMenu.ROW, SIDE - 10, 18,
                 Component.literal("Wait"), () -> false, (g, b, mx, my) -> g.centeredText(font, menu.waitSeconds() == 0 ? "Leaves at once"

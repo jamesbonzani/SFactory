@@ -79,8 +79,8 @@ public final class PipeNetwork {
     /** The pass in which each tank last had something to give. */
     private final int[] lastOffer;
 
-    /** mB through each pipe in this pass, and its average over the last few. */
-    private final int[] used;
+    /** mB through each pipe in this pass, the part of it that only levelled out two buffers, and the average of the rest over the last few. */
+    private final int[] used, levelled;
     private final float[] average;
 
     private int pass = DRY_PASSES;
@@ -105,6 +105,7 @@ public final class PipeNetwork {
         storage = new boolean[ends.size()];
         lastOffer = new int[ends.size()];
         used = new int[pipes.size()];
+        levelled = new int[pipes.size()];
         average = new float[pipes.size()];
     }
 
@@ -129,10 +130,11 @@ public final class PipeNetwork {
             for (int from : sources) if (storage[from]) { give(from, resource, false); give(from, resource, true); }
         }
         for (int i = 0; i < used.length; i++) {
-            average[i] += (used[i] - average[i]) / 4;
+            average[i] += (used[i] - levelled[i] - average[i]) / 4; // buffers levelling out bring nothing new, so that isn't shown
             if (used[i] > 0) pipes.get(i).onFlow();
         }
         Arrays.fill(used, 0); // not at the start, so what was pushed in between two passes counts
+        Arrays.fill(levelled, 0);
         if (pass % 4 == 0) showFluid();
     }
 
@@ -220,16 +222,18 @@ public final class PipeNetwork {
             ResourceHandler<FluidResource> target = tanks.get(route.to);
             if (target == null || storage[route.to] != toStorage) continue;
             int amount = room(route.path);
-            if (storage[from] && toStorage && reach(route.to).routes.stream().anyMatch(back -> back.to == from)) {
-                amount = Math.min(amount, toLevelOut(source, target, resource));
-            }
+            boolean levelling = storage[from] && toStorage && reach(route.to).routes.stream().anyMatch(back -> back.to == from);
+            if (levelling) amount = Math.min(amount, toLevelOut(source, target, resource));
             if (amount <= 0) continue;
             int moved;
             try (Transaction tx = Transaction.openRoot()) {
                 moved = ResourceHandlerUtil.move(source, target, r -> r.getFluid() == resource.getFluid(), amount, tx);
                 tx.commit();
             }
-            for (int node : route.path) used[node] += moved;
+            for (int node : route.path) {
+                used[node] += moved;
+                if (levelling) levelled[node] += moved;
+            }
         }
     }
 

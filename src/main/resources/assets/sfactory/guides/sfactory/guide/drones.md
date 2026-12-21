@@ -19,7 +19,7 @@ A drone carries 9 stacks and flies about 20 blocks a second. It only leaves when
 
 ## Routes
 
-The panel on the right of the menu sets a route of up to four stops. Click a stop to pick the next of your Drone Ports in this dimension, or "No stop". The drone flies to the stops in order, then home.
+The panel on the right of the menu sets a route of up to four stops. Click a stop to pick the next of your Drone Ports in this dimension, or "No stop". The drone flies to the stops in order, then home. Click a port with a renamed Name Tag, or place one renamed in an anvil, to show its name here instead of where it is.
 
 * At each stop it drops what the stop's filter lets through. Click an item onto the slot beside the stop to set the filter; an empty filter drops everything.
 * Then it picks up what that stop has to send, and carries it on: later stops can take it, and what is left comes home.

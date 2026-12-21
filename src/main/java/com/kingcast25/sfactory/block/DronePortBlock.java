@@ -23,6 +23,8 @@ public class DronePortBlock extends LinkBlock {
             player.openMenu(port, buf -> {
                 buf.writeUtf(port.partner());
                 net.minecraft.network.codec.ByteBufCodecs.<io.netty.buffer.ByteBuf, BlockPos>list().apply(BlockPos.STREAM_CODEC).encode(buf, port.ports());
+                net.minecraft.network.codec.ByteBufCodecs.<io.netty.buffer.ByteBuf, String>list().apply(net.minecraft.network.codec.ByteBufCodecs.STRING_UTF8)
+                        .encode(buf, port.ports().stream().map(at -> DronePortBlockEntity.label(server, at)).toList());
             });
         }
         return InteractionResult.SUCCESS;
