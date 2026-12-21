@@ -1235,8 +1235,15 @@ def valve():
 
 
 def pipe_meter():
-    """PipeMeterRenderer writes the flow on the dark sides and top; the arrow underneath shows the way it lets fluid go."""
-    inline_pipe('pipe_meter', 'steel', [box(3, 3, 3, 13, 13, 13, 'pipe', down='arrow')])
+    """PipeMeterRenderer writes the flow on the dark body, which sits 1.5 towards the inlet; arrows around the outlet show the way it lets fluid go."""
+    chevron = [0, 0, 16, 8]  # the first of the texture's two arrows
+    arrows = [box(12, 5, 3, 12.25, 11, 6, 'metal', east='arrow'), box(3.75, 5, 3, 4, 11, 6, 'metal', west='arrow'),
+              box(5, 12, 3, 11, 12.25, 6, 'metal', up='arrow'), box(5, 3.75, 3, 11, 4, 6, 'metal', down='arrow')]
+    for a in arrows:
+        for face in a['faces'].values():
+            if face['texture'] == '#arrow':
+                face['uv'] = chevron
+    inline_pipe('pipe_meter', 'steel', [box(4, 4, 3, 12, 12, 6, 'pipe'), box(3, 3, 6, 13, 13, 13, 'pipe')] + arrows)
 
 
 def belt_meter():

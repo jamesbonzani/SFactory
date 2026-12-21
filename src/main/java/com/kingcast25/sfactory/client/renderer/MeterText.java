@@ -17,14 +17,14 @@ final class MeterText {
 
     /**
      * Draws on the face {@code face}, {@code distance} blocks from the middle of the block (where the pose must be),
-     * with the text's top towards {@code up}, moved {@code shift} blocks that way, and at most {@code width} blocks wide.
+     * with the text's top towards {@code up}, its middle moved by {@code shift} (in blocks, along the face), and at most {@code width} blocks wide.
      */
     static void draw(PoseStack pose, SubmitNodeCollector collector, Font font, Direction face, Direction up,
-                     float distance, float shift, float width, String number, String unit) {
+                     float distance, Vector3f shift, float width, String number, String unit) {
         Vector3f d = vector(face), u = vector(up), r = new Vector3f(u).cross(d);
         pose.pushPose();
         pose.mulPose(new Matrix4f().set3x3(new Matrix3f(r.x, r.y, r.z, u.x, u.y, u.z, d.x, d.y, d.z)));
-        pose.translate(0, shift, distance + 0.002f);
+        pose.translate(shift.dot(r), shift.dot(u), distance + 0.002f);
         line(pose, collector, font, number, 0.09f, Math.min(1 / 48f, width / font.width(number)), NUMBER);
         line(pose, collector, font, unit, -0.1f, Math.min(1 / 128f, width / font.width(unit)), UNIT);
         pose.popPose();

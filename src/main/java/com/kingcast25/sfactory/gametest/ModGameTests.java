@@ -118,6 +118,7 @@ import com.kingcast25.sfactory.block.entity.PipeBlockEntity;
 import com.kingcast25.sfactory.block.entity.PumpBlockEntity;
 import com.kingcast25.sfactory.block.entity.ValveBlockEntity;
 import com.kingcast25.sfactory.block.entity.PipeMeterBlockEntity;
+import com.kingcast25.sfactory.block.BeltWallBlock;
 import com.kingcast25.sfactory.block.entity.BeltMeterBlockEntity;
 import com.kingcast25.sfactory.fluid.PipeNetworks;
 import com.kingcast25.sfactory.init.ModDataComponents;
@@ -1909,7 +1910,14 @@ public class ModGameTests {
 
     /** Ten items pass a Belt Meter, which counts them once its 5 second step is over. */
     private static void beltMeterCounts(GameTestHelper helper) {
-        BlockPos at = new BlockPos(1, 1, 1);
+        BlockPos at = new BlockPos(1, 1, 1), fast = new BlockPos(1, 1, 3);
+        helper.setBlock(fast, ModBlocks.CONVEYOR_MK5.get().defaultBlockState().setValue(ConveyorBlock.FACING, Direction.EAST));
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack stack = new ItemStack(ModItems.BELT_METER.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        BlockPos belt = helper.absolutePos(fast);
+        ((BlockItem) stack.getItem()).place(new BlockPlaceContext(player, InteractionHand.MAIN_HAND, stack, new BlockHitResult(Vec3.atCenterOf(belt), Direction.UP, belt, false)));
+        helper.assertTrue(helper.getBlockState(fast).is(ModBlocks.BELT_METER) && helper.getBlockState(fast).getValue(BeltWallBlock.MK) == 5, "placed into a Mk.5 belt: " + helper.getBlockState(fast));
         helper.setBlock(at, ModBlocks.BELT_METER.get().defaultBlockState().setValue(ConveyorBlock.FACING, Direction.EAST));
         helper.setBlock(at.east(), Blocks.CHEST);
         BeltMeterBlockEntity meter = helper.getBlockEntity(at, BeltMeterBlockEntity.class);

@@ -23,6 +23,7 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Vector3f;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -96,9 +97,9 @@ public class ConveyorBER implements BlockEntityRenderer<ConveyorBlockEntity, Con
             poseStack.translate(0.5, 0.5, 0.5);
             String unit = RecipeInfo.unit(false).trim();
             for (Direction side : List.of(state.facing.getClockWise(), state.facing.getCounterClockWise())) {
-                MeterText.draw(poseStack, collector, context.font(), side, Direction.UP, 0.5f, -1 / 16f, 0.45f, state.meter, unit);
+                MeterText.draw(poseStack, collector, context.font(), side, Direction.UP, 0.5f, new Vector3f(0, -1 / 16f, 0), 0.45f, state.meter, unit);
             }
-            MeterText.draw(poseStack, collector, context.font(), Direction.UP, state.facing, 6 / 16f, 0, 0.55f, state.meter, unit);
+            MeterText.draw(poseStack, collector, context.font(), Direction.UP, state.facing, 6 / 16f, new Vector3f(), 0.55f, state.meter, unit);
             poseStack.popPose();
         }
 

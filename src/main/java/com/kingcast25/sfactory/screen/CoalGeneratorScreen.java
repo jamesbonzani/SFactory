@@ -21,8 +21,9 @@ public class CoalGeneratorScreen extends ThemedContainerScreen<CoalGeneratorMenu
         gauge(g, 80, 20, 16, 16, menu.getBurnTime(), menu.getMaxBurnTime(), Theme.FUEL,
                 Component.literal("Burning: " + menu.getBurnTime() / 20 + " s left"), mouseX, mouseY);
         int burn = menu.getMaxBurnTime();
-        g.centeredText(font, burn > 0 ? "Fuel: " + RecipeInfo.withUnit(1200.0 / burn, false) : "Fuel", leftPos + 88, topPos + 62, Theme.DIM);
-        g.centeredText(font, "Water: " + RecipeInfo.withUnit(CoalGeneratorBlockEntity.WATER_PER_2_TICKS * 0.6, true), leftPos + 88, topPos + 74, Theme.DIM);
+        g.centeredText(font, burn > 0 ? "Fuel: " + RecipeInfo.withUnit(1200.0 / burn, false) : "Fuel", leftPos + 88, topPos + 61, Theme.DIM);
+        // in the colour of the water gauge, because "Water: " would make it too wide to fit between the gauges' labels
+        g.centeredText(font, RecipeInfo.withUnit(CoalGeneratorBlockEntity.WATER_PER_2_TICKS * 0.6, true), leftPos + 88, topPos + 70, Theme.WATER);
         drawWater(g, mouseX, mouseY, menu.getWaterStored(), menu.getWaterCapacity());
         drawPower(g, mouseX, mouseY, menu.getEnergyStored(), menu.getEnergyCapacity());
     }

@@ -53,7 +53,7 @@ Click a pipe with an empty hand to see how much is flowing, how much higher it c
 
 * Pipes connect on their own. Sneak and click with an empty hand to disconnect two, so lines can run side by side.
 * A <ItemLink id="valve" /> limits the flow to what you set (0 shuts it) and stops backflow. [Redstone](redstone.md) closes it, or, if you switch the button in its menu, sets how far it opens: a signal of 15 lets through the limit, 7 about half.
-* A <ItemLink id="pipe_meter" /> shows on its sides how much goes through it each minute. Place it into a pipe like a valve; like a valve, it lets fluid go one way only, shown by the arrow underneath.
+* A <ItemLink id="pipe_meter" /> shows on its sides how much goes through it each minute. Place it into a pipe like a valve; like a valve, it lets fluid go one way only, shown by the arrows around its outlet.
 * A <ItemLink id="fluid_buffer" /> holds 400 buckets, a large one 2,400. Both keep their contents when picked up. They do not add any lift.
 
 ## Recipes
