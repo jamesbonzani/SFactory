@@ -368,6 +368,7 @@ public class ModGameTests {
         FUNCTIONS.register("wrench_relinks", () -> ModGameTests::wrenchRelinks);
         FUNCTIONS.register("drone_ports_have_names", () -> ModGameTests::dronePortsHaveNames);
         FUNCTIONS.register("branches_show_true_flow", () -> ModGameTests::branchesShowTrueFlow);
+        FUNCTIONS.register("redstone_opens_valves_partly", () -> ModGameTests::redstoneOpensValvesPartly);
         FUNCTIONS.register("personal_link_charges_anywhere", () -> ModGameTests::personalLinkChargesAnywhere);
         FUNCTIONS.register("gates_send_players", () -> ModGameTests::gatesSendPlayers);
         FUNCTIONS.register("powered_gear_works", () -> ModGameTests::poweredGearWorks);
@@ -1871,6 +1872,20 @@ public class ModGameTests {
             helper.assertTrue(stored(placed) == kept, "placed buffer lost the water");
             helper.succeed();
         });
+    }
+
+    private static void redstoneOpensValvesPartly(GameTestHelper helper) {
+        BlockPos at = new BlockPos(1, 1, 1);
+        pipe(helper, at, ModBlocks.VALVE.get(), Direction.EAST);
+        ValveBlockEntity valve = helper.getBlockEntity(at, ValveBlockEntity.class);
+        valve.setLimit(60);
+        valve.setScaled(true);
+        helper.assertTrue(valve.flowPerMinute() == 0, "open without a signal");
+        helper.setBlock(at.north(), Blocks.REDSTONE_BLOCK);
+        helper.assertTrue(valve.flowPerMinute() == 60 && !valve.isClosed(), "a full signal does not open it to the limit");
+        valve.setScaled(false);
+        helper.assertTrue(valve.flowPerMinute() == 0, "redstone no longer closes it");
+        helper.succeed();
     }
 
     /** An extractor makes 120 buckets a minute; no pipe after it may say that more goes through. */

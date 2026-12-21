@@ -14,7 +14,7 @@ A redstone signal pauses a building until it turns off. A lever on any block of 
 
 * **Machines, generators, Miners, extractors, the Packager and the Market** pause. They keep their contents, and finished products still go out.
 * A **belt** stops, items and all, and the belts behind it back up.
-* A <ItemLink id="valve" /> closes, and keeps its limit for when it opens.
+* A <ItemLink id="valve" /> closes, and keeps its limit for when it opens. Switched in its menu, the signal strength sets how far it opens instead.
 
 If something stops for no clear reason, check for redstone nearby. The [Factory Overview](overview.md) shows "Stopped by redstone".
 

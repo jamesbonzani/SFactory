@@ -17,9 +17,11 @@ public class ValveMenu extends AbstractContainerMenu {
 
     /** Instead of the limit, while redstone closes it. */
     public static final int CLOSED = -1;
+    /** The button that switches what redstone does. */
+    public static final int MODE_BUTTON = STEPS.length;
 
     private final @Nullable ValveBlockEntity valve;
-    private final DataSlot limit;
+    private final DataSlot limit, signal;
 
     /** Client side. */
     public ValveMenu(int id, Inventory playerInv) {
@@ -34,14 +36,22 @@ public class ValveMenu extends AbstractContainerMenu {
             @Override public int get() { return valve.isClosed() ? CLOSED : valve.limit(); }
             @Override public void set(int value) { valve.setLimit(value); }
         });
+        this.signal = addDataSlot(valve == null ? DataSlot.standalone() : new DataSlot() {
+            @Override public int get() { return valve.isScaled() ? valve.signal() : CLOSED; }
+            @Override public void set(int value) {}
+        });
     }
 
     public int limit() { return limit.get(); }
 
+    /** The redstone signal, 0 to 15, if it sets how far the valve is open; otherwise {@link #CLOSED}. */
+    public int signal() { return signal.get(); }
+
     @Override
     public boolean clickMenuButton(Player player, int button) {
-        if (valve == null || button < 0 || button >= STEPS.length) return false;
-        valve.setLimit(valve.limit() + STEPS[button]);
+        if (valve == null || button < 0 || button > MODE_BUTTON) return false;
+        if (button == MODE_BUTTON) valve.setScaled(!valve.isScaled());
+        else valve.setLimit(valve.limit() + STEPS[button]);
         return true;
     }
 

@@ -17,7 +17,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
-/** Lets through no more than the player sets, and nothing while it has a redstone signal. */
+/** Lets through no more than the player sets, and nothing while it has a redstone signal; or, if set so, as much of that as the signal says. */
 public class ValveBlock extends InlinePipeBlock {
 
     /** Closed by redstone. */
@@ -42,10 +42,12 @@ public class ValveBlock extends InlinePipeBlock {
 
     @Override
     protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, @Nullable Orientation orientation, boolean movedByPiston) {
+        if (level.isClientSide() || !(level.getBlockEntity(pos) instanceof ValveBlockEntity valve)) return;
+        valve.signalChanged();
         boolean powered = level.hasNeighborSignal(pos);
-        if (level.isClientSide() || powered == state.getValue(POWERED)) return;
+        if (powered == state.getValue(POWERED)) return;
         level.setBlock(pos, state.setValue(POWERED, powered), Block.UPDATE_CLIENTS);
-        if (level.getBlockEntity(pos) instanceof ValveBlockEntity valve) PipeNetworks.changed(valve);
+        if (!valve.isScaled()) PipeNetworks.changed(valve);
     }
 
     @Override
