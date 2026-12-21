@@ -67,9 +67,9 @@ Click a belt with an empty hand to turn on import, and it pulls items out of the
 
 ## Lifts
 
-A <ItemLink id="conveyor_lift" /> carries items straight up or down. Place one, then click it with more lifts to extend it. Items go in at the back of one end and come out the front of the other.
+A <ItemLink id="conveyor_lift" /> carries items straight up or down. A lift costs only its two ends: place one, then the other up to 16 blocks straight above or below it, and the blocks between fill in. Clicking a lift with another makes it one block longer for free. Breaking any block of a lift breaks all of it and gives back both ends.
 
-Click a lift with an empty hand to switch between up and down. A lift keeps up with any belt.
+Each end turns towards the belt that feeds it or takes from it, so items can come in and go out on different sides. Sneak and click an end with an empty hand to turn it yourself. Click a lift with an empty hand to switch between up and down. A lift runs as fast as the belt that feeds it.
 
 ## Through Walls
 

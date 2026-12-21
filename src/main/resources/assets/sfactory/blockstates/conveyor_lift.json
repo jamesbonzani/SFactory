@@ -3,78 +3,430 @@
     {
       "when": {
         "up": "true",
+        "speed": "1",
         "facing": "north"
       },
       "apply": {
-        "model": "sfactory:block/conveyor_lift_up"
+        "model": "sfactory:block/conveyor_lift_up_mk1"
       }
     },
     {
       "when": {
         "up": "true",
+        "speed": "1",
         "facing": "east"
       },
       "apply": {
-        "model": "sfactory:block/conveyor_lift_up",
+        "model": "sfactory:block/conveyor_lift_up_mk1",
         "y": 90
       }
     },
     {
       "when": {
         "up": "true",
+        "speed": "1",
         "facing": "south"
       },
       "apply": {
-        "model": "sfactory:block/conveyor_lift_up",
+        "model": "sfactory:block/conveyor_lift_up_mk1",
         "y": 180
       }
     },
     {
       "when": {
         "up": "true",
+        "speed": "1",
         "facing": "west"
       },
       "apply": {
-        "model": "sfactory:block/conveyor_lift_up",
+        "model": "sfactory:block/conveyor_lift_up_mk1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "speed": "2",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "sfactory:block/conveyor_lift_up_mk2"
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "speed": "2",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "sfactory:block/conveyor_lift_up_mk2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "speed": "2",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "sfactory:block/conveyor_lift_up_mk2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "speed": "2",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "sfactory:block/conveyor_lift_up_mk2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "speed": "3",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "sfactory:block/conveyor_lift_up_mk3"
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "speed": "3",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "sfactory:block/conveyor_lift_up_mk3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "speed": "3",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "sfactory:block/conveyor_lift_up_mk3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "speed": "3",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "sfactory:block/conveyor_lift_up_mk3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "speed": "4",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "sfactory:block/conveyor_lift_up_mk4"
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "speed": "4",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "sfactory:block/conveyor_lift_up_mk4",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "speed": "4",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "sfactory:block/conveyor_lift_up_mk4",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "speed": "4",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "sfactory:block/conveyor_lift_up_mk4",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "speed": "5",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "sfactory:block/conveyor_lift_up_mk5"
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "speed": "5",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "sfactory:block/conveyor_lift_up_mk5",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "speed": "5",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "sfactory:block/conveyor_lift_up_mk5",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "speed": "5",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "sfactory:block/conveyor_lift_up_mk5",
         "y": 270
       }
     },
     {
       "when": {
         "up": "false",
+        "speed": "1",
         "facing": "north"
       },
       "apply": {
-        "model": "sfactory:block/conveyor_lift_down"
+        "model": "sfactory:block/conveyor_lift_down_mk1"
       }
     },
     {
       "when": {
         "up": "false",
+        "speed": "1",
         "facing": "east"
       },
       "apply": {
-        "model": "sfactory:block/conveyor_lift_down",
+        "model": "sfactory:block/conveyor_lift_down_mk1",
         "y": 90
       }
     },
     {
       "when": {
         "up": "false",
+        "speed": "1",
         "facing": "south"
       },
       "apply": {
-        "model": "sfactory:block/conveyor_lift_down",
+        "model": "sfactory:block/conveyor_lift_down_mk1",
         "y": 180
       }
     },
     {
       "when": {
         "up": "false",
+        "speed": "1",
         "facing": "west"
       },
       "apply": {
-        "model": "sfactory:block/conveyor_lift_down",
+        "model": "sfactory:block/conveyor_lift_down_mk1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "up": "false",
+        "speed": "2",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "sfactory:block/conveyor_lift_down_mk2"
+      }
+    },
+    {
+      "when": {
+        "up": "false",
+        "speed": "2",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "sfactory:block/conveyor_lift_down_mk2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "up": "false",
+        "speed": "2",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "sfactory:block/conveyor_lift_down_mk2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "up": "false",
+        "speed": "2",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "sfactory:block/conveyor_lift_down_mk2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "up": "false",
+        "speed": "3",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "sfactory:block/conveyor_lift_down_mk3"
+      }
+    },
+    {
+      "when": {
+        "up": "false",
+        "speed": "3",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "sfactory:block/conveyor_lift_down_mk3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "up": "false",
+        "speed": "3",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "sfactory:block/conveyor_lift_down_mk3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "up": "false",
+        "speed": "3",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "sfactory:block/conveyor_lift_down_mk3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "up": "false",
+        "speed": "4",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "sfactory:block/conveyor_lift_down_mk4"
+      }
+    },
+    {
+      "when": {
+        "up": "false",
+        "speed": "4",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "sfactory:block/conveyor_lift_down_mk4",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "up": "false",
+        "speed": "4",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "sfactory:block/conveyor_lift_down_mk4",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "up": "false",
+        "speed": "4",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "sfactory:block/conveyor_lift_down_mk4",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "up": "false",
+        "speed": "5",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "sfactory:block/conveyor_lift_down_mk5"
+      }
+    },
+    {
+      "when": {
+        "up": "false",
+        "speed": "5",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "sfactory:block/conveyor_lift_down_mk5",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "up": "false",
+        "speed": "5",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "sfactory:block/conveyor_lift_down_mk5",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "up": "false",
+        "speed": "5",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "sfactory:block/conveyor_lift_down_mk5",
         "y": 270
       }
     },
@@ -162,12 +514,12 @@
           {
             "up": "true",
             "bottom": "true",
-            "facing": "north"
+            "in": "south"
           },
           {
             "up": "false",
             "top": "true",
-            "facing": "north"
+            "in": "south"
           }
         ]
       },
@@ -181,12 +533,12 @@
           {
             "up": "true",
             "bottom": "true",
-            "facing": "east"
+            "in": "west"
           },
           {
             "up": "false",
             "top": "true",
-            "facing": "east"
+            "in": "west"
           }
         ]
       },
@@ -201,12 +553,12 @@
           {
             "up": "true",
             "bottom": "true",
-            "facing": "south"
+            "in": "north"
           },
           {
             "up": "false",
             "top": "true",
-            "facing": "south"
+            "in": "north"
           }
         ]
       },
@@ -221,12 +573,12 @@
           {
             "up": "true",
             "bottom": "true",
-            "facing": "west"
+            "in": "east"
           },
           {
             "up": "false",
             "top": "true",
-            "facing": "west"
+            "in": "east"
           }
         ]
       },

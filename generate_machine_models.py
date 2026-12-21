@@ -286,8 +286,9 @@ def textures():
     fluid_textures()
     for tier, trim in BELTS.items():
         belt_textures(tier, trim)
-    lift_belt('lift_up', False)
-    lift_belt('lift_down', True)
+    for tier in BELT_SPEED:
+        lift_belt(f'lift_up_{tier}', False, tier)
+        lift_belt(f'lift_down_{tier}', True, tier)
     limestone()
     junction_top('splitter_top', SPLITTER_OUT)
     junction_top('merger_top', MERGER_OUT)
@@ -354,9 +355,9 @@ def belt_textures(tier, trim):
     save_frames(f'conveyor_{tier}_corner_right_top', rights, 1)
 
 
-def lift_belt(name, down):
-    """The strip on the side of a lift, 4 wide: dark rubber with chevrons that point where items go."""
-    speed, count = BELT_SPEED['mk5']
+def lift_belt(name, down, tier):
+    """The strip on the side of a lift, 4 wide: dark rubber with chevrons that point where items go, as fast as the belt that feeds it."""
+    speed, count = BELT_SPEED[tier]
     frames = []
     for tick in range(count):
         im = Image.new('RGBA', (SIZE, SIZE))
@@ -1028,13 +1029,15 @@ def conveyor(tier):
 
 
 def lift():
-    """One block of a conveyor lift. The bottom and top of a column, and the belts at its ends, are separate parts."""
+    """One block of a conveyor lift. The bottom and top of a column, and the belts at its ends, are separate parts.
+    The entry turns with the property 'in', everything else with 'facing'; the shaft has a model for each belt speed."""
     def shaft(belt):
         # open on all sides, with the arrows on one: they can be seen from the other side too
         return [box(1, 0, 6, 2, 16, 10, belt, up=None, down=None, north='metal', south='metal'),
                 *[box(x, 0, z, x + 2, 16, z + 2, 'metal', up=None, down=None) for x in (0.2, 13.8) for z in (0.2, 13.8)]]
+    tiers = list(BELT_SPEED)
     parts = {
-        'up': shaft('lift_up'), 'down': shaft('lift_down'),
+        **{f'up_{t}': shaft(f'lift_up_{t}') for t in tiers}, **{f'down_{t}': shaft(f'lift_down_{t}') for t in tiers},
         'top': [box(0, 15, 0, 16, 16, 16, 'paint')],
         'bottom': [box(0, 0, 0, 16, 1, 16, 'metal')],
         # like a belt, as far as the middle; the bar on top has the colour of the ports
@@ -1042,19 +1045,25 @@ def lift():
         'exit': [box(2, 1, 0, 14, 4, 8, 'metal', up='grille'), box(2, 12, 0, 14, 14, 2, 'port_out')],
     }
     tex = {k: f'{NS}block/machine_{k}' for k in ('metal', 'grille', 'port_in', 'port_out')}
-    tex |= {'lift_up': f'{NS}block/lift_up', 'lift_down': f'{NS}block/lift_down', 'paint': f'{NS}block/machine_paint_basic', 'particle': '#metal'}
-    when = {'up': {'up': 'true'}, 'down': {'up': 'false'}, 'top': {'top': 'true'}, 'bottom': {'bottom': 'true'},
+    tex |= {f'lift_{way}_{t}': f'{NS}block/lift_{way}_{t}' for way in ('up', 'down') for t in tiers}
+    tex |= {'paint': f'{NS}block/machine_paint_basic', 'particle': '#metal'}
+    when = {**{f'up_{t}': {'up': 'true', 'speed': str(i + 1)} for i, t in enumerate(tiers)},
+            **{f'down_{t}': {'up': 'false', 'speed': str(i + 1)} for i, t in enumerate(tiers)},
+            'top': {'top': 'true'}, 'bottom': {'bottom': 'true'},
             'entry': {'OR': [{'up': 'true', 'bottom': 'true'}, {'up': 'false', 'top': 'true'}]},
             'exit': {'OR': [{'up': 'true', 'top': 'true'}, {'up': 'false', 'bottom': 'true'}]}}
     states = []
     for part, elements in parts.items():
         write(f'models/block/conveyor_lift_{part}.json', {'parent': 'minecraft:block/block', 'ambientocclusion': False, 'textures': tex, 'elements': elements})
-        for facing, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270)):
-            turned = {'OR': [c | {'facing': facing} for c in when[part]['OR']]} if 'OR' in when[part] else when[part] | {'facing': facing}
+        # the entry model lies on the south half: it turns so that half is on the side 'in'
+        turns = (('south', 0), ('west', 90), ('north', 180), ('east', 270)) if part == 'entry' else (('north', 0), ('east', 90), ('south', 180), ('west', 270))
+        key = 'in' if part == 'entry' else 'facing'
+        for facing, y in turns:
+            turned = {'OR': [c | {key: facing} for c in when[part]['OR']]} if 'OR' in when[part] else when[part] | {key: facing}
             states.append({'when': turned, 'apply': {'model': f'{NS}block/conveyor_lift_{part}'} | ({'y': y} if y else {})})
     write('blockstates/conveyor_lift.json', {'multipart': states})
     write('models/block/conveyor_lift.json', {'parent': 'minecraft:block/block', 'ambientocclusion': False, 'textures': tex,
-                                              'elements': [e for part, elements in parts.items() if part != 'down' for e in elements]})
+                                              'elements': [e for part, elements in parts.items() if part in ('up_mk3', 'top', 'bottom', 'entry', 'exit') for e in elements]})
     # carries one item up or down; LiftBER draws it through an item model. The item lies at the block's middle
     write('models/block/lift_platform.json', {'textures': tex, 'elements': [
         box(3, 7, 3, 13, 8, 13, 'metal', up='grille'), box(3, 8, 3, 4, 10, 13, 'paint'), box(12, 8, 3, 13, 10, 13, 'paint'),

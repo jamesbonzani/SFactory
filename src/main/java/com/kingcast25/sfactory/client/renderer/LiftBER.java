@@ -26,7 +26,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-/** Items in a lift: in over the belt at the back, up or down the shaft on a platform for two, and out over the belt at the front. */
+/** Items in a lift: in over the belt on the side IN, up or down the shaft on a platform for two, and out over the belt on the side FACING. */
 public class LiftBER implements BlockEntityRenderer<LiftBlockEntity, LiftBER.State> {
 
     private static final float BELT_Y = 0.32f;
@@ -36,7 +36,7 @@ public class LiftBER implements BlockEntityRenderer<LiftBlockEntity, LiftBER.Sta
     private static final float PAIR_OFFSET = 0.125f;
 
     public static class State extends BlockEntityRenderState {
-        Direction facing = Direction.NORTH;
+        Direction facing = Direction.NORTH, in = Direction.SOUTH;
         boolean up, entry, exit;
         List<ConveyerBlockEntityState.BeltItemState> items = List.of();
         final ItemStackRenderState platform = new ItemStackRenderState();
@@ -58,6 +58,7 @@ public class LiftBER implements BlockEntityRenderer<LiftBlockEntity, LiftBER.Sta
         BlockEntityRenderer.super.extractRenderState(lift, state, partialTick, camera, crumbling);
         BlockState block = lift.getBlockState();
         state.facing = block.getValue(LiftBlock.FACING);
+        state.in = block.getValue(LiftBlock.IN);
         state.up = block.getValue(LiftBlock.UP);
         state.entry = LiftBlock.isEntry(block);
         state.exit = LiftBlock.isExit(block);
@@ -94,8 +95,11 @@ public class LiftBER implements BlockEntityRenderer<LiftBlockEntity, LiftBER.Sta
             }
             pose.pushPose();
             along += second ? -PAIR_OFFSET : PAIR_OFFSET;
-            pose.translate(0.5 + state.facing.getStepX() * along, y, 0.5 + state.facing.getStepZ() * along);
-            pose.rotateDegrees(Axis.YP, -state.facing.toYRot());
+            // before the middle it comes from the side IN, after it goes to the side FACING
+            Direction side = along < 0 ? state.in : state.facing, travel = along < 0 ? state.in.getOpposite() : state.facing;
+            float off = Math.abs(along);
+            pose.translate(0.5 + side.getStepX() * off, y, 0.5 + side.getStepZ() * off);
+            pose.rotateDegrees(Axis.YP, -travel.toYRot());
             pose.rotateDegrees(Axis.XP, 90);
             pose.scale(0.5f, 0.5f, 0.5f);
             item.renderState().submit(pose, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);

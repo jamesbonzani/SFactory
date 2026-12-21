@@ -147,7 +147,7 @@ public class ClientEvents {
                 BlockState state = item.getBlock().getStateForPlacement(ctx);
                 Direction facing = state.getValue(BlockStateProperties.HORIZONTAL_FACING);
                 boolean lift = state.getBlock() instanceof LiftBlock;
-                if (lift && LiftBlock.isEntry(state)) submitBeltHint(pose, collector, pos, BlockPos.ZERO.relative(facing.getOpposite()), false, camPos);
+                if (lift && LiftBlock.isEntry(state)) submitBeltHint(pose, collector, pos, BlockPos.ZERO.relative(state.getValue(LiftBlock.IN)), false, camPos);
                 if (belt) submitBelt(pose, collector, pos, facing, camPos, 0xFFFFFFFF);
                 for (Direction side : Direction.Plane.HORIZONTAL) {
                     if (item.getBlock() instanceof BeltJunctionBlock junction) {

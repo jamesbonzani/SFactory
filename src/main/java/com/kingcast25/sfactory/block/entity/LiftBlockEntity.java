@@ -10,7 +10,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
-/** Items ride in pairs: two on one tray have the same progress. The trays are twice as far apart as items on a belt. */
+/** Items ride in pairs: two on one tray have the same progress. The trays are twice as far apart as items on a belt of the same Mk. */
 public class LiftBlockEntity extends BeltBlockEntity {
 
     public LiftBlockEntity(BlockPos pos, BlockState state) {
@@ -27,7 +27,7 @@ public class LiftBlockEntity extends BeltBlockEntity {
     }
 
     @Override
-    public ConveyorBlock.Tier tier() { return ConveyorBlock.Tier.MK5; }
+    public ConveyorBlock.Tier tier() { return ConveyorBlock.Tier.values()[getBlockState().getValue(LiftBlock.SPEED) - 1]; }
 
     /** Whether item {@code i} lies on the same tray as the one before it. */
     public boolean sharesTray(int i) {
@@ -81,6 +81,6 @@ public class LiftBlockEntity extends BeltBlockEntity {
     @Override
     public @Nullable Direction getInputFace() {
         BlockState state = getBlockState();
-        return LiftBlock.isEntry(state) ? state.getValue(LiftBlock.FACING).getOpposite() : null;
+        return LiftBlock.isEntry(state) ? state.getValue(LiftBlock.IN) : null;
     }
 }

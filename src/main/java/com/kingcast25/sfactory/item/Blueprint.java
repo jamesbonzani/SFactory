@@ -9,6 +9,7 @@ import com.kingcast25.sfactory.block.MinerBlock;
 import com.kingcast25.sfactory.block.MultiblockTemplate;
 import com.kingcast25.sfactory.block.OilExtractorBlock;
 import com.kingcast25.sfactory.block.PipeBlock;
+import com.kingcast25.sfactory.block.LiftBlock;
 import com.kingcast25.sfactory.block.PowerPoleBlock;
 import com.kingcast25.sfactory.block.ResourceNodeBlock;
 import com.kingcast25.sfactory.block.building.RailingBlock;
@@ -263,7 +264,7 @@ public record Blueprint(Vec3i size, Direction facing, List<BlockState> palette, 
     }
 
     private static BlockState rotate(BlockState state, Rotation rotation) {
-        if (!isOurs(state.getBlock())) return state.rotate(rotation);
+        if (!isOurs(state.getBlock()) || state.getBlock() instanceof LiftBlock) return state.rotate(rotation);
         for (var facing : List.of(BlockStateProperties.HORIZONTAL_FACING, BlockStateProperties.FACING)) {
             if (state.hasProperty(facing)) return state.setValue(facing, rotation.rotate(state.getValue(facing)));
         }
@@ -309,7 +310,8 @@ public record Blueprint(Vec3i size, Direction facing, List<BlockState> palette, 
     private static int amount(BlockState state) {
         if (state.getValueOrElse(BlockStateProperties.DOUBLE_BLOCK_HALF, DoubleBlockHalf.LOWER) == DoubleBlockHalf.UPPER
                 || state.getValueOrElse(BlockStateProperties.BED_PART, BedPart.FOOT) == BedPart.HEAD
-                || state.getValueOrElse(PowerPoleBlock.PART, PowerPoleBlock.Part.BOTTOM) != PowerPoleBlock.Part.BOTTOM) return 0;
+                || state.getValueOrElse(PowerPoleBlock.PART, PowerPoleBlock.Part.BOTTOM) != PowerPoleBlock.Part.BOTTOM
+                || state.getBlock() instanceof LiftBlock && !LiftBlock.isEnd(state)) return 0;
         if (state.getValueOrElse(BlockStateProperties.SLAB_TYPE, SlabType.BOTTOM) == SlabType.DOUBLE) return 2;
         if (state.getBlock() instanceof RailingBlock) return RailingBlock.count(state);
         return AMOUNTS.stream().filter(state::hasProperty).findFirst().map(state::getValue).orElse(1);

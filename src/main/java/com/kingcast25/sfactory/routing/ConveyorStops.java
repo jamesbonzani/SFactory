@@ -72,8 +72,8 @@ public final class ConveyorStops {
             return stops;
         }
         if (state.getBlock() instanceof LiftBlock) {
-            Direction facing = state.getValue(LiftBlock.FACING);
-            stops.add(beside(LiftBlock.end(level, pos, state.getValue(LiftBlock.UP) == out), out ? facing : facing.getOpposite(), out));
+            BlockPos end = LiftBlock.end(level, pos, state.getValue(LiftBlock.UP) == out);
+            stops.add(beside(end, level.getBlockState(end).getValue(out ? LiftBlock.FACING : LiftBlock.IN), out));
             return stops;
         }
         if (state.getBlock() instanceof BeltJunctionBlock junction) {

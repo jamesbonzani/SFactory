@@ -310,6 +310,8 @@ public class ModGameTests {
         FUNCTIONS.register("lifts_touch_junctions", () -> ModGameTests::liftsTouchJunctions);
         FUNCTIONS.register("lifts_and_junctions_line_up", () -> ModGameTests::liftsAndJunctionsLineUp);
         FUNCTIONS.register("lifts_form_columns", () -> ModGameTests::liftsFormColumns);
+        FUNCTIONS.register("lifts_fill_between_ends", () -> ModGameTests::liftsFillBetweenEnds);
+        FUNCTIONS.register("lifts_turn_to_belts", () -> ModGameTests::liftsTurnToBelts);
         FUNCTIONS.register("planner_uses_lifts", () -> ModGameTests::plannerUsesLifts);
         FUNCTIONS.register("manufacturer_takes_three_parts", () -> ModGameTests::manufacturerTakesThreeParts);
         FUNCTIONS.register("filter_splitter_sorts", () -> ModGameTests::filterSplitterSorts);
@@ -880,7 +882,7 @@ public class ModGameTests {
     }
 
     private static BlockState lift(Direction facing, boolean up) {
-        return ModBlocks.CONVEYOR_LIFT.get().defaultBlockState().setValue(LiftBlock.FACING, facing).setValue(LiftBlock.UP, up);
+        return ModBlocks.CONVEYOR_LIFT.get().defaultBlockState().setValue(LiftBlock.FACING, facing).setValue(LiftBlock.IN, facing.getOpposite()).setValue(LiftBlock.UP, up);
     }
 
     /** A chest, a fast belt, five lifts, a fast belt and a chest: once up and once down. Neither may slow the belt. */
@@ -962,23 +964,68 @@ public class ModGameTests {
         helper.succeed();
     }
 
-    /** Using a lift on a column extends it, an empty hand turns all of it around. */
+    /** Using a lift on a column extends it for free, an empty hand turns all of it around, and its sides with it. */
     private static void liftsFormColumns(GameTestHelper helper) {
-        Player player = helper.makeMockPlayer(GameType.CREATIVE);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         BlockPos bottom = new BlockPos(0, 20, 0);
         helper.setBlock(bottom, lift(Direction.EAST, true));
+        helper.setBlock(bottom.above(), lift(Direction.EAST, true));
         ItemStack lifts = new ItemStack(ModItems.CONVEYOR_LIFT.get(), 2);
-        for (int i = 0; i < 2; i++) place(helper, player, lifts, bottom, Direction.NORTH);
+        place(helper, player, lifts, bottom, Direction.NORTH);
+        helper.assertTrue(lifts.getCount() == 2, "making a column higher costs " + (2 - lifts.getCount()));
         for (int i = 0; i < 2; i++) { // up, then down
             for (int y = 0; y < 3; y++) {
                 BlockState lift = helper.getBlockState(bottom.above(y));
-                helper.assertTrue(lift.is(ModBlocks.CONVEYOR_LIFT.get()) && lift.getValue(LiftBlock.UP) == (i == 0) && lift.getValue(LiftBlock.FACING) == Direction.EAST
+                helper.assertTrue(lift.is(ModBlocks.CONVEYOR_LIFT.get()) && lift.getValue(LiftBlock.UP) == (i == 0) && lift.getValue(LiftBlock.FACING) == (i == 0 ? Direction.EAST : Direction.WEST)
                         && lift.getValue(LiftBlock.BOTTOM) == (y == 0) && lift.getValue(LiftBlock.TOP) == (y == 2), "wrong lift at " + y + ": " + lift);
             }
             player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
             helper.useBlock(bottom.above(), player);
         }
         helper.succeed();
+    }
+
+    /** Two ends make a column; the blocks between fill in. Breaking any block breaks all of it and gives back both ends. */
+    private static void liftsFillBetweenEnds(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        BlockPos bottom = new BlockPos(1, 2, 1), top = bottom.above(5);
+        helper.setBlock(top.above(), Blocks.STONE);
+        ItemStack lifts = new ItemStack(ModItems.CONVEYOR_LIFT.get(), 3);
+        place(helper, player, lifts, bottom.below(), Direction.UP);
+        place(helper, player, lifts, top.above(), Direction.DOWN);
+        for (int y = 0; y <= 5; y++) {
+            BlockState lift = helper.getBlockState(bottom.above(y));
+            helper.assertTrue(lift.is(ModBlocks.CONVEYOR_LIFT.get()) && lift.getValue(LiftBlock.BOTTOM) == (y == 0) && lift.getValue(LiftBlock.TOP) == (y == 5),
+                    "wrong lift at " + y + ": " + lift);
+        }
+        helper.assertTrue(lifts.getCount() == 1, "a column cost " + (3 - lifts.getCount()) + " lifts");
+        helper.getLevel().destroyBlock(helper.absolutePos(bottom.above(2)), true);
+        for (int y = 0; y <= 5; y++) helper.assertBlockNotPresent(ModBlocks.CONVEYOR_LIFT.get(), bottom.above(y));
+        int dropped = helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(bottom)).inflate(8))
+                .stream().filter(e -> e.getItem().is(ModItems.CONVEYOR_LIFT.get())).mapToInt(e -> e.getItem().getCount()).sum();
+        helper.assertTrue(dropped == 2, "a broken column dropped " + dropped + " lifts");
+        helper.succeed();
+    }
+
+    /**
+     * Each end turns to its belt: items come in from a Mk.2 belt on the north and leave east into a belt that turns right.
+     * The column runs as fast as the belt that feeds it.
+     */
+    private static void liftsTurnToBelts(GameTestHelper helper) {
+        for (int y = 20; y <= 22; y++) helper.setBlock(new BlockPos(2, y, 2), lift(Direction.WEST, true));
+        helper.setBlock(new BlockPos(2, 20, 0), Blocks.CHEST);
+        helper.setBlock(new BlockPos(2, 20, 1), ModBlocks.CONVEYOR_MK2.get().defaultBlockState()
+                .setValue(ConveyorBlock.FACING, Direction.SOUTH).setValue(ConveyorBlock.IMPORTING, true));
+        helper.setBlock(new BlockPos(3, 22, 2), ModBlocks.CONVEYOR_MK1.get().defaultBlockState().setValue(ConveyorBlock.FACING, Direction.SOUTH));
+        helper.setBlock(new BlockPos(3, 22, 3), Blocks.CHEST);
+        helper.assertTrue(helper.getBlockState(new BlockPos(2, 20, 2)).getValue(LiftBlock.IN) == Direction.NORTH, "the entry doesn't face the belt");
+        helper.assertTrue(helper.getBlockState(new BlockPos(2, 22, 2)).getValue(LiftBlock.FACING) == Direction.EAST, "the exit doesn't face the belt");
+        helper.assertTrue(helper.getBlockState(new BlockPos(3, 22, 2)).getValue(ConveyorBlock.SHAPE) == ConveyorShape.CORNER_RIGHT, "the belt doesn't turn out of the lift");
+        for (int y = 20; y <= 22; y++) {
+            helper.assertTrue(helper.getBlockState(new BlockPos(2, y, 2)).getValue(LiftBlock.SPEED) == 2, "lift at " + y + " doesn't run at Mk.2");
+        }
+        helper.getBlockEntity(new BlockPos(2, 20, 0), ChestBlockEntity.class).setItem(0, new ItemStack(Items.COAL, 4));
+        helper.succeedWhen(() -> helper.assertContainerContains(new BlockPos(3, 22, 3), Items.COAL));
     }
 
     /** Where a ramp has no room the planner takes a lift, if the player carries enough of them. */
@@ -994,13 +1041,13 @@ public class ModGameTests {
             ItemStack planner = new ItemStack(ModItems.CONVEYOR_PLANNER.get());
             player.getInventory().clearContent();
             player.getInventory().setItem(10, new ItemStack(belt, 64));
-            player.getInventory().setItem(11, new ItemStack(lift, 2));
+            player.getInventory().setItem(11, new ItemStack(lift, 1));
             place(helper, player, planner, from, Direction.EAST);
             ConveyorRoute without = ConveyorPlannerItem.plan(player, planner, helper.absolutePos(to), Direction.WEST);
             helper.assertTrue(without == null || without.liftCount() == 0, "route needs lifts the player doesn't have");
-            player.getInventory().setItem(11, new ItemStack(lift, 10));
+            player.getInventory().setItem(11, new ItemStack(lift, 3)); // a column of 9 costs its two ends
             ConveyorRoute route = ConveyorPlannerItem.plan(player, planner, helper.absolutePos(to), Direction.WEST);
-            helper.assertTrue(route != null && route.liftCount() == 9 && route.beltCount() == 2, "expected 9 lifts and 2 belts, got " + route);
+            helper.assertTrue(route != null && route.liftCount() == 9 && route.liftItems() == 2 && route.beltCount() == 2, "expected 9 lifts and 2 belts, got " + route);
             place(helper, player, planner, to, Direction.WEST);
             assertHas(helper, player, lift, 1);
             assertHas(helper, player, belt, 62);

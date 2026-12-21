@@ -13,7 +13,7 @@ item_ids:
 
 These lay a whole line for you, corners, slopes and lifts included.
 
-1. Carry enough belts, and some Conveyor Lifts if the line goes up.
+1. Carry enough belts, and two Conveyor Lifts for every lift if the line goes up.
 2. Click where it starts: a machine, chest, belt or the ground.
 3. Look where it should end. A preview shows the route and what it will cost.
 4. Click to build it.

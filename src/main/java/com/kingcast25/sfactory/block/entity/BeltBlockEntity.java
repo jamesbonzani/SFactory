@@ -31,6 +31,8 @@ public abstract class BeltBlockEntity extends BlockEntity implements WorldlyCont
     protected static final int PUSH_RETRY_TICKS = 2;
     /** Steps like 1/15 don't add up to exactly 1; without this an item would lose a tick. */
     protected static final float ROUNDING = 1.0e-4f;
+    /** The most items any tier holds; a lift's tier can change while it carries some. */
+    private static final int MOST = ConveyorBlock.Tier.MK5.itemsPerBlock;
 
     public static class BeltItem {
         public final ItemStack stack;
@@ -140,7 +142,7 @@ public abstract class BeltBlockEntity extends BlockEntity implements WorldlyCont
     @Override
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
-        NonNullList<ItemStack> stacks = NonNullList.withSize(tier().itemsPerBlock, ItemStack.EMPTY);
+        NonNullList<ItemStack> stacks = NonNullList.withSize(MOST, ItemStack.EMPTY);
         for (int i = 0; i < items.size(); i++) stacks.set(i, items.get(i).stack);
         ContainerHelper.saveAllItems(output, stacks);
         for (int i = 0; i < items.size(); i++) output.putFloat("p" + i, items.get(i).progress);
@@ -150,10 +152,10 @@ public abstract class BeltBlockEntity extends BlockEntity implements WorldlyCont
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        NonNullList<ItemStack> stacks = NonNullList.withSize(tier().itemsPerBlock, ItemStack.EMPTY);
+        NonNullList<ItemStack> stacks = NonNullList.withSize(MOST, ItemStack.EMPTY);
         ContainerHelper.loadAllItems(input, stacks);
         items.clear();
-        for (int i = 0; i < tier().itemsPerBlock; i++) {
+        for (int i = 0; i < MOST; i++) {
             if (!stacks.get(i).isEmpty()) {
                 float p = input.getFloatOr("p" + i, 0f);
                 items.add(new BeltItem(stacks.get(i), p));

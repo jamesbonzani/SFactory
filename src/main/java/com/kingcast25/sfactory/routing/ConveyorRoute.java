@@ -20,6 +20,13 @@ public record ConveyorRoute(List<BlockPos> positions, List<Direction> facings, L
         return (int) lifts.stream().filter(lift -> lift != 0).count();
     }
 
+    /** The lifts it takes: two for every column, its ends. */
+    public int liftItems() {
+        int items = 0;
+        for (int i = 0; i < lifts.size(); i++) if (lifts.get(i) != 0 && (i == 0 || lifts.get(i - 1) == 0)) items += 2;
+        return items;
+    }
+
     public int beltCount() {
         return length() - liftCount();
     }

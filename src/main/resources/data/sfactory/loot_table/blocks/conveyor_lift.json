@@ -10,7 +10,31 @@
         }
       ],
       "condition": {
-        "type": "minecraft:survives_explosion"
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "minecraft:survives_explosion"
+          },
+          {
+            "type": "minecraft:any_of",
+            "terms": [
+              {
+                "type": "minecraft:match_block",
+                "blocks": "sfactory:conveyor_lift",
+                "state": {
+                  "top": "true"
+                }
+              },
+              {
+                "type": "minecraft:match_block",
+                "blocks": "sfactory:conveyor_lift",
+                "state": {
+                  "bottom": "true"
+                }
+              }
+            ]
+          }
+        ]
       }
     }
   ]

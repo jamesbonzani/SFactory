@@ -183,10 +183,7 @@ public class ConveyorBlock extends BaseEntityBlock {
         }
 
         // splitters, mergers and machine ports that put items out beside it, unless something already feeds it from behind
-        BlockPos back = pos.relative(facing.getOpposite());
-        boolean fedFromBehind = level.getBlockState(back).getBlock() instanceof ConveyorBlock || level.getBlockState(back).getBlock() instanceof LiftBlock
-                || level.getBlockState(back.above()).getBlock() instanceof ConveyorBlock || putsOut(level, pos, facing.getOpposite());
-        if (!fedFromBehind) {
+        if (!fedFromBehind(level, pos, facing)) {
             if (putsOut(level, pos, facing.getCounterClockWise())) return ConveyorShape.CORNER_LEFT;
             if (putsOut(level, pos, facing.getClockWise())) return ConveyorShape.CORNER_RIGHT;
         }
@@ -211,9 +208,24 @@ public class ConveyorBlock extends BaseEntityBlock {
         return ConveyorShape.STRAIGHT;
     }
 
-    /** Whether the splitter, merger or machine port on {@code side} of {@code pos} puts items out towards it. */
+    private static boolean fedFromBehind(LevelReader level, BlockPos pos, Direction facing) {
+        BlockPos back = pos.relative(facing.getOpposite());
+        return level.getBlockState(back).getBlock() instanceof ConveyorBlock
+                || level.getBlockState(back.above()).getBlock() instanceof ConveyorBlock || putsOut(level, pos, facing.getOpposite());
+    }
+
+    /** Whether this belt takes items from {@code side}, or would turn to if something there put items out. */
+    public static boolean couldTakeFrom(LevelReader level, BlockPos pos, BlockState belt, Direction side) {
+        Direction facing = belt.getValue(FACING);
+        ConveyorShape shape = belt.getValue(SHAPE);
+        Direction entry = shape == ConveyorShape.CORNER_LEFT ? facing.getCounterClockWise() : shape == ConveyorShape.CORNER_RIGHT ? facing.getClockWise() : facing.getOpposite();
+        return entry == side || shape == ConveyorShape.STRAIGHT && facing.getAxis() != side.getAxis() && !fedFromBehind(level, pos, facing);
+    }
+
+    /** Whether the splitter, merger, machine port or lift on {@code side} of {@code pos} puts items out towards it. */
     private static boolean putsOut(LevelReader level, BlockPos pos, Direction side) {
         BlockState state = level.getBlockState(pos.relative(side));
+        if (state.getBlock() instanceof LiftBlock) return LiftBlock.isExit(state) && state.getValue(LiftBlock.FACING) == side.getOpposite();
         if (state.getBlock() instanceof BeltJunctionBlock junction) return junction.isOutput(state.getValue(BeltJunctionBlock.FACING), side.getOpposite());
         return state.getBlock() instanceof MachineFrameBlock && state.getValue(MachineFrameBlock.PORT_TYPE) == MachineFrameBlock.PortType.OUTPUT;
     }
