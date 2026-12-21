@@ -3,6 +3,11 @@ package com.kingcast25.sfactory.item;
 import com.kingcast25.sfactory.entity.Rebar;
 import com.kingcast25.sfactory.init.ModItems;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.util.Unit;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -19,10 +24,15 @@ import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 
+import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
-/** Shoots rods, one at a time. Better rods hit harder, the gun stays the same. */
+/**
+ * Shoots rods, one at a time. Better rods hit harder, the gun stays the same.
+ * Takes the enchantments of bows and crossbows: Power, Punch and Piercing work because {@link Rebar} is an arrow
+ * (in {@code #minecraft:arrows}), Flame and Multishot through {@link #draw}, Infinity for Iron Rods and Quick Charge here.
+ */
 public class RebarGunItem extends ProjectileWeaponItem {
 
     private static final int RELOAD_TICKS = 20;
@@ -37,10 +47,14 @@ public class RebarGunItem extends ProjectileWeaponItem {
             return InteractionResult.FAIL;
         }
         if (level instanceof ServerLevel server) {
-            shoot(server, player, hand, gun, draw(gun, rod, player), Rebar.SPEED, 0.5f, false, null);
+            boolean infinite = rod.is(ModItems.IRON_ROD.get()) && EnchantmentHelper.getItemEnchantmentLevel(
+                    server.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.INFINITY), gun) > 0;
+            List<ItemStack> shots = draw(gun, infinite ? rod.copy() : rod, player);
+            if (infinite) shots.forEach(shot -> shot.set(DataComponents.INTANGIBLE_PROJECTILE, Unit.INSTANCE)); // can't be picked up
+            shoot(server, player, hand, gun, shots, Rebar.SPEED, 0.5f, false, null);
             level.playSound(null, player.blockPosition(), SoundEvents.CROSSBOW_SHOOT, SoundSource.PLAYERS, 1, 0.7f);
         }
-        player.getCooldowns().addCooldown(gun, RELOAD_TICKS);
+        player.getCooldowns().addCooldown(gun, Math.round(RELOAD_TICKS * EnchantmentHelper.modifyCrossbowChargingTime(gun, player, 1)));
         return InteractionResult.SUCCESS;
     }
 

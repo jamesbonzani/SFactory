@@ -35,4 +35,9 @@ public class SmelterMenu extends AbstractMachineMenu {
         ItemStack input = getSlot(0).getItem();
         return recipes.stream().filter(r -> r.ingredients().getFirst().ingredient().test(input)).findFirst().orElse(null);
     }
+
+    @Override
+    protected boolean mayPlace(Container container, int slot, ItemStack stack) {
+        return recipes.isEmpty() ? container.canPlaceItem(slot, stack) : recipes.stream().anyMatch(r -> r.ingredients().getFirst().ingredient().test(stack));
+    }
 }

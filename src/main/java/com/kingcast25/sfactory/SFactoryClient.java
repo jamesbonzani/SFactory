@@ -187,6 +187,17 @@ public class SFactoryClient {
         NeoForge.EVENT_BUS.addListener(WireRenderer::onSubmitGeometry);
     }
 
+    /** Held in both hands and aimed, like a loaded crossbow. */
+    @SubscribeEvent
+    static void registerClientExtensions(net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent event) {
+        event.registerItem(new net.neoforged.neoforge.client.extensions.common.IClientItemExtensions() {
+            @Override
+            public net.minecraft.client.model.HumanoidModel.ArmPose getArmPose(net.minecraft.world.entity.LivingEntity entity, net.minecraft.world.InteractionHand hand, ItemStack stack) {
+                return net.minecraft.client.model.HumanoidModel.ArmPose.CROSSBOW_HOLD;
+            }
+        }, com.kingcast25.sfactory.init.ModItems.REBAR_GUN.get());
+    }
+
     @SubscribeEvent
     static void registerGuiLayers(RegisterGuiLayersEvent event) {
         event.registerAbove(VanillaGuiLayers.HOTBAR, Identifier.fromNamespaceAndPath(SFactory.MODID, "gear"), GearOverlay::draw);

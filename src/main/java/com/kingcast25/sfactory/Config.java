@@ -24,7 +24,7 @@ public class Config {
 
     private static final ModConfigSpec.DoubleValue POWER_USE = BUILDER
             .comment("How much power machines, miners, extractors and pumps use, compared to normal")
-            .defineInRange("powerUse", 1.0, 0, 5);
+            .defineInRange("powerUse", 2.0, 0, 5);
 
     private static final ModConfigSpec.DoubleValue POWER_MADE = BUILDER
             .comment("How much power generators and solar panels make, compared to normal")

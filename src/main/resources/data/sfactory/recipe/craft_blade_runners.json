@@ -2,14 +2,13 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "pattern": [
-    "1 1",
-    "0 0",
-    "D D"
+    "F F",
+    "SFS",
+    "S S"
   ],
   "key": {
-    "0": "sfactory:umbrite_fluctuator",
-    "1": "sfactory:alclad_aluminum_sheet",
-    "D": "sfactory:motor"
+    "F": "sfactory:modular_frame",
+    "S": "sfactory:silica"
   },
   "result": {
     "id": "sfactory:blade_runners",

@@ -35,6 +35,15 @@ public class BlenderMenu extends RefineryMenu {
         return BlenderRecipe.pick(recipes, RecipeInfo::ingredients, getSlot(0).getItem(), getSlot(1).getItem());
     }
 
+    /** As the machine decides: there has to be a recipe for both inputs together. */
+    @Override
+    protected boolean mayPlace(Container container, int slot, ItemStack stack) {
+        if (recipes.isEmpty()) return container.canPlaceItem(slot, stack);
+        ItemStack[] inputs = {getSlot(0).getItem(), getSlot(1).getItem()};
+        inputs[slot] = stack;
+        return recipes.stream().anyMatch(r -> BlenderRecipe.takes(r.ingredients(), inputs));
+    }
+
     @Override
     protected int stackLimit(Container container, ItemStack stack) { return 64; }
 }

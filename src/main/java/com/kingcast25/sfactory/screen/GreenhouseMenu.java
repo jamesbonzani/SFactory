@@ -8,6 +8,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import org.jetbrains.annotations.Nullable;
 
 public class GreenhouseMenu extends RefineryMenu {
@@ -33,5 +34,14 @@ public class GreenhouseMenu extends RefineryMenu {
     public @Nullable RecipeInfo currentRecipe() {
         ItemStack seed = getSlot(0).getItem();
         return seed.isEmpty() ? null : recipes.stream().filter(r -> r.ingredients().getFirst().ingredient().test(seed)).findFirst().orElse(null);
+    }
+
+    /** As the machine decides: bone meal in the second slot, one kind of seed in the first. */
+    @Override
+    protected boolean mayPlace(Container container, int slot, ItemStack stack) {
+        if (recipes.isEmpty()) return container.canPlaceItem(slot, stack);
+        if (slot == 1) return stack.is(Items.BONE_MEAL);
+        ItemStack seed = getSlot(0).getItem();
+        return (seed.isEmpty() || ItemStack.isSameItemSameComponents(seed, stack)) && recipes.stream().anyMatch(r -> r.ingredients().getFirst().ingredient().test(stack));
     }
 }

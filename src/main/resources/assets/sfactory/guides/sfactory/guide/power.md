@@ -19,7 +19,7 @@ item_ids:
 
 # Power
 
-Machines run on FE, like most other mods, so generators and cables of other mods work too. "FE/t" is how much something uses each tick, and there are 20 ticks a second. As a rule of thumb, 5 FE/t is 1 MW in Satisfactory, so a first machine takes 20 FE/t.
+Machines run on FE, like most other mods, so generators and cables of other mods work too. "FE/t" is how much something uses each tick, and there are 20 ticks a second. Generators make 5 FE/t for every MW they make in Satisfactory. Machines use twice as much as there, so a first machine takes <Value of="use" n="20" /> FE/t.
 
 ## Poles and Wires
 
@@ -86,7 +86,7 @@ The extractor and the Miner need power too. If the line ever runs dry, nothing r
 
 ## Power Storage
 
-A <ItemLink id="power_storage" /> is a battery you build with the Build Gun and wire to a pole. It holds 36 million FE, which runs a 20 FE/t machine for about 25 hours.
+A <ItemLink id="power_storage" /> is a battery you build with the Build Gun and wire to a pole. It holds 36 million FE.
 
 - It charges from whatever your generators could make on top of what the machines use, at up to 500 FE/t. Generators burn faster while it charges.
 - When the generators fall short, it makes up the difference, as much as the line needs.

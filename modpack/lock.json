@@ -466,6 +466,20 @@
   "incompatible": []
  },
  {
+  "slug": "mezzconfiggui",
+  "version": "mc26.3-0.6.6",
+  "client": true,
+  "file": "mezz_config_gui-26.3-neoforge-mc26.3-0.6.6.jar",
+  "url": "https://cdn.modrinth.com/data/BOHUKqOz/versions/CtflwGq2/mezz_config_gui-26.3-neoforge-mc26.3-0.6.6.jar",
+  "size": 860419,
+  "sha1": "dccf3fc40b8b5ae69f372ec9fc7325b9e941b96f",
+  "sha512": "946147635aaec1506d28ea3700123e42e1af4b1b28bb43c25bd1876afb49c5a0d2d26ca618130a0f7629457459797009b00ca00ad8fe70dca2f27c1da9067ff0",
+  "needs": [
+   "7tEfOcA7"
+  ],
+  "incompatible": []
+ },
+ {
   "slug": "modernfix-mvus",
   "version": "5.27.23+mc26.3",
   "client": false,

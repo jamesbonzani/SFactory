@@ -73,8 +73,12 @@ public abstract class AbstractMachineMenu extends ClockedMenu {
         addClock(playerInv, blockPos);
     }
 
-    /** Whether the player may put this into an input slot. */
-    protected boolean mayPlace(Container container, int slot, ItemStack stack) { return container.canPlaceItem(slot, stack); }
+    /** Whether the player may put this into an input slot. The client checks the recipe it was sent, so nothing is put in and given back. */
+    protected boolean mayPlace(Container container, int slot, ItemStack stack) {
+        if (recipes.isEmpty()) return container.canPlaceItem(slot, stack); // the server, which asks the machine
+        RecipeInfo recipe = currentRecipe();
+        return recipe != null && slot < recipe.ingredients().size() && recipe.ingredients().get(slot).ingredient().test(stack);
+    }
 
     /** How many of an item a machine slot holds; the client's copy of the container doesn't know the machine's own limit. */
     protected int stackLimit(Container container, ItemStack stack) { return Math.min(container.getMaxStackSize(), stack.getMaxStackSize()); }

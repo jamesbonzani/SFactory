@@ -1,5 +1,5 @@
 {
-  "parent": "sfactory:umbrite_fluctuator",
+  "parent": "sfactory:modular_frame",
   "criteria": {
     "done": {
       "trigger": "minecraft:inventory_changed",

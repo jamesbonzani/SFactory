@@ -34,6 +34,7 @@ natures-compass
 boundless-quests
 default-options
 jei
+mezzconfiggui client
 jade
 curios
 appleskin

@@ -1312,6 +1312,13 @@ public class ModGameTests {
         BlockPos middle = new BlockPos(2, 3, 3);
         ItemStack drill = new ItemStack(ModItems.POWER_DRILL.get());
         player.setItemInHand(InteractionHand.MAIN_HAND, drill);
+        // a charger of any mod fills a drill through the item energy capability
+        for (var tier : List.of(ModItems.POWER_DRILL, ModItems.POWER_DRILL_MK2, ModItems.POWER_DRILL_MK3)) {
+            var access = net.neoforged.neoforge.transfer.access.ItemAccess.forStack(new ItemStack(tier.get()));
+            try (var tx = net.neoforged.neoforge.transfer.transaction.Transaction.openRoot()) {
+                helper.assertTrue(access.getCapability(Capabilities.Energy.ITEM).insert(1000, tx) == 1000, "a charger can fill " + tier.getId());
+            }
+        }
         java.util.function.IntSupplier dig = () -> {
             for (BlockPos pos : BlockPos.betweenClosed(1, 2, 3, 3, 4, 4)) helper.setBlock(pos, Blocks.STONE);
             helper.setBlock(new BlockPos(1, 2, 3), Blocks.OBSIDIAN);

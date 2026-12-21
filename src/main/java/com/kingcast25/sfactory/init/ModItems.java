@@ -426,7 +426,7 @@ public class ModItems {
             ITEMS.registerItem("detonator", DetonatorItem::new, p -> p.stacksTo(1));
 
     public static final DeferredItem<RebarGunItem> REBAR_GUN =
-            ITEMS.registerItem("rebar_gun", RebarGunItem::new, p -> p.stacksTo(1));
+            ITEMS.registerItem("rebar_gun", RebarGunItem::new, p -> p.stacksTo(1).enchantable(1));
     public static final DeferredItem<Item> STEEL_REBAR =
             ITEMS.registerSimpleItem("steel_rebar");
     public static final DeferredItem<Item> EXPLOSIVE_REBAR =

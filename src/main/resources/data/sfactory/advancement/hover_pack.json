@@ -1,5 +1,5 @@
 {
-  "parent": "sfactory:blade_runners",
+  "parent": "sfactory:umbrite_fluctuator",
   "criteria": {
     "done": {
       "trigger": "minecraft:inventory_changed",

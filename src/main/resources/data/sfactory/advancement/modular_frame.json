@@ -22,7 +22,8 @@
   "rewards": {
     "recipes": [
       "sfactory:craft_coal_generator",
-      "sfactory:craft_solar_panel"
+      "sfactory:craft_solar_panel",
+      "sfactory:craft_blade_runners"
     ]
   }
 }
