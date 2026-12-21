@@ -18,7 +18,7 @@ There is no recipe to pick; it makes whatever matches what you put in.
 * **Dyes:** 8 wool, carpet, terracotta, glass or glass panes plus a dye make 8 in that colour; a candle and a dye make one. Already-coloured blocks can be re-dyed.
 * **Potions:** glass bottles and water make water bottles. Then 3 potions and an ingredient make 3 potions, using Brewing Stand rules, so modded potions work too. A row of Blenders can brew the whole chain: water bottles, Awkward Potions, the potion you want, then splash or lingering.
 
-Its slots hold 64 of anything, potions included, so belts can move them a stack at a time. Outside the Blender, potions do not stack as usual.
+Its slots hold 64 of anything, potions included, so it can store many potions while belts bring them in or take them away one at a time. Outside the Blender, potions do not stack as usual.
 
 ## Recipe
 
