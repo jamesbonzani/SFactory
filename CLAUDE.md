@@ -130,7 +130,7 @@ The most complex system in the mod. Two-layer hierarchy:
 **Block entity layer:**
 - `MultiblockBE` (`block/entity/multiblock/`) — everything the Build Gun's buildings share: inventory, tier, frames, menu opening, NBT, and disassembly (drops inventory + frames + controller)
 - `AbstractMultiblockControllerBE` extends it for the crafting machines: crafting tick, power, clock, selected recipe (saved by ID). Subclasses only give recipe type, input count, power draw and menu
-- `AbstractGeneratorBE` extends it for the generators: power and the `burn()` tick. Their block is the shared `GeneratorBlock`, which can only be built from one tier (`hasOneTier()`). Their POWER_IN port gives power instead of taking it
+- `AbstractGeneratorBE` extends it for the generators: power and the `burn()` tick, which its `Clock` runs more or less often per tick, so power and fuel change alike. Their block is the shared `GeneratorBlock`, which can only be built from one tier (`hasOneTier()`). Their POWER_IN port gives power instead of taking it
 - `MachineFrameBlockEntity` — stores only `controllerPos`; delegates `WorldlyContainer` to the controller. Both input port types accept any ingredient of the current recipe
 - `Transfer` (`block/entity/`) — the one place that pushes items or moves FE between neighbours; use it instead of looping over directions
 

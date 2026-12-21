@@ -65,6 +65,9 @@ public class Clock {
     /** FE per tick, for something that normally takes {@code fe}. */
     public int power(double fe) { return power = Config.powerUse(fe * powerFactor(speed)); }
 
+    /** Sets what {@link #power()} gives, for a generator, which makes power instead. */
+    public void show(int fe) { power = fe; }
+
     /** FE per tick, as it was last asked for. */
     public int power() { return power; }
 

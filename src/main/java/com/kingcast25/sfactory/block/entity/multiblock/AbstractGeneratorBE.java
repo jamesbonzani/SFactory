@@ -1,5 +1,8 @@
 package com.kingcast25.sfactory.block.entity.multiblock;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import com.kingcast25.sfactory.block.entity.Clock;
 import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import org.jetbrains.annotations.Nullable;
@@ -17,14 +20,20 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
 
-/** A building that burns something to make power. It stops while nothing uses the power. */
-public abstract class AbstractGeneratorBE extends MultiblockBE implements Monitored {
+/**
+ * A building that burns something to make power. It stops while nothing uses the power.
+ * Its clock burns more or less often in a tick, so power and fuel change alike, as in Satisfactory.
+ */
+public abstract class AbstractGeneratorBE extends MultiblockBE implements Clock.Owner, Monitored {
 
     private final int powerPerTick;
     /** Whether it made power in this tick. The fire also burns while nothing needs any. */
     private boolean made;
     /** What it burned last. */
     protected Overview.@Nullable Flow fuel;
+    /** Whether the fire was on after its last burn, for ticks in which a slow clock doesn't burn. */
+    private boolean fire;
+    private final Clock clock = new Clock(this::setChanged);
 
     public final SimpleEnergyHandler energyCap;
 
@@ -53,10 +62,24 @@ public abstract class AbstractGeneratorBE extends MultiblockBE implements Monito
     protected abstract Running.@Nullable Stop lacking();
 
     @Override
-    public int mostPower() { return -Config.powerMade(powerPerTick); }
+    public Clock clock() { return clock; }
 
     @Override
-    public List<Overview.Flow> flows() { return fuel == null ? List.of() : List.of(fuel); }
+    protected void dropExtras() { clock.drop(level, worldPosition); }
+
+    /** FE per tick while it burns, at its speed. */
+    private int made() { return (int) ((long) Config.powerMade(powerPerTick) * clock.speed() / Clock.NORMAL); }
+
+    @Override
+    public int mostPower() { return -made(); }
+
+    @Override
+    public List<Overview.Flow> flows() {
+        return burned().stream().map(flow -> new Overview.Flow(flow.thing(), flow.perMinute() * clock.speed() / Clock.NORMAL)).toList();
+    }
+
+    /** What it burns per minute at normal speed. */
+    protected List<Overview.Flow> burned() { return fuel == null ? List.of() : List.of(fuel); }
 
     @Override
     protected int measure() {
@@ -77,9 +100,24 @@ public abstract class AbstractGeneratorBE extends MultiblockBE implements Monito
             return;
         }
         made = false;
-        boolean fire = !isStopped() && burn();
-        Running.Stop stop = made ? null : isStopped() ? Running.Stop.REDSTONE : !hasRoom() ? Running.Stop.NOT_NEEDED : lacking();
+        clock.show(made());
+        int burns = isStopped() ? 0 : clock.work(1);
+        if (isStopped()) fire = false;
+        for (int i = 0; i < burns; i++) fire = burn();
+        Running.Stop stop = made || burns == 0 && fire ? null : isStopped() ? Running.Stop.REDSTONE : !hasRoom() ? Running.Stop.NOT_NEEDED : lacking();
         running.tick(level, worldPosition, state, fire, stop == null ? 100 : 0, stop);
+    }
+
+    @Override
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        clock.save(output);
+    }
+
+    @Override
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        clock.load(input);
     }
 
     @Override

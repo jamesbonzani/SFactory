@@ -102,8 +102,8 @@ public class CoalGeneratorBlockEntity extends AbstractGeneratorBE {
     }
 
     @Override
-    public List<Overview.Flow> flows() {
-        List<Overview.Flow> flows = new ArrayList<>(super.flows());
+    protected List<Overview.Flow> burned() {
+        List<Overview.Flow> flows = new ArrayList<>(super.burned());
         flows.add(Overview.Flow.of(new FluidStack(Fluids.WATER, 1), -WATER_PER_2_TICKS * 600));
         return flows;
     }

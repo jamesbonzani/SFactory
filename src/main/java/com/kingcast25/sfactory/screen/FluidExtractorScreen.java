@@ -16,6 +16,7 @@ public class FluidExtractorScreen extends ThemedContainerScreen<FluidExtractorMe
 
     @Override
     protected double rate() {
+        if (menu.block == ModBlocks.FUEL_GENERATOR.get()) return menu.getInfo() / 10.0 * menu.speed() / Clock.NORMAL;
         int percent = menu.block == ModBlocks.OIL_EXTRACTOR.get() ? menu.getInfo() : menu.getInfo() >= FluidExtractorBlockEntity.SOURCES_NEEDED ? 100 : 0;
         return 1.2 * percent * menu.speed() / Clock.NORMAL;
     }
@@ -30,7 +31,7 @@ public class FluidExtractorScreen extends ThemedContainerScreen<FluidExtractorMe
             text(g, info > 0 ? "Pumping " + RecipeInfo.withUnit(rate(), true) : "No oil node below", info > 0, "Place it on an oil node");
             drawFluid(g, "Oil", 0xFF6A4C5E, mouseX, mouseY, menu.getFluidStored(), menu.getFluidCapacity());
         } else if (menu.block == ModBlocks.FUEL_GENERATOR.get()) {
-            text(g, info > 0 ? "Burns " + RecipeInfo.withUnit(info / 10.0, true) : "No fuel", info > 0, "Needs piped fuel");
+            text(g, info > 0 ? "Burns " + RecipeInfo.withUnit(rate(), true) : "No fuel", info > 0, "Needs piped fuel");
             drawFluid(g, "Fuel", Theme.FUEL, mouseX, mouseY, menu.getFluidStored(), menu.getFluidCapacity());
         } else {
             text(g, "Water sources: " + info, info >= FluidExtractorBlockEntity.SOURCES_NEEDED, "Needs 2 beside or below it");

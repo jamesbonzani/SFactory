@@ -78,7 +78,7 @@ The <ItemLink id="orange_belt_wall" /> is a wall with a belt running through it.
 
 ## Counting Items
 
-The <ItemLink id="belt_meter" /> is a belt under a gate. Its sides and top show how many items passed it in the last minute, so a new count takes a minute to be right. Place it onto an existing belt and it takes that belt's Mk.; on its own it is a Mk.1.
+The <ItemLink id="belt_meter" /> is a belt under a gate. Its sides and top show how many items passed it in the last minute, so a new count takes a minute to be right. Place it onto an existing belt and it takes that belt's Mk.; on its own it is a Mk.1. Click a placed one with a belt to give it that belt's Mk.; you get a belt of its old Mk. back.
 
 ## Recipes
 

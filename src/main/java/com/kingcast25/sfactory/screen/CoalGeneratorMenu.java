@@ -8,13 +8,12 @@ import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
-public class CoalGeneratorMenu extends AbstractContainerMenu {
+public class CoalGeneratorMenu extends ClockedMenu {
 
     private static final int PLAYER_INV = 27;
     private static final int HOTBAR     = 9;
@@ -45,6 +44,7 @@ public class CoalGeneratorMenu extends AbstractContainerMenu {
             addSlot(new Slot(playerInv, col, 8 + col * 18, 142));
 
         addDataSlots(containerData);
+        addClock(playerInv, pos);
     }
 
     public int getBurnTime()       { return data.get(0); }
@@ -57,7 +57,7 @@ public class CoalGeneratorMenu extends AbstractContainerMenu {
     @Override
     public ItemStack quickMoveStack(Player player, int index) {
         Slot slot = this.slots.get(index);
-        if (!slot.hasItem()) return ItemStack.EMPTY;
+        if (!slot.hasItem() || quickMoveShard(index)) return ItemStack.EMPTY;
         ItemStack stack     = slot.getItem();
         ItemStack stackCopy = stack.copy();
         if (index < 1) {

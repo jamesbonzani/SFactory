@@ -374,6 +374,7 @@ public class ModGameTests {
         FUNCTIONS.register("redstone_opens_valves_partly", () -> ModGameTests::redstoneOpensValvesPartly);
         FUNCTIONS.register("pipe_meter_shows_flow", () -> ModGameTests::pipeMeterShowsFlow);
         FUNCTIONS.register("belt_meter_counts", () -> ModGameTests::beltMeterCounts);
+        FUNCTIONS.register("slow_generators_make_less", () -> ModGameTests::slowGeneratorsMakeLess);
         FUNCTIONS.register("personal_link_charges_anywhere", () -> ModGameTests::personalLinkChargesAnywhere);
         FUNCTIONS.register("gates_send_players", () -> ModGameTests::gatesSendPlayers);
         FUNCTIONS.register("powered_gear_works", () -> ModGameTests::poweredGearWorks);
@@ -444,6 +445,18 @@ public class ModGameTests {
 
     private static BiomassBurnerBlockEntity burner(GameTestHelper helper, BlockPos pos) {
         return build(helper, ModBlocks.BIOMASS_BURNER.get(), MachineTier.BASIC, pos, BiomassBurnerBlockEntity.class);
+    }
+
+    /** At half speed a burner makes half the power, and so burns half the fuel. */
+    private static void slowGeneratorsMakeLess(GameTestHelper helper) {
+        BiomassBurnerBlockEntity normal = burner(helper, new BlockPos(0, 1, 0)), slow = burner(helper, new BlockPos(6, 1, 0));
+        slow.clock().set(Clock.NORMAL / 2);
+        for (BiomassBurnerBlockEntity burner : List.of(normal, slow)) burner.inventory.setItem(0, new ItemStack(Items.COAL, 64));
+        helper.runAfterDelay(41, () -> {
+            int full = normal.energyCap.getAmountAsInt(), half = slow.energyCap.getAmountAsInt();
+            helper.assertTrue(full > 0 && Math.abs(2 * half - full) <= 2 * BiomassBurnerBlockEntity.FE_PER_TICK, "made " + full + " and " + half);
+            helper.succeed();
+        });
     }
 
     /** Burner → pole → pole → miner and smelter, wired by clicking. */
@@ -1918,6 +1931,11 @@ public class ModGameTests {
         BlockPos belt = helper.absolutePos(fast);
         ((BlockItem) stack.getItem()).place(new BlockPlaceContext(player, InteractionHand.MAIN_HAND, stack, new BlockHitResult(Vec3.atCenterOf(belt), Direction.UP, belt, false)));
         helper.assertTrue(helper.getBlockState(fast).is(ModBlocks.BELT_METER) && helper.getBlockState(fast).getValue(BeltWallBlock.MK) == 5, "placed into a Mk.5 belt: " + helper.getBlockState(fast));
+        ItemStack slower = new ItemStack(ModItems.CONVEYOR_MK2.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, slower);
+        helper.getBlockState(fast).useItemOn(slower, helper.getLevel(), player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(belt), Direction.UP, belt, false));
+        helper.assertTrue(helper.getBlockState(fast).getValue(BeltWallBlock.MK) == 2 && slower.isEmpty()
+                && player.getInventory().countItem(ModItems.CONVEYOR_MK5.get()) == 1, "a Mk.2 belt did not swap in: " + helper.getBlockState(fast));
         helper.setBlock(at, ModBlocks.BELT_METER.get().defaultBlockState().setValue(ConveyorBlock.FACING, Direction.EAST));
         helper.setBlock(at.east(), Blocks.CHEST);
         BeltMeterBlockEntity meter = helper.getBlockEntity(at, BeltMeterBlockEntity.class);

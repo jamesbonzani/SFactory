@@ -11,7 +11,7 @@ item_ids:
 
 # Overclocking
 
-The panel on the left of a machine's screen sets its speed, from 10% up. Use the buttons or type the items per minute you want. Machines, Miners, extractors and Packagers all have it.
+The panel on the left of a machine's screen sets its speed, from 10% up. Use the buttons or type the items per minute you want. Machines, Miners, extractors, Packagers and generators all have it.
 
 * **Slower** always works and saves power. At half speed a machine uses 40% of the power, so each item costs less.
 * **Faster** needs <ItemLink id="power_shard" />s in the panel's slot. Each adds 50%, up to 200% with two.
@@ -22,6 +22,10 @@ The panel on the left of a machine's screen sets its speed, from 10% up. Use the
 | 100% | 1x |
 | 150% | 1.7x |
 | 200% | 2.5x |
+
+## Generators
+
+A generator's speed changes the power it makes and the fuel it burns alike: at 50% it makes half the power from half the fuel, and at 200% twice the power from twice the fuel. For a generator, the panel shows the power it makes and the fuel it burns per minute.
 
 ## Where to Get Power Shards
 
