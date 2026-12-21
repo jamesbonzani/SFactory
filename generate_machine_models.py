@@ -1138,13 +1138,14 @@ def transmission_tower():
         return [box(lo + 2, y, lo + 0.5, hi, y + 1, lo + 1.5, 'paint'), box(lo + 2, y, hi + 0.5, hi, y + 1, hi + 1.5, 'paint'),
                 box(lo + 0.5, y, lo + 2, lo + 1.5, y + 1, hi, 'paint'), box(hi + 0.5, y, lo + 2, hi + 1.5, y + 1, hi, 'paint')]
     parts = {
-        'bottom': [box(0, 0, 0, 16, 1, 16, 'metal', up='grille'), *legs(1, 13, 1, 16), *braces(1, 13, 6), *braces(1, 13, 13)],
+        'bottom': [box(0, 0, 0, 16, 1, 16, 'metal'), *legs(1, 13, 1, 16), *braces(1, 13, 6), *braces(1, 13, 13)],
         'middle': [box(1, 0, 1, 15, 1, 15, 'paint', up=None, down=None), *legs(3, 11, 1, 16), *braces(3, 11, 7), *braces(3, 11, 14)],
-        'top': [box(3, 0, 3, 13, 1, 13, 'paint', up=None, down=None), *legs(5, 9, 1, 12), *braces(5, 9, 6),
-                box(4, 12, 4, 12, 13, 12, 'metal'), box(-6, 12.5, 7, 22, 14, 9, 'metal'),
-                *[box(x, 9.5, 6.5, x + 3, 12.5, 9.5, 'ceramic') for x in (-5, 18)],
-                box(6, 13, 6, 10, 14, 10, 'ceramic'), box(6.5, 14, 6.5, 9.5, 15, 9.5, 'ceramic'), box(6, 15, 6, 10, 16, 10, 'ceramic'),
-                box(7.25, 16, 7.25, 8.75, 26, 8.75, 'pipe'), box(7, 26, 7, 9, 27, 9, 'power')],
+        # the top reaches a block higher than the pole, as far as a model can, so a tower stands four blocks tall
+        'top': [box(3, 0, 3, 13, 1, 13, 'paint', up=None, down=None), *legs(5, 9, 1, 20), *braces(5, 9, 7), *braces(5, 9, 14),
+                box(4, 20, 4, 12, 21, 12, 'metal'), box(-6, 20.5, 7, 22, 22, 9, 'metal'),
+                *[box(x, 17.5, 6.5, x + 3, 20.5, 9.5, 'ceramic') for x in (-5, 18)],
+                box(6, 21, 6, 10, 22, 10, 'ceramic'), box(6.5, 22, 6.5, 9.5, 23, 9.5, 'ceramic'), box(6, 23, 6, 10, 24, 10, 'ceramic'),
+                box(7.25, 24, 7.25, 8.75, 31, 8.75, 'pipe'), box(7, 31, 7, 9, 32, 9, 'power')],
     }
     power_pole('transmission_tower', 'steel', [], parts)
 
@@ -1252,8 +1253,7 @@ def storage(name, paint, front):
     tex |= {'paint': f'{NS}block/machine_paint_{paint}', 'particle': '#paint'}
     edges = [box(x, 0, z, x + 2, 16, z + 2, 'metal') for x in (0, 14) for z in (0, 14)]
     write(f'models/block/{name}.json', {'parent': 'minecraft:block/block', 'textures': tex, 'elements': [
-        box(1, 0, 1, 15, 15.5, 15, 'paint', north=None, south='port_in'), *edges,
-        box(2, 15.5, 2, 14, 16, 14, 'metal', up='grille'), *front]})
+        box(1, 0, 1, 15, 16, 15, 'paint', north=None, south='port_in', up='grille'), *edges, *front]})
     write(f'blockstates/{name}.json', {'variants': {f'facing={f}': {'model': f'{NS}block/{name}'} | ({'y': y} if y else {})
                                                      for f, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270))}})
 
@@ -1289,8 +1289,8 @@ def drone():
         box(3, 3, 2, 13, 8, 14, 'paint'), box(5, 4.5, 14, 11, 7, 14.4, 'glass', north=None),  # body and camera
         box(4, 0, 4, 12, 3, 12, 'grille', up=None),  # cargo pod
         *[box(0, 6, z - 0.5, 16, 7, z + 0.5, 'metal') for z in (0, 16)],  # arms out to the rotors
-        box(6, 6, 0.5, 10, 7, 2, 'metal'), box(6, 6, 14, 10, 7, 15.5, 'metal'),
-        *[box(x - 4, 5, z - 4, x + 4, 8, z + 4, 'metal', up='fan', down='fan') for x in (0, 16) for z in (0, 16)],  # ducted fans
+        box(6, 6, 0.5, 10, 7, 2.5, 'metal'), box(6, 6, 13.5, 10, 7, 15.5, 'metal'),
+        *[box(x - 4, 5, z - 4, x + 4, 7.8, z + 4, 'metal', up='fan', down='fan') for x in (0, 16) for z in (0, 16)],  # ducted fans
     ]
     write('models/item/drone.json', {'parent': 'minecraft:block/block', 'ambientocclusion': False, 'textures': tex, 'elements': elements,
         'display': {'gui': {'rotation': [30, 225, 0], 'translation': [0, 1, 0], 'scale': [0.5, 0.5, 0.5]},

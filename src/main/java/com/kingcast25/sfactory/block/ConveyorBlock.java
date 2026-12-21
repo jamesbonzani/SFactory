@@ -79,6 +79,9 @@ public class ConveyorBlock extends BaseEntityBlock {
         builder.add(FACING, SHAPE, IMPORTING, FEET, POWERED);
     }
 
+    /** How fast this belt is: its Mk., which only a Belt Wall takes from its block state. */
+    public Tier tier(BlockState state) { return tier; }
+
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
                                                Player player, BlockHitResult hitResult) {

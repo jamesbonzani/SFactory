@@ -29,7 +29,7 @@ public class ModEntities {
 
     public static final DeferredHolder<EntityType<?>, EntityType<Drone>> DRONE =
             ENTITY_TYPES.registerEntityType("drone", Drone::new, MobCategory.MISC,
-                    builder -> builder.noLootTable().noSummon().sized(1.5f, 0.75f).clientTrackingRange(10).updateInterval(2));
+                    builder -> builder.noLootTable().noSummon().sized(1.5f, 0.75f).clientTrackingRange(10).updateInterval(1));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Hog>> HOG =
             ENTITY_TYPES.registerEntityType("hog", Hog::new, MobCategory.MONSTER, builder -> builder.sized(1.4f, 1.4f).eyeHeight(1.0f).clientTrackingRange(8));

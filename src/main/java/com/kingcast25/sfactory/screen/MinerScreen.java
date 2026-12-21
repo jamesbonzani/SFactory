@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.screen;
 
+import com.kingcast25.sfactory.block.entity.MinerBlockEntity;
 import com.kingcast25.sfactory.recipe.RecipeInfo;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
@@ -16,7 +17,7 @@ public class MinerScreen extends ThemedContainerScreen<MinerMenu> {
     protected int slotColor(Slot slot) { return Theme.OUTPUT; }
 
     @Override
-    protected double rate() { return menu.perMinute(menu.getMaxProgress()); }
+    protected double rate() { return menu.perMinute(menu.getMaxProgress()) * MinerBlockEntity.STEPS; } // its progress counts steps, not ticks
 
     @Override
     protected void drawMachine(GuiGraphicsExtractor g, int mouseX, int mouseY) {

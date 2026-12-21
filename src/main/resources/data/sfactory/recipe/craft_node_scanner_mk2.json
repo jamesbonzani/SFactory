@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " F ",
+    "CsC"
+  ],
+  "key": {
+    "F": "sfactory:umbrite_fluctuator",
+    "C": "sfactory:circuit_board",
+    "s": "sfactory:node_scanner"
+  },
+  "result": {
+    "id": "sfactory:node_scanner_mk2",
+    "count": 1
+  }
+}

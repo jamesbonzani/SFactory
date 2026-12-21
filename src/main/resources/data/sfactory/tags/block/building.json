@@ -272,6 +272,7 @@
     "sfactory:concrete_wall",
     "sfactory:steel_girder",
     "sfactory:steel_pillar",
+    "sfactory:plain_pillar",
     "sfactory:concrete_pillar",
     "sfactory:frame_pillar",
     "sfactory:small_metal_pillar",
@@ -305,6 +306,8 @@
     "sfactory:industrial_vent",
     "sfactory:pipe_bundle",
     "sfactory:cable_bundle",
+    "sfactory:pipe_bundle_corner",
+    "sfactory:cable_bundle_corner",
     "sfactory:cargo_crate",
     "sfactory:torn_cables"
   ]

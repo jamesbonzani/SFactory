@@ -1,0 +1,12 @@
+{
+  "type": "sfactory:constructor",
+  "ingredient": {
+    "ingredient": "sfactory:solid_biofuel",
+    "count": 9
+  },
+  "result": {
+    "id": "sfactory:compacted_biofuel",
+    "count": 1
+  },
+  "duration": 120
+}

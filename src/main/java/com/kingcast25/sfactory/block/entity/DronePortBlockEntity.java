@@ -176,6 +176,7 @@ public class DronePortBlockEntity extends BlockEntity implements LinkEnd, Worldl
         Vec3 to = Vec3.atBottomCenterOf(this.to.above());
         if (phase == AWAY) return to;
         double t = (double) ticks / trip;
+        t = t * t * (3 - 2 * t); // speeds up after take-off and slows down before landing
         return Vec3.atBottomCenterOf(from.above()).lerp(to, t).add(0, Math.sin(Math.PI * t) * Math.min(48, 4 + trip / 3.0), 0);
     }
 
@@ -193,7 +194,8 @@ public class DronePortBlockEntity extends BlockEntity implements LinkEnd, Worldl
             drone.snapTo(at);
             level.addFreshEntity(drone);
         }
-        Vec3 heading = phase == HOME || phase == AWAY ? Vec3.ZERO : at.subtract(drone.position());
+        // it faces where the leg goes, so it does not swing about while it climbs and sinks
+        Vec3 heading = phase == HOME || phase == AWAY ? Vec3.ZERO : Vec3.atLowerCornerOf(to.subtract(from));
         drone.flyTo(at, heading.horizontalDistanceSqr() > 1e-4 ? (float) (Mth.atan2(-heading.x, heading.z) * Mth.RAD_TO_DEG) : drone.getYRot());
     }
 

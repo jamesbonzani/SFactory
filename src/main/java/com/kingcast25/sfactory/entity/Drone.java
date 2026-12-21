@@ -5,6 +5,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.InterpolationHandler;
+import net.minecraft.world.entity.SteppedInterpolationHandler;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -32,6 +34,10 @@ public class Drone extends Entity {
         super.tick();
         if (!level().isClientSide() && ++unmoved > 2) discard();
     }
+
+    /** Clients glide between the positions the server sends, instead of jumping to each. */
+    @Override
+    protected InterpolationHandler createInterpolationHandler() { return SteppedInterpolationHandler.create(this); }
 
     @Override
     public boolean shouldBeSaved() { return false; }

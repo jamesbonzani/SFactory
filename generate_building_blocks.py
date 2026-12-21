@@ -124,6 +124,7 @@ def draw_textures():
     texture('steel', lambda x, y: STEEL, 0.05)
     texture('steel_plating', lambda x, y: shade(STEEL, 0.78 if 15 in (x, y) else 1.14 if 0 in (x, y) else bolts.get((x, y), 1)), 0.02)
     texture('steel_pillar', lambda x, y: shade(STEEL, 0.62 if x in (5, 10) else 0.85 if 5 < x < 10 else 1.3 if (x in (4, 11)) and y % 8 == 3 else 1.15 if x == 3 else 1) if y % 16 != 15 else shade(STEEL, 0.7), 0.04)
+    texture('plain_pillar', lambda x, y: shade(STEEL, 1.15 if x == 3 else 0.8 if x == 12 else 1), 0.02)
     texture('small_metal_pillar', lambda x, y: shade(STEEL, (0.7, 0.9, 1.15, 1.25, 1.05, 0.8)[x % 6] * (0.75 if y % 16 == 15 else 1)), 0.03)
     texture('concrete_pillar', lambda x, y: shade(CONCRETE, (1.1 if x == 2 else 0.8 if x == 13 else 1) * (0.72 if y == 15 else 1.1 if y == 0 else 1)), 0.045)
     texture('steel_scaffold', lambda x, y: shade(STEEL, 1.2 if x == 0 or y == 0 else 0.75 if x == 15 or y == 15 else 1) if x < 2 or y < 2 or x > 13 or y > 13
@@ -406,16 +407,20 @@ def draw_blocks():
     for c in COLOURS:
         cube(f'{c}_wall_panel', f'{title(c)} Wall Panel', f'{c}_wall_panel')
         cube(f'{c}_corrugated_steel', f'{title(c)} Corrugated Steel', f'{c}_corrugated_steel')
-        model(f'{c}_belt_wall', [
-            box(0, 0, 0, 3, 16, 16, 'wall'), box(13, 0, 0, 16, 16, 16, 'wall'), box(3, 14, 0, 13, 16, 16, 'wall', 'north south up down'),
-            box(3, 0, 0, 13, 4, 16, {'up': 'metal', '*': 'wall'}, 'north south up down'),
-            box(5, 4, 0, 11, 4.2, 16, 'belt', 'up', uv=[2.5, 0, 5.5, 8]),
-        ], {'wall': f'{c}_wall_panel', 'metal': 'window_frame', 'belt': NS + 'block/conveyor_mk3_top'})
-        to_four_sides(f'{c}_belt_wall', f'{title(c)} Belt Wall')
+        for mk in range(1, 6):  # the belt in it is of the Mk. it took over; the plain name is the Mk.3, which the item shows
+            model(f'{c}_belt_wall' + ('' if mk == 3 else f'_mk{mk}'), [
+                box(0, 0, 0, 3, 16, 16, 'wall'), box(13, 0, 0, 16, 16, 16, 'wall'), box(3, 14, 0, 13, 16, 16, 'wall', 'north south up down'),
+                box(3, 0, 0, 13, 4, 16, {'up': 'metal', '*': 'wall'}, 'north south up down'),
+                box(5, 4, 0, 11, 4.2, 16, 'belt', 'up', uv=[2.5, 0, 5.5, 8]),
+            ], {'wall': f'{c}_wall_panel', 'metal': 'window_frame', 'belt': NS + f'block/conveyor_mk{mk}_top'})
+        state(f'{c}_belt_wall', {f'facing={f},mk={mk}': turned(T + f'{c}_belt_wall' + ('' if mk == 3 else f'_mk{mk}'), 0, y)
+                                 for f, y in SIDES.items() for mk in range(1, 6)})
+        register(f'{c}_belt_wall', f'{title(c)} Belt Wall')
     cube('concrete_wall', 'Concrete Wall', 'concrete_wall')
 
     beam('steel_girder', 'Steel Girder', [box(2, 0, 2, 14, 16, 4, 's'), box(2, 0, 12, 14, 16, 14, 's'), box(7, 0, 4, 9, 16, 12, 's', 'east west up down')], {'s': 'steel'})
     beam('steel_pillar', 'Steel Pillar', [box(3, 0, 3, 13, 16, 13, {'up': 'end', 'down': 'end', '*': 's'})], {'s': 'steel_pillar', 'end': 'steel'})
+    beam('plain_pillar', 'Plain Pillar', [box(3, 0, 3, 13, 16, 13, {'up': 'end', 'down': 'end', '*': 's'})], {'s': 'plain_pillar', 'end': 'steel'})
     beam('concrete_pillar', 'Concrete Pillar', [box(2, 0, 2, 14, 16, 14, 's')], {'s': 'concrete_pillar'})
     posts = [box(x, 0, z, x + 2, 16, z + 2, 's') for x in (2, 12) for z in (2, 12)]
     bars = [box(4, y, 2.2, 12, y + 1.5, 3.8, 's', 'north south up down') for y in (0.5, 7.25, 14)] + [box(4, y, 12.2, 12, y + 1.5, 13.8, 's', 'north south up down') for y in (0.5, 7.25, 14)] \
@@ -425,7 +430,14 @@ def draw_blocks():
     beam('brick_pillar', 'Brick Pillar', [box(2, 0, 2, 14, 16, 14, 's')], {'s': 'brick_foundation_top'})
     model('girder_brace', [box(6, 6, round(8 - SLOPE, 3), 10, 10, round(8 + SLOPE, 3), 's', angle=-45, uv=[0, 0, 4, 16])], {'s': 'steel'})
     to_four_sides('girder_brace', 'Girder Brace')
-    cube('steel_scaffold', 'Steel Scaffold', 'steel_scaffold')
+    # its insides show through the gaps, so each side also has a face just inside it, turned inwards
+    e = 0.01
+    model('steel_scaffold', [box(0, 0, 0, 16, 16, 16, 's'),
+                             box(0, 0, 16 - e, 16, 16, 16 - e, 's', only='north'), box(0, 0, e, 16, 16, e, 's', only='south'),
+                             box(16 - e, 0, 0, 16 - e, 16, 16, 's', only='west'), box(e, 0, 0, e, 16, 16, 's', only='east'),
+                             box(0, 16 - e, 0, 16, 16 - e, 16, 's', only='down'), box(0, e, 0, 16, e, 16, 's', only='up')], {'s': 'steel_scaffold'})
+    state('steel_scaffold', {'': turned(T + 'steel_scaffold')})
+    register('steel_scaffold', 'Steel Scaffold')
     cube('steel_plating', 'Steel Plating', 'steel_plating')
 
     grate = {'up': 'grate', 'down': 'grate', '*': 's'}
@@ -494,6 +506,24 @@ def draw_blocks():
     beam('cable_bundle', 'Cable Bundle', [box(4, 0, 4, 8, 16, 8, 'a'), box(8, 0, 5, 12, 16, 8, 'b'), box(5, 0, 8, 8, 16, 12, 'c'), box(8, 0, 8, 11, 16, 11, 'd'),
                                           box(4.5, 7, 4.5, 11.5, 9, 11.5, 's')],
          {'a': 'cable_black', 'b': 'cable_red', 'c': 'cable_blue', 'd': 'cable_yellow', 's': 'steel'})
+    # their corners: a housing with the bundle going out of two sides; the models lead north and down, up or east
+    def ends(lines, side):
+        """`lines` are the bundle's (x0, z0, x1, z1, texture) seen from above; these are their short ends out of `side`."""
+        def one(x0, z0, x1, z1, t):
+            if side == 'down': return box(x0, 0, z0, x1, 2, z1, t)
+            if side == 'up': return box(x0, 14, z0, x1, 16, z1, t)
+            if side == 'north': return box(x0, z0, 0, x1, z1, 2, t)
+            return box(14, z0, x0, 16, z1, x1, t)  # east
+        return [one(*line) for line in lines]
+    for name, title_, lines, textures in (
+            ('pipe_bundle', 'Pipe Bundle', [(1, 1, 7, 7, 'a'), (9, 1, 15, 7, 'b'), (1, 9, 7, 15, 'b'), (9, 9, 15, 15, 'a')],
+             {'a': 'pipe_orange', 'b': 'pipe_gray', 's': 'window_frame'}),
+            ('cable_bundle', 'Cable Bundle', [(4, 4, 8, 8, 'a'), (8, 5, 12, 8, 'b'), (5, 8, 8, 12, 'c'), (8, 8, 11, 11, 'd')],
+             {'a': 'cable_black', 'b': 'cable_red', 'c': 'cable_blue', 'd': 'cable_yellow', 's': 'window_frame'})):
+        for turn in ('down', 'up', 'side'):
+            model(f'{name}_corner_{turn}', [box(2, 2, 2, 14, 14, 14, 's'), *ends(lines, 'north'), *ends(lines, 'east' if turn == 'side' else turn)], textures)
+        state(f'{name}_corner', {f'facing={f},turn={turn}': turned(T + f'{name}_corner_{turn}', 0, y) for f, y in SIDES.items() for turn in ('down', 'up', 'side')})
+        register(f'{name}_corner', f'{title_} Corner', T + f'{name}_corner_side')
     cube('cargo_crate', 'Cargo Crate', 'cargo_crate')
     fixture('torn_cables', 'Torn Cables', [
         box(4, 9, 6, 5, 10, 16, 'a'), box(7, 7, 4, 8.5, 8.5, 16, 'b'), box(10, 10, 8, 11, 11, 16, 'c'), box(6, 4, 9, 7, 5, 16, 'd'),
@@ -553,7 +583,7 @@ def recipes():
         for kind in ('foundation', 'foundation_slab', 'foundation_stairs', 'foundation_ramp', 'wall_panel', 'corrugated_steel', 'belt_wall', *TOPS, 'smooth_foundation_slab', 'banded_pillar', 'striped_pillar'):
             shaped(f'{c}_{kind}', 8, ['###', '#d#', '###'], f'dye/{c}_{kind}', 'dyed_' + kind, **{'#': f'#sfactory:painted/{kind}', 'd': dye})
     cut('concrete_foundation', 'polished_concrete', 'concrete_wall', 'concrete_pillar', 'brick_pillar')
-    cut('steel_pillar', 'orange_banded_pillar', 'orange_striped_pillar')
+    cut('steel_pillar', 'orange_banded_pillar', 'orange_striped_pillar', 'plain_pillar')
     cut('steel_girder', 'steel_pillar', 'frame_pillar', ('small_metal_pillar', 2), 'girder_brace', 'steel_scaffold')
     cut('catwalk', 'catwalk_stairs', ('railing', 2), ('industrial_ladder', 2))
     for glass_ in ('factory_window', 'reinforced_glass', 'broken_window'):
@@ -563,7 +593,8 @@ def recipes():
     cut('hazard_block', ('arrow_marking', 4), ('lane_marking', 4), ('hazard_marking', 4))
     cut('iron_plate', ('power_sign', 2), ('fluid_sign', 2), ('danger_sign', 2), ('items_sign', 2))
     cut('grip_metal', 'industrial_vent', 'cargo_crate', ('pipe_bundle', 2), 'dented_hull', 'rusted_hull')
-    cut('cable_bundle', ('torn_cables', 2))
+    cut('cable_bundle', ('torn_cables', 2), 'cable_bundle_corner')
+    cut('pipe_bundle', 'pipe_bundle_corner')
 
     # the recipe book shows them once you have what they are made of
     paths = sorted(p.relative_to(out.parent).with_suffix('').as_posix() for p in out.rglob('*.json'))

@@ -42,11 +42,14 @@ public abstract class GridScreen<M extends AbstractContainerMenu, T> extends Abs
     /** Outline colour of a slot. */
     protected int slotColor(Slot slot) { return Theme.EDGE; }
 
+    /** As wide as the title leaves room for, at most 70. */
+    private int searchWidth() { return Math.clamp(WIDTH - GRID_X - font.width(title) - 8 - 8, 30, 70); }
+
     @Override
     protected void init() {
         super.init();
         String text = search == null ? "" : search.getValue();
-        search = addRenderableWidget(new EditBox(font, leftPos + WIDTH - 8 - 66, topPos + 7, 64, 10, Component.literal("Search")));
+        search = addRenderableWidget(new EditBox(font, leftPos + WIDTH - 8 - searchWidth() + 2, topPos + 7, searchWidth() - 4, 10, Component.literal("Search")));
         search.setBordered(false);
         search.setHint(Component.literal("Search").withColor(Theme.DIM));
         search.setValue(text);
@@ -73,8 +76,8 @@ public abstract class GridScreen<M extends AbstractContainerMenu, T> extends Abs
     public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         super.extractBackground(g, mouseX, mouseY, partialTick);
         Theme.panel(g, leftPos, topPos, WIDTH, imageHeight);
-        g.fill(leftPos + WIDTH - 77, topPos + 4, leftPos + WIDTH - 7, topPos + 18, search.isFocused() ? Theme.ACCENT : Theme.EDGE);
-        g.fill(leftPos + WIDTH - 76, topPos + 5, leftPos + WIDTH - 8, topPos + 17, Theme.WELL);
+        g.fill(leftPos + WIDTH - 8 - searchWidth() - 1, topPos + 4, leftPos + WIDTH - 7, topPos + 18, search.isFocused() ? Theme.ACCENT : Theme.EDGE);
+        g.fill(leftPos + WIDTH - 8 - searchWidth(), topPos + 5, leftPos + WIDTH - 8, topPos + 17, Theme.WELL);
         for (Slot slot : menu.slots) Theme.slot(g, leftPos + slot.x, topPos + slot.y, slotColor(slot));
 
         scroll = Math.clamp(scroll, 0, maxScroll());

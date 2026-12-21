@@ -64,7 +64,7 @@
             8.0,
             8.0
           ],
-          "texture": "#grille"
+          "texture": "#metal"
         },
         "down": {
           "uv": [

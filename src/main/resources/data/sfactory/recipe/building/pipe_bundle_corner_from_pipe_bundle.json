@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "sfactory:pipe_bundle",
+  "result": {
+    "id": "sfactory:pipe_bundle_corner",
+    "count": 1
+  }
+}

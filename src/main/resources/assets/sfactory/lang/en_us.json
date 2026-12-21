@@ -27,6 +27,7 @@
   "item.sfactory.raw_quartz": "Raw Quartz",
   "item.sfactory.sulfur_crystal": "Sulfur Crystal",
   "item.sfactory.node_scanner": "Node Scanner",
+  "item.sfactory.node_scanner_mk2": "Node Scanner Mk.2",
   "item.sfactory.item_magnet": "Item Magnet",
   "item.sfactory.tool_belt": "Tool Belt",
   "item.sfactory.umbrite_fragment": "Umbrite Fragment",
@@ -165,6 +166,7 @@
   "item.sfactory.black_powder": "Black Powder",
   "item.sfactory.biomass": "Biomass",
   "item.sfactory.solid_biofuel": "Solid Biofuel",
+  "item.sfactory.compacted_biofuel": "Compacted Biofuel",
   "item.sfactory.blast_charge": "Blast Charge",
   "item.sfactory.detonator": "Detonator",
   "entity.sfactory.blast_charge": "Blast Charge",
@@ -571,5 +573,8 @@
   "item.sfactory.reinforced_alclad_chestplate": "Reinforced Alclad Chestplate",
   "item.sfactory.reinforced_alclad_leggings": "Reinforced Alclad Leggings",
   "item.sfactory.reinforced_alclad_boots": "Reinforced Alclad Boots",
-  "item.sfactory.reinforcement_kit": "Reinforcement Kit"
+  "item.sfactory.reinforcement_kit": "Reinforcement Kit",
+  "block.sfactory.plain_pillar": "Plain Pillar",
+  "block.sfactory.pipe_bundle_corner": "Pipe Bundle Corner",
+  "block.sfactory.cable_bundle_corner": "Cable Bundle Corner"
 }

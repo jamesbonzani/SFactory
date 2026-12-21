@@ -128,7 +128,7 @@ public class WireRenderer {
 
     /** Where a wire touches a block: the top of a pole, or the top centre of anything else. */
     private static Vec3 anchor(ClientLevel level, BlockPos pos) {
-        if (level.getBlockState(pos).getBlock() instanceof PowerPoleBlock) return Vec3.atLowerCornerWithOffset(pos, 0.5, 3, 0.5);
+        if (level.getBlockState(pos).getBlock() instanceof PowerPoleBlock pole) return Vec3.atLowerCornerWithOffset(pos, 0.5, pole.tower ? 3.5 : 3, 0.5);
         if (level.getBlockState(pos).getBlock() instanceof PowerInterfaceBlock) {
             return Vec3.atCenterOf(pos).relative(level.getBlockState(pos).getValue(PowerInterfaceBlock.FACING), -3.5 / 16);
         }

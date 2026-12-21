@@ -2325,23 +2325,32 @@ public class ModGameTests {
         helper.succeed();
     }
 
-    /** Sneaking chooses the resource; a node with a miner on it is taken. */
+    /**
+     * The Mk.1 only offers what was picked up, and sneaking chooses among that; a node with a miner on it is taken.
+     * The Mk.2 knows everything (its reading of saved chunks runs too, but every chunk here is loaded).
+     */
     private static void scannerFindsFreeNodes(GameTestHelper helper) {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         player.snapTo(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(0, 1, 0))));
-        ItemStack scanner = new ItemStack(ModItems.NODE_SCANNER.get());
+        ItemStack scanner = new ItemStack(ModItems.NODE_SCANNER.get()), mk2 = new ItemStack(ModItems.NODE_SCANNER_MK2.get());
         player.setItemInHand(InteractionHand.MAIN_HAND, scanner);
-        BlockPos taken = new BlockPos(1, 1, 1), free = new BlockPos(4, 1, 1);
+        BlockPos taken = new BlockPos(1, 1, 1), free = new BlockPos(4, 1, 1), iron = new BlockPos(1, 1, 0);
         helper.setBlock(taken, ModBlocks.BAUXITE_RESOURCE_NODE.get());
         helper.setBlock(taken.above(), ModBlocks.MINER_MK1.get());
         helper.setBlock(free, ModBlocks.BAUXITE_RESOURCE_NODE.get());
-        helper.setBlock(new BlockPos(1, 1, 0), ModBlocks.IRON_RESOURCE_NODE.get());
+        helper.setBlock(iron, ModBlocks.IRON_RESOURCE_NODE.get());
+        scanner.getItem().use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+        player.getInventory().add(new ItemStack(ModItems.RAW_BAUXITE.get()));
         player.setShiftKeyDown(true);
-        for (int i = 0; i < 6; i++) scanner.getItem().use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+        scanner.getItem().use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
         player.setShiftKeyDown(false);
         scanner.getItem().use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
-        helper.assertTrue(helper.absolutePos(free).equals(NodeScannerItem.target(scanner)), "found " + NodeScannerItem.target(scanner));
-        helper.succeed();
+        player.setItemInHand(InteractionHand.MAIN_HAND, mk2);
+        mk2.getItem().use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+        helper.succeedWhen(() -> {
+            helper.assertTrue(helper.absolutePos(free).equals(NodeScannerItem.target(scanner)), "Mk.1 found " + NodeScannerItem.target(scanner));
+            helper.assertTrue(helper.absolutePos(iron).equals(NodeScannerItem.target(mk2)), "Mk.2 found " + NodeScannerItem.target(mk2));
+        });
     }
 
     /** Worlds from before the renames keep their items and blocks. */

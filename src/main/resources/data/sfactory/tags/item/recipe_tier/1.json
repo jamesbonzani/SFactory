@@ -15,6 +15,7 @@
     "sfactory:machine_frame",
     "sfactory:biomass",
     "sfactory:solid_biofuel",
+    "sfactory:compacted_biofuel",
     "sfactory:conveyor_mk1",
     "sfactory:power_pole",
     "sfactory:splitter",

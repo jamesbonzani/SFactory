@@ -16,6 +16,8 @@ item_ids:
 
 Oil nodes sit in black pools in deserts, swamps and badlands, and on the sea floor. Put an <ItemLink id="oil_extractor" /> on one. On a normal node it pumps 120 buckets of Crude Oil a minute (half on impure, double on pure) and uses <Value of="use" n="200" /> FE/t.
 
+No oil node nearby? An Engineer at a village sells buckets of Crude Oil, and a Refinery makes it from [Compacted Biofuel](farming.md) and water. One Steel Refinery makes half as much as a normal node, from 10 Compacted Biofuel a minute.
+
 ## The Refinery
 
 <GameScene zoom="3" interactive={true}>

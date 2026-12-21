@@ -59,7 +59,7 @@ A <ItemLink id="tool_belt" /> holds 9 tools. Use it to put tools in. Then, with 
 
 ## Gear
 
-Anything with a battery charges while you are within 8 blocks of a powered [Power Pole](power.md), including items from other mods.
+Anything with a battery charges while you are within 8 blocks of a powered [Power Pole](power.md), including items from other mods. A Mk.2 pole charges 5 times as fast as a Mk.1, a Mk.3 or Transmission Tower 20 times.
 
 * <ItemLink id="power_drill" />: digs 3×3, or one block while sneaking. A full charge digs 2,000 blocks. The <ItemLink id="power_drill_mk2" /> digs as fast as Netherite and gets everything a Netherite Pickaxe gets. You make it from a Power Drill, but the charge and enchantments do not carry over. A <ItemLink id="reinforcement_kit" /> and an Alclad Aluminum Sheet upgrade a Mk.2 to the <ItemLink id="power_drill_mk3" /> in a Smithing Table, which keeps both. It digs 5×5 and holds twice the charge.
 * <ItemLink id="chainsaw" />: fells a whole tree, leaves and all, or one log while sneaking. It hits as hard as a Netherite Axe. Logs and hits use fuel, and without it, it hits like a fist. It ignores logs with no leaves on them, like your house. To fuel it, pick up coal, wood or other furnace fuel in your inventory and right-click the Chainsaw with it. One coal cuts 32 logs.

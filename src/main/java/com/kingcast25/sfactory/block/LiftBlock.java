@@ -103,7 +103,7 @@ public class LiftBlock extends BaseEntityBlock {
     }
 
     private static ConveyorBlock.@Nullable Tier beltTier(BlockState state) {
-        return state.getBlock() instanceof ConveyorBlock belt ? belt.tier : null;
+        return state.getBlock() instanceof ConveyorBlock belt ? belt.tier(state) : null;
     }
 
     /**

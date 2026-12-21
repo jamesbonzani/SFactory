@@ -3,6 +3,18 @@ package com.kingcast25.sfactory.item;
 import com.kingcast25.sfactory.block.MinerBlock;
 import com.kingcast25.sfactory.block.ResourceNodeBlock;
 import com.kingcast25.sfactory.init.ModBlocks;
+import com.kingcast25.sfactory.init.ModFluids;
+import com.kingcast25.sfactory.init.ModItems;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.stats.Stats;
+import net.minecraft.util.Util;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.PalettedContainerFactory;
+import net.minecraft.world.level.chunk.storage.SerializableChunkData;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
@@ -27,51 +39,86 @@ import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.Supplier;
 import java.util.function.Consumer;
 
 /**
  * Finds the nearest resource node that has no Miner or Oil Extractor yet, and points to it while held.
- * Use it to scan, sneak and use it to choose the resource.
+ * Use it to scan, sneak and use it to choose the resource. The Mk.1 only looks for resources its user has picked up, and only in
+ * loaded chunks; the Mk.2 looks for all of them and also reads the chunks that were generated before from disk, never generating any.
  */
 public class NodeScannerItem extends Item {
 
-    /** In chunks, in every direction. */
-    private static final int RANGE = 8;
     private static final int COOLDOWN_TICKS = 20;
     private static final String TAG_RESOURCE = "resource", TAG_TARGET = "target";
 
-    /** What it can look for, in the order a factory needs them. */
-    private static final List<DeferredBlock<ResourceNodeBlock>> NODES = List.of(
-            ModBlocks.IRON_RESOURCE_NODE, ModBlocks.COPPER_RESOURCE_NODE, ModBlocks.LIMESTONE_RESOURCE_NODE, ModBlocks.COAL_RESOURCE_NODE,
-            ModBlocks.AURITE_RESOURCE_NODE, ModBlocks.RAW_QUARTZ_RESOURCE_NODE, ModBlocks.BAUXITE_RESOURCE_NODE,
-            ModBlocks.OIL_RESOURCE_NODE, ModBlocks.SULFUR_RESOURCE_NODE, ModBlocks.UMBRITE_RESOURCE_NODE, ModBlocks.URANIUM_RESOURCE_NODE);
+    /** What it can look for, in the order a factory needs them, with the item that has to be picked up first for the Mk.1. */
+    private record Resource(DeferredBlock<ResourceNodeBlock> node, Supplier<? extends Item> sample) {}
+    private static final List<Resource> NODES = List.of(
+            new Resource(ModBlocks.IRON_RESOURCE_NODE, () -> Items.RAW_IRON), new Resource(ModBlocks.COPPER_RESOURCE_NODE, () -> Items.RAW_COPPER),
+            new Resource(ModBlocks.LIMESTONE_RESOURCE_NODE, ModItems.LIMESTONE), new Resource(ModBlocks.COAL_RESOURCE_NODE, () -> Items.COAL),
+            new Resource(ModBlocks.AURITE_RESOURCE_NODE, ModItems.RAW_AURITE), new Resource(ModBlocks.RAW_QUARTZ_RESOURCE_NODE, ModItems.RAW_QUARTZ),
+            new Resource(ModBlocks.BAUXITE_RESOURCE_NODE, ModItems.RAW_BAUXITE), new Resource(ModBlocks.OIL_RESOURCE_NODE, () -> ModFluids.CRUDE_OIL.bucket().get()),
+            new Resource(ModBlocks.SULFUR_RESOURCE_NODE, ModItems.SULFUR_CRYSTAL), new Resource(ModBlocks.UMBRITE_RESOURCE_NODE, ModItems.UMBRITE_FRAGMENT),
+            new Resource(ModBlocks.URANIUM_RESOURCE_NODE, ModItems.RAW_URANIUM));
 
-    public NodeScannerItem(Properties props) {
+    /** In chunks, in every direction. */
+    private final int range;
+    /** The Mk.2: knows every resource and reads chunks that are not loaded. */
+    private final boolean everything;
+
+    public NodeScannerItem(Properties props, int range, boolean everything) {
         super(props);
+        this.range = range;
+        this.everything = everything;
     }
 
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         if (!(level instanceof ServerLevel server)) return InteractionResult.SUCCESS;
         ItemStack stack = player.getItemInHand(hand);
-        if (player.isShiftKeyDown()) {
+        int index = index(stack);
+        if (player.isShiftKeyDown() || !knows(player, index)) {
+            int next = index;
+            do next = (next + 1) % NODES.size(); while (next != index && !knows(player, next));
+            if (!knows(player, next)) {
+                player.sendOverlayMessage(Component.literal("Pick up a resource first, such as Raw Iron, to scan for its nodes"));
+                return InteractionResult.SUCCESS;
+            }
+            int chosen = next;
             CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> {
-                tag.putInt(TAG_RESOURCE, (tag.getIntOr(TAG_RESOURCE, 0) + 1) % NODES.size());
+                tag.putInt(TAG_RESOURCE, chosen);
                 tag.remove(TAG_TARGET);
             });
             player.sendOverlayMessage(Component.literal("Looking for: ").append(node(stack).getName()));
-            return InteractionResult.SUCCESS;
+            if (player.isShiftKeyDown()) return InteractionResult.SUCCESS;
         }
-        BlockPos found = findNearest(server, player.blockPosition(), node(stack));
-        CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> {
-            if (found == null) tag.remove(TAG_TARGET);
-            else tag.putLong(TAG_TARGET, found.asLong());
-        });
-        player.getCooldowns().addCooldown(stack, COOLDOWN_TICKS);
-        player.sendOverlayMessage(found != null ? directions(player, found, node(stack).getName())
-                : Component.literal("No free ").append(node(stack).getName()).append(" within " + RANGE * 16 + " blocks"));
+        ResourceNodeBlock node = node(stack);
+        player.getCooldowns().addCooldown(stack, everything ? COOLDOWN_TICKS * 5 : COOLDOWN_TICKS);
+        if (everything) player.sendOverlayMessage(Component.literal("Scanning..."));
+        findNearest(server, player.blockPosition(), node).thenAccept(found -> server.getServer().execute(() -> {
+            CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> {
+                if (found == null) tag.remove(TAG_TARGET);
+                else tag.putLong(TAG_TARGET, found.asLong());
+            });
+            player.sendOverlayMessage(found != null ? directions(player, found, node.getName())
+                    : Component.literal("No free ").append(node.getName()).append(" within " + range * 16 + " blocks"
+                            + (everything ? " of explored land" : "")));
+        }));
         return InteractionResult.SUCCESS;
+    }
+
+    /** Whether this scanner may look for the resource at {@code index}: the Mk.2 always, the Mk.1 once it was picked up or is carried. */
+    private boolean knows(Player player, int index) {
+        if (everything || player.hasInfiniteMaterials()) return true;
+        Item sample = NODES.get(index).sample().get();
+        return player instanceof ServerPlayer server && server.getStats().getValue(Stats.ITEM_PICKED_UP.get(sample)) > 0
+                || player.getInventory().contains(new ItemStack(sample));
     }
 
     /** Keeps pointing at the node that was found. */
@@ -92,34 +139,74 @@ public class NodeScannerItem extends Item {
         return stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getLong(TAG_TARGET).map(BlockPos::of).orElse(null);
     }
 
+    private static int index(ItemStack stack) {
+        return Math.floorMod(stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getIntOr(TAG_RESOURCE, 0), NODES.size());
+    }
+
     private static ResourceNodeBlock node(ItemStack stack) {
-        int index = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getIntOr(TAG_RESOURCE, 0);
-        return NODES.get(Math.floorMod(index, NODES.size())).get();
+        return NODES.get(index(stack)).node().get();
     }
 
     private static boolean isFree(ServerLevel level, BlockPos pos, ResourceNodeBlock node) {
         return level.getBlockState(pos).is(node) && !(level.getBlockState(pos.above()).getBlock() instanceof MinerBlock || level.getBlockState(pos.above()).is(ModBlocks.OIL_EXTRACTOR.get()));
     }
 
-    /** Looks only through loaded chunks, and skips every section that doesn't contain the node at all. */
-    private static @Nullable BlockPos findNearest(ServerLevel level, BlockPos from, ResourceNodeBlock node) {
-        BlockPos best = null;
+    /**
+     * The nearest free node, from the loaded chunks and, for the Mk.2, from the other chunks saved on disk, which are read and parsed
+     * off the server thread. Skips every section that doesn't contain the node at all.
+     */
+    private CompletableFuture<@Nullable BlockPos> findNearest(ServerLevel level, BlockPos from, ResourceNodeBlock node) {
+        List<BlockPos> found = new ArrayList<>();
+        List<CompletableFuture<List<BlockPos>>> saved = new ArrayList<>();
+        PalettedContainerFactory containers = PalettedContainerFactory.create(level.registryAccess());
         int cx = SectionPos.blockToSectionCoord(from.getX()), cz = SectionPos.blockToSectionCoord(from.getZ());
-        for (int x = cx - RANGE; x <= cx + RANGE; x++) {
-            for (int z = cz - RANGE; z <= cz + RANGE; z++) {
+        for (int x = cx - range; x <= cx + range; x++) {
+            for (int z = cz - range; z <= cz + range; z++) {
                 LevelChunk chunk = level.getChunkSource().getChunkNow(x, z);
-                if (chunk == null) continue;
-                for (int i = 0; i < chunk.getSectionsCount(); i++) {
-                    LevelChunkSection section = chunk.getSection(i);
-                    if (!section.maybeHas(state -> state.is(node))) continue;
-                    BlockPos corner = SectionPos.of(x, chunk.getSectionYFromSectionIndex(i), z).origin();
-                    for (BlockPos pos : BlockPos.betweenClosed(corner, corner.offset(15, 15, 15))) {
-                        if ((best == null || pos.distSqr(from) < best.distSqr(from)) && isFree(level, pos, node)) best = pos.immutable();
+                if (chunk != null) {
+                    for (int i = 0; i < chunk.getSectionsCount(); i++) {
+                        LevelChunkSection section = chunk.getSection(i);
+                        if (!section.maybeHas(state -> state.is(node))) continue;
+                        BlockPos corner = SectionPos.of(x, chunk.getSectionYFromSectionIndex(i), z).origin();
+                        for (BlockPos pos : BlockPos.betweenClosed(corner, corner.offset(15, 15, 15))) {
+                            if (isFree(level, pos, node)) found.add(pos.immutable());
+                        }
                     }
+                } else if (everything) {
+                    saved.add(level.getChunkSource().chunkMap.read(new ChunkPos(x, z))
+                            .thenApplyAsync(tag -> tag.map(t -> onDisk(level, containers, t, node)).orElse(List.of()), Util.backgroundExecutor()));
                 }
             }
         }
-        return best;
+        return CompletableFuture.allOf(saved.toArray(CompletableFuture[]::new)).handle((ignored, error) -> {
+            for (CompletableFuture<List<BlockPos>> chunk : saved) if (!chunk.isCompletedExceptionally()) found.addAll(chunk.join());
+            return found.stream().min((a, b) -> Double.compare(a.distSqr(from), b.distSqr(from))).orElse(null);
+        });
+    }
+
+    /** The free nodes in a chunk saved on disk. A chunk that cannot be read has none. */
+    private static List<BlockPos> onDisk(ServerLevel level, PalettedContainerFactory containers, CompoundTag tag, ResourceNodeBlock node) {
+        List<BlockPos> found = new ArrayList<>();
+        try {
+            SerializableChunkData data = SerializableChunkData.parse(level, containers, tag);
+            Map<Integer, LevelChunkSection> sections = new HashMap<>();
+            for (SerializableChunkData.SectionData section : data.sectionData()) {
+                if (section.chunkSection() != null) sections.put(section.y(), section.chunkSection());
+            }
+            for (Map.Entry<Integer, LevelChunkSection> entry : sections.entrySet()) {
+                if (!entry.getValue().maybeHas(state -> state.is(node))) continue;
+                BlockPos corner = SectionPos.of(data.chunkPos().x(), entry.getKey(), data.chunkPos().z()).origin();
+                for (BlockPos pos : BlockPos.betweenClosed(corner, corner.offset(15, 15, 15))) {
+                    if (!entry.getValue().getBlockState(pos.getX() & 15, pos.getY() & 15, pos.getZ() & 15).is(node)) continue;
+                    LevelChunkSection above = sections.get(SectionPos.blockToSectionCoord(pos.getY() + 1));
+                    BlockState top = above == null ? Blocks.AIR.defaultBlockState() : above.getBlockState(pos.getX() & 15, (pos.getY() + 1) & 15, pos.getZ() & 15);
+                    if (!(top.getBlock() instanceof MinerBlock || top.is(ModBlocks.OIL_EXTRACTOR.get()))) found.add(pos.immutable());
+                }
+            }
+        } catch (RuntimeException e) {
+            // an old or damaged chunk: skip it
+        }
+        return found;
     }
 
     /** For example "Aurite Resource Node: 64 blocks ahead". Not how far up or down: that is left to find. */

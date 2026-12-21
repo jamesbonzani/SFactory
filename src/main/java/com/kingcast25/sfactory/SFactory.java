@@ -206,6 +206,7 @@ public class SFactory {
                         output.accept(ModItems.BUILD_GUN.get());
                         output.accept(ModItems.BLUEPRINT.get());
                         output.accept(ModItems.NODE_SCANNER.get());
+                        output.accept(ModItems.NODE_SCANNER_MK2.get());
                         output.accept(ModItems.ITEM_MAGNET.get());
                         output.accept(ModItems.TOOL_BELT.get());
                         output.accept(ModItems.JETPACK.get());

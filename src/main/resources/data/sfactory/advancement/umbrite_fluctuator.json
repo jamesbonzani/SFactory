@@ -27,7 +27,8 @@
       "sfactory:craft_pipe_link",
       "sfactory:craft_power_link",
       "sfactory:craft_hypertube_gate",
-      "sfactory:craft_hover_pack"
+      "sfactory:craft_hover_pack",
+      "sfactory:craft_node_scanner_mk2"
     ]
   }
 }

@@ -1,0 +1,15 @@
+{
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 6
+  },
+  "additional_wants": {
+    "id": "minecraft:bucket"
+  },
+  "gives": {
+    "id": "sfactory:crude_oil_bucket"
+  },
+  "max_uses": 4,
+  "reputation_discount": 0.2,
+  "xp": 10
+}

@@ -109,7 +109,7 @@ public class ConveyorBlockEntity extends BeltBlockEntity {
     }
 
     @Override
-    public ConveyorBlock.Tier tier() { return ((ConveyorBlock) getBlockState().getBlock()).tier; }
+    public ConveyorBlock.Tier tier() { return ((ConveyorBlock) getBlockState().getBlock()).tier(getBlockState()); }
 
     /** Matches {@link #pushFront}. */
     @Override

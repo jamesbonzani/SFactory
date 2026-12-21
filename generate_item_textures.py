@@ -971,6 +971,9 @@ COMPACTED_COAL = art(
     '................',
 )
 
+# Compacted Coal's block, pressed from Solid Biofuel
+COMPACTED_BIOFUEL = {p: {'k': ';', 'K': ':', 'L': ',', 'l': '`', 'j': ':', '{': '#', '}': '`', '[': '#'}.get(c, c) for p, c in COMPACTED_COAL.items()}
+
 # ---- tools ----
 
 NODE_SCANNER = art(
@@ -991,6 +994,9 @@ NODE_SCANNER = art(
     '.adccccccccccba.',
     '..aaaaaaaaaaaa..',
 )
+
+# the Mk.2: steel, with an umbrite screen and tip
+NODE_SCANNER_MK2 = {p: {'b': 'm', 'c': 'n', 'd': 'q', 'e': 'r', 'f': 's', 'g': '(', 'G': ')', 'h': '=', 'u': '>', '3': '='}.get(c, c) for p, c in NODE_SCANNER.items()}
 
 # a steel horseshoe with quartz tips and aurite wire around both arms
 ITEM_MAGNET = art(
@@ -1415,8 +1421,8 @@ TEXTURES = {
     'sulfur_crystal': made_of('sulfur', CRYSTALS),
     'fluid_canister': CANISTER, 'fluid_canister_window': CANISTER_WINDOW, 'jetpack': JETPACK, 'dimensional_bag': DIMENSIONAL_BAG, 'blade_runners': BLADE_RUNNERS, 'hover_pack': HOVER_PACK,
     'umbrite_fragment': made_of('umbrite', LUMP), 'raw_uranium': made_of('uranium', LUMP), 'encased_uranium_cell': URANIUM_CELL, 'umbrite_fluctuator': umbrite_fluctuator(), 'power_shard': power_shard(),
-    'plastic': PLASTIC, 'rubber': rubber(), 'polymer_resin': polymer_resin(), 'compacted_coal': COMPACTED_COAL, 'pipe_planner': outline(PIPE_PLANNER), 'build_gun': BUILD_GUN, 'conveyor_planner': outline(CONVEYOR_PLANNER), 'node_scanner': NODE_SCANNER, 'item_magnet': ITEM_MAGNET, 'tool_belt': TOOL_BELT,
-    'power_drill': power_drill(), 'chainsaw': chainsaw(), 'black_powder': BLACK_POWDER, 'biomass': BIOMASS, 'solid_biofuel': SOLID_BIOFUEL, 'detonator': DETONATOR, 'construction_tool': CONSTRUCTION_TOOL, 'blast_charge': blast_charge(), 'rebar_gun': rebar_gun(), 'steel_rebar': rebar(), 'explosive_rebar': rebar(charge=True),
+    'plastic': PLASTIC, 'rubber': rubber(), 'polymer_resin': polymer_resin(), 'compacted_coal': COMPACTED_COAL, 'pipe_planner': outline(PIPE_PLANNER), 'build_gun': BUILD_GUN, 'conveyor_planner': outline(CONVEYOR_PLANNER), 'node_scanner': NODE_SCANNER, 'node_scanner_mk2': NODE_SCANNER_MK2, 'item_magnet': ITEM_MAGNET, 'tool_belt': TOOL_BELT,
+    'power_drill': power_drill(), 'chainsaw': chainsaw(), 'black_powder': BLACK_POWDER, 'biomass': BIOMASS, 'solid_biofuel': SOLID_BIOFUEL, 'compacted_biofuel': COMPACTED_BIOFUEL, 'detonator': DETONATOR, 'construction_tool': CONSTRUCTION_TOOL, 'blast_charge': blast_charge(), 'rebar_gun': rebar_gun(), 'steel_rebar': rebar(), 'explosive_rebar': rebar(charge=True),
     'hard_drive': hard_drive(), 'power_drill_mk2': power_drill('aluminum', 'steel'), 'power_drill_mk3': gear('reinforced_alclad', power_drill()),
     **{f'{metal}_{part}': gear(metal, pixels) for metal in TRIM for part, pixels in GEAR.items()},
     'reinforcement_kit': made_of('steel', REINFORCEMENT_KIT),

@@ -73,7 +73,7 @@ Each end turns towards the belt that feeds it or takes from it, so items can com
 
 ## Through Walls
 
-The <ItemLink id="orange_belt_wall" /> is a wall with a Mk.3 belt running through it. It comes in every color, and you can place it straight onto an existing belt.
+The <ItemLink id="orange_belt_wall" /> is a wall with a belt running through it. It comes in every color. Place it onto an existing belt and it takes that belt's Mk.; on its own it is a Mk.3.
 
 ## Recipes
 

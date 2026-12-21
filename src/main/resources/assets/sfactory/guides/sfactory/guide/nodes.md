@@ -9,6 +9,7 @@ item_ids:
   - miner_mk2
   - miner_mk3
   - node_scanner
+  - node_scanner_mk2
   - iron_resource_node
   - copper_resource_node
   - limestone_resource_node
@@ -55,9 +56,12 @@ Cave spiders gather around umbrite and uranium nodes while you are near, up to t
 
 An Assembler makes <ItemLink id="encased_uranium_cell" />s from Raw Uranium and Concrete. One burns as long as 20 coal in a Biomass Burner.
 
-A <ItemLink id="node_scanner" /> finds nearby nodes that do not have a Miner yet. Use it to scan, or sneak and use it to switch resource. It keeps pointing the way while you hold it.
+A <ItemLink id="node_scanner" /> finds nodes within 128 blocks that do not have a Miner yet. Use it to scan, or sneak and use it to switch resource. It keeps pointing the way while you hold it. It only looks for resources you have picked up at least once.
+
+The <ItemLink id="node_scanner_mk2" /> looks for every resource, up to 512 blocks away, but only in land that has been explored.
 
 <RecipeFor id="node_scanner" />
+<RecipeFor id="node_scanner_mk2" />
 
 ## How Fast
 

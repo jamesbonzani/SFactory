@@ -16,9 +16,11 @@ public class PowerStorageScreen extends ThemedContainerScreen<PowerStorageMenu> 
         int stored = menu.stored(), flow = menu.flow(), max = PowerStorageBlockEntity.CAPACITY;
         drawPower(g, mouseX, mouseY, stored, max);
         g.centeredText(font, MarketScreen.shortNumber(stored) + " / " + MarketScreen.shortNumber(max) + " FE", leftPos + 76, topPos + 32, Theme.TEXT);
-        String line = flow > 0 ? "Charging " + flow + " FE/t, full in " + time((max - stored) / flow)
-                : flow < 0 ? "Giving " + -flow + " FE/t, empty in " + time(stored / -flow) : "Idle";
-        g.centeredText(font, line, leftPos + 76, topPos + 46, flow < 0 ? Theme.POWER : flow > 0 ? Theme.GOOD : Theme.DIM);
+        // two lines, because one is wider than the screen
+        String line = flow > 0 ? "Charging " + flow + " FE/t" : flow < 0 ? "Giving " + -flow + " FE/t" : "Idle";
+        int colour = flow < 0 ? Theme.POWER : flow > 0 ? Theme.GOOD : Theme.DIM;
+        g.centeredText(font, line, leftPos + 76, topPos + 44, colour);
+        if (flow != 0) g.centeredText(font, flow > 0 ? "Full in " + time((max - stored) / flow) : "Empty in " + time(stored / -flow), leftPos + 76, topPos + 55, colour);
     }
 
     private static String time(int ticks) {

@@ -7,6 +7,7 @@ item_ids:
   - greenhouse
   - biomass
   - solid_biofuel
+  - compacted_biofuel
 ---
 
 # Farming
@@ -38,7 +39,8 @@ A <ItemLink id="biomass_burner" /> burns any furnace fuel, but plants burn bette
 | 1 log | 5 Biomass |
 | 2 crops, such as wheat, carrots or sugar cane | 3 Biomass |
 | 2 Biomass | 1 <ItemLink id="solid_biofuel" /> |
+| 9 Solid Biofuel | 1 <ItemLink id="compacted_biofuel" /> |
 
-Biomass burns 0.6× as long as coal, Solid Biofuel 1.5×. Both work in furnaces and the [Chainsaw](gear.md) too.
+Biomass burns 0.6× as long as coal, Solid Biofuel 1.5×, Compacted Biofuel 13.5×. A Refinery also turns Compacted Biofuel and water into [Crude Oil](oil.md). Both work in furnaces and the [Chainsaw](gear.md) too.
 
 The [Market](market.md) trades Biomass and Solid Biofuel, but not crops, since villagers already do.

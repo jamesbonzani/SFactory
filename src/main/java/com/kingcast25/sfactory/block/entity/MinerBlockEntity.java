@@ -46,7 +46,7 @@ public class MinerBlockEntity extends BlockEntity implements MenuProvider, World
     private int progress    = 0;
     private int maxProgress = 100;
     /** Progress is counted in tenths of a tick, so that a pure node under a Miner Mk.3 (2.5 ticks an item) is not rounded to 3. */
-    private static final int STEPS = 10;
+    public static final int STEPS = 10;
 
     private final RecipeManager.CachedCheck<MinerRecipe.Input, MinerRecipe> recipes = RecipeManager.createCheck(ModRecipeTypes.MINER.get());
 

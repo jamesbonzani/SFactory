@@ -242,6 +242,8 @@ public class ModItems {
     /** Burns 1.5 times as long as coal. */
     public static final DeferredItem<Item> SOLID_BIOFUEL =
             ITEMS.registerSimpleItem("solid_biofuel", p -> p.component(DataComponents.COOKING_FUEL, fuel(2400)));
+    public static final DeferredItem<Item> COMPACTED_BIOFUEL =
+            ITEMS.registerSimpleItem("compacted_biofuel", p -> p.component(DataComponents.COOKING_FUEL, fuel(9 * 2400)));
     public static final DeferredItem<Item> COMPACTED_COAL =
             ITEMS.registerSimpleItem("compacted_coal");
     public static final DeferredItem<Item> CRYSTAL_OSCILLATOR =
@@ -386,7 +388,9 @@ public class ModItems {
             ITEMS.registerItem("conveyor_lift", p -> new LiftItem(ModBlocks.CONVEYOR_LIFT.get(), p.useBlockDescriptionPrefix()));
 
     public static final DeferredItem<NodeScannerItem> NODE_SCANNER =
-            ITEMS.registerItem("node_scanner", NodeScannerItem::new, p -> p.stacksTo(1));
+            ITEMS.registerItem("node_scanner", p -> new NodeScannerItem(p, 8, false), p -> p.stacksTo(1));
+    public static final DeferredItem<NodeScannerItem> NODE_SCANNER_MK2 =
+            ITEMS.registerItem("node_scanner_mk2", p -> new NodeScannerItem(p, 32, true), p -> p.stacksTo(1));
 
     public static final DeferredItem<ItemMagnetItem> ITEM_MAGNET =
             ITEMS.registerItem("item_magnet", ItemMagnetItem::new, p -> p.stacksTo(1));

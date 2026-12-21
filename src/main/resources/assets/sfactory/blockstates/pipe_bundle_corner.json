@@ -1,0 +1,49 @@
+{
+  "variants": {
+    "facing=north,turn=down": {
+      "model": "sfactory:block/building/pipe_bundle_corner_down"
+    },
+    "facing=north,turn=up": {
+      "model": "sfactory:block/building/pipe_bundle_corner_up"
+    },
+    "facing=north,turn=side": {
+      "model": "sfactory:block/building/pipe_bundle_corner_side"
+    },
+    "facing=east,turn=down": {
+      "model": "sfactory:block/building/pipe_bundle_corner_down",
+      "y": 90
+    },
+    "facing=east,turn=up": {
+      "model": "sfactory:block/building/pipe_bundle_corner_up",
+      "y": 90
+    },
+    "facing=east,turn=side": {
+      "model": "sfactory:block/building/pipe_bundle_corner_side",
+      "y": 90
+    },
+    "facing=south,turn=down": {
+      "model": "sfactory:block/building/pipe_bundle_corner_down",
+      "y": 180
+    },
+    "facing=south,turn=up": {
+      "model": "sfactory:block/building/pipe_bundle_corner_up",
+      "y": 180
+    },
+    "facing=south,turn=side": {
+      "model": "sfactory:block/building/pipe_bundle_corner_side",
+      "y": 180
+    },
+    "facing=west,turn=down": {
+      "model": "sfactory:block/building/pipe_bundle_corner_down",
+      "y": 270
+    },
+    "facing=west,turn=up": {
+      "model": "sfactory:block/building/pipe_bundle_corner_up",
+      "y": 270
+    },
+    "facing=west,turn=side": {
+      "model": "sfactory:block/building/pipe_bundle_corner_side",
+      "y": 270
+    }
+  }
+}

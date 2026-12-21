@@ -115,7 +115,8 @@ public class PowerPoleBlock extends BaseEntityBlock {
         BlockPos midPos = pos.above(1);
         BlockPos topPos = pos.above(2);
 
-        if (level.getBlockState(midPos).canBeReplaced() && level.getBlockState(topPos).canBeReplaced()) {
+        // a tower's model reaches one block higher still
+        if (level.getBlockState(midPos).canBeReplaced() && level.getBlockState(topPos).canBeReplaced() && (!tower || level.getBlockState(topPos.above()).canBeReplaced())) {
             level.setBlockAndUpdate(midPos, defaultBlockState().setValue(PART, Part.MIDDLE));
             level.setBlockAndUpdate(topPos, defaultBlockState().setValue(PART, Part.TOP));
         } else {

@@ -3,6 +3,7 @@ package com.kingcast25.sfactory.init;
 import com.kingcast25.sfactory.block.BeltWallBlock;
 import com.kingcast25.sfactory.block.building.BeamBlock;
 import com.kingcast25.sfactory.block.building.CatwalkBlock;
+import com.kingcast25.sfactory.block.building.BundleCornerBlock;
 import com.kingcast25.sfactory.block.building.FixtureBlock;
 import com.kingcast25.sfactory.block.building.MarkingBlock;
 import com.kingcast25.sfactory.block.building.RailingBlock;
@@ -77,6 +78,7 @@ public final class ModBuilding {
 
         block("steel_girder", props -> new BeamBlock(props, 12), SoundType.METAL);
         block("steel_pillar", props -> new BeamBlock(props, 10), SoundType.METAL);
+        block("plain_pillar", props -> new BeamBlock(props, 10), SoundType.METAL);
         block("concrete_pillar", props -> new BeamBlock(props, 12), SoundType.STONE);
         open("frame_pillar", props -> new BeamBlock(props, 12));
         block("small_metal_pillar", props -> new BeamBlock(props, 6), SoundType.METAL);
@@ -111,6 +113,8 @@ public final class ModBuilding {
         block("industrial_vent", props -> new TurnedBlock(props, Shapes.block()), SoundType.METAL);
         block("pipe_bundle", props -> new BeamBlock(props, 14), SoundType.METAL);
         block("cable_bundle", props -> new BeamBlock(props, 8), SoundType.WOOL);
+        block("pipe_bundle_corner", BundleCornerBlock::new, SoundType.METAL);
+        block("cable_bundle_corner", BundleCornerBlock::new, SoundType.WOOL);
         block("cargo_crate", Block::new, SoundType.METAL);
 
         for (String hull : List.of("dented_hull", "scorched_hull", "rusted_hull")) family(hull, SoundType.METAL);
