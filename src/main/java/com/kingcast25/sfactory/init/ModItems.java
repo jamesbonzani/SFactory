@@ -575,6 +575,8 @@ public class ModItems {
             ITEMS.registerItem("dimensional_expansion", p -> new StorageUpgradeItem(p, true));
     public static final DeferredItem<StorageUpgradeItem> DIMENSIONAL_COMPRESSOR =
             ITEMS.registerItem("dimensional_compressor", p -> new StorageUpgradeItem(p, false));
+    public static final DeferredItem<BlockItem> PERSONAL_POWER_LINK =
+            ITEMS.registerSimpleBlockItem("personal_power_link", ModBlocks.PERSONAL_POWER_LINK);
     public static final DeferredItem<DimensionalWrenchItem> DIMENSIONAL_WRENCH =
             ITEMS.registerItem("dimensional_wrench", DimensionalWrenchItem::new, p -> p.stacksTo(1));
 

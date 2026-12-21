@@ -1,7 +1,9 @@
 package com.kingcast25.sfactory.item;
 
 import com.kingcast25.sfactory.block.PowerPoleBlock;
+import com.kingcast25.sfactory.block.entity.PersonalPowerLinkBlockEntity;
 import com.kingcast25.sfactory.block.entity.PowerPoleBlockEntity;
+import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
 import com.kingcast25.sfactory.block.entity.PowerInterfaceBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
@@ -13,11 +15,10 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.neoforged.neoforge.transfer.energy.EnergyHandler;
-import net.neoforged.neoforge.transfer.energy.EnergyHandlerUtil;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 import org.jspecify.annotations.Nullable;
 
-/** Power poles charge what players near them carry, also items of other mods; better poles charge faster. */
+/** Power poles charge what players near them carry, also items of other mods; better poles charge faster. Without one, a Personal Power Link does. */
 public final class PoleCharging {
 
     public static final int RANGE = 8;
@@ -33,23 +34,28 @@ public final class PoleCharging {
 
     /** Gives one tick's worth of power. */
     public static void charge(Player player) {
-        PowerPoleBlockEntity pole = null;
+        SimpleEnergyHandler source = null;
         int left = 0;
         var carried = new java.util.ArrayList<ItemAccess>(Worn.curios(player));
         for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
             if (!player.getInventory().getItem(slot).isEmpty()) carried.add(ItemAccess.forPlayerSlot(player, slot));
         }
         for (ItemAccess access : carried) {
-            if (pole != null && left <= 0) break;
+            if (source != null && left <= 0) break;
             EnergyHandler item = access.getCapability(Capabilities.Energy.ITEM);
             if (item == null || item.getAmountAsLong() >= item.getCapacityAsLong()) continue;
-            if (pole == null) {
-                if ((pole = poweredPole(player, RANGE)) == null) return;
-                left = rate(pole);
+            if (source == null) {
+                PowerPoleBlockEntity pole = poweredPole(player, RANGE);
+                PersonalPowerLinkBlockEntity link = pole == null ? PersonalPowerLinkBlockEntity.of(player.getUUID()) : null;
+                if (pole == null && link == null) return;
+                source = pole != null ? pole.energyCap : link.energyCap;
+                left = pole != null ? rate(pole) : PersonalPowerLinkBlockEntity.RATE;
             }
-            try (Transaction tx = Transaction.openRoot()) {
-                left -= EnergyHandlerUtil.move(pole.energyCap, item, left, tx);
+            try (Transaction tx = Transaction.openRoot()) { // the link takes no power out by itself, so the source is set by hand
+                int moved = item.insert(Math.min(left, source.getAmountAsInt()), tx);
                 tx.commit();
+                source.set(source.getAmountAsInt() - moved);
+                left -= moved;
             }
         }
     }

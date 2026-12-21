@@ -1404,6 +1404,11 @@ def dimensional_blocks():
     for mk, paint in ((2, 'aluminum'), (3, 'reinforced')):  # the same, painted by Mk.
         write(f'blockstates/dimensional_storage_mk{mk}.json', {'variants': {'': {'model': f'{NS}block/dimensional_storage_mk{mk}'}}})
         write(f'models/block/dimensional_storage_mk{mk}.json', {'parent': f'{NS}block/dimensional_storage', 'textures': {'paint': f'{NS}block/machine_paint_{paint}', 'particle': f'{NS}block/machine_paint_{paint}'}})
+    # the Personal Power Link: a low box with a glowing core and an insulator on top to wire
+    write('blockstates/personal_power_link.json', {'variants': {'': {'model': f'{NS}block/personal_power_link'}}})
+    model('personal_power_link', [box(1, 0, 1, 15, 8, 15, 'paint'), box(2, 8, 2, 14, 9, 14, 'metal', down=None),
+                                  box(4, 9, 4, 12, 12, 12, 'core', glow=True, down=None), box(6, 12, 6, 10, 14, 10, 'ceramic', down=None),
+                                  box(7, 14, 7, 9, 16, 9, 'power', down=None)])
     turned('belt_link')
     model('belt_link', [
         box(1, 0, 0, 15, 14, 3, 'metal', north='port_out'), box(1, 0, 13, 15, 14, 16, 'metal', south='port_in'),

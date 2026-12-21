@@ -14,6 +14,7 @@ item_ids:
   - belt_link
   - pipe_link
   - power_link
+  - personal_power_link
   - hypertube_gate
   - dimensional_wrench
 ---
@@ -59,11 +60,12 @@ Links work in pairs: each one you place connects to the last.
 
 * A <ItemLink id="belt_link" /> moves items and a <ItemLink id="pipe_link" /> moves fluid. Each end uses <Value of="use" n="500" /> FE/t while something passes through.
 * A <ItemLink id="power_link" /> is a pole with 8 wires that shares power with its other end, losing a little on the way.
+* Wire a <ItemLink id="personal_power_link" /> to a powered pole, and it charges the items of whoever placed it, anywhere and in any dimension, as fast as a Mk.2 pole. A pole within 8 blocks charges first.
 * Step into a <ItemLink id="hypertube_gate" /> and you shoot out of the other one. Each trip costs <Value of="use" n="10000" /> FE.
 
 To change which ends belong together, click one end with a <ItemLink id="dimensional_wrench" /> and then another of the same kind. Sneak and click an end with it to unlink it.
 
-Both ends of a Belt, Pipe or Power Link must be loaded, so put a [Factory Beacon](market.md) at a distant end. Click a link with an empty hand to see where its other end is and what it needs.
+Both ends of a Belt, Pipe or Power Link, and a Personal Power Link, must be loaded, so put a [Factory Beacon](market.md) at a distant end. Click a link with an empty hand to see where its other end is and what it needs.
 
 ## Recipes
 
@@ -88,5 +90,6 @@ Both ends of a Belt, Pipe or Power Link must be loaded, so put a [Factory Beacon
   <RecipeFor id="hypertube_gate" />
 </Row>
 <Row>
+  <RecipeFor id="personal_power_link" />
   <RecipeFor id="dimensional_wrench" />
 </Row>

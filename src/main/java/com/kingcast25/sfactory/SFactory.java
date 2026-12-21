@@ -187,6 +187,7 @@ public class SFactory {
                         output.accept(ModItems.BELT_LINK.get());
                         output.accept(ModItems.PIPE_LINK.get());
                         output.accept(ModItems.POWER_LINK.get());
+                        output.accept(ModItems.PERSONAL_POWER_LINK.get());
                         output.accept(ModItems.HYPERTUBE_GATE.get());
                         for (Item gear : List.of(ModItems.BLADE_RUNNERS.get(), ModItems.HOVER_PACK.get())) {
                             output.accept(gear);
@@ -406,6 +407,7 @@ public class SFactory {
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.DRONE_PORT.get(), (be, side) -> be.energyCap);
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.PIPE_LINK.get(), (be, side) -> be.energyCap);
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.POWER_LINK.get(), (be, side) -> be.energyCap);
+        event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.PERSONAL_POWER_LINK.get(), (be, side) -> be.energyCap);
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.TRANSFORMER.get(), (be, side) -> be.energyCap);
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.POWER_INTERFACE.get(), (be, side) -> be.energy(side));
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.HYPERTUBE_GATE.get(), (be, side) -> be.energyCap);

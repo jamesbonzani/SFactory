@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "A0A",
+    "WLW",
+    "AAA"
+  ],
+  "key": {
+    "A": "sfactory:alclad_aluminum_sheet",
+    "0": "sfactory:umbrite_fluctuator",
+    "W": "sfactory:power_wire",
+    "L": "sfactory:power_link"
+  },
+  "result": {
+    "id": "sfactory:personal_power_link",
+    "count": 1
+  }
+}

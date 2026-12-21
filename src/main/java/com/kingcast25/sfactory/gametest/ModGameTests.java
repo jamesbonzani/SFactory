@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.gametest;
 
+import com.kingcast25.sfactory.block.entity.PersonalPowerLinkBlockEntity;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.LootParams;
@@ -365,6 +366,7 @@ public class ModGameTests {
         FUNCTIONS.register("storage_survives_saving", () -> ModGameTests::storageSurvivesSaving);
         FUNCTIONS.register("links_reach_other_dimensions", () -> ModGameTests::linksReachOtherDimensions);
         FUNCTIONS.register("wrench_relinks", () -> ModGameTests::wrenchRelinks);
+        FUNCTIONS.register("personal_link_charges_anywhere", () -> ModGameTests::personalLinkChargesAnywhere);
         FUNCTIONS.register("gates_send_players", () -> ModGameTests::gatesSendPlayers);
         FUNCTIONS.register("powered_gear_works", () -> ModGameTests::poweredGearWorks);
         FUNCTIONS.register("gun_upgrades_machines", () -> ModGameTests::gunUpgradesMachines);
@@ -3069,6 +3071,25 @@ public class ModGameTests {
         DimensionalStorage again = DimensionalStorage.copyForTest(helper.getLevel().getServer());
         DimensionalStorage.Store loaded = again.storeOf(player.getUUID());
         helper.assertTrue(loaded.entries().equals(store.entries()) && loaded.kinds() == 32 && loaded.stacks() == 1, "not the same after loading: " + loaded.entries());
+        helper.succeed();
+    }
+
+    private static void personalLinkChargesAnywhere(GameTestHelper helper) {
+        ServerPlayer player = builder(helper), other = builder(helper);
+        player.setUUID(UUID.randomUUID());
+        other.setUUID(UUID.randomUUID());
+        BlockPos at = new BlockPos(1, 1, 1);
+        placeAs(helper, helper.getLevel(), helper.absolutePos(at), ModBlocks.PERSONAL_POWER_LINK.get(), Direction.NORTH, player);
+        PersonalPowerLinkBlockEntity link = helper.getBlockEntity(at, PersonalPowerLinkBlockEntity.class);
+        link.energyCap.set(3_000);
+        for (ServerPlayer p : List.of(player, other)) {
+            p.getInventory().setItem(5, new ItemStack(ModItems.POWER_DRILL.get()));
+            p.setPos(helper.absoluteVec(new Vec3(1, 200, 1))); // far from any pole
+            PoleCharging.charge(p);
+        }
+        int rate = PersonalPowerLinkBlockEntity.RATE;
+        helper.assertTrue(PowerDrillItem.energy(player.getInventory().getItem(5)) == rate && link.energyCap.getAmountAsInt() == 3_000 - rate, "wrong charge");
+        helper.assertTrue(PowerDrillItem.energy(other.getInventory().getItem(5)) == 0, "charged someone else");
         helper.succeed();
     }
 

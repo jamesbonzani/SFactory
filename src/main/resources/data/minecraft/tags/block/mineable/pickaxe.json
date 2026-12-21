@@ -82,6 +82,7 @@
     "sfactory:drone_port",
     "sfactory:pipe_link",
     "sfactory:power_link",
+    "sfactory:personal_power_link",
     "sfactory:power_interface",
     "sfactory:hypertube_gate",
     "#sfactory:building",

@@ -12,6 +12,7 @@ import com.kingcast25.sfactory.block.entity.PipeLinkBlockEntity;
 import com.kingcast25.sfactory.block.entity.BeltLinkBlockEntity;
 import com.kingcast25.sfactory.block.HypertubeGateBlock;
 import com.kingcast25.sfactory.block.LinkBlock;
+import com.kingcast25.sfactory.block.PersonalPowerLinkBlock;
 import com.kingcast25.sfactory.block.DimensionalStorageBlock;
 import com.kingcast25.sfactory.block.MultiblockTemplates;
 import com.kingcast25.sfactory.block.multiblock.GeneratorBlock;
@@ -933,6 +934,16 @@ public class ModBlocks {
                             .mapColor(MapColor.METAL)
                             .requiresCorrectToolForDrops()
                             .strength(1f)
+                            .sound(SoundType.METAL)
+                            .noOcclusion()
+            );
+
+    public static final DeferredBlock<PersonalPowerLinkBlock> PERSONAL_POWER_LINK =
+            BLOCKS.registerBlock("personal_power_link", PersonalPowerLinkBlock::new, () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .requiresCorrectToolForDrops()
+                            .strength(3f)
                             .sound(SoundType.METAL)
                             .noOcclusion()
             );
