@@ -180,6 +180,7 @@ Iron, copper, limestone and coal nodes lie on the surface, in groups of 1 to 4 (
 - `ConveyorBlockEntity`: hands items on with `Transfer.pushItem`; BER renders items in transit
 - `ConveyorBER`: extracts render state then submits; 5 shape-specific item paths
 - `BeltJunctionBlock`: base of `SplitterBlock` and `MergerBlock`; turns to fit the belts, lifts and machine ports around it when placed, and `isOutput()` says which way each side runs. A machine's output port pushes into belts, lifts and these, nothing else. A belt with nothing feeding it from behind turns into a corner towards a junction or output port beside it (`putsOut()`). `BeltJunctionItem` can replace a belt. Models come from `generate_machine_models.py`
+- `BeltMeterBlock`: a belt wall that is a gate; `BeltMeterBlockEntity` (still of the type `conveyor`) counts what leaves it per minute, and `ConveyorBER` writes it on the gate (`MeterText`)
 - `FilterSplitterBlock`: a splitter with an item per side (ghost slots in `FilterSplitterMenu`); sides without one take the rest, and the overflow once the queue is full
 - `ConveyorPlannerItem`: tool for placing conveyors. `ConveyorStops` turns a clicked block into possible belt ends (ports, belts, chests, ground) and `ConveyorRouter` finds the route, with the costs of the chosen `RouteMode`; `plan()` runs both, for the preview and for placing. `ConveyorRoute.lifts` marks the positions that are lifts; the router only lifts to the height of a goal, and only as high as the player has lifts for. A move the router allows must match what `ConveyorBlock.determineShape` produces; `CyclePlannerTierPayload` / `TogglePlannerModePayload` for mode switching
 
@@ -189,6 +190,7 @@ Iron, copper, limestone and coal nodes lie on the surface, in groups of 1 to 4 (
 - `PipeBlock`: two pipes are joined only if both sides are open, so lines side by side can stay apart; `joined()` opens every side that fits. `InlinePipeBlock` is the base of `PumpBlock` and `ValveBlock`, which have a direction
 - `FluidBufferBlock`: tank that keeps its contents as an item (`ModDataComponents.FLUID`)
 - `PipePlannerItem` extends `ConveyorPlannerItem` and uses `PipeRouter`
+- `PipeMeterBlock`: an inline pipe block whose block entity the network tells its flow (`measure()`); `PipeMeterRenderer` writes it on its sides
 - `Config.PUMPS_NEEDED` turns lift off
 - `ModFluids`: the oils, each with still and flowing fluid, block and bucket; they share one pale texture and differ in tint. Add a new one with `register()`, plus blockstate, bucket `items/` file, `c:` fluid tag and lang
 - `OilExtractorBlockEntity` extends the Water Extractor's `FluidExtractorBlockEntity`; with the Fuel Generator they share `FluidExtractorMenu` and its screen

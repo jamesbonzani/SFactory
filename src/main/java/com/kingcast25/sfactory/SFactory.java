@@ -277,6 +277,8 @@ public class SFactory {
                         output.accept(ModItems.PUMP.get());
                         output.accept(ModItems.PUMP_MK2.get());
                         output.accept(ModItems.VALVE.get());
+                        output.accept(ModItems.PIPE_METER.get());
+                        output.accept(ModItems.BELT_METER.get());
                         output.accept(ModItems.TRUCK.get());
                         output.accept(ModItems.TRUCK_STATION.get());
                         output.accept(ModItems.DRONE.get());
@@ -392,6 +394,7 @@ public class SFactory {
         event.registerBlockEntity(Capabilities.Fluid.BLOCK, ModBlockEntities.PIPE.get(),              (be, side) -> be.inlet(side));
         event.registerBlockEntity(Capabilities.Fluid.BLOCK, ModBlockEntities.PUMP.get(),              (be, side) -> be.inlet(side));
         event.registerBlockEntity(Capabilities.Fluid.BLOCK, ModBlockEntities.VALVE.get(),             (be, side) -> be.inlet(side));
+        event.registerBlockEntity(Capabilities.Fluid.BLOCK, ModBlockEntities.PIPE_METER.get(),        (be, side) -> be.inlet(side));
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.FACTORY_BEACON.get(), (be, side) -> be.energyCap);
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.MARKET.get(), (be, side) -> be.energyCap);
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.PACKAGER.get(),         (be, side) -> be.energyCap);

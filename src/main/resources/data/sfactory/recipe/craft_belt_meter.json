@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PGP",
+    "PBP"
+  ],
+  "key": {
+    "P": "sfactory:iron_plate",
+    "G": "minecraft:glass_pane",
+    "B": "sfactory:conveyor_mk1"
+  },
+  "result": {
+    "id": "sfactory:belt_meter",
+    "count": 1
+  }
+}

@@ -17,6 +17,8 @@ public class ConveyerBlockEntityState extends BlockEntityRenderState {
     public boolean hasNextBelt = false;
     /** When no belt follows, items are rendered no further than this to avoid floating in mid-air. */
     public float renderCap = 1;
+    /** What a Belt Meter shows, or null on other belts. */
+    public String meter;
 
     public record BeltItemState(ItemStackRenderState renderState, float progress) {}
 }

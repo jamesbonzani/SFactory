@@ -66,6 +66,8 @@ public class ConveyorBlockEntity extends BeltBlockEntity {
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, ConveyorBlockEntity be) {
         boolean importing = state.getValue(ConveyorBlock.IMPORTING);
+        BeltMeterBlockEntity meter = be instanceof BeltMeterBlockEntity m ? m : null;
+        if (meter != null) meter.count();
 
         // Fast path: nothing to do for empty non-importing belts.
         if (be.items.isEmpty() && !importing) return;
@@ -77,6 +79,7 @@ public class ConveyorBlockEntity extends BeltBlockEntity {
 
         be.advance();
         boolean changed = be.handOff(() -> pushFront(level, pos, state, be), PUSH_RETRY_TICKS);
+        if (changed && meter != null) meter.passed();
 
         // Import mode: pull items from the container behind this belt.
         if (importing) {

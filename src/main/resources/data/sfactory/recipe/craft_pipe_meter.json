@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PGP",
+    " Q "
+  ],
+  "key": {
+    "P": "sfactory:iron_plate",
+    "G": "minecraft:glass_pane",
+    "Q": "sfactory:pipe"
+  },
+  "result": {
+    "id": "sfactory:pipe_meter",
+    "count": 1
+  }
+}

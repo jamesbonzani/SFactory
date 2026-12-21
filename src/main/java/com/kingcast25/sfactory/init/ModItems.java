@@ -475,6 +475,12 @@ public class ModItems {
     public static final DeferredItem<BlockItem> VALVE =
             ITEMS.registerItem("valve", p -> new InlinePipeItem(ModBlocks.VALVE.get(), p.useBlockDescriptionPrefix()));
 
+    public static final DeferredItem<BlockItem> PIPE_METER =
+            ITEMS.registerItem("pipe_meter", p -> new InlinePipeItem(ModBlocks.PIPE_METER.get(), p.useBlockDescriptionPrefix()));
+
+    public static final DeferredItem<BlockItem> BELT_METER =
+            ITEMS.registerItem("belt_meter", p -> new BeltJunctionItem(ModBlocks.BELT_METER.get(), p.useBlockDescriptionPrefix()));
+
     public static final DeferredItem<TruckItem> TRUCK =
             ITEMS.registerItem("truck", TruckItem::new, p -> p.stacksTo(1));
 

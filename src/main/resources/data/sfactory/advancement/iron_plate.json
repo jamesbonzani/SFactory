@@ -25,6 +25,7 @@
       "sfactory:craft_conveyor_mk1",
       "sfactory:craft_conveyor_planner",
       "sfactory:craft_splitter",
+      "sfactory:craft_belt_meter",
       "sfactory:craft_merger",
       "sfactory:craft_machine_frame",
       "sfactory:craft_storage_container"

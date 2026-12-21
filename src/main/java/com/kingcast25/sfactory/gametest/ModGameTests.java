@@ -117,6 +117,8 @@ import com.kingcast25.sfactory.block.entity.FluidExtractorBlockEntity;
 import com.kingcast25.sfactory.block.entity.PipeBlockEntity;
 import com.kingcast25.sfactory.block.entity.PumpBlockEntity;
 import com.kingcast25.sfactory.block.entity.ValveBlockEntity;
+import com.kingcast25.sfactory.block.entity.PipeMeterBlockEntity;
+import com.kingcast25.sfactory.block.entity.BeltMeterBlockEntity;
 import com.kingcast25.sfactory.fluid.PipeNetworks;
 import com.kingcast25.sfactory.init.ModDataComponents;
 import net.minecraft.world.level.material.Fluid;
@@ -369,6 +371,8 @@ public class ModGameTests {
         FUNCTIONS.register("drone_ports_have_names", () -> ModGameTests::dronePortsHaveNames);
         FUNCTIONS.register("branches_show_true_flow", () -> ModGameTests::branchesShowTrueFlow);
         FUNCTIONS.register("redstone_opens_valves_partly", () -> ModGameTests::redstoneOpensValvesPartly);
+        FUNCTIONS.register("pipe_meter_shows_flow", () -> ModGameTests::pipeMeterShowsFlow);
+        FUNCTIONS.register("belt_meter_counts", () -> ModGameTests::beltMeterCounts);
         FUNCTIONS.register("personal_link_charges_anywhere", () -> ModGameTests::personalLinkChargesAnywhere);
         FUNCTIONS.register("gates_send_players", () -> ModGameTests::gatesSendPlayers);
         FUNCTIONS.register("powered_gear_works", () -> ModGameTests::poweredGearWorks);
@@ -1886,6 +1890,37 @@ public class ModGameTests {
         valve.setScaled(false);
         helper.assertTrue(valve.flowPerMinute() == 0, "redstone no longer closes it");
         helper.succeed();
+    }
+
+    /** An extractor makes 120 buckets a minute, and a buffer takes all of it. */
+    private static void pipeMeterShowsFlow(GameTestHelper helper) {
+        BlockPos extractor = new BlockPos(1, 2, 1), at = new BlockPos(3, 2, 1);
+        for (BlockPos pos : BlockPos.betweenClosed(0, 1, 0, 2, 1, 2)) helper.setBlock(pos, Blocks.WATER);
+        helper.setBlock(extractor, ModBlocks.FLUID_EXTRACTOR.get());
+        FluidExtractorBlockEntity pump = helper.getBlockEntity(extractor, FluidExtractorBlockEntity.class);
+        pipe(helper, new BlockPos(2, 2, 1), ModBlocks.PIPE.get(), Direction.EAST);
+        pipe(helper, at, ModBlocks.PIPE_METER.get(), Direction.EAST);
+        pipe(helper, new BlockPos(4, 2, 1), ModBlocks.PIPE.get(), Direction.EAST);
+        buffer(helper, new BlockPos(5, 2, 1), Fluids.WATER, 0);
+        helper.onEachTick(() -> pump.energyCap.set(2000));
+        PipeMeterBlockEntity meter = helper.getBlockEntity(at, PipeMeterBlockEntity.class);
+        helper.succeedWhen(() -> helper.assertTrue(meter.flow() >= 110 && meter.flow() <= 121, "shows " + meter.flow()));
+    }
+
+    /** Ten items pass a Belt Meter, which counts them once its 5 second step is over. */
+    private static void beltMeterCounts(GameTestHelper helper) {
+        BlockPos at = new BlockPos(1, 1, 1);
+        helper.setBlock(at, ModBlocks.BELT_METER.get().defaultBlockState().setValue(ConveyorBlock.FACING, Direction.EAST));
+        helper.setBlock(at.east(), Blocks.CHEST);
+        BeltMeterBlockEntity meter = helper.getBlockEntity(at, BeltMeterBlockEntity.class);
+        int[] sent = {0};
+        helper.onEachTick(() -> {
+            if (sent[0] < 10 && meter.canAcceptItem() && meter.items.stream().noneMatch(item -> item.progress < 0.5f)) {
+                meter.items.add(new ConveyorBlockEntity.BeltItem(new ItemStack(Items.COAL), 0));
+                sent[0]++;
+            }
+        });
+        helper.succeedWhen(() -> helper.assertTrue(meter.perMinute() == 10, "shows " + meter.perMinute()));
     }
 
     /** An extractor makes 120 buckets a minute; no pipe after it may say that more goes through. */

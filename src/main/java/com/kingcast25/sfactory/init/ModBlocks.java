@@ -1,6 +1,8 @@
 package com.kingcast25.sfactory.init;
 
 import com.kingcast25.sfactory.block.DronePortBlock;
+import com.kingcast25.sfactory.block.PipeMeterBlock;
+import com.kingcast25.sfactory.block.BeltMeterBlock;
 import com.kingcast25.sfactory.block.BlockCutterBlock;
 import com.kingcast25.sfactory.block.BlenderBlock;
 import com.kingcast25.sfactory.block.GreenhouseBlock;
@@ -650,6 +652,14 @@ public class ModBlocks {
                             .sound(SoundType.METAL)
                             .noOcclusion()
             );
+
+    public static final DeferredBlock<PipeMeterBlock> PIPE_METER =
+            BLOCKS.registerBlock("pipe_meter", props -> new PipeMeterBlock(props, 600), () ->
+                    BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2f).sound(SoundType.METAL).noOcclusion());
+
+    public static final DeferredBlock<BeltMeterBlock> BELT_METER =
+            BLOCKS.registerBlock("belt_meter", BeltMeterBlock::new, () ->
+                    BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2f).sound(SoundType.METAL).noOcclusion());
 
     public static final DeferredBlock<StorageContainerBlock> STORAGE_CONTAINER =
             BLOCKS.registerBlock("storage_container", StorageContainerBlock::new, () ->

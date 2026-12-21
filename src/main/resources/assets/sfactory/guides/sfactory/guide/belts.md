@@ -26,6 +26,7 @@ item_ids:
   - green_belt_wall
   - red_belt_wall
   - black_belt_wall
+  - belt_meter
 ---
 
 # Belts and Lifts
@@ -75,6 +76,10 @@ Each end turns towards the belt that feeds it or takes from it, so items can com
 
 The <ItemLink id="orange_belt_wall" /> is a wall with a belt running through it. It comes in every color. Place it onto an existing belt and it takes that belt's Mk.; on its own it is a Mk.3.
 
+## Counting Items
+
+The <ItemLink id="belt_meter" /> is a belt under a gate. Its sides and top show how many items passed it in the last minute, so a new count takes a minute to be right. Place it onto an existing belt and it takes that belt's Mk.; on its own it is a Mk.1.
+
 ## Recipes
 
 <Row>
@@ -86,6 +91,9 @@ The <ItemLink id="orange_belt_wall" /> is a wall with a belt running through it.
   <RecipeFor id="conveyor_mk4" />
   <RecipeFor id="conveyor_mk5" />
 </Row>
-<RecipeFor id="conveyor_lift" />
+<Row>
+  <RecipeFor id="conveyor_lift" />
+  <RecipeFor id="belt_meter" />
+</Row>
 
 <SubPages />

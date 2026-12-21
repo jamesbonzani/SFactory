@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.fluid;
 
+import com.kingcast25.sfactory.block.entity.PipeMeterBlockEntity;
 import com.kingcast25.sfactory.recipe.RecipeInfo;
 import java.util.stream.IntStream;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
@@ -132,6 +133,7 @@ public final class PipeNetwork {
         for (int i = 0; i < used.length; i++) {
             average[i] += (used[i] - levelled[i] - average[i]) / 4; // buffers levelling out bring nothing new, so that isn't shown
             if (used[i] > 0) pipes.get(i).onFlow();
+            if (pipes.get(i) instanceof PipeMeterBlockEntity meter) meter.measure(Math.round(average[i] * PASSES_PER_MINUTE / 1000));
         }
         Arrays.fill(used, 0); // not at the start, so what was pushed in between two passes counts
         Arrays.fill(levelled, 0);

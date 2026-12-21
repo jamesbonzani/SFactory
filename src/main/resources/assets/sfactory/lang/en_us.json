@@ -142,6 +142,8 @@
   "block.sfactory.pipe_mk2": "Pipe Mk.2",
   "block.sfactory.pump_mk2": "Pump Mk.2",
   "block.sfactory.valve": "Valve",
+  "block.sfactory.pipe_meter": "Pipe Meter",
+  "block.sfactory.belt_meter": "Belt Meter",
   "block.sfactory.storage_container": "Storage Container",
   "block.sfactory.bulk_bin": "Bulk Bin",
   "block.sfactory.truck_station": "Truck Station",

@@ -1234,6 +1234,26 @@ def valve():
         box(3.5, 14, 4.75, 4.75, 15, 11.25, 'paint'), box(11.25, 14, 4.75, 12.5, 15, 11.25, 'paint')])
 
 
+def pipe_meter():
+    """PipeMeterRenderer writes the flow on the dark sides and top; the arrow underneath shows the way it lets fluid go."""
+    inline_pipe('pipe_meter', 'steel', [box(3, 3, 3, 13, 13, 13, 'pipe', down='arrow')])
+
+
+def belt_meter():
+    """A belt under a gate; ConveyorBER writes the count on the dark outsides of the posts and the top of the bar."""
+    for mk in range(1, 6):
+        write(f'models/block/belt_meter_mk{mk}.json', {'parent': 'minecraft:block/block', 'textures': {
+            'top': f'{NS}block/conveyor_mk{mk}_top', 'metal': f'{NS}block/machine_metal', 'pipe': f'{NS}block/machine_pipe',
+            'paint': f'{NS}block/machine_paint_steel', 'particle': '#metal'}, 'elements': [
+            belt_box(5, 0, 0, 11, 4, 16), belt_box(4, 0, 0, 5, 5, 16), belt_box(11, 0, 0, 12, 5, 16),
+            box(0, 0, 4, 3, 14, 12, 'paint', west='pipe'), box(13, 0, 4, 16, 14, 12, 'paint', east='pipe'),
+            box(3, 12, 4, 13, 14, 12, 'paint', up='pipe')]})
+    write('blockstates/belt_meter.json', {'variants': {f'facing={f},mk={mk}': {'model': f'{NS}block/belt_meter_mk{mk}'} | turn
+                                                       for f, turn in TURNS.items() if 'x' not in turn for mk in range(1, 6)}})
+    write('models/item/belt_meter.json', {'parent': f'{NS}block/belt_meter_mk1'})
+    write('items/belt_meter.json', {'model': {'type': 'minecraft:model', 'model': f'{NS}item/belt_meter'}})
+
+
 def fluid_buffer(name, paint, bands):
     """A glass tank in a frame. FluidRendering draws the fluid, from y = 2 to 14."""
     tex = {k: f'{NS}block/machine_{k}' for k in ('metal', 'pipe')}
@@ -1492,6 +1512,8 @@ if __name__ == '__main__':
     pump('pump', 'basic', 1)
     pump('pump_mk2', 'steel', 2)
     valve()
+    pipe_meter()
+    belt_meter()
     truck()
     drone()
     drone_port()

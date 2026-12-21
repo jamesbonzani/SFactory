@@ -27,6 +27,8 @@ import com.kingcast25.sfactory.block.entity.FluidBufferBlockEntity;
 import com.kingcast25.sfactory.block.entity.PipeBlockEntity;
 import com.kingcast25.sfactory.block.entity.PumpBlockEntity;
 import com.kingcast25.sfactory.block.entity.ValveBlockEntity;
+import com.kingcast25.sfactory.block.entity.PipeMeterBlockEntity;
+import com.kingcast25.sfactory.block.entity.BeltMeterBlockEntity;
 import com.kingcast25.sfactory.SFactory;
 import com.kingcast25.sfactory.block.entity.AssemblerBlockEntity;
 import com.kingcast25.sfactory.block.entity.FilterSplitterBlockEntity;
@@ -106,8 +108,8 @@ public class ModBlockEntities {
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ConveyorBlockEntity>> CONVEYOR =
             BLOCK_ENTITY_TYPES.register("conveyor", () ->
-                    new BlockEntityType<>(ConveyorBlockEntity::new,
-                            Stream.concat(Stream.of(ModBlocks.CONVEYOR_MK1.get(), ModBlocks.CONVEYOR_MK2.get(), ModBlocks.CONVEYOR_MK3.get(), ModBlocks.CONVEYOR_MK4.get(), ModBlocks.CONVEYOR_MK5.get()),
+                    new BlockEntityType<ConveyorBlockEntity>((pos, state) -> state.is(ModBlocks.BELT_METER) ? new BeltMeterBlockEntity(pos, state) : new ConveyorBlockEntity(pos, state),
+                            Stream.concat(Stream.of(ModBlocks.CONVEYOR_MK1.get(), ModBlocks.CONVEYOR_MK2.get(), ModBlocks.CONVEYOR_MK3.get(), ModBlocks.CONVEYOR_MK4.get(), ModBlocks.CONVEYOR_MK5.get(), ModBlocks.BELT_METER.get()),
                                     ModBuilding.beltWalls()).collect(Collectors.toSet())));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<LiftBlockEntity>> CONVEYOR_LIFT =
@@ -190,6 +192,10 @@ public class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ValveBlockEntity>> VALVE =
             BLOCK_ENTITY_TYPES.register("valve", () ->
                     new BlockEntityType<>(ValveBlockEntity::new, Set.of(ModBlocks.VALVE.get())));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PipeMeterBlockEntity>> PIPE_METER =
+            BLOCK_ENTITY_TYPES.register("pipe_meter", () ->
+                    new BlockEntityType<>(PipeMeterBlockEntity::new, Set.of(ModBlocks.PIPE_METER.get())));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<StorageContainerBlockEntity>> STORAGE_CONTAINER =
             BLOCK_ENTITY_TYPES.register("storage_container", () ->

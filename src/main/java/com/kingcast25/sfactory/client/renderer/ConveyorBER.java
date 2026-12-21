@@ -1,5 +1,7 @@
 package com.kingcast25.sfactory.client.renderer;
 
+import com.kingcast25.sfactory.block.entity.BeltMeterBlockEntity;
+import com.kingcast25.sfactory.recipe.RecipeInfo;
 import com.kingcast25.sfactory.block.ConveyorBlock;
 import com.kingcast25.sfactory.block.ConveyorShape;
 import com.kingcast25.sfactory.block.entity.BeltBlockEntity;
@@ -47,6 +49,7 @@ public class ConveyorBER implements BlockEntityRenderer<ConveyorBlockEntity, Con
         state.facing = be.getBlockState().getValue(ConveyorBlock.FACING);
         state.shape  = be.getBlockState().getValue(ConveyorBlock.SHAPE);
         state.items  = itemStates(context, be, partialTick);
+        state.meter  = be instanceof BeltMeterBlockEntity meter ? RecipeInfo.number(meter.perMinute(), false) : null;
 
         // Determine whether there is a conveyor at the output so the render cap is only applied
         // when items would otherwise float in mid-air at the end of a belt line.
@@ -88,6 +91,16 @@ public class ConveyorBER implements BlockEntityRenderer<ConveyorBlockEntity, Con
     @Override
     public void submit(ConveyerBlockEntityState state, PoseStack poseStack,
                        SubmitNodeCollector collector, CameraRenderState cameraState) {
+        if (state.meter != null) {
+            poseStack.pushPose();
+            poseStack.translate(0.5, 0.5, 0.5);
+            String unit = RecipeInfo.unit(false).trim();
+            for (Direction side : List.of(state.facing.getClockWise(), state.facing.getCounterClockWise())) {
+                MeterText.draw(poseStack, collector, context.font(), side, Direction.UP, 0.5f, -1 / 16f, 0.45f, state.meter, unit);
+            }
+            MeterText.draw(poseStack, collector, context.font(), Direction.UP, state.facing, 6 / 16f, 0, 0.55f, state.meter, unit);
+            poseStack.popPose();
+        }
 
         Direction facing = state.facing;
         ConveyorShape shape = state.shape;

@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "sfactory:block/pipe_meter"
+    },
+    "facing=east": {
+      "model": "sfactory:block/pipe_meter",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "sfactory:block/pipe_meter",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "sfactory:block/pipe_meter",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "sfactory:block/pipe_meter",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "sfactory:block/pipe_meter",
+      "x": 90
+    }
+  }
+}

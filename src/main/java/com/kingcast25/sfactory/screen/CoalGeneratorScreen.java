@@ -1,5 +1,7 @@
 package com.kingcast25.sfactory.screen;
 
+import com.kingcast25.sfactory.block.entity.CoalGeneratorBlockEntity;
+import com.kingcast25.sfactory.recipe.RecipeInfo;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -18,7 +20,9 @@ public class CoalGeneratorScreen extends ThemedContainerScreen<CoalGeneratorMenu
     protected void drawMachine(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         gauge(g, 80, 20, 16, 16, menu.getBurnTime(), menu.getMaxBurnTime(), Theme.FUEL,
                 Component.literal("Burning: " + menu.getBurnTime() / 20 + " s left"), mouseX, mouseY);
-        g.centeredText(font, "Fuel", leftPos + 88, topPos + 62, Theme.DIM);
+        int burn = menu.getMaxBurnTime();
+        g.centeredText(font, burn > 0 ? "Fuel: " + RecipeInfo.withUnit(1200.0 / burn, false) : "Fuel", leftPos + 88, topPos + 62, Theme.DIM);
+        g.centeredText(font, "Water: " + RecipeInfo.withUnit(CoalGeneratorBlockEntity.WATER_PER_2_TICKS * 0.6, true), leftPos + 88, topPos + 74, Theme.DIM);
         drawWater(g, mouseX, mouseY, menu.getWaterStored(), menu.getWaterCapacity());
         drawPower(g, mouseX, mouseY, menu.getEnergyStored(), menu.getEnergyCapacity());
     }
