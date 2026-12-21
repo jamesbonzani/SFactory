@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.screen;
 
+import com.kingcast25.sfactory.recipe.RecipeInfo;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -18,7 +19,8 @@ public class BiomassBurnerScreen extends ThemedContainerScreen<BiomassBurnerMenu
     protected void drawMachine(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         gauge(g, 80, 20, 16, 16, menu.getBurnTime(), menu.getMaxBurnTime(), Theme.FUEL,
                 Component.literal("Burning: " + menu.getBurnTime() / 20 + " s left"), mouseX, mouseY);
-        g.centeredText(font, "Fuel", leftPos + 88, topPos + 62, Theme.DIM);
+        int burn = menu.getMaxBurnTime();
+        g.centeredText(font, burn > 0 ? "Fuel: " + RecipeInfo.withUnit(1200.0 / burn, false) : "Fuel", leftPos + 88, topPos + 62, Theme.DIM);
         drawPower(g, mouseX, mouseY, menu.getEnergyStored(), menu.getEnergyCapacity());
     }
 }
