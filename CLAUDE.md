@@ -235,7 +235,7 @@ Iron, copper, limestone and coal nodes lie on the surface, in groups of 1 to 4 (
 
 ### Dimensional (late game)
 Opened by the `umbrite_fluctuator` advancement; everything here needs fluctuators and alclad sheets.
-- `DimensionalStorage` (`world/`): saved data with one store per player, or per team. Its size comes from the storage blocks their owners placed (`setBlock()`); breaking one loses no items. Items that can't be read are kept. `onPlayerTick()` sends the store to whoever carries a bag or has `StorageMenu` open, so `DimensionalStorage.client` is only right for them
+- `DimensionalStorage` (`world/`): saved data with one store per player, or per team. It starts at 16 kinds, one stack each; `StorageUpgradeItem`s raise either (`upgrade()`), and a team gets the largest of its members'. The blocks named `dimensional_storage*` are Dimensional Inputs Mk.1-3: each takes one kind of item (`kind()`) at its Mk.'s speed and adds no room. Items that can't be read are kept. `onPlayerTick()` sends the store to whoever carries a bag or has `StorageMenu` open, so `DimensionalStorage.client` is only right for them
 - `StorageMenu`: the stored items aren't slots; clicks go through `StorageClickPayload` and the server decides
 - `BuildingStock`: the one way to count and use up what a player builds with: inventory first, then the storage they linked (`LinkedStorage`), then the Dimensional Storage if they carry its bag. Use it for every tool that takes parts
 - `LinkedStorage` (`item/`): sneaking and using the Build Gun on a block with the item capability (or any `BaseContainerBlockEntity`) links it, kept in a player attachment. The server sends its contents once a second while a building tool is in hand, for previews

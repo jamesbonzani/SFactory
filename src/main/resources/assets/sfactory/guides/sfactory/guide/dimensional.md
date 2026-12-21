@@ -6,6 +6,10 @@ navigation:
   position: 4
 item_ids:
   - dimensional_storage
+  - dimensional_storage_mk2
+  - dimensional_storage_mk3
+  - dimensional_expansion
+  - dimensional_compressor
   - dimensional_bag
   - belt_link
   - pipe_link
@@ -19,7 +23,20 @@ Umbrite Fluctuators and Alclad Aluminum Sheets unlock things that work across an
 
 ## Storage
 
-Belt items into a <ItemLink id="dimensional_storage" /> and you can reach them anywhere. Each block adds room for 27 kinds of item, four stacks each. It uses <Value of="use" n="100" /> FE/t while items come in.
+You have one Dimensional Storage, which you can reach anywhere. It starts with room for 16 kinds of item, one stack of each.
+
+* Each <ItemLink id="dimensional_expansion" /> you use adds 16 kinds, up to 128.
+* Each <ItemLink id="dimensional_compressor" /> adds one stack of each kind, up to 16.
+
+Belt items into a Dimensional Input to send them there. An input takes one kind of item, the first that comes in. Sneak and click it to let it take another kind. Inputs add no room; more inputs only send more kinds at once.
+
+| Input | Items per minute | Power while items come in |
+| --- | --- | --- |
+| <ItemLink id="dimensional_storage" /> | 120 | <Value of="use" n="100" /> FE/t |
+| <ItemLink id="dimensional_storage_mk2" /> | 480 | <Value of="use" n="250" /> FE/t |
+| <ItemLink id="dimensional_storage_mk3" /> | 1200 | <Value of="use" n="500" /> FE/t |
+
+Click an input with a better one to upgrade it in place.
 
 A <ItemLink id="dimensional_bag" /> opens it from anywhere, and while you carry it, the Build Gun, Blueprints and planners build from it too. Teams share their storage.
 
@@ -49,7 +66,15 @@ Both ends of a Belt, Pipe or Power Link must be loaded, so put a [Factory Beacon
 
 <Row>
   <RecipeFor id="dimensional_storage" />
+  <RecipeFor id="dimensional_storage_mk2" />
+</Row>
+<Row>
+  <RecipeFor id="dimensional_storage_mk3" />
   <RecipeFor id="dimensional_bag" />
+</Row>
+<Row>
+  <RecipeFor id="dimensional_expansion" />
+  <RecipeFor id="dimensional_compressor" />
 </Row>
 <Row>
   <RecipeFor id="belt_link" />

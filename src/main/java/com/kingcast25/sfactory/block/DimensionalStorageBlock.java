@@ -22,10 +22,17 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
-/** Takes items from belts into the storage of whoever placed it. Click it to look into yours. */
+/** A Dimensional Input: takes items from belts into the storage of whoever placed it. Click it to look into yours. */
 public class DimensionalStorageBlock extends BaseEntityBlock {
 
-    public DimensionalStorageBlock(BlockBehaviour.Properties props) { super(props); }
+    /** How many items a minute it sends, and the power it takes while it does. */
+    public final int perMinute, power;
+
+    public DimensionalStorageBlock(BlockBehaviour.Properties props, int perMinute, int power) {
+        super(props);
+        this.perMinute = perMinute;
+        this.power = power;
+    }
 
     @Override
     public RenderShape getRenderShape(BlockState state) { return RenderShape.MODEL; }
@@ -48,9 +55,17 @@ public class DimensionalStorageBlock extends BaseEntityBlock {
         if (!(player instanceof ServerPlayer server) || !(level.getBlockEntity(pos) instanceof DimensionalStorageBlockEntity storage)) return InteractionResult.SUCCESS;
         if (storage.owner() == null) storage.setOwner(server); // placed by something that isn't a player
         if (storage.store() == DimensionalStorage.of(server)) {
+            if (player.isShiftKeyDown()) {
+                storage.clearKind();
+                player.sendOverlayMessage(Component.literal(storage.kind().isEmpty() ? "It takes the next kind of item that comes in"
+                        : "It sends what waits in it first"));
+                return InteractionResult.SUCCESS;
+            }
             String problem = storage.problem();
-            if (problem != null) player.sendOverlayMessage(Component.literal(problem));
-            StorageMenu.open(player, getName(), pos);
+            player.sendOverlayMessage(problem != null ? Component.literal(problem) : storage.kind().isEmpty()
+                    ? Component.literal("It takes the first kind of item that comes in")
+                    : Component.literal("Takes only ").append(storage.kind().getHoverName()).append(". Sneak and click to change it"));
+            StorageMenu.open(player, Component.literal("Dimensional Storage"), pos);
         } else {
             player.sendOverlayMessage(Component.literal("This belongs to someone else. Players on the same team share their storage"));
         }

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "A0A",
+    "0U0",
+    "A0A"
+  ],
+  "key": {
+    "0": "sfactory:umbrite_fluctuator",
+    "A": "sfactory:alclad_aluminum_sheet",
+    "U": "sfactory:heavy_modular_frame"
+  },
+  "result": {
+    "id": "sfactory:dimensional_compressor",
+    "count": 1
+  }
+}

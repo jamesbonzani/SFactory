@@ -22,6 +22,10 @@
   "rewards": {
     "recipes": [
       "sfactory:craft_dimensional_storage",
+      "sfactory:craft_dimensional_storage_mk2",
+      "sfactory:craft_dimensional_storage_mk3",
+      "sfactory:craft_dimensional_expansion",
+      "sfactory:craft_dimensional_compressor",
       "sfactory:craft_dimensional_bag",
       "sfactory:craft_belt_link",
       "sfactory:craft_pipe_link",

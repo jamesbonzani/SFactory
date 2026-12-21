@@ -178,6 +178,10 @@ public class SFactory {
                         output.accept(ModItems.UMBRITE_FLUCTUATOR.get());
                         // --- Dimensional ---
                         output.accept(ModItems.DIMENSIONAL_STORAGE.get());
+                        output.accept(ModItems.DIMENSIONAL_STORAGE_MK2.get());
+                        output.accept(ModItems.DIMENSIONAL_STORAGE_MK3.get());
+                        output.accept(ModItems.DIMENSIONAL_EXPANSION.get());
+                        output.accept(ModItems.DIMENSIONAL_COMPRESSOR.get());
                         output.accept(ModItems.DIMENSIONAL_BAG.get());
                         output.accept(ModItems.BELT_LINK.get());
                         output.accept(ModItems.PIPE_LINK.get());

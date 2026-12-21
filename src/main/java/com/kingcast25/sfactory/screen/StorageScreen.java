@@ -51,9 +51,10 @@ public class StorageScreen extends GridScreen<StorageMenu, DimensionalStorage.En
     @Override
     protected void extractLabels(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         super.extractLabels(g, mouseX, mouseY);
-        int used = DimensionalStorage.client.items().size(), room = DimensionalStorage.client.kinds();
-        String text = room == 0 && used == 0 ? "Place a Dimensional Storage to use this" : used + " of " + room + " kinds of items";
-        g.text(font, text, GRID_X, StorageMenu.INVENTORY_Y - 18, used >= room ? Theme.BAD : Theme.DIM);
+        int used = DimensionalStorage.client.items().size(), room = DimensionalStorage.client.kinds(), stacks = DimensionalStorage.client.stacks();
+        g.text(font, used + " of " + room + " kinds", GRID_X, StorageMenu.INVENTORY_Y - 18, used >= room ? Theme.BAD : Theme.DIM);
+        String each = stacks == 1 ? "1 stack each" : stacks + " stacks each";
+        g.text(font, each, WIDTH - GRID_X - font.width(each), StorageMenu.INVENTORY_Y - 18, Theme.DIM);
     }
 
     @Override

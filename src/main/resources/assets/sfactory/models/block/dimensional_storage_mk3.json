@@ -1,0 +1,7 @@
+{
+  "parent": "sfactory:block/dimensional_storage",
+  "textures": {
+    "paint": "sfactory:block/machine_paint_reinforced",
+    "particle": "sfactory:block/machine_paint_reinforced"
+  }
+}

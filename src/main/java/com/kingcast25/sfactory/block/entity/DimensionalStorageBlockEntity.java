@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.block.entity;
 
+import com.kingcast25.sfactory.block.DimensionalStorageBlock;
 import com.kingcast25.sfactory.init.ModBlockEntities;
 import com.kingcast25.sfactory.world.DimensionalStorage;
 import java.util.UUID;
@@ -20,25 +21,43 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import org.jetbrains.annotations.Nullable;
 
-/** Items wait in its one slot until there is power to send them off. */
+/**
+ * A Dimensional Input. It takes one kind of item, the first that comes in until it is cleared, and sends it to the storage as fast as its
+ * Mk. allows. Items wait in its one slot until there is power and room.
+ */
 public class DimensionalStorageBlockEntity extends BlockEntity implements WorldlyContainer {
 
-    private static final int POWER = 100;
     private static final int[] SLOTS = {0};
 
     private ItemStack waiting = ItemStack.EMPTY;
+    /** The one kind of item it takes, one of them, or empty while it takes the next that comes. */
+    private ItemStack kind = ItemStack.EMPTY;
+    /** How many items it may send, growing every tick by its speed. */
+    private double allowed;
     private @Nullable UUID owner;
 
-    public final BurstPower energyCap = new BurstPower(POWER, this::setChanged);
+    public final BurstPower energyCap;
 
-    public DimensionalStorageBlockEntity(BlockPos pos, BlockState state) { super(ModBlockEntities.DIMENSIONAL_STORAGE.get(), pos, state); }
+    public DimensionalStorageBlockEntity(BlockPos pos, BlockState state) {
+        super(ModBlockEntities.DIMENSIONAL_STORAGE.get(), pos, state);
+        energyCap = new BurstPower(((DimensionalStorageBlock) state.getBlock()).power, this::setChanged);
+    }
+
+    /** The kind of item it takes, or empty if it takes the next that comes. */
+    public ItemStack kind() { return kind; }
+
+    /** Lets it take another kind of item, once those that wait are sent. */
+    public void clearKind() {
+        if (!waiting.isEmpty()) return;
+        kind = ItemStack.EMPTY;
+        setChanged();
+    }
 
     public @Nullable UUID owner() { return owner; }
 
     public void setOwner(ServerPlayer player) {
         owner = player.getUUID();
         DimensionalStorage.of(player); // so that it knows the player's name
-        DimensionalStorage.setBlock((ServerLevel) level, worldPosition, owner);
         setChanged();
     }
 
@@ -51,8 +70,10 @@ public class DimensionalStorageBlockEntity extends BlockEntity implements Worldl
         be.energyCap.tick(level, pos);
         DimensionalStorage.Store store = be.store();
         if (store == null || be.waiting.isEmpty() || !be.energyCap.ready()) return;
-        int moved = store.insert(ItemResource.of(be.waiting), be.waiting.getCount());
+        be.allowed = Math.min(be.allowed + ((DimensionalStorageBlock) state.getBlock()).perMinute / 1200.0, be.waiting.getMaxStackSize());
+        int moved = store.insert(ItemResource.of(be.waiting), Math.min(be.waiting.getCount(), (int) be.allowed));
         if (moved == 0) return;
+        be.allowed -= moved;
         be.waiting.shrink(moved);
         be.energyCap.work();
         be.setChanged();
@@ -66,16 +87,15 @@ public class DimensionalStorageBlockEntity extends BlockEntity implements Worldl
         super.preRemoveSideEffects(pos, state);
         if (!(level instanceof ServerLevel server)) return;
         Block.popResource(level, pos, waiting);
-        DimensionalStorage.setBlock(server, pos, null);
     }
 
     // ---------------------------------------------------------------- items
 
-    /** Only what fits into the storage, so nothing gets stuck in here. */
+    /** Only its kind, and only what fits into the storage, so nothing gets stuck in here. */
     @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {
         DimensionalStorage.Store store = store();
-        return store != null && store.room(ItemResource.of(stack)) > waiting.getCount();
+        return store != null && (kind.isEmpty() || ItemStack.isSameItemSameComponents(kind, stack)) && store.room(ItemResource.of(stack)) > waiting.getCount();
     }
 
     @Override public int[] getSlotsForFace(Direction side) { return SLOTS; }
@@ -103,6 +123,7 @@ public class DimensionalStorageBlockEntity extends BlockEntity implements Worldl
     @Override
     public void setItem(int slot, ItemStack stack) {
         waiting = stack;
+        if (kind.isEmpty() && !stack.isEmpty()) kind = stack.copyWithCount(1);
         setChanged();
     }
 
@@ -113,6 +134,7 @@ public class DimensionalStorageBlockEntity extends BlockEntity implements Worldl
         super.saveAdditional(output);
         energyCap.serialize(output);
         output.store("waiting", ItemStack.OPTIONAL_CODEC, waiting);
+        output.store("kind", ItemStack.OPTIONAL_CODEC, kind);
         output.storeNullable("owner", UUIDUtil.CODEC, owner);
     }
 
@@ -121,6 +143,7 @@ public class DimensionalStorageBlockEntity extends BlockEntity implements Worldl
         super.loadAdditional(input);
         energyCap.deserialize(input);
         waiting = input.read("waiting", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
+        kind = input.read("kind", ItemStack.OPTIONAL_CODEC).orElse(waiting.copyWithCount(1));
         owner = input.read("owner", UUIDUtil.CODEC).orElse(null);
     }
 }

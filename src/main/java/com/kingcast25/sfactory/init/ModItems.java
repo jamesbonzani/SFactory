@@ -45,6 +45,7 @@ import com.kingcast25.sfactory.item.LiftItem;
 import com.kingcast25.sfactory.item.ItemMagnetItem;
 import com.kingcast25.sfactory.item.MachineItem;
 import com.kingcast25.sfactory.item.NodeScannerItem;
+import com.kingcast25.sfactory.item.StorageUpgradeItem;
 import com.kingcast25.sfactory.item.PipePlannerItem;
 import com.kingcast25.sfactory.item.WireItem;
 import net.minecraft.ChatFormatting;
@@ -565,6 +566,14 @@ public class ModItems {
 
     public static final DeferredItem<BlockItem> DIMENSIONAL_STORAGE =
             ITEMS.registerSimpleBlockItem("dimensional_storage", ModBlocks.DIMENSIONAL_STORAGE);
+    public static final DeferredItem<BlockItem> DIMENSIONAL_STORAGE_MK2 =
+            ITEMS.registerSimpleBlockItem("dimensional_storage_mk2", ModBlocks.DIMENSIONAL_STORAGE_MK2);
+    public static final DeferredItem<BlockItem> DIMENSIONAL_STORAGE_MK3 =
+            ITEMS.registerSimpleBlockItem("dimensional_storage_mk3", ModBlocks.DIMENSIONAL_STORAGE_MK3);
+    public static final DeferredItem<StorageUpgradeItem> DIMENSIONAL_EXPANSION =
+            ITEMS.registerItem("dimensional_expansion", p -> new StorageUpgradeItem(p, true));
+    public static final DeferredItem<StorageUpgradeItem> DIMENSIONAL_COMPRESSOR =
+            ITEMS.registerItem("dimensional_compressor", p -> new StorageUpgradeItem(p, false));
 
     public static final DeferredItem<BlockItem> BELT_LINK =
             ITEMS.registerSimpleBlockItem("belt_link", ModBlocks.BELT_LINK);

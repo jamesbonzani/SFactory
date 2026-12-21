@@ -74,6 +74,8 @@
     "sfactory:packager",
     "sfactory:research_bench",
     "sfactory:dimensional_storage",
+    "sfactory:dimensional_storage_mk2",
+    "sfactory:dimensional_storage_mk3",
     "sfactory:market",
     "sfactory:factory_beacon",
     "sfactory:belt_link",

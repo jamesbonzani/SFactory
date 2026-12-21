@@ -18,11 +18,8 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.UUID;
 import java.util.WeakHashMap;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.GlobalPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -30,7 +27,6 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -43,11 +39,13 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * What players keep in Dimensional Storage, and what they have at the {@link Market}. There is one store per player, and one per team for players on a team, whose own store
- * is added to it. How many kinds of items fit depends on their storage blocks, but nothing is lost when one is broken.
+ * is added to it. It starts with room for 16 kinds of items, one stack of each; upgrades add kinds and stacks. Nothing is lost when it
+ * holds more than that, for example after joining a team: it only takes no more.
  */
 public class DimensionalStorage extends SavedData {
 
-    public static final int KINDS_PER_BLOCK = 27, STACKS_PER_KIND = 4;
+    /** Kinds of items it starts with and each upgrade adds; most kinds and most stacks of each it can be upgraded to. */
+    public static final int KINDS = 16, MOST_KINDS = 128, MOST_STACKS = 16;
 
     public record Entry(ItemResource item, int count) {
         private static final Codec<Entry> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -58,10 +56,12 @@ public class DimensionalStorage extends SavedData {
     }
 
     /** What a player or team has at the Market: credits, and the items they have delivered at least once. */
-    private record Account(int credits, List<Identifier> delivered) {
+    private record Account(int credits, List<Identifier> delivered, int kindUpgrades, int stackUpgrades) {
         private static final Codec<Account> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.INT.fieldOf("credits").forGetter(Account::credits),
-                Identifier.CODEC.listOf().fieldOf("delivered").forGetter(Account::delivered)).apply(i, Account::new));
+                Identifier.CODEC.listOf().fieldOf("delivered").forGetter(Account::delivered),
+                Codec.INT.optionalFieldOf("kind_upgrades", 0).forGetter(Account::kindUpgrades),
+                Codec.INT.optionalFieldOf("stack_upgrades", 0).forGetter(Account::stackUpgrades)).apply(i, Account::new));
     }
 
     /** One player's or one team's items. */
@@ -71,7 +71,7 @@ public class DimensionalStorage extends SavedData {
         private final List<Dynamic<?>> unknown = new ArrayList<>();
         /** Changes with the contents, so that players are only told about news. */
         private int version;
-        private int credits;
+        private int credits, kindUpgrades, stackUpgrades;
         private final Set<Identifier> delivered = new HashSet<>();
 
         private Store() {}
@@ -105,12 +105,24 @@ public class DimensionalStorage extends SavedData {
         public int count(ItemResource item) { return items.getOrDefault(item, 0); }
 
         /** How many kinds of items fit. */
-        public int kinds() { return KINDS_PER_BLOCK * (int) blocks.values().stream().filter(owner -> storeOf(owner) == this).count(); }
+        public int kinds() { return KINDS * (1 + kindUpgrades); }
+
+        /** How many stacks of each kind fit. */
+        public int stacks() { return 1 + stackUpgrades; }
+
+        /** Adds room for more kinds, or for more stacks of each. Returns false if there is as much room as there can be. */
+        public boolean upgrade(boolean kinds) {
+            if (kinds ? kinds() >= MOST_KINDS : stacks() >= MOST_STACKS) return false;
+            if (kinds) kindUpgrades++;
+            else stackUpgrades++;
+            changed();
+            return true;
+        }
 
         /** How many more of this item fit. A Dimensional Bag can't go into itself. */
         public int room(ItemResource item) {
             if (item.isEmpty() || item.is(ModItems.DIMENSIONAL_BAG.get()) || !items.containsKey(item) && items.size() >= kinds()) return 0;
-            return Math.max(0, STACKS_PER_KIND * item.getMaxStackSize() - count(item));
+            return Math.max(0, stacks() * item.getMaxStackSize() - count(item));
         }
 
         /** Returns how many went in. */
@@ -139,6 +151,11 @@ public class DimensionalStorage extends SavedData {
         }
 
         private void takeAll(Store other) {
+            if (other.kindUpgrades > kindUpgrades || other.stackUpgrades > stackUpgrades) {  // a team gets the largest of its stores
+                kindUpgrades = Math.max(kindUpgrades, other.kindUpgrades);
+                stackUpgrades = Math.max(stackUpgrades, other.stackUpgrades);
+                changed();
+            }
             if (other.credits > 0 || !other.delivered.isEmpty()) {
                 addCredits(other.credits);
                 delivered.addAll(other.delivered);
@@ -155,14 +172,7 @@ public class DimensionalStorage extends SavedData {
         }
     }
 
-    private record Block(GlobalPos pos, UUID owner) {
-        private static final Codec<Block> CODEC = RecordCodecBuilder.create(i -> i.group(
-                GlobalPos.CODEC.fieldOf("at").forGetter(Block::pos), UUIDUtil.CODEC.fieldOf("owner").forGetter(Block::owner)).apply(i, Block::new));
-    }
-
     private final Map<String, Store> stores = new HashMap<>();
-    /** Every storage block and who placed it. */
-    private final Map<GlobalPos, UUID> blocks = new HashMap<>();
     /** Teams know their members by name, also those who are offline. */
     private final Map<UUID, String> names = new HashMap<>();
     private @Nullable MinecraftServer server;
@@ -173,11 +183,10 @@ public class DimensionalStorage extends SavedData {
                 s.stores.forEach((name, store) -> saved.put(name, store.saved()));
                 return saved;
             }),
-            Block.CODEC.listOf().fieldOf("blocks").forGetter(s -> s.blocks.entrySet().stream().map(e -> new Block(e.getKey(), e.getValue())).toList()),
             Codec.unboundedMap(UUIDUtil.STRING_CODEC, Codec.STRING).fieldOf("names").forGetter(s -> s.names),
             Codec.unboundedMap(Codec.STRING, Account.CODEC).optionalFieldOf("accounts", Map.of()).forGetter(s -> {
                 Map<String, Account> saved = new HashMap<>();
-                s.stores.forEach((name, store) -> saved.put(name, new Account(store.credits, List.copyOf(store.delivered))));
+                s.stores.forEach((name, store) -> saved.put(name, new Account(store.credits, List.copyOf(store.delivered), store.kindUpgrades, store.stackUpgrades)));
                 return saved;
             })).apply(i, DimensionalStorage::new));
 
@@ -186,14 +195,15 @@ public class DimensionalStorage extends SavedData {
 
     private DimensionalStorage() {}
 
-    private DimensionalStorage(Map<String, List<Either<Entry, Dynamic<?>>>> stores, List<Block> blocks, Map<UUID, String> names, Map<String, Account> accounts) {
+    private DimensionalStorage(Map<String, List<Either<Entry, Dynamic<?>>>> stores, Map<UUID, String> names, Map<String, Account> accounts) {
         stores.forEach((name, saved) -> this.stores.put(name, new Store(saved)));
-        blocks.forEach(block -> this.blocks.put(block.pos, block.owner));
         this.names.putAll(names);
         accounts.forEach((name, account) -> {
             Store store = this.stores.computeIfAbsent(name, id -> new Store());
             store.credits = account.credits;
             store.delivered.addAll(account.delivered);
+            store.kindUpgrades = account.kindUpgrades;
+            store.stackUpgrades = account.stackUpgrades;
         });
     }
 
@@ -231,19 +241,10 @@ public class DimensionalStorage extends SavedData {
         return shared;
     }
 
-    /** Tells which storage blocks there are. {@code owner} is null when one is gone. */
-    public static void setBlock(ServerLevel level, BlockPos pos, @Nullable UUID owner) {
-        DimensionalStorage all = get(level.getServer());
-        GlobalPos at = GlobalPos.of(level.dimension(), pos);
-        UUID before = owner == null ? all.blocks.remove(at) : all.blocks.put(at, owner);
-        if (Objects.equals(before, owner)) return;
-        for (UUID changed : new UUID[]{before, owner}) if (changed != null) all.storeOf(changed).changed();
-    }
-
     // ---------------------------------------------------------------- what players see
 
     /** The store of the player at this computer, as far as the server has told. */
-    public static StoragePayload client = new StoragePayload(List.of(), 0);
+    public static StoragePayload client = new StoragePayload(List.of(), 0, 0);
 
     private record Told(Store store, int version) {}
 
@@ -257,6 +258,6 @@ public class DimensionalStorage extends SavedData {
         Store store = of(player);
         Told now = new Told(store, store.version);
         if (now.equals(TOLD.put(player, now))) return;
-        PacketDistributor.sendToPlayer(player, new StoragePayload(store.entries(), store.kinds()));
+        PacketDistributor.sendToPlayer(player, new StoragePayload(store.entries(), store.kinds(), store.stacks()));
     }
 }

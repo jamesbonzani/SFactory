@@ -212,7 +212,7 @@ public class ModBlockEntities {
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DimensionalStorageBlockEntity>> DIMENSIONAL_STORAGE =
             BLOCK_ENTITY_TYPES.register("dimensional_storage", () ->
-                    new BlockEntityType<>(DimensionalStorageBlockEntity::new, Set.of(ModBlocks.DIMENSIONAL_STORAGE.get())));
+                    new BlockEntityType<>(DimensionalStorageBlockEntity::new, Set.of(ModBlocks.DIMENSIONAL_STORAGE.get(), ModBlocks.DIMENSIONAL_STORAGE_MK2.get(), ModBlocks.DIMENSIONAL_STORAGE_MK3.get())));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DronePortBlockEntity>> DRONE_PORT =
             BLOCK_ENTITY_TYPES.register("drone_port", () ->

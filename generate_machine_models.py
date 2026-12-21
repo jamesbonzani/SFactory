@@ -1401,6 +1401,9 @@ def dimensional_blocks():
     model('dimensional_storage', edges + [box(1, 1, 1, 15, 15, 15, 'metal', down='metal'), box(4, 4, 0.5, 12, 12, 15.5, 'core', glow=True, up=None, down=None, east=None, west=None),
                                           box(0.5, 4, 4, 15.5, 12, 12, 'core', glow=True, up=None, down=None, north=None, south=None),
                                           box(5, 15, 5, 11, 15.8, 11, 'ceramic', down=None), box(7, 15, 7, 9, 16.4, 9, 'power', down=None)])
+    for mk, paint in ((2, 'aluminum'), (3, 'reinforced')):  # the same, painted by Mk.
+        write(f'blockstates/dimensional_storage_mk{mk}.json', {'variants': {'': {'model': f'{NS}block/dimensional_storage_mk{mk}'}}})
+        write(f'models/block/dimensional_storage_mk{mk}.json', {'parent': f'{NS}block/dimensional_storage', 'textures': {'paint': f'{NS}block/machine_paint_{paint}', 'particle': f'{NS}block/machine_paint_{paint}'}})
     turned('belt_link')
     model('belt_link', [
         box(1, 0, 0, 15, 14, 3, 'metal', north='port_out'), box(1, 0, 13, 15, 14, 16, 'metal', south='port_in'),

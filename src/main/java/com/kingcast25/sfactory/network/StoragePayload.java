@@ -11,15 +11,16 @@ import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 
-/** Sent server → client: everything in the player's Dimensional Storage, and how many kinds of items fit. */
-// ponytail: always the whole list, 27 short entries per block; send only what changed if someone builds dozens
-public record StoragePayload(List<DimensionalStorage.Entry> items, int kinds) implements CustomPacketPayload {
+/** Sent server → client: everything in the player's Dimensional Storage, how many kinds of items fit and how many stacks of each. */
+// ponytail: always the whole list, up to 128 short entries; send only what changed if that gets slow
+public record StoragePayload(List<DimensionalStorage.Entry> items, int kinds, int stacks) implements CustomPacketPayload {
 
     public static final Type<StoragePayload> TYPE = new Type<>(Identifier.fromNamespaceAndPath(SFactory.MODID, "storage"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, StoragePayload> CODEC = StreamCodec.composite(
             DimensionalStorage.Entry.STREAM_CODEC.apply(ByteBufCodecs.list()), StoragePayload::items,
             ByteBufCodecs.VAR_INT, StoragePayload::kinds,
+            ByteBufCodecs.VAR_INT, StoragePayload::stacks,
             StoragePayload::new);
 
     @Override

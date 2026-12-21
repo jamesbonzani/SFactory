@@ -874,7 +874,27 @@ public class ModBlocks {
             );
 
     public static final DeferredBlock<DimensionalStorageBlock> DIMENSIONAL_STORAGE =
-            BLOCKS.registerBlock("dimensional_storage", DimensionalStorageBlock::new, () ->
+            BLOCKS.registerBlock("dimensional_storage", p -> new DimensionalStorageBlock(p, 120, 100), () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .requiresCorrectToolForDrops()
+                            .strength(3f)
+                            .sound(SoundType.METAL)
+                            .noOcclusion()
+            );
+
+    public static final DeferredBlock<DimensionalStorageBlock> DIMENSIONAL_STORAGE_MK2 =
+            BLOCKS.registerBlock("dimensional_storage_mk2", p -> new DimensionalStorageBlock(p, 480, 250), () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .requiresCorrectToolForDrops()
+                            .strength(3f)
+                            .sound(SoundType.METAL)
+                            .noOcclusion()
+            );
+
+    public static final DeferredBlock<DimensionalStorageBlock> DIMENSIONAL_STORAGE_MK3 =
+            BLOCKS.registerBlock("dimensional_storage_mk3", p -> new DimensionalStorageBlock(p, 1200, 500), () ->
                     BlockBehaviour.Properties.of()
                             .mapColor(MapColor.METAL)
                             .requiresCorrectToolForDrops()

@@ -3005,7 +3005,9 @@ public class ModGameTests {
         DimensionalStorageBlockEntity block = helper.getBlockEntity(at, DimensionalStorageBlockEntity.class);
         DimensionalStorage.Store store = DimensionalStorage.of(player);
         ItemResource screw = ItemResource.of(ModItems.SCREW.get());
-        helper.assertTrue(store.kinds() == 27 && DimensionalStorage.of(mate).kinds() == 0, "wrong size: " + store.kinds());
+        helper.assertTrue(store.kinds() == 16 && store.stacks() == 1 && DimensionalStorage.of(mate).kinds() == 16, "wrong size: " + store.kinds());
+        for (int i = 0; i < 3; i++) store.upgrade(false);
+        helper.assertTrue(store.stacks() == 4, "the upgrade did nothing");
         helper.getBlockEntity(at.west(), ConveyorBlockEntity.class).setItem(0, screw.toStack(1));
         helper.runAfterDelay(60, () -> {
             helper.assertTrue(store.count(screw) == 0 && block.problem() != null, "took an item without power");
@@ -3015,6 +3017,9 @@ public class ModGameTests {
             helper.assertTrue(store.count(screw) == 1 && block.energyCap.getAmountAsInt() < 2_000, "the item did not arrive, or was free");
             helper.assertTrue(store.insert(screw, 1_000) == 255 && store.insert(screw, 1) == 0, "holds more than 4 stacks");
             helper.assertTrue(!block.canPlaceItem(0, screw.toStack(1)) && store.insert(ItemResource.of(ModItems.DIMENSIONAL_BAG.get()), 1) == 0, "takes what doesn't fit");
+            helper.assertTrue(block.kind().is(ModItems.SCREW.get()) && !block.canPlaceItem(0, new ItemStack(ModItems.IRON_PLATE.get())), "takes a second kind");
+            block.clearKind();
+            helper.assertTrue(block.kind().isEmpty(), "the kind was not cleared");
 
             // building uses the pockets first, and the storage only with a bag
             player.getInventory().setItem(0, screw.toStack(10));
@@ -3039,12 +3044,11 @@ public class ModGameTests {
             // a team has one store, and nothing is lost on the way to it
             PlayerTeam team = level.getScoreboard().addPlayerTeam("storage_test");
             level.getScoreboard().addPlayerToTeam(player.getScoreboardName(), team);
-            helper.assertTrue(DimensionalStorage.of(player).count(screw) == 186 && DimensionalStorage.of(player).kinds() >= 27, "lost when joining a team");
+            helper.assertTrue(DimensionalStorage.of(player).count(screw) == 186 && DimensionalStorage.of(player).stacks() == 4, "lost when joining a team");
             helper.assertTrue(DimensionalStorage.of(player) == block.store(), "the block fills the old store");
             level.getScoreboard().removePlayerTeam(team);
 
             helper.destroyBlock(at);
-            helper.assertTrue(DimensionalStorage.of(mate).kinds() == 0 && store.kinds() == 0, "a broken block still counts");
             helper.succeed();
         });
     }
@@ -3059,10 +3063,11 @@ public class ModGameTests {
         DimensionalStorage.Store store = DimensionalStorage.of(player);
         store.insert(ItemResource.of(named), 5);
         store.insert(ItemResource.of(ModItems.SCREW.get()), 7);
+        store.upgrade(true);
         helper.assertTrue(store.entries().size() == 2, "named items are mixed with others");
         DimensionalStorage again = DimensionalStorage.copyForTest(helper.getLevel().getServer());
         DimensionalStorage.Store loaded = again.storeOf(player.getUUID());
-        helper.assertTrue(loaded.entries().equals(store.entries()) && loaded.kinds() == 27, "not the same after loading: " + loaded.entries());
+        helper.assertTrue(loaded.entries().equals(store.entries()) && loaded.kinds() == 32 && loaded.stacks() == 1, "not the same after loading: " + loaded.entries());
         helper.succeed();
     }
 
@@ -3203,7 +3208,10 @@ public class ModGameTests {
         BlockPos floor = helper.absolutePos(new BlockPos(2, 0, 4));
         item.onItemUseFirst(stack, new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(floor), Direction.UP, floor, false)));
         helper.assertTrue(store.entries().size() == 3 && store.entries().stream().allMatch(e -> e.count() == 1), "not built from the storage: " + store.entries());
-        helper.assertTrue(store.kinds() == 54, "the new storage belongs to nobody");
+        boolean owned = false;
+        for (BlockPos pos : BlockPos.betweenClosed(0, 0, 0, 6, 4, 6))
+            if (!pos.equals(storage) && level.getBlockEntity(helper.absolutePos(pos)) instanceof DimensionalStorageBlockEntity built) owned |= player.getUUID().equals(built.owner());
+        helper.assertTrue(owned, "the new input belongs to nobody");
         for (BlockPos pos : List.of(gate, link)) {
             GlobalPos other = Links.partner(level, helper.absolutePos(pos));
             helper.assertTrue(other != null && level.getBlockState(other.pos()).is(helper.getBlockState(pos).getBlock()), "not linked: " + pos);
