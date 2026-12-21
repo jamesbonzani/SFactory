@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.client.renderer;
 
+import com.kingcast25.sfactory.block.PowerConnectorBlock;
 import com.kingcast25.sfactory.block.PowerInterfaceBlock;
 import com.kingcast25.sfactory.block.PowerPoleBlock;
 import com.kingcast25.sfactory.block.ResearchBenchBlock;
@@ -82,7 +83,7 @@ public class WireRenderer {
                         if (!drawn.add(WirePair.of(polePos, connPos))) continue;
 
                         boolean high = WireItem.isHighVoltage(level, polePos, connPos);
-                        submitWire(event, anchor(level, polePos).subtract(cam), anchor(level, connPos).subtract(cam), high ? STEEL : COPPER, high);
+                        submitWire(event, anchor(level, polePos, Vec3.atCenterOf(connPos)).subtract(cam), anchor(level, connPos, Vec3.atCenterOf(polePos)).subtract(cam), high ? STEEL : COPPER, high);
                     }
                 }
             }
@@ -113,21 +114,22 @@ public class WireRenderer {
             int range = WireItem.placeRange(mc.level, start, WireItem.poles(mc.player, mc.level, start));
             int color = start == null || start.distSqr(spot) <= range * range ? Theme.GOOD : Theme.BAD;
             ClientEvents.submitOutline(event.getPoseStack(), event.getSubmitNodeCollector(), spot, POLE_BOX, cam, color, 2.0f);
-            if (start != null) submitWire(event, anchor(mc.level, start).subtract(cam), Vec3.atLowerCornerWithOffset(spot, 0.5, 3, 0.5).subtract(cam), color);
+            if (start != null) submitWire(event, anchor(mc.level, start, Vec3.atCenterOf(spot)).subtract(cam), Vec3.atLowerCornerWithOffset(spot, 0.5, 3, 0.5).subtract(cam), color);
             return;
         }
         if (start == null) return;
         BlockPos target = mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK
                 ? WireItem.connectionPoint(mc.level, hit.getBlockPos()) : null;
         if (start.equals(target)) return;
-        Vec3 end = target != null ? anchor(mc.level, target) : mc.hitResult.getLocation();
+        Vec3 end = target != null ? anchor(mc.level, target, Vec3.atCenterOf(start)) : mc.hitResult.getLocation();
         int color = target == null && WireItem.inRange(start, BlockPos.containing(end)) ? Theme.POWER
                 : target != null && WireItem.canConnect(mc.level, start, target) ? Theme.GOOD : Theme.BAD;
-        submitWire(event, anchor(mc.level, start).subtract(cam), end.subtract(cam), color);
+        submitWire(event, anchor(mc.level, start, end).subtract(cam), end.subtract(cam), color);
     }
 
-    /** Where a wire touches a block: the top of a pole, or the top centre of anything else. */
-    private static Vec3 anchor(ClientLevel level, BlockPos pos) {
+    /** Where a wire to {@code other} touches a block: the top of a pole, a connector's socket, or the top centre of anything else. */
+    private static Vec3 anchor(ClientLevel level, BlockPos pos, Vec3 other) {
+        if (level.getBlockState(pos).getBlock() instanceof PowerConnectorBlock) return PowerConnectorBlock.anchor(level.getBlockState(pos), pos, other);
         if (level.getBlockState(pos).getBlock() instanceof PowerPoleBlock pole) return Vec3.atLowerCornerWithOffset(pos, 0.5, pole.tower ? 3.5 : 3, 0.5);
         if (level.getBlockState(pos).getBlock() instanceof PowerInterfaceBlock) {
             return Vec3.atCenterOf(pos).relative(level.getBlockState(pos).getValue(PowerInterfaceBlock.FACING), -3.5 / 16);

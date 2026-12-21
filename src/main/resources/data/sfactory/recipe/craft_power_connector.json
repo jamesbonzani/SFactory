@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "C",
+    "P"
+  ],
+  "key": {
+    "C": "sfactory:cable",
+    "P": "sfactory:iron_plate"
+  },
+  "result": {
+    "id": "sfactory:power_connector",
+    "count": 2
+  }
+}

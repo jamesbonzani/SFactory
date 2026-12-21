@@ -119,6 +119,7 @@ import com.kingcast25.sfactory.block.entity.PumpBlockEntity;
 import com.kingcast25.sfactory.block.entity.ValveBlockEntity;
 import com.kingcast25.sfactory.block.entity.PipeMeterBlockEntity;
 import com.kingcast25.sfactory.block.BeltWallBlock;
+import com.kingcast25.sfactory.block.PowerConnectorBlock;
 import com.kingcast25.sfactory.block.entity.BeltMeterBlockEntity;
 import com.kingcast25.sfactory.fluid.PipeNetworks;
 import com.kingcast25.sfactory.init.ModDataComponents;
@@ -375,6 +376,7 @@ public class ModGameTests {
         FUNCTIONS.register("pipe_meter_shows_flow", () -> ModGameTests::pipeMeterShowsFlow);
         FUNCTIONS.register("belt_meter_counts", () -> ModGameTests::beltMeterCounts);
         FUNCTIONS.register("slow_generators_make_less", () -> ModGameTests::slowGeneratorsMakeLess);
+        FUNCTIONS.register("power_goes_through_walls", () -> ModGameTests::powerGoesThroughWalls);
         FUNCTIONS.register("personal_link_charges_anywhere", () -> ModGameTests::personalLinkChargesAnywhere);
         FUNCTIONS.register("gates_send_players", () -> ModGameTests::gatesSendPlayers);
         FUNCTIONS.register("powered_gear_works", () -> ModGameTests::poweredGearWorks);
@@ -445,6 +447,25 @@ public class ModGameTests {
 
     private static BiomassBurnerBlockEntity burner(GameTestHelper helper, BlockPos pos) {
         return build(helper, ModBlocks.BIOMASS_BURNER.get(), MachineTier.BASIC, pos, BiomassBurnerBlockEntity.class);
+    }
+
+    /** Burner → connector on a wall → pass-through in the next wall → miner. */
+    private static void powerGoesThroughWalls(GameTestHelper helper) {
+        BlockPos source = new BlockPos(0, 1, 0), connector = new BlockPos(3, 2, 0), through = new BlockPos(5, 2, 0), minerPos = new BlockPos(7, 1, 0);
+        BiomassBurnerBlockEntity burner = burner(helper, source);
+        helper.setBlock(connector.south(), Blocks.STONE);
+        helper.setBlock(connector, ModBlocks.POWER_CONNECTOR.get().defaultBlockState().setValue(PowerConnectorBlock.FACING, Direction.SOUTH));
+        for (int y = 1; y <= 3; y++) helper.setBlock(new BlockPos(5, y, 0), Blocks.STONE);
+        helper.setBlock(through, ModBlocks.POWER_PASS_THROUGH.get().defaultBlockState().setValue(PowerConnectorBlock.FACING, Direction.EAST));
+        helper.setBlock(minerPos, ModBlocks.MINER_MK1.get());
+        MinerBlockEntity miner = helper.getBlockEntity(minerPos, MinerBlockEntity.class);
+        Player player = helper.makeMockPlayer(GameType.CREATIVE);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.POWER_WIRE.get(), 16));
+        wire(helper, player, source, connector, connector, through, through, minerPos);
+        helper.assertTrue(helper.getBlockEntity(through, PowerPoleBlockEntity.class).connections.size() == 2, "the pass-through has "
+                + helper.getBlockEntity(through, PowerPoleBlockEntity.class).connections.size() + " wires");
+        burner.energyCap.set(10_000);
+        helper.succeedWhen(() -> helper.assertTrue(miner.energyCap.getAmountAsInt() > 0, "no power reached the miner"));
     }
 
     /** At half speed a burner makes half the power, and so burns half the fuel. */

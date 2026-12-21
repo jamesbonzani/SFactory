@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "aaa",
+    " w "
+  ],
+  "key": {
+    "a": "sfactory:aurite_wire",
+    "w": "sfactory:power_connector"
+  },
+  "result": {
+    "id": "sfactory:power_connector_mk2",
+    "count": 1
+  }
+}

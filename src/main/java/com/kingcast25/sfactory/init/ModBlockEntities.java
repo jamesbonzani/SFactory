@@ -119,7 +119,8 @@ public class ModBlockEntities {
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PowerPoleBlockEntity>> POWER_POLE =
             BLOCK_ENTITY_TYPES.register("power_pole", () ->
-                    new BlockEntityType<>(PowerPoleBlockEntity::new, Set.of(ModBlocks.POWER_POLE.get(), ModBlocks.POWER_POLE_MK2.get(), ModBlocks.POWER_POLE_MK3.get(), ModBlocks.TRANSMISSION_TOWER.get())));
+                    new BlockEntityType<>(PowerPoleBlockEntity::new, Set.of(ModBlocks.POWER_POLE.get(), ModBlocks.POWER_POLE_MK2.get(), ModBlocks.POWER_POLE_MK3.get(), ModBlocks.TRANSMISSION_TOWER.get(),
+                            ModBlocks.POWER_CONNECTOR.get(), ModBlocks.POWER_CONNECTOR_MK2.get(), ModBlocks.POWER_CONNECTOR_MK3.get(), ModBlocks.POWER_PASS_THROUGH.get(), ModBlocks.POWER_PASS_THROUGH_MK2.get(), ModBlocks.POWER_PASS_THROUGH_MK3.get())));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BiomassBurnerBlockEntity>> BIOMASS_BURNER =
             BLOCK_ENTITY_TYPES.register("biomass_burner", () ->

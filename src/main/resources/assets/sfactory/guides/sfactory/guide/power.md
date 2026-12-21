@@ -12,6 +12,12 @@ item_ids:
   - power_pole
   - power_pole_mk2
   - power_pole_mk3
+  - power_connector
+  - power_connector_mk2
+  - power_connector_mk3
+  - power_pass_through
+  - power_pass_through_mk2
+  - power_pass_through_mk3
   - power_wire
   - transmission_tower
   - transformer
@@ -34,6 +40,10 @@ A Mk.1 pole takes 4 wires, a Mk.2 takes 8 and a Mk.3 takes 12. Click a pole with
 Poles only pass power along. A Mk.1 handles up to <Value of="pole" n="1000" /> FE a tick, a Mk.2 <Value of="pole" n="5000" /> and a Mk.3 <Value of="pole" n="20000" />. They only hold about two ticks' worth, so generators only make what your machines use. To store power, build a Power Storage (below). Mk.1 poles are fine for a few small generators; use a higher Mk. where big ones feed the line.
 
 Click any pole with an empty hand to open the [Factory Overview](overview.md).
+
+## Walls and Ceilings
+
+A <ItemLink id="power_connector" /> is a pole that hangs on a wall or under a ceiling: place it against the block. A <ItemLink id="power_pass_through" /> takes the place of a wall block and has a socket on each side, so wires on both sides of the wall join through it. Both come in Mk.1 to Mk.3, which take as many wires and as much power as the poles of that Mk.
 
 ## Transmission Lines
 
@@ -100,6 +110,16 @@ Use one to get solar panels through the night, or to keep a line running while y
   <RecipeFor id="power_pole_mk2" />
   <RecipeFor id="power_pole_mk3" />
   <RecipeFor id="power_wire" />
+</Row>
+<Row>
+  <RecipeFor id="power_connector" />
+  <RecipeFor id="power_connector_mk2" />
+  <RecipeFor id="power_connector_mk3" />
+</Row>
+<Row>
+  <RecipeFor id="power_pass_through" />
+  <RecipeFor id="power_pass_through_mk2" />
+  <RecipeFor id="power_pass_through_mk3" />
 </Row>
 <Row>
   <RecipeFor id="transmission_tower" />

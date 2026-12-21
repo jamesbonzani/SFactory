@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "P",
+    "w",
+    "P"
+  ],
+  "key": {
+    "P": "sfactory:iron_plate",
+    "w": "sfactory:power_connector_mk3"
+  },
+  "result": {
+    "id": "sfactory:power_pass_through_mk3",
+    "count": 1
+  }
+}

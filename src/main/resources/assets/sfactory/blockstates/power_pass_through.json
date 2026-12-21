@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "sfactory:block/power_pass_through"
+    },
+    "facing=east": {
+      "model": "sfactory:block/power_pass_through",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "sfactory:block/power_pass_through",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "sfactory:block/power_pass_through",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "sfactory:block/power_pass_through",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "sfactory:block/power_pass_through",
+      "x": 90
+    }
+  }
+}

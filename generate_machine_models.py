@@ -1178,6 +1178,23 @@ def power_interface():
     write('blockstates/power_interface.json', {'variants': {f'facing={f}': {'model': f'{NS}block/power_interface'} | turn for f, turn in TURNS.items()}})
 
 
+def power_connector(name, paint, through):
+    """A socket on the wall or ceiling to the north; wires end at its tip (PowerConnectorBlock.anchor). One that goes through
+    fills its block like a wall, with a socket on either side."""
+    tex = {k: f'{NS}block/machine_{k}' for k in ('metal', 'ceramic', 'power')}
+    tex |= {'paint': f'{NS}block/machine_paint_{paint}', 'particle': '#metal'}
+    if through:
+        elements = [box(0, 0, 2, 16, 16, 14, 'paint'), box(3, 3, 1.75, 13, 13, 2, 'power', south=None), box(3, 3, 14, 13, 13, 14.25, 'power', north=None),
+                    box(6, 6, 0.5, 10, 10, 1.75, 'ceramic', south=None), box(7, 7, 0, 9, 9, 0.5, 'metal', south=None),
+                    box(6, 6, 14.25, 10, 10, 15.5, 'ceramic', north=None), box(7, 7, 15.5, 9, 9, 16, 'metal', north=None)]
+    else:
+        elements = [box(4, 4, 0, 12, 12, 1.5, 'paint'), box(5, 5, 1.5, 11, 11, 2, 'power', north=None),
+                    box(6, 6, 2, 10, 10, 3, 'ceramic', north=None), box(6.5, 6.5, 3, 9.5, 9.5, 4, 'ceramic', north=None),
+                    box(6, 6, 4, 10, 10, 5, 'ceramic'), box(7, 7, 5, 9, 9, 7, 'metal', north=None)]
+    write(f'models/block/{name}.json', {'parent': 'minecraft:block/block', 'textures': tex, 'elements': elements})
+    write(f'blockstates/{name}.json', {'variants': {f'facing={f}': {'model': f'{NS}block/{name}'} | turn for f, turn in TURNS.items()}})
+
+
 def pipe_arm():
     """From the block's north side to the middle part: fluid behind four rails, so two joined pipes have a window between them."""
     return [box(4.75, 4.75, 0, 11.25, 11.25, 4, 'fluid', tint=True, north=None, south=None),
@@ -1544,6 +1561,9 @@ if __name__ == '__main__':
     write('models/block/limestone_block.json', {'parent': 'minecraft:block/cube_all', 'textures': {'all': f'{NS}block/limestone_block'}})
     power_pole('power_pole', 'basic', [])
     power_interface()
+    for through, kind in ((False, 'power_connector'), (True, 'power_pass_through')):
+        for suffix, paint in (('', 'basic'), ('_mk2', 'steel'), ('_mk3', 'reinforced')):
+            power_connector(kind + suffix, paint, through)
     transmission_tower()
     transformer()
     # a second arm, across the first

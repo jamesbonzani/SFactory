@@ -266,6 +266,12 @@ public class SFactory {
                         output.accept(ModItems.POWER_POLE_MK3.get());
                         output.accept(ModItems.TRANSMISSION_TOWER.get());
                         output.accept(ModItems.TRANSFORMER.get());
+                        output.accept(ModItems.POWER_CONNECTOR.get());
+                        output.accept(ModItems.POWER_CONNECTOR_MK2.get());
+                        output.accept(ModItems.POWER_CONNECTOR_MK3.get());
+                        output.accept(ModItems.POWER_PASS_THROUGH.get());
+                        output.accept(ModItems.POWER_PASS_THROUGH_MK2.get());
+                        output.accept(ModItems.POWER_PASS_THROUGH_MK3.get());
                         output.accept(ModItems.POWER_INTERFACE.get());
                         output.accept(ModItems.BIOMASS_BURNER.get());
                         output.accept(ModItems.POWER_STORAGE.get());

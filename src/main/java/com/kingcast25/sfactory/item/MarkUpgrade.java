@@ -34,6 +34,8 @@ public final class MarkUpgrade {
                 List.of(ModBlocks.PIPE.get(), ModBlocks.PIPE_MK2.get()),
                 List.of(ModBlocks.PUMP.get(), ModBlocks.PUMP_MK2.get()),
                 List.of(ModBlocks.POWER_POLE.get(), ModBlocks.POWER_POLE_MK2.get(), ModBlocks.POWER_POLE_MK3.get()),
+                List.of(ModBlocks.POWER_CONNECTOR.get(), ModBlocks.POWER_CONNECTOR_MK2.get(), ModBlocks.POWER_CONNECTOR_MK3.get()),
+                List.of(ModBlocks.POWER_PASS_THROUGH.get(), ModBlocks.POWER_PASS_THROUGH_MK2.get(), ModBlocks.POWER_PASS_THROUGH_MK3.get()),
                 List.of(ModBlocks.DIMENSIONAL_STORAGE.get(), ModBlocks.DIMENSIONAL_STORAGE_MK2.get(), ModBlocks.DIMENSIONAL_STORAGE_MK3.get()));
     }
 

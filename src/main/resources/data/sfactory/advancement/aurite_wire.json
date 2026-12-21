@@ -21,7 +21,9 @@
   },
   "rewards": {
     "recipes": [
-      "sfactory:craft_power_pole_mk2"
+      "sfactory:craft_power_pole_mk2",
+      "sfactory:craft_power_connector_mk2",
+      "sfactory:craft_power_pass_through_mk2"
     ]
   }
 }

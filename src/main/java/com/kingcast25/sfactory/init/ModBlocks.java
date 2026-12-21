@@ -2,6 +2,7 @@ package com.kingcast25.sfactory.init;
 
 import com.kingcast25.sfactory.block.DronePortBlock;
 import com.kingcast25.sfactory.block.PipeMeterBlock;
+import com.kingcast25.sfactory.block.PowerConnectorBlock;
 import com.kingcast25.sfactory.block.BeltMeterBlock;
 import com.kingcast25.sfactory.block.BlockCutterBlock;
 import com.kingcast25.sfactory.block.BlenderBlock;
@@ -937,6 +938,30 @@ public class ModBlocks {
                             .sound(SoundType.METAL)
                             .noOcclusion()
             );
+
+    public static final DeferredBlock<PowerConnectorBlock> POWER_CONNECTOR =
+            BLOCKS.registerBlock("power_connector", props -> new PowerConnectorBlock(props, 4, 1_000, false), () ->
+                    BlockBehaviour.Properties.of().mapColor(MapColor.METAL).requiresCorrectToolForDrops().strength(2f).sound(SoundType.METAL).noOcclusion());
+
+    public static final DeferredBlock<PowerConnectorBlock> POWER_CONNECTOR_MK2 =
+            BLOCKS.registerBlock("power_connector_mk2", props -> new PowerConnectorBlock(props, 8, 5_000, false), () ->
+                    BlockBehaviour.Properties.of().mapColor(MapColor.METAL).requiresCorrectToolForDrops().strength(2f).sound(SoundType.METAL).noOcclusion());
+
+    public static final DeferredBlock<PowerConnectorBlock> POWER_CONNECTOR_MK3 =
+            BLOCKS.registerBlock("power_connector_mk3", props -> new PowerConnectorBlock(props, 12, 20_000, false), () ->
+                    BlockBehaviour.Properties.of().mapColor(MapColor.METAL).requiresCorrectToolForDrops().strength(2f).sound(SoundType.METAL).noOcclusion());
+
+    public static final DeferredBlock<PowerConnectorBlock> POWER_PASS_THROUGH =
+            BLOCKS.registerBlock("power_pass_through", props -> new PowerConnectorBlock(props, 4, 1_000, true), () ->
+                    BlockBehaviour.Properties.of().mapColor(MapColor.METAL).requiresCorrectToolForDrops().strength(2f).sound(SoundType.METAL).noOcclusion());
+
+    public static final DeferredBlock<PowerConnectorBlock> POWER_PASS_THROUGH_MK2 =
+            BLOCKS.registerBlock("power_pass_through_mk2", props -> new PowerConnectorBlock(props, 8, 5_000, true), () ->
+                    BlockBehaviour.Properties.of().mapColor(MapColor.METAL).requiresCorrectToolForDrops().strength(2f).sound(SoundType.METAL).noOcclusion());
+
+    public static final DeferredBlock<PowerConnectorBlock> POWER_PASS_THROUGH_MK3 =
+            BLOCKS.registerBlock("power_pass_through_mk3", props -> new PowerConnectorBlock(props, 12, 20_000, true), () ->
+                    BlockBehaviour.Properties.of().mapColor(MapColor.METAL).requiresCorrectToolForDrops().strength(2f).sound(SoundType.METAL).noOcclusion());
 
     public static final DeferredBlock<PowerInterfaceBlock> POWER_INTERFACE =
             BLOCKS.registerBlock("power_interface", PowerInterfaceBlock::new, () ->

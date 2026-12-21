@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "aha",
+    " w "
+  ],
+  "key": {
+    "a": "sfactory:aurite_wire",
+    "h": "sfactory:high_speed_connector",
+    "w": "sfactory:power_connector_mk2"
+  },
+  "result": {
+    "id": "sfactory:power_connector_mk3",
+    "count": 1
+  }
+}

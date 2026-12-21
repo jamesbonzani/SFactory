@@ -6,6 +6,7 @@ import net.minecraft.server.level.ServerPlayer;
 import com.kingcast25.sfactory.network.OverviewPayload;
 import com.kingcast25.sfactory.world.Overview;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import com.kingcast25.sfactory.block.PowerConnectorBlock;
 import com.kingcast25.sfactory.block.PowerPoleBlock;
 import com.kingcast25.sfactory.init.ModBlockEntities;
 import com.kingcast25.sfactory.Config;
@@ -65,7 +66,7 @@ public class PowerPoleBlockEntity extends BlockEntity {
         Buffer() { super(OTHER_CAPACITY, OTHER_CAPACITY, OTHER_CAPACITY); }
 
         private void fit(BlockState state) {
-            capacity = maxInsert = maxExtract = Config.poleCapacity(state.getBlock() instanceof PowerPoleBlock pole ? pole.capacity : OTHER_CAPACITY);
+            capacity = maxInsert = maxExtract = Config.poleCapacity(state.getBlock() instanceof PowerPoleBlock pole ? pole.capacity : state.getBlock() instanceof PowerConnectorBlock connector ? connector.capacity : OTHER_CAPACITY);
             energy = Math.min(energy, capacity);
         }
 
@@ -161,7 +162,7 @@ public class PowerPoleBlockEntity extends BlockEntity {
 
     public boolean isFull() { return connections.size() >= maxWires(); }
 
-    public int maxWires() { return ((PowerPoleBlock) getBlockState().getBlock()).maxWires; }
+    public int maxWires() { return getBlockState().getBlock() instanceof PowerConnectorBlock connector ? connector.maxWires : ((PowerPoleBlock) getBlockState().getBlock()).maxWires; }
 
     public void addConnection(BlockPos other) {
         connections.add(other);

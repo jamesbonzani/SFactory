@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.item;
 
+import com.kingcast25.sfactory.block.PowerConnectorBlock;
 import com.kingcast25.sfactory.block.PowerPoleBlock;
 import com.kingcast25.sfactory.block.entity.PersonalPowerLinkBlockEntity;
 import com.kingcast25.sfactory.block.entity.PowerPoleBlockEntity;
@@ -61,7 +62,8 @@ public final class PoleCharging {
     }
 
     private static int rate(PowerPoleBlockEntity pole) {
-        return pole.getBlockState().getBlock() instanceof PowerPoleBlock block ? block.capacity / SHARE : 100;
+        return pole.getBlockState().getBlock() instanceof PowerPoleBlock block ? block.capacity / SHARE
+                : pole.getBlockState().getBlock() instanceof PowerConnectorBlock connector ? connector.capacity / SHARE : 100;
     }
 
     /** The powered pole within {@code range} that charges fastest. */

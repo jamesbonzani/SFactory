@@ -592,6 +592,24 @@ public class ModItems {
     public static final DeferredItem<BlockItem> PIPE_LINK =
             ITEMS.registerSimpleBlockItem("pipe_link", ModBlocks.PIPE_LINK);
 
+    public static final DeferredItem<BlockItem> POWER_CONNECTOR =
+            ITEMS.registerSimpleBlockItem("power_connector", ModBlocks.POWER_CONNECTOR);
+
+    public static final DeferredItem<BlockItem> POWER_CONNECTOR_MK2 =
+            ITEMS.registerSimpleBlockItem("power_connector_mk2", ModBlocks.POWER_CONNECTOR_MK2);
+
+    public static final DeferredItem<BlockItem> POWER_CONNECTOR_MK3 =
+            ITEMS.registerSimpleBlockItem("power_connector_mk3", ModBlocks.POWER_CONNECTOR_MK3);
+
+    public static final DeferredItem<BlockItem> POWER_PASS_THROUGH =
+            ITEMS.registerSimpleBlockItem("power_pass_through", ModBlocks.POWER_PASS_THROUGH);
+
+    public static final DeferredItem<BlockItem> POWER_PASS_THROUGH_MK2 =
+            ITEMS.registerSimpleBlockItem("power_pass_through_mk2", ModBlocks.POWER_PASS_THROUGH_MK2);
+
+    public static final DeferredItem<BlockItem> POWER_PASS_THROUGH_MK3 =
+            ITEMS.registerSimpleBlockItem("power_pass_through_mk3", ModBlocks.POWER_PASS_THROUGH_MK3);
+
     public static final DeferredItem<BlockItem> POWER_INTERFACE =
             ITEMS.registerSimpleBlockItem("power_interface", ModBlocks.POWER_INTERFACE);
 
