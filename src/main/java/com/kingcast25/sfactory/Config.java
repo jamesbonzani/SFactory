@@ -23,7 +23,7 @@ public class Config {
             .defineInRange("pipeLift", 1.0, 0.1, 10);
 
     private static final ModConfigSpec.DoubleValue POWER_USE = BUILDER
-            .comment("How much power machines, miners, extractors and pumps use, compared to normal")
+            .comment("How much power machines, miners, extractors and pumps use, compared to Satisfactory")
             .defineInRange("powerUse", 2.0, 0, 5);
 
     private static final ModConfigSpec.DoubleValue POWER_MADE = BUILDER
