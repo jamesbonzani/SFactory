@@ -1,5 +1,9 @@
 package com.kingcast25.sfactory;
 
+import it.unimi.dsi.fastutil.ints.IntList;
+import net.minecraft.core.Vec3i;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import java.util.Map;
 import com.kingcast25.sfactory.client.renderer.DroneRenderer;
 import com.kingcast25.sfactory.screen.DronePortScreen;
 import com.kingcast25.sfactory.screen.BlockCutterScreen;
@@ -225,8 +229,10 @@ public class SFactoryClient {
     public static void openBlueprint(ItemStack stack) {
         Minecraft mc = Minecraft.getInstance();
         Blueprint saved = BlueprintItem.saved(stack);
+        BoundingBox marked = BlueprintItem.marked(stack, mc.level);
         Blueprint.Scan scan = saved != null ? new Blueprint.Scan(saved, List.of())
-                : Blueprint.scan(mc.level, BlueprintItem.marked(stack, mc.level), Direction.NORTH);
+                : marked != null ? Blueprint.scan(mc.level, marked, Direction.NORTH)
+                : new Blueprint.Scan(new Blueprint(Vec3i.ZERO, Direction.NORTH, List.of(), IntList.of(), Map.of(), IntList.of()), List.of());
         mc.gui.setScreen(new BlueprintScreen(stack, scan.blueprint(), scan.leftOut().size()));
     }
 

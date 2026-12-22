@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.screen;
 
+import net.minecraft.core.Vec3i;
 import com.kingcast25.sfactory.item.BuildingStock;
 import com.kingcast25.sfactory.item.Blueprint;
 import com.kingcast25.sfactory.item.BlueprintItem;
@@ -51,8 +52,8 @@ public class BlueprintScreen extends Screen {
         name.setValue(text);
         setInitialFocus(name);
 
-        BlueprintItem.Action[] actions = saved ? new BlueprintItem.Action[]{BlueprintItem.Action.RENAME, BlueprintItem.Action.COPY, BlueprintItem.Action.CLEAR}
-                : new BlueprintItem.Action[]{BlueprintItem.Action.SAVE, BlueprintItem.Action.CLEAR};
+        BlueprintItem.Action[] actions = saved ? new BlueprintItem.Action[]{BlueprintItem.Action.RENAME, BlueprintItem.Action.COPY, BlueprintItem.Action.TEXT, BlueprintItem.Action.CLEAR}
+                : new BlueprintItem.Action[]{BlueprintItem.Action.SAVE, BlueprintItem.Action.PASTE, BlueprintItem.Action.CLEAR};
         int w = (WIDTH - 2 * PAD) / actions.length;
         for (int i = 0; i < actions.length; i++) {
             BlueprintItem.Action action = actions[i];
@@ -60,14 +61,23 @@ public class BlueprintScreen extends Screen {
                 case SAVE -> "Save";
                 case RENAME -> "Rename";
                 case COPY -> "Copy";
+                case TEXT -> "Copy text";
+                case PASTE -> "Paste text";
                 case CLEAR -> saved ? "Erase" : "Start over";
             };
             ThemeButton button = addRenderableWidget(new ThemeButton(left + PAD + i * w, top + HEIGHT - PAD - 20, w - 2, 20,
                     Component.literal(label), () -> false, () -> {
-                ClientPacketDistributor.sendToServer(new BlueprintPayload(action, name.getValue()));
+                if (action == BlueprintItem.Action.TEXT) {
+                    minecraft.keyboardHandler.setClipboard(blueprint.toText(name.getValue().strip()));
+                    minecraft.player.sendOverlayMessage(Component.literal("Copied as text"));
+                } else {
+                    ClientPacketDistributor.sendToServer(new BlueprintPayload(action, action == BlueprintItem.Action.PASTE ? minecraft.keyboardHandler.getClipboard() : name.getValue()));
+                }
                 onClose();
             }));
             if (action == BlueprintItem.Action.COPY) button.setTooltip(Tooltip.create(Component.literal("Takes a blank Blueprint")));
+            if (action == BlueprintItem.Action.TEXT) button.setTooltip(Tooltip.create(Component.literal("To share, or to paste into a blank Blueprint")));
+            if (action == BlueprintItem.Action.PASTE) button.setTooltip(Tooltip.create(Component.literal("Makes this the blueprint that was copied as text")));
             button.active = action != BlueprintItem.Action.SAVE || !parts.isEmpty();
         }
     }
@@ -82,10 +92,11 @@ public class BlueprintScreen extends Screen {
     public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float partialTick) {
         super.extractRenderState(g, mx, my, partialTick);
         g.text(font, title, left + PAD, top + PAD, Theme.TEXT);
-        String size = BlueprintItem.describe(blueprint.size());
+        String size = blueprint.size().equals(Vec3i.ZERO) ? "" : BlueprintItem.describe(blueprint.size());
         g.text(font, size, left + WIDTH - PAD - font.width(size), top + PAD, Theme.DIM);
         if (leftOut > 0) g.text(font, leftOut + (leftOut == 1 ? " block" : " blocks") + " cannot be saved, marked in red", left + PAD, top + 48, Theme.BAD);
-        else g.text(font, parts.isEmpty() ? "There is nothing here that can be saved" : "Takes these parts", left + PAD, top + 48, Theme.TEXT);
+        else g.text(font, parts.isEmpty() ? BlueprintItem.marked(stack, minecraft.level) == null ? "Click the corners of what you want to save"
+                : "There is nothing here that can be saved" : "Takes these parts", left + PAD, top + 48, Theme.TEXT);
 
         boolean free = minecraft.player.isCreative(), more = parts.size() > COLUMNS * ROWS;
         int shown = more ? COLUMNS * ROWS - 1 : parts.size(), w = (WIDTH - 2 * PAD) / COLUMNS;

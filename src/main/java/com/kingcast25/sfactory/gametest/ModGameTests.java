@@ -237,6 +237,7 @@ import net.minecraft.world.level.block.entity.SignTextSlot;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.network.chat.Component;
 import net.minecraft.core.Vec3i;
+import it.unimi.dsi.fastutil.ints.IntList;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -2727,6 +2728,17 @@ public class ModGameTests {
         // it survives being saved with the world
         var ops = helper.getLevel().registryAccess().createSerializationContext(NbtOps.INSTANCE);
         helper.assertTrue(Blueprint.CODEC.parse(ops, Blueprint.CODEC.encodeStart(ops, blueprint).getOrThrow()).getOrThrow().equals(blueprint), "changed by saving");
+        // and being pasted as text into a blank one, which takes nothing that could not have been saved
+        ItemStack pasted = new ItemStack(ModItems.BLUEPRINT.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, pasted);
+        BlueprintItem.act(player, BlueprintItem.Action.PASTE, blueprint.toText("Plates"));
+        helper.assertTrue(blueprint.equals(BlueprintItem.saved(pasted)) && pasted.getHoverName().getString().equals("Plates"), "not pasted");
+        helper.assertTrue(Blueprint.fromText(blueprint.toText(""), 7) == null && Blueprint.fromText("SFactory blueprint xyz", 32) == null, "pasted what it should not");
+        for (BlockState free : List.of(Blocks.OAK_DOOR.defaultBlockState().setValue(BlockStateProperties.DOUBLE_BLOCK_HALF, DoubleBlockHalf.UPPER), Blocks.COMMAND_BLOCK.defaultBlockState())) {
+            Blueprint crafted = new Blueprint(new Vec3i(1, 1, 1), Direction.NORTH, List.of(free), IntList.of(0, 0), Map.of(), IntList.of());
+            helper.assertTrue(Blueprint.fromText(crafted.toText(""), 32) == null, "pasted " + free);
+        }
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
 
         List<BlockPos> chests = new ArrayList<>();
         Level level = helper.getLevel();

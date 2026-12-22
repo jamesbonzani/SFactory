@@ -27,6 +27,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtAccounter;
+import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.item.Item;
@@ -54,9 +57,15 @@ import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.block.SignBlock;
 import org.jetbrains.annotations.Nullable;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -88,6 +97,9 @@ public record Blueprint(Vec3i size, Direction facing, List<BlockState> palette, 
 
     /** What was found in an area, and the buildings there that can't be saved. */
     public record Scan(Blueprint blueprint, List<BlockPos> leftOut) {}
+
+    /** A blueprint read from text, with the name it was shared under. */
+    public record Text(Blueprint blueprint, String name) {}
 
     /** Where a blueprint goes: the world position of its corner, and how far it is turned. */
     public record Placement(BlockPos origin, Rotation rotation) {}
@@ -177,6 +189,11 @@ public record Blueprint(Vec3i size, Direction facing, List<BlockState> palette, 
             return ((AbstractMultiblockControllerBlock) state.getBlock()).getTemplate().getWorldEntries(pos, state.getValue(AbstractMultiblockControllerBlock.FACING))
                     .stream().map(MultiblockTemplate.WorldEntry::pos).toList();
         }
+        return partsOf(state, pos);
+    }
+
+    /** Every position of what this block is part of, if it is not a machine. */
+    private static List<BlockPos> partsOf(BlockState state, BlockPos pos) {
         if (state.getBlock() instanceof PowerPoleBlock) {
             BlockPos base = PowerPoleBlock.bottomPosOf(pos, state.getValue(PowerPoleBlock.PART));
             return List.of(base, base.above(), base.above(2));
@@ -188,13 +205,16 @@ public record Blueprint(Vec3i size, Direction facing, List<BlockState> palette, 
 
     /** Whether it can be built with items, and only with those it would cost. */
     private static boolean canSave(Level level, BlockPos pos, BlockState state, BoundingBox box) {
+        return canSave(state) && buildingAt(level, pos).stream().allMatch(p -> box.isInside(p) && level.getBlockState(p).is(state.getBlock()));
+    }
+
+    private static boolean canSave(BlockState state) {
         Block block = state.getBlock();
         if (block instanceof MachineFrameBlock && state.getValue(MachineFrameBlock.FORMED) || block instanceof AbstractMultiblockControllerBlock) return false;
         // these need a node below them
         if (block instanceof MinerBlock || block instanceof OilExtractorBlock || block instanceof ResourceNodeBlock) return false;
         if (block instanceof GameMasterBlock || state.hasBlockEntity() && !isOurs(block) && !BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals("minecraft")) return false;
-        if (!(block instanceof FlowerPotBlock) && block.asItem() == Items.AIR) return false;
-        return buildingAt(level, pos).stream().allMatch(p -> box.isInside(p) && level.getBlockState(p).is(block));
+        return block instanceof FlowerPotBlock || block.asItem() != Items.AIR;
     }
 
     private static boolean isOurs(Block block) { return BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals(SFactory.MODID); }
@@ -214,11 +234,67 @@ public record Blueprint(Vec3i size, Direction facing, List<BlockState> palette, 
     }
 
     private static CompoundTag settingsOf(BlockEntity be, Level level) {
-        Set<String> keep = be instanceof SignBlockEntity ? SIGN_SETTINGS : isOurs(be.getBlockState().getBlock()) ? SETTINGS : Set.of();
+        Set<String> keep = kept(be.getBlockState());
         if (keep.isEmpty()) return new CompoundTag();
         CompoundTag tag = be.saveCustomOnly(level.registryAccess());
         for (String key : List.copyOf(tag.keySet())) if (!keep.contains(key)) tag.remove(key);
         return tag;
+    }
+
+    // -------------------------------------------------------------------------
+    // Text
+    // -------------------------------------------------------------------------
+
+    private static final String TEXT = "SFactory blueprint ";
+
+    /** It as one line of text, to share or to paste into a blank Blueprint. */
+    public String toText(String name) {
+        CompoundTag tag = (CompoundTag) CODEC.encodeStart(NbtOps.INSTANCE, this).getOrThrow();
+        tag.putString("name", name);
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        try {
+            NbtIo.writeCompressed(tag, bytes);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        return TEXT + Base64.getEncoder().encodeToString(bytes.toByteArray());
+    }
+
+    /** What {@link #toText} made, or null if the text is something else, larger than {@code max}, or holds what could not have been saved. */
+    public static @Nullable Text fromText(String text, int max) {
+        text = text.strip();
+        if (!text.startsWith(TEXT)) return null;
+        try {
+            CompoundTag tag = NbtIo.readCompressed(new ByteArrayInputStream(Base64.getDecoder().decode(text.substring(TEXT.length()))), NbtAccounter.create(1 << 24));
+            Blueprint blueprint = CODEC.parse(NbtOps.INSTANCE, tag).result().orElse(null);
+            return blueprint != null && blueprint.couldBeSaved(max) ? new Text(blueprint, tag.getStringOr("name", "")) : null;
+        } catch (IOException | IllegalArgumentException e) {
+            return null;
+        }
+    }
+
+    /** Whether a scan could have made it, so that text from elsewhere builds nothing that the parts don't pay for. */
+    private boolean couldBeSaved(int max) {
+        int volume = size.getX() * size.getY() * size.getZ();
+        if (Math.min(size.getX(), Math.min(size.getY(), size.getZ())) < 1 || Math.max(size.getX(), Math.max(size.getY(), size.getZ())) > max
+                || blocks.size() % 2 != 0 || wires.size() % 2 != 0) return false;
+        if (!palette.stream().allMatch(s -> s.equals(clean(s)) && (s.getBlock() instanceof AbstractMultiblockControllerBlock || canSave(s)))) return false;
+        Map<BlockPos, BlockState> cells = new HashMap<>();
+        for (int i = 0; i < blocks.size(); i += 2) {
+            int index = blocks.getInt(i), id = blocks.getInt(i + 1);
+            if (index < 0 || index >= volume || id < 0 || id >= palette.size() || cells.put(relative(index), palette.get(id)) != null) return false;
+        }
+        for (var cell : cells.entrySet()) {
+            Block block = cell.getValue().getBlock();
+            if (!(block instanceof AbstractMultiblockControllerBlock) && !partsOf(cell.getValue(), cell.getKey()).stream().allMatch(p -> cells.containsKey(p) && cells.get(p).is(block))) return false;
+        }
+        for (int i = 0; i < wires.size(); i++) if (wires.getInt(i) < 0 || wires.getInt(i) >= volume) return false;
+        return settings.entrySet().stream().allMatch(e -> e.getKey() >= 0 && e.getKey() < volume && cells.containsKey(relative(e.getKey()))
+                && kept(cells.get(relative(e.getKey()))).containsAll(e.getValue().keySet()));
+    }
+
+    private static Set<String> kept(BlockState state) {
+        return state.getBlock() instanceof SignBlock ? SIGN_SETTINGS : isOurs(state.getBlock()) ? SETTINGS : Set.of();
     }
 
     // -------------------------------------------------------------------------

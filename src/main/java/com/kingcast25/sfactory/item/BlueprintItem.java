@@ -49,7 +49,8 @@ public class BlueprintItem extends Item {
 
     private static final String TAG_FROM = "from", TAG_TO = "to", TAG_DIMENSION = "dimension";
 
-    public enum Action { SAVE, RENAME, COPY, CLEAR }
+    /** {@code TEXT} copies it to the clipboard and is only for the client. */
+    public enum Action { SAVE, RENAME, COPY, TEXT, PASTE, CLEAR }
 
     public BlueprintItem(Properties props) {
         super(props.stacksTo(1));
@@ -112,6 +113,7 @@ public class BlueprintItem extends Item {
     // The menu's buttons, on the server
     // -------------------------------------------------------------------------
 
+    /** {@code name} is the pasted text for {@code PASTE}. */
     public static void act(Player player, Action action, String name) {
         ItemStack stack = heldBy(player);
         if (stack.isEmpty()) return;
@@ -119,6 +121,8 @@ public class BlueprintItem extends Item {
             case SAVE -> save(player, stack, name);
             case RENAME -> rename(stack, name);
             case COPY -> copy(player, stack);
+            case TEXT -> {}
+            case PASTE -> paste(player, stack, name);
             case CLEAR -> {
                 stack.remove(ModDataComponents.BLUEPRINT.get());
                 stack.remove(DataComponents.CUSTOM_NAME);
@@ -149,6 +153,20 @@ public class BlueprintItem extends Item {
         String text = StringUtil.filterText(name.strip());
         if (text.isEmpty()) stack.remove(DataComponents.CUSTOM_NAME);
         else stack.set(DataComponents.CUSTOM_NAME, Component.literal(text.substring(0, Math.min(text.length(), 50))));
+    }
+
+    private static void paste(Player player, ItemStack stack, String text) {
+        if (saved(stack) != null) return;
+        int max = maxSize(BuildGunItem.isUnlocked(player, MachineTier.ALUMINUM));
+        Blueprint.Text pasted = Blueprint.fromText(text, max);
+        if (pasted == null) {
+            player.sendOverlayMessage(Component.literal("The clipboard holds no blueprint of " + max + " blocks or less"));
+            return;
+        }
+        stack.set(ModDataComponents.BLUEPRINT.get(), pasted.blueprint());
+        stack.remove(DataComponents.CUSTOM_DATA);
+        rename(stack, pasted.name());
+        player.sendOverlayMessage(Component.literal("Pasted ").append(stack.getHoverName()));
     }
 
     private static void copy(Player player, ItemStack stack) {
@@ -246,9 +264,7 @@ public class BlueprintItem extends Item {
 
     private static InteractionResult openMenu(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        if (saved(stack) == null && marked(stack, level) == null) {
-            if (!level.isClientSide()) player.sendOverlayMessage(Component.literal("Click the corners of what you want to save"));
-        } else if (level.isClientSide()) {
+        if (level.isClientSide()) {
             SFactoryClient.openBlueprint(stack);
         }
         return InteractionResult.SUCCESS;

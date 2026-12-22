@@ -32,3 +32,7 @@ It saves machines (with recipe and speed), belts, pipes, wires and building bloc
 Wrong spot? Press <KeyBind id="key.sfactory.undo" /> twice to take it all down and get the parts back.
 
 The menu can also copy it onto a blank Blueprint, for a friend.
+
+## Sharing as Text
+
+**Copy text** in the menu puts a saved Blueprint on the clipboard as one line of text. Post it anywhere. To use text from someone else, copy it, open the menu of a blank Blueprint and press **Paste text**.

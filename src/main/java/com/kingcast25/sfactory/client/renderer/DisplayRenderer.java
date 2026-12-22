@@ -75,7 +75,7 @@ public class DisplayRenderer implements BlockEntityRenderer<DisplayBlockEntity, 
         MeterText.turn(pose, state.facing.getOpposite(), Direction.UP);
         pose.translate(-HALF, HALF, -6 / 16f + 0.002f); // the screen is 2 pixels from the wall
         pose.scale(scale, -scale, scale);
-        float y = 0;
+        float y = Math.max(0, (height / scale - state.rows.size() * (font.lineHeight + 1)) / 2); // in the middle of the screen
         for (String[] row : state.rows) {
             collector.submitText(pose, 0, y, Component.literal(row[0]).getVisualOrderText(), false, Font.DisplayMode.POLYGON_OFFSET, MeterText.LIGHT, MeterText.UNIT, 0, 0);
             collector.submitText(pose, width / scale - font.width(row[1]), y, Component.literal(row[1]).getVisualOrderText(), false, Font.DisplayMode.POLYGON_OFFSET, MeterText.LIGHT, MeterText.NUMBER, 0, 0);
