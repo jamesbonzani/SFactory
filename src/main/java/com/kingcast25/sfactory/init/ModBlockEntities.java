@@ -28,6 +28,8 @@ import com.kingcast25.sfactory.block.entity.PipeBlockEntity;
 import com.kingcast25.sfactory.block.entity.PumpBlockEntity;
 import com.kingcast25.sfactory.block.entity.ValveBlockEntity;
 import com.kingcast25.sfactory.block.entity.PipeMeterBlockEntity;
+import com.kingcast25.sfactory.block.entity.DataConnectorBlockEntity;
+import com.kingcast25.sfactory.block.entity.DisplayBlockEntity;
 import com.kingcast25.sfactory.block.entity.BeltMeterBlockEntity;
 import com.kingcast25.sfactory.SFactory;
 import com.kingcast25.sfactory.block.entity.AssemblerBlockEntity;
@@ -193,6 +195,14 @@ public class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ValveBlockEntity>> VALVE =
             BLOCK_ENTITY_TYPES.register("valve", () ->
                     new BlockEntityType<>(ValveBlockEntity::new, Set.of(ModBlocks.VALVE.get())));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DataConnectorBlockEntity>> DATA_CONNECTOR =
+            BLOCK_ENTITY_TYPES.register("data_connector", () ->
+                    new BlockEntityType<>(DataConnectorBlockEntity::new, Set.of(ModBlocks.DATA_CONNECTOR.get(), ModBlocks.DATA_PASS_THROUGH.get())));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DisplayBlockEntity>> DISPLAY =
+            BLOCK_ENTITY_TYPES.register("display", () ->
+                    new BlockEntityType<>(DisplayBlockEntity::new, Set.of(ModBlocks.DISPLAY.get())));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PipeMeterBlockEntity>> PIPE_METER =
             BLOCK_ENTITY_TYPES.register("pipe_meter", () ->

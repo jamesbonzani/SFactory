@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PGP",
+    "PWP"
+  ],
+  "key": {
+    "G": "minecraft:glass_pane",
+    "P": "sfactory:iron_plate",
+    "W": "sfactory:aurite_wire"
+  },
+  "result": {
+    "id": "sfactory:display"
+  }
+}

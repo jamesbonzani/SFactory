@@ -37,6 +37,7 @@ import com.kingcast25.sfactory.SFactory;
 import com.kingcast25.sfactory.block.MachineTier;
 import com.kingcast25.sfactory.block.entity.SolarPanelBlockEntity;
 import com.kingcast25.sfactory.item.BeltJunctionItem;
+import com.kingcast25.sfactory.item.DataCableItem;
 import com.kingcast25.sfactory.item.BlueprintItem;
 import com.kingcast25.sfactory.item.BuildGunItem;
 import com.kingcast25.sfactory.item.ConstructionToolItem;
@@ -566,6 +567,18 @@ public class ModItems {
 
     public static final DeferredItem<WireItem> POWER_WIRE =
             ITEMS.registerItem("power_wire", WireItem::new);
+
+    public static final DeferredItem<DataCableItem> DATA_CABLE =
+            ITEMS.registerItem("data_cable", DataCableItem::new);
+
+    public static final DeferredItem<BlockItem> DATA_CONNECTOR =
+            ITEMS.registerSimpleBlockItem("data_connector", ModBlocks.DATA_CONNECTOR);
+
+    public static final DeferredItem<BlockItem> DATA_PASS_THROUGH =
+            ITEMS.registerSimpleBlockItem("data_pass_through", ModBlocks.DATA_PASS_THROUGH);
+
+    public static final DeferredItem<BlockItem> DISPLAY =
+            ITEMS.registerSimpleBlockItem("display", ModBlocks.DISPLAY);
 
     // =========================================================================
     // DIMENSIONAL

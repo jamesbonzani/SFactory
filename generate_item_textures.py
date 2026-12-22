@@ -1467,7 +1467,7 @@ TEXTURES = {
     'blueprint': blueprint(['.' * 12] * 12), 'blueprint_saved': blueprint(PLAN),
     'screw': screw(), 'iron_plate': IRON_PLATE, 'reinforced_iron_plate': REINFORCED_IRON_PLATE,
     'iron_rod': bar('feedc'), 'rotor': rotor(), 'modular_frame': MODULAR_FRAME,
-    'wire': WIRE, 'cable': CABLE, 'copper_sheet': COPPER_SHEET, 'power_wire': power_wire(),
+    'wire': WIRE, 'cable': CABLE, 'copper_sheet': COPPER_SHEET, 'power_wire': power_wire(), 'data_cable': {p: {'j': '7', 'l': '8', 'L': '9'}.get(c, c) for p, c in power_wire().items()},
     'raw_aurite': made_of('aurite', LUMP), 'aurite_wire': aurite_wire(),
     'steel_beam': bar('ssramnnarrq', -11, 11, 'ssssssssssr'),
     'steel_pipe': steel_pipe(), 'steel_framework': steel_framework(), 'heavy_modular_frame': HEAVY_FRAME,

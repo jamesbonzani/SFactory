@@ -191,6 +191,7 @@ Iron, copper, limestone and coal nodes lie on the surface, in groups of 1 to 4 (
 - `FluidBufferBlock`: tank that keeps its contents as an item (`ModDataComponents.FLUID`)
 - `PipePlannerItem` extends `ConveyorPlannerItem` and uses `PipeRouter`
 - `PipeMeterBlock`: an inline pipe block whose block entity the network tells its flow (`measure()`); `PipeMeterRenderer` writes it on its sides
+- Displays: `DataPort` keeps a block's Data Cables (at both ends) and the name a Name Tag gave it; meters, `DataConnectorBlock`s (a `PowerConnectorBlock` without power) and `DisplayBlockEntity` have one. Once a second a display follows the cables (`DataPort.joined()`) and sends the meters it finds to clients; `DisplayRenderer` writes them, `WireRenderer` draws the cables
 - `Config.PUMPS_NEEDED` turns lift off
 - `ModFluids`: the oils, each with still and flowing fluid, block and bucket; they share one pale texture and differ in tint. Add a new one with `register()`, plus blockstate, bucket `items/` file, `c:` fluid tag and lang
 - `OilExtractorBlockEntity` extends the Water Extractor's `FluidExtractorBlockEntity`; with the Fuel Generator they share `FluidExtractorMenu` and its screen

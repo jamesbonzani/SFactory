@@ -61,6 +61,7 @@ import com.kingcast25.sfactory.client.renderer.ConveyorBER;
 import com.kingcast25.sfactory.client.renderer.LiftBER;
 import com.kingcast25.sfactory.client.renderer.BulkBinRenderer;
 import com.kingcast25.sfactory.client.renderer.PipeMeterRenderer;
+import com.kingcast25.sfactory.client.renderer.DisplayRenderer;
 import com.kingcast25.sfactory.client.renderer.TruckRenderer;
 import com.kingcast25.sfactory.entity.Truck;
 import com.kingcast25.sfactory.client.renderer.WireRenderer;
@@ -424,6 +425,7 @@ public class SFactoryClient {
         event.registerBlockEntityRenderer(ModBlockEntities.FLUID_BUFFER.get(), FluidRendering.Buffer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.BULK_BIN.get(), BulkBinRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.PIPE_METER.get(), PipeMeterRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.DISPLAY.get(), DisplayRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.CONSTRUCTOR.get(), MovingPartsRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.SLIDING_DOOR.get(), SlidingDoorRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.ASSEMBLER.get(), MovingPartsRenderer::new);

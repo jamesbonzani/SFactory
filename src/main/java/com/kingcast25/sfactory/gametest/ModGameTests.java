@@ -120,6 +120,8 @@ import com.kingcast25.sfactory.block.entity.ValveBlockEntity;
 import com.kingcast25.sfactory.block.entity.PipeMeterBlockEntity;
 import com.kingcast25.sfactory.block.BeltWallBlock;
 import com.kingcast25.sfactory.block.PowerConnectorBlock;
+import com.kingcast25.sfactory.block.entity.DisplayBlockEntity;
+import com.kingcast25.sfactory.block.DisplayBlock;
 import com.kingcast25.sfactory.block.entity.BeltMeterBlockEntity;
 import com.kingcast25.sfactory.fluid.PipeNetworks;
 import com.kingcast25.sfactory.init.ModDataComponents;
@@ -377,6 +379,7 @@ public class ModGameTests {
         FUNCTIONS.register("belt_meter_counts", () -> ModGameTests::beltMeterCounts);
         FUNCTIONS.register("slow_generators_make_less", () -> ModGameTests::slowGeneratorsMakeLess);
         FUNCTIONS.register("power_goes_through_walls", () -> ModGameTests::powerGoesThroughWalls);
+        FUNCTIONS.register("display_lists_meters", () -> ModGameTests::displayListsMeters);
         FUNCTIONS.register("personal_link_charges_anywhere", () -> ModGameTests::personalLinkChargesAnywhere);
         FUNCTIONS.register("gates_send_players", () -> ModGameTests::gatesSendPlayers);
         FUNCTIONS.register("powered_gear_works", () -> ModGameTests::poweredGearWorks);
@@ -1940,6 +1943,40 @@ public class ModGameTests {
         helper.onEachTick(() -> pump.energyCap.set(2000));
         PipeMeterBlockEntity meter = helper.getBlockEntity(at, PipeMeterBlockEntity.class);
         helper.succeedWhen(() -> helper.assertTrue(meter.flow() >= 110 && meter.flow() <= 121, "shows " + meter.flow()));
+    }
+
+    /** A named Pipe Meter, cabled through a Data Connector to a Display, shows up on it. A broken connector gives its cables back. */
+    private static void displayListsMeters(GameTestHelper helper) {
+        BlockPos extractor = new BlockPos(1, 2, 1), at = new BlockPos(3, 2, 1), connector = new BlockPos(3, 4, 4), spare = new BlockPos(5, 4, 4), screen = new BlockPos(7, 2, 4);
+        for (BlockPos pos : BlockPos.betweenClosed(0, 1, 0, 2, 1, 2)) helper.setBlock(pos, Blocks.WATER);
+        helper.setBlock(extractor, ModBlocks.FLUID_EXTRACTOR.get());
+        FluidExtractorBlockEntity pump = helper.getBlockEntity(extractor, FluidExtractorBlockEntity.class);
+        pipe(helper, new BlockPos(2, 2, 1), ModBlocks.PIPE.get(), Direction.EAST);
+        pipe(helper, at, ModBlocks.PIPE_METER.get(), Direction.EAST);
+        pipe(helper, new BlockPos(4, 2, 1), ModBlocks.PIPE.get(), Direction.EAST);
+        buffer(helper, new BlockPos(5, 2, 1), Fluids.WATER, 0);
+        helper.onEachTick(() -> pump.energyCap.set(2000));
+        for (BlockPos pos : List.of(connector, spare)) {
+            helper.setBlock(pos.above(), Blocks.STONE);
+            helper.setBlock(pos, ModBlocks.DATA_CONNECTOR.get().defaultBlockState().setValue(PowerConnectorBlock.FACING, Direction.UP));
+        }
+        helper.setBlock(screen.south(), Blocks.STONE);
+        helper.setBlock(screen, ModBlocks.DISPLAY.get().defaultBlockState().setValue(DisplayBlock.FACING, Direction.SOUTH));
+
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack tag = new ItemStack(Items.NAME_TAG);
+        tag.set(DataComponents.CUSTOM_NAME, Component.literal("Water in"));
+        helper.getBlockState(at).useItemOn(tag, helper.getLevel(), player, InteractionHand.MAIN_HAND,
+                new BlockHitResult(helper.absoluteVec(Vec3.atCenterOf(at)), Direction.UP, helper.absolutePos(at), false));
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.DATA_CABLE.get(), 3));
+        wire(helper, player, at, connector, connector, screen, spare, screen);
+        DisplayBlockEntity display = helper.getBlockEntity(screen, DisplayBlockEntity.class);
+        helper.assertTrue(display.port().cables().size() == 2 && player.getMainHandItem().isEmpty(), "the display has " + display.port().cables().size() + " cables");
+        helper.destroyBlock(spare);
+        helper.assertTrue(display.port().cables().size() == 1, "the broken connector's cable stayed on the display");
+        helper.assertItemEntityCountIs(ModItems.DATA_CABLE.get(), spare, 2, 1);
+        helper.succeedWhen(() -> helper.assertTrue(display.lines().size() == 1 && display.lines().getFirst().name().getString().equals("Water in")
+                && display.lines().getFirst().perMinute() >= 110, "shows " + display.lines()));
     }
 
     /** Ten items pass a Belt Meter, which counts them once its 5 second step is over. */

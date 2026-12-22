@@ -3,6 +3,8 @@ package com.kingcast25.sfactory.init;
 import com.kingcast25.sfactory.block.DronePortBlock;
 import com.kingcast25.sfactory.block.PipeMeterBlock;
 import com.kingcast25.sfactory.block.PowerConnectorBlock;
+import com.kingcast25.sfactory.block.DataConnectorBlock;
+import com.kingcast25.sfactory.block.DisplayBlock;
 import com.kingcast25.sfactory.block.BeltMeterBlock;
 import com.kingcast25.sfactory.block.BlockCutterBlock;
 import com.kingcast25.sfactory.block.BlenderBlock;
@@ -962,6 +964,18 @@ public class ModBlocks {
     public static final DeferredBlock<PowerConnectorBlock> POWER_PASS_THROUGH_MK3 =
             BLOCKS.registerBlock("power_pass_through_mk3", props -> new PowerConnectorBlock(props, 12, 20_000, true), () ->
                     BlockBehaviour.Properties.of().mapColor(MapColor.METAL).requiresCorrectToolForDrops().strength(2f).sound(SoundType.METAL).noOcclusion());
+
+    public static final DeferredBlock<DataConnectorBlock> DATA_CONNECTOR =
+            BLOCKS.registerBlock("data_connector", props -> new DataConnectorBlock(props, false), () ->
+                    BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(1f).sound(SoundType.METAL).noOcclusion());
+
+    public static final DeferredBlock<DataConnectorBlock> DATA_PASS_THROUGH =
+            BLOCKS.registerBlock("data_pass_through", props -> new DataConnectorBlock(props, true), () ->
+                    BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2f).sound(SoundType.METAL).noOcclusion());
+
+    public static final DeferredBlock<DisplayBlock> DISPLAY =
+            BLOCKS.registerBlock("display", DisplayBlock::new, () ->
+                    BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(1f).sound(SoundType.METAL).noOcclusion().lightLevel(state -> 4));
 
     public static final DeferredBlock<PowerInterfaceBlock> POWER_INTERFACE =
             BLOCKS.registerBlock("power_interface", PowerInterfaceBlock::new, () ->

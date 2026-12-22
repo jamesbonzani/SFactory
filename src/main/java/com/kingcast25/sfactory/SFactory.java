@@ -285,6 +285,10 @@ public class SFactory {
                         output.accept(ModItems.VALVE.get());
                         output.accept(ModItems.PIPE_METER.get());
                         output.accept(ModItems.BELT_METER.get());
+                        output.accept(ModItems.DATA_CABLE.get());
+                        output.accept(ModItems.DATA_CONNECTOR.get());
+                        output.accept(ModItems.DATA_PASS_THROUGH.get());
+                        output.accept(ModItems.DISPLAY.get());
                         output.accept(ModItems.TRUCK.get());
                         output.accept(ModItems.TRUCK_STATION.get());
                         output.accept(ModItems.DRONE.get());

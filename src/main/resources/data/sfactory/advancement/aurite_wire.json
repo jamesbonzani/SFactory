@@ -23,7 +23,11 @@
     "recipes": [
       "sfactory:craft_power_pole_mk2",
       "sfactory:craft_power_connector_mk2",
-      "sfactory:craft_power_pass_through_mk2"
+      "sfactory:craft_power_pass_through_mk2",
+      "sfactory:craft_data_cable",
+      "sfactory:craft_data_connector",
+      "sfactory:craft_data_pass_through",
+      "sfactory:craft_display"
     ]
   }
 }

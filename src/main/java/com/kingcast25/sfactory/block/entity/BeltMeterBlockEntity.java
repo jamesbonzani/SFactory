@@ -8,16 +8,26 @@ import net.minecraft.world.level.storage.ValueOutput;
 import java.util.Arrays;
 
 /** Counts the items that leave it, in steps of 5 seconds, and shows the sum of the last 12. */
-public class BeltMeterBlockEntity extends ConveyorBlockEntity {
+public class BeltMeterBlockEntity extends ConveyorBlockEntity implements DataPort.End {
 
     private static final int STEP = 100, STEPS = 12;
 
     private final int[] passed = new int[STEPS];
     private int perMinute;
+    private final DataPort port = new DataPort(this);
 
     public BeltMeterBlockEntity(BlockPos pos, BlockState state) { super(pos, state); }
 
     public int perMinute() { return perMinute; }
+
+    @Override
+    public DataPort port() { return port; }
+
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        super.preRemoveSideEffects(pos, state);
+        port.removed();
+    }
 
     void passed() { passed[(int) (level.getGameTime() / STEP % STEPS)]++; }
 
@@ -36,11 +46,13 @@ public class BeltMeterBlockEntity extends ConveyorBlockEntity {
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
         output.putInt("per_minute", perMinute);
+        port.save(output);
     }
 
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
         perMinute = input.getIntOr("per_minute", 0);
+        port.load(input);
     }
 }

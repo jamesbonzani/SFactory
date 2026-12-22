@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "P",
+    "C",
+    "P"
+  ],
+  "key": {
+    "C": "sfactory:data_connector",
+    "P": "sfactory:iron_plate"
+  },
+  "result": {
+    "id": "sfactory:data_pass_through"
+  }
+}

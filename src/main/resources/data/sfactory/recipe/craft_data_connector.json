@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "W",
+    "P"
+  ],
+  "key": {
+    "W": "sfactory:aurite_wire",
+    "P": "sfactory:iron_plate"
+  },
+  "result": {
+    "id": "sfactory:data_connector",
+    "count": 2
+  }
+}

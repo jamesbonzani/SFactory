@@ -1,6 +1,9 @@
 package com.kingcast25.sfactory.client.renderer;
 
 import com.kingcast25.sfactory.block.PowerConnectorBlock;
+import com.kingcast25.sfactory.block.DisplayBlock;
+import com.kingcast25.sfactory.block.entity.DataPort;
+import com.kingcast25.sfactory.item.DataCableItem;
 import com.kingcast25.sfactory.block.PowerInterfaceBlock;
 import com.kingcast25.sfactory.block.PowerPoleBlock;
 import com.kingcast25.sfactory.block.ResearchBenchBlock;
@@ -34,7 +37,7 @@ public class WireRenderer {
     private static final int SEGMENTS   = 24;
     private static final float SAG_FACTOR = 0.15f;
 
-    private static final int COPPER = 0xFFCC8820, STEEL = 0xFF2E3238;
+    private static final int COPPER = 0xFFCC8820, STEEL = 0xFF2E3238, DATA = 0xFF3A7FE0;
     private static final int HINT_RANGE = 16;
     private static final VoxelShape POLE_BOX = Shapes.box(0.25, 0, 0.25, 0.75, 3, 0.75);
 
@@ -57,6 +60,13 @@ public class WireRenderer {
         boolean wiring = held.getItem() instanceof WireItem;
         BlockPos start = wiring ? WireItem.getStart(held) : null;
         if (wiring) submitPreview(event, mc, start, cam);
+        BlockPos cableStart = held.getItem() instanceof DataCableItem ? DataCableItem.getStart(held) : null;
+        if (cableStart != null) {
+            BlockPos target = mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK && DataPort.at(level, hit.getBlockPos()) != null ? hit.getBlockPos() : null;
+            Vec3 end = target != null ? anchor(level, target, Vec3.atCenterOf(cableStart)) : mc.hitResult.getLocation();
+            submitWire(event, anchor(level, cableStart, end).subtract(cam), end.subtract(cam),
+                    cableStart.distSqr(BlockPos.containing(end)) <= DataPort.RANGE * DataPort.RANGE ? DATA : Theme.BAD);
+        }
 
         Set<WirePair> drawn = new HashSet<>();
 
@@ -73,6 +83,13 @@ public class WireRenderer {
                     if (wiring && !(entry.getValue() instanceof MachineFrameBlockEntity)
                             && entry.getKey().closerThan(mc.player.blockPosition(), HINT_RANGE)) {
                         submitHint(event, level, WireItem.connectionPoint(level, entry.getKey()), start, cam);
+                    }
+                    if (entry.getValue() instanceof DataPort.End end) {
+                        for (BlockPos other : List.copyOf(end.port().cables())) {
+                            if (drawn.add(WirePair.of(entry.getKey(), other))) {
+                                submitWire(event, anchor(level, entry.getKey(), Vec3.atCenterOf(other)).subtract(cam), anchor(level, other, Vec3.atCenterOf(entry.getKey())).subtract(cam), DATA);
+                            }
+                        }
                     }
                     if (!(entry.getValue() instanceof PowerPoleBlockEntity pole)) continue;
                     BlockPos polePos = entry.getKey();
@@ -130,6 +147,9 @@ public class WireRenderer {
     /** Where a wire to {@code other} touches a block: the top of a pole, a connector's socket, or the top centre of anything else. */
     private static Vec3 anchor(ClientLevel level, BlockPos pos, Vec3 other) {
         if (level.getBlockState(pos).getBlock() instanceof PowerConnectorBlock) return PowerConnectorBlock.anchor(level.getBlockState(pos), pos, other);
+        if (level.getBlockState(pos).getBlock() instanceof DisplayBlock) { // the top of the screen
+            return Vec3.atLowerCornerWithOffset(pos, 0.5, 1, 0.5).relative(level.getBlockState(pos).getValue(DisplayBlock.FACING), 7.0 / 16);
+        }
         if (level.getBlockState(pos).getBlock() instanceof PowerPoleBlock pole) return Vec3.atLowerCornerWithOffset(pos, 0.5, pole.tower ? 3.5 : 3, 0.5);
         if (level.getBlockState(pos).getBlock() instanceof PowerInterfaceBlock) {
             return Vec3.atCenterOf(pos).relative(level.getBlockState(pos).getValue(PowerInterfaceBlock.FACING), -3.5 / 16);

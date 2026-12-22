@@ -36,9 +36,10 @@ public class BeltMeterBlock extends BeltWallBlock {
         registerDefaultState(defaultBlockState().setValue(MK, 1));
     }
 
-    /** Clicked with a belt of another Mk., it takes that Mk. and gives back a belt of its old one. */
+    /** A Name Tag names it for displays. Clicked with a belt of another Mk., it takes that Mk. and gives back a belt of its old one. */
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if (level.getBlockEntity(pos) instanceof BeltMeterBlockEntity meter && meter.port().nameWith(stack, player) instanceof InteractionResult named) return named;
         if (!(stack.getItem() instanceof BlockItem item) || !(item.getBlock() instanceof ConveyorBlock belt) || belt instanceof BeltWallBlock
                 || belt.tier(belt.defaultBlockState()).ordinal() + 1 == state.getValue(MK)) return super.useItemOn(stack, state, level, pos, player, hand, hit);
         if (!level.isClientSide()) {

@@ -281,7 +281,8 @@ def textures():
     pixels('greenhouse_window_idle', GROW_LIGHTS, switched_off(lights))
     panel('machine_glass', (156, 206, 218), 16, 16, noise=0.02, rivets=False)
     # a small light on buildings without a window
-    for name, colour in (('machine_lamp', (36, 62, 42)), ('machine_lamp_lit', (120, 240, 150))):
+    # also the socket of data connectors and the screen of a display
+    for name, colour in (('machine_lamp', (36, 62, 42)), ('machine_lamp_lit', (120, 240, 150)), ('machine_data', (58, 127, 224)), ('machine_screen', (14, 20, 28))):
         save(name, Image.new('RGBA', (SIZE, SIZE), colour + (255,)))
     fluid_textures()
     for tier, trim in BELTS.items():
@@ -1178,11 +1179,11 @@ def power_interface():
     write('blockstates/power_interface.json', {'variants': {f'facing={f}': {'model': f'{NS}block/power_interface'} | turn for f, turn in TURNS.items()}})
 
 
-def power_connector(name, paint, through):
+def power_connector(name, paint, through, socket='power'):
     """A socket on the wall or ceiling to the north; wires end at its tip (PowerConnectorBlock.anchor). One that goes through
     fills its block like a wall, with a socket on either side."""
-    tex = {k: f'{NS}block/machine_{k}' for k in ('metal', 'ceramic', 'power')}
-    tex |= {'paint': f'{NS}block/machine_paint_{paint}', 'particle': '#metal'}
+    tex = {k: f'{NS}block/machine_{k}' for k in ('metal', 'ceramic')}
+    tex |= {'power': f'{NS}block/machine_{socket}', 'paint': f'{NS}block/machine_paint_{paint}', 'particle': '#metal'}
     if through:
         elements = [box(0, 0, 2, 16, 16, 14, 'paint'), box(3, 3, 1.75, 13, 13, 2, 'power', south=None), box(3, 3, 14, 13, 13, 14.25, 'power', north=None),
                     box(6, 6, 0.5, 10, 10, 1.75, 'ceramic', south=None), box(7, 7, 0, 9, 9, 0.5, 'metal', south=None),
@@ -1193,6 +1194,14 @@ def power_connector(name, paint, through):
                     box(6, 6, 4, 10, 10, 5, 'ceramic'), box(7, 7, 5, 9, 9, 7, 'metal', north=None)]
     write(f'models/block/{name}.json', {'parent': 'minecraft:block/block', 'textures': tex, 'elements': elements})
     write(f'blockstates/{name}.json', {'variants': {f'facing={f}': {'model': f'{NS}block/{name}'} | turn for f, turn in TURNS.items()}})
+
+
+def display():
+    """A screen on the wall to the north; DisplayRenderer writes on it."""
+    tex = {'paint': f'{NS}block/machine_paint_basic', 'screen': f'{NS}block/machine_screen', 'particle': '#paint'}
+    elements = [box(0, 0, 0, 16, 16, 1.75, 'paint'), box(1, 1, 1.75, 15, 15, 2, 'screen', north=None)]
+    write('models/block/display.json', {'parent': 'minecraft:block/block', 'textures': tex, 'elements': elements})
+    write('blockstates/display.json', {'variants': {f'facing={f}': {'model': f'{NS}block/display'} | TURNS[f] for f in ('north', 'east', 'south', 'west')}})
 
 
 def pipe_arm():
@@ -1564,6 +1573,8 @@ if __name__ == '__main__':
     for through, kind in ((False, 'power_connector'), (True, 'power_pass_through')):
         for suffix, paint in (('', 'basic'), ('_mk2', 'steel'), ('_mk3', 'reinforced')):
             power_connector(kind + suffix, paint, through)
+        power_connector(kind.replace('power', 'data'), 'basic', through, 'data')
+    display()
     transmission_tower()
     transformer()
     # a second arm, across the first
