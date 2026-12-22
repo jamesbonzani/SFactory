@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.block.entity;
 
+import com.kingcast25.sfactory.block.DisplayBlock;
 import com.kingcast25.sfactory.init.ModBlockEntities;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -17,9 +18,11 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
-/** Once a second, reads the meters its cables reach and sends what it shows to clients. */
+/** Once a second, reads the meters that the cables of its screen reach and sends what it shows to clients. Only the top left display of a screen does. */
 public class DisplayBlockEntity extends BlockEntity implements DataPort.End {
 
     /** How many meters fit on it. */
@@ -48,9 +51,11 @@ public class DisplayBlockEntity extends BlockEntity implements DataPort.End {
     public int found() { return found; }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, DisplayBlockEntity display) {
-        if (level.getGameTime() % 20 != 0) return;
+        if (level.getGameTime() % 20 != 0 || !DisplayBlock.origin(level, pos).equals(pos)) return;
+        Set<BlockEntity> reached = new LinkedHashSet<>();
+        for (List<BlockPos> row : DisplayBlock.screen(level, pos)) for (BlockPos part : row) reached.addAll(DataPort.joined(level, part));
         List<Line> now = new ArrayList<>();
-        for (BlockEntity joined : DataPort.joined(level, pos)) {
+        for (BlockEntity joined : reached) {
             Line line = switch (joined) {
                 case PipeMeterBlockEntity meter -> new Line(name(meter, meter.port()), meter.flow(), true);
                 case BeltMeterBlockEntity meter -> new Line(name(meter, meter.port()), meter.perMinute(), false);

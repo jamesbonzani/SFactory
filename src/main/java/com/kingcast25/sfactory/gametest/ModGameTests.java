@@ -1945,7 +1945,7 @@ public class ModGameTests {
         helper.succeedWhen(() -> helper.assertTrue(meter.flow() >= 110 && meter.flow() <= 121, "shows " + meter.flow()));
     }
 
-    /** A named Pipe Meter, cabled through a Data Connector to a Display, shows up on it. A broken connector gives its cables back. */
+    /** A named Pipe Meter, cabled through a Data Connector to a Display, shows up on the screen that display is part of. A broken connector gives its cables back. */
     private static void displayListsMeters(GameTestHelper helper) {
         BlockPos extractor = new BlockPos(1, 2, 1), at = new BlockPos(3, 2, 1), connector = new BlockPos(3, 4, 4), spare = new BlockPos(5, 4, 4), screen = new BlockPos(7, 2, 4);
         for (BlockPos pos : BlockPos.betweenClosed(0, 1, 0, 2, 1, 2)) helper.setBlock(pos, Blocks.WATER);
@@ -1975,8 +1975,17 @@ public class ModGameTests {
         helper.destroyBlock(spare);
         helper.assertTrue(display.port().cables().size() == 1, "the broken connector's cable stayed on the display");
         helper.assertItemEntityCountIs(ModItems.DATA_CABLE.get(), spare, 2, 1);
-        helper.succeedWhen(() -> helper.assertTrue(display.lines().size() == 1 && display.lines().getFirst().name().getString().equals("Water in")
-                && display.lines().getFirst().perMinute() >= 110, "shows " + display.lines()));
+        // a display above and one to its left make a screen of 2 by 2, drawn by the top left one, which shows what the cabled one reaches
+        for (BlockPos part : List.of(screen.above(), screen.east(), screen.east().above())) {
+            helper.setBlock(part.south(), Blocks.STONE);
+            helper.setBlock(part, ModBlocks.DISPLAY.get().defaultBlockState().setValue(DisplayBlock.FACING, Direction.SOUTH));
+        }
+        BlockPos origin = screen.east().above();
+        helper.assertTrue(DisplayBlock.origin(helper.getLevel(), helper.absolutePos(screen)).equals(helper.absolutePos(origin))
+                && DisplayBlock.screen(helper.getLevel(), helper.absolutePos(origin)).size() == 2, "the displays did not make one screen");
+        DisplayBlockEntity top = helper.getBlockEntity(origin, DisplayBlockEntity.class);
+        helper.succeedWhen(() -> helper.assertTrue(top.lines().size() == 1 && top.lines().getFirst().name().getString().equals("Water in")
+                && top.lines().getFirst().perMinute() >= 110, "shows " + top.lines()));
     }
 
     /** Ten items pass a Belt Meter, which counts them once its 5 second step is over. */

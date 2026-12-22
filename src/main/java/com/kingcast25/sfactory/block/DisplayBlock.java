@@ -23,9 +23,14 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
-/** A screen on a wall that lists every meter its Data Cables reach. It faces the wall. */
+/**
+ * A screen on a wall that lists every meter its Data Cables reach. It faces the wall. Displays side by side on one wall
+ * make one screen of up to 3 by 3, drawn by its top left display.
+ */
 public class DisplayBlock extends BaseEntityBlock {
 
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
@@ -45,6 +50,38 @@ public class DisplayBlock extends BaseEntityBlock {
     public @Nullable BlockState getStateForPlacement(BlockPlaceContext ctx) {
         Direction clicked = ctx.getClickedFace();
         return defaultBlockState().setValue(FACING, clicked.getAxis().isHorizontal() ? clicked.getOpposite() : ctx.getHorizontalDirection());
+    }
+
+    /** The most displays a screen has across or down. */
+    public static final int MOST = 3;
+
+    private static boolean same(BlockGetter level, BlockPos pos, Direction facing) {
+        BlockState state = level.getBlockState(pos);
+        return state.getBlock() instanceof DisplayBlock && state.getValue(FACING) == facing;
+    }
+
+    /** The top left display of the screen that the display at {@code pos} belongs to. */
+    public static BlockPos origin(BlockGetter level, BlockPos pos) {
+        Direction facing = level.getBlockState(pos).getValue(FACING), left = facing.getCounterClockWise();
+        BlockPos origin = pos;
+        for (int i = 1; i < MOST && same(level, origin.relative(left), facing); i++) origin = origin.relative(left);
+        for (int i = 1; i < MOST && same(level, origin.above(), facing); i++) origin = origin.above();
+        return origin;
+    }
+
+    /** Every display of the screen whose top left display is at {@code origin}, row by row; the first row says how wide it is. */
+    public static List<List<BlockPos>> screen(BlockGetter level, BlockPos origin) {
+        Direction facing = level.getBlockState(origin).getValue(FACING), right = facing.getClockWise();
+        int wide = 1;
+        while (wide < MOST && same(level, origin.relative(right, wide), facing)) wide++;
+        List<List<BlockPos>> rows = new ArrayList<>();
+        for (int down = 0; down < MOST; down++) {
+            List<BlockPos> row = new ArrayList<>();
+            for (int i = 0; i < wide; i++) row.add(origin.below(down).relative(right, i));
+            if (!row.stream().allMatch(pos -> same(level, pos, facing))) break;
+            rows.add(row);
+        }
+        return rows;
     }
 
     @Override
