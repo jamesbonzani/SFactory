@@ -1,8 +1,0 @@
-{
-  "id": "first_machines",
-  "category": "sfactory",
-  "icon": "sfactory:miner_mk1",
-  "name": "First Machines",
-  "order": 0,
-  "default_open": true
-}

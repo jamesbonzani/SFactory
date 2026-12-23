@@ -24,3 +24,9 @@ runs
 run-data
 
 repo
+# dev only: generator scripts, modpack, Claude notes
+*.py
+*.js
+modpack
+.claude
+CLAUDE.md

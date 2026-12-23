@@ -1,8 +1,0 @@
-{
-  "id": "oil",
-  "category": "sfactory",
-  "icon": "sfactory:refinery",
-  "name": "Oil",
-  "order": 2,
-  "default_open": false
-}

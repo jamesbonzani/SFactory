@@ -1,8 +1,0 @@
-{
-  "id": "big_industry",
-  "category": "sfactory",
-  "icon": "sfactory:manufacturer",
-  "name": "Big Industry",
-  "order": 3,
-  "default_open": false
-}

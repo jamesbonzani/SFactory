@@ -1,3 +1,0 @@
-# only our own quest line, and the book to open it from the start
-enableBuiltinQuestPack = false
-spawnWithQuestBook = true

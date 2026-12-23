@@ -1,9 +1,0 @@
-{
-  "pack": {
-    "description": "The SFactory quest line",
-    "pack_format": 1
-  },
-  "boundless": {
-    "enabled": true
-  }
-}
