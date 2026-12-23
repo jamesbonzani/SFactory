@@ -25,6 +25,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeMap;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -37,7 +38,9 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Base class for the crafting machines (Smelter, Constructor, Assembler, Foundry).
@@ -114,10 +117,20 @@ public abstract class AbstractMultiblockControllerBE extends MultiblockBE implem
         return level instanceof ServerLevel server ? recipes(server, recipeType) : List.of();
     }
 
+    /** The sorted recipes of each type, until the recipes are reloaded. */
+    private static final Map<RecipeType<?>, List<?>> SORTED = new HashMap<>();
+    private static @Nullable RecipeMap sortedFor;
+
+    @SuppressWarnings("unchecked")
     private static <T extends MachineRecipe> List<RecipeHolder<T>> recipes(ServerLevel level, RecipeType<T> type) {
-        return level.recipeAccess().recipeMap().byType(type).stream()
+        RecipeMap now = level.recipeAccess().recipeMap();
+        if (now != sortedFor) {
+            SORTED.clear();
+            sortedFor = now;
+        }
+        return (List<RecipeHolder<T>>) SORTED.computeIfAbsent(type, t -> now.byType(type).stream()
                 .sorted(Comparator.comparing((RecipeHolder<T> r) -> Alternates.is(r.id().identifier())).thenComparing(r -> r.id().identifier().toString()))
-                .toList();
+                .toList());
     }
 
     /** The recipe to craft now, or null. Falls back to the first recipe if none is picked or it was removed. */

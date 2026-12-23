@@ -7,6 +7,7 @@ import com.kingcast25.sfactory.recipe.MachineRecipe;
 import com.kingcast25.sfactory.recipe.VanillaRecipe;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeMap;
 import net.minecraft.world.item.crafting.RecipeType;
 import java.util.ArrayList;
 import java.util.List;
@@ -15,6 +16,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
@@ -48,9 +50,19 @@ public class SmelterBlockEntity extends AbstractMultiblockControllerBE {
         return level == null || level.isClientSide() || recipeFor(stack) != null;
     }
 
+    // ponytail: remembers the recipe by item only, so an ingredient that tests components could be missed
+    private @Nullable Item lastItem;
+    private @Nullable MachineRecipe lastRecipe;
+    private @Nullable RecipeMap lastFor;
+
     private @Nullable MachineRecipe recipeFor(ItemStack stack) {
+        RecipeMap now = level instanceof ServerLevel server ? server.recipeAccess().recipeMap() : null;
+        if (now != null && now == lastFor && stack.getItem() == lastItem) return lastRecipe;
+        lastFor = now;
+        lastItem = stack.getItem();
+        lastRecipe = null;
         for (var holder : recipes()) {
-            if (holder.value().ingredients().getFirst().ingredient().test(stack)) return holder.value();
+            if (holder.value().ingredients().getFirst().ingredient().test(stack)) return lastRecipe = holder.value();
         }
         return null;
     }

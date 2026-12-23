@@ -99,6 +99,12 @@ public abstract class MultiblockBE extends BlockEntity implements MenuProvider {
     /** Signal strength as the game counts it: 0 only if empty, 15 only if full. */
     protected static int strength(double part) { return Mth.lerpDiscrete((float) part, 0, 15); }
 
+    /** Only marks the chunk to be saved: {@link #serverTick} tells comparators when the signal changes, so they need no news on every change. */
+    @Override
+    public void setChanged() {
+        if (level != null) level.blockEntityChanged(worldPosition);
+    }
+
     public static void serverTick(Level level, BlockPos pos, BlockState state, MultiblockBE be) {
         be.tick(state);
         int now = be.measure();

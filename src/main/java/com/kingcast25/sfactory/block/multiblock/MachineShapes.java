@@ -14,7 +14,8 @@ import java.util.concurrent.ConcurrentHashMap;
 /** What a formed machine's model fills, so you can stand on its low parts and walk where it has none. */
 public final class MachineShapes {
 
-    private static final Map<String, VoxelShape> CACHE = new ConcurrentHashMap<>();
+    /** Per machine: a shape for each facing and cell, made when first asked for. */
+    private static final Map<String, VoxelShape[]> CACHE = new ConcurrentHashMap<>();
 
     /** The shape at {@code pos} of the machine whose controller is at {@code controller}, or a full block if that is unknown. */
     public static VoxelShape at(BlockGetter level, BlockPos controller, BlockPos pos) {
@@ -28,7 +29,10 @@ public final class MachineShapes {
         int x = dx * right.getStepX() + dz * right.getStepZ(), z = dx * back.getStepX() + dz * back.getStepZ();
         if (Math.abs(x) > 1 || Math.abs(dy) > 1 || Math.abs(z) > 1) return Shapes.block();
         long bits = cells[(x + 1) * 9 + (dy + 1) * 3 + z + 1];
-        return CACHE.computeIfAbsent(block.getTemplate().name() + facing + x + dy + z, k -> Shapes.rotateHorizontal(shape(bits)).get(facing));
+        VoxelShape[] shapes = CACHE.computeIfAbsent(block.getTemplate().name(), k -> new VoxelShape[4 * 27]);
+        int i = facing.get2DDataValue() * 27 + (x + 1) * 9 + (dy + 1) * 3 + z + 1;
+        if (shapes[i] == null) shapes[i] = Shapes.rotateHorizontal(shape(bits)).get(facing);
+        return shapes[i];
     }
 
     private static VoxelShape shape(long bits) {
