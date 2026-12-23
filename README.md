@@ -59,6 +59,10 @@ None of these are required.
 
 In the game's mod list, or in `config/sfactory-*.toml`: how much power, flow and lift there is, whether pipes need pumps, the size of blueprints and how loud machines are, how many Factory Beacons a player can run, and the prices and speed of the Market. How rare nodes are, what generators burn and what parts are worth can be changed with a datapack.
 
+## License
+
+SFactory is under the [GNU LGPL 3.0](COPYING.LESSER), which builds on the [GNU GPL 3.0](COPYING). The Gradle files that come from the NeoForge template keep their [MIT license](TEMPLATE_LICENSE.txt).
+
 ## Included
 
 The guide is shown by [GuideME](https://github.com/AppliedEnergistics/GuideME), which is inside the jar and under the LGPL 3.0.
