@@ -197,6 +197,11 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8' // Use the UTF-8 charset for Java compilation
 }
 
+// the LGPL has to travel with every copy
+tasks.named('jar', Jar) {
+    from('COPYING', 'COPYING.LESSER')
+}
+
 // IDEA no longer automatically downloads sources/javadoc jars for dependencies, so we need to explicitly enable the behavior.
 idea {
     module {
