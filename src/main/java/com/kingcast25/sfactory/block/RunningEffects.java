@@ -89,6 +89,9 @@ public final class RunningEffects {
         } else if (block == ModBlocks.FUEL_GENERATOR.get()) {
             if (t % 8 == 0) smoke(level, pos, state, t % 16 == 0 ? -10 : 26, 33, 23);
             if (t % 8 == 0) sound(level, pos, ModSounds.ENGINE, 0.6f);
+        } else if (block == ModBlocks.NUCLEAR_POWER_PLANT.get()) {
+            if (t % 2 == 0) particle(level, pos, state, ParticleTypes.CLOUD, -11 + random.nextInt(9), 33, 18 + random.nextInt(9), 0.06);
+            if (t % STROKE == 0) sound(level, pos, ModSounds.HUM, 0.5f);
         } else if (block instanceof MinerBlock) {
             if (t % 3 == 0) particle(level, pos, state, new BlockParticleOption(ParticleTypes.BLOCK, level.getBlockState(pos.below())),
                     5 + 6 * random.nextDouble(), 1, 8 + 5 * random.nextDouble(), 0.1);
@@ -99,7 +102,7 @@ public final class RunningEffects {
             if (t % 4 == 0) particle(level, pos, state, ParticleTypes.SPLASH, random.nextBoolean() ? -2 : 18, 1, 16 * random.nextDouble(), 0);
             if (stroke == 0) sound(level, pos, ModSounds.PUMP, 1);
             if (t == HIT) sound(level, pos, ModSounds.BUBBLES, 1);
-        } else if (block == ModBlocks.FACTORY_BEACON.get()) {
+        } else if (block == ModBlocks.FACTORY_BEACON.get() || block == ModBlocks.CREEPER_REPELLER.get()) {
             if (t == 0) sound(level, pos, ModSounds.HUM, 1.8f);
         } else if (block == ModBlocks.MARKET.get()) {
             if (t == 0) sound(level, pos, ModSounds.ARM, 0.8f);

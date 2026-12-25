@@ -3,6 +3,7 @@ package com.kingcast25.sfactory.item;
 import net.minecraft.sounds.SoundSource;
 import com.kingcast25.sfactory.init.ModSounds;
 import com.kingcast25.sfactory.block.ConveyorBlock;
+import com.kingcast25.sfactory.block.ConveyorShape;
 import com.kingcast25.sfactory.block.LiftBlock;
 import com.kingcast25.sfactory.init.ModBlocks;
 import com.kingcast25.sfactory.init.ModItems;
@@ -29,9 +30,12 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -116,6 +120,7 @@ public class ConveyorPlannerItem extends Item {
         CompoundTag tag = getTag(stack);
         BlockPos start = BlockPos.of(tag.getLongOr(TAG_START, 0));
         Direction startFace = Direction.from3DDataValue(tag.getIntOr(TAG_START_FACE, 1));
+        if (getMode(stack).isLine()) return ((ConveyorPlannerItem) stack.getItem()).line(player, start, startFace, getMode(stack) == RouteMode.VERTICAL);
         return ((ConveyorPlannerItem) stack.getItem()).route(player, stack, start, startFace, pos, face);
     }
 
@@ -131,6 +136,55 @@ public class ConveyorPlannerItem extends Item {
         }
         return ConveyorRouter.route(level, starts, goals, getMode(stack),
                 player.isCreative() || BuildingStock.count(player, ModItems.CONVEYOR_LIFT.get()) >= 2 ? LiftBlock.MAX_HEIGHT : 0);
+    }
+
+    /**
+     * A straight line from the first clicked block to where the player looks, up to the first block in the way: belts, or a lift if
+     * {@code vertical}. It runs towards what was clicked if that only takes items in there. Null if nothing can go that way.
+     */
+    protected @Nullable ConveyorRoute line(Player player, BlockPos start, Direction startFace, boolean vertical) {
+        Level level = player.level();
+        List<Stop> stops = ConveyorStops.of(level, start, startFace, true);
+        boolean towards = stops.isEmpty() || connects(level, start, startFace, true) < connects(level, start, startFace, false);
+        if (towards) stops = ConveyorStops.of(level, start, startFace, false);
+        Stop first = stops.stream().filter(stop -> level.getBlockState(stop.pos()).canBeReplaced()).findFirst().orElse(null);
+        if (first == null) return null;
+        List<BlockPos> cells = cells(player, first.pos(), vertical, vertical ? LiftBlock.MAX_HEIGHT : ConveyorRouter.MAX_PATH);
+        if (cells.size() < 2) return null;
+        Direction along = Direction.getNearest(cells.get(1).subtract(cells.get(0)), Direction.UP), flow = towards ? along.getOpposite() : along;
+        // on open ground a belt may go any way, and a lift faces away from the player
+        Direction facing = !vertical ? flow : stops.stream().filter(stop -> stop.pos().equals(first.pos())).map(Stop::facing).distinct().count() == 4 ? player.getDirection() : first.facing();
+        if (!vertical && (towards ? flow == first.facing().getOpposite() : stops.stream().noneMatch(stop -> stop.pos().equals(first.pos()) && stop.facing() == flow) && !turns(level, first.pos(), flow))) return null;
+        List<Direction> facings = new ArrayList<>(Collections.nCopies(cells.size(), facing));
+        // the last belt before a port turns into it
+        if (towards && stops.stream().filter(stop -> stop.pos().equals(first.pos())).count() == 1) facings.set(0, first.facing());
+        if (towards) {
+            Collections.reverse(cells);
+            Collections.reverse(facings);
+        }
+        return new ConveyorRoute(cells, facings, Collections.nCopies(cells.size(), vertical ? flow.getStepY() : 0));
+    }
+
+    /** Whether a belt here would bend towards something beside it that puts items out, such as a lift. */
+    private static boolean turns(Level level, BlockPos pos, Direction facing) {
+        ConveyorShape shape = ConveyorBlock.determineShape(level, pos, facing);
+        return shape == ConveyorShape.CORNER_LEFT || shape == ConveyorShape.CORNER_RIGHT;
+    }
+
+    /** The free spaces in a line from {@code from} to where the player looks: up or down, or along the axis that goes further that way. */
+    protected static List<BlockPos> cells(Player player, BlockPos from, boolean vertical, int most) {
+        Vec3 eye = player.getEyePosition(), look = player.getLookAngle(), centre = Vec3.atCenterOf(from);
+        double away = (centre.y - eye.y) / look.y; // to where the player looks at the height of the line
+        Vec3 aim = away > 0 && away < 2 * most ? eye.add(look.scale(away)).subtract(centre) : look;
+        Direction axis = vertical ? Direction.UP : Direction.getApproximateNearest(aim.x, 0, aim.z);
+        int along = aim != look && !vertical ? (int) Math.round(Math.abs(aim.get(axis.getAxis()))) : ConstructionToolItem.reach(from, axis, eye, look, most - 1);
+        List<BlockPos> cells = new ArrayList<>();
+        for (int i = 0; i <= Math.min(Math.abs(along), most - 1); i++) {
+            BlockPos pos = from.relative(axis, along < 0 ? -i : i);
+            if (!player.level().isInWorldBounds(pos) || !player.level().getBlockState(pos).canBeReplaced()) break;
+            cells.add(pos);
+        }
+        return cells;
     }
 
     private static int connects(Level level, BlockPos pos, Direction face, boolean out) {
@@ -151,6 +205,9 @@ public class ConveyorPlannerItem extends Item {
     }
 
     public static final String NO_ROUTE = "No route: blocked, or longer than " + ConveyorRouter.MAX_PATH + " blocks";
+
+    /** What to tell a player who gets no route. */
+    public static String noRoute(ItemStack stack) { return getMode(stack).isLine() ? "No line that way: look where it should end" : NO_ROUTE; }
 
     /** What this planner places, one for each tier. */
     protected List<? extends Block> blocks() { return Arrays.stream(ConveyorBlock.Tier.values()).map(tier -> ModBlocks.conveyor(tier.ordinal())).toList(); }
@@ -179,11 +236,12 @@ public class ConveyorPlannerItem extends Item {
         return useOn(ctx);
     }
 
-    /** Shift + right-click in air → clear stored start. */
+    /** Shift + right-click in air → clear stored start. A line may end in the air. */
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         if (!level.isClientSide()) {
             ItemStack stack = player.getItemInHand(hand);
+            if (!player.isShiftKeyDown() && hasStart(stack) && getMode(stack).isLine()) return build(player, stack, player.blockPosition(), Direction.UP);
             if (player.isShiftKeyDown() && hasStart(stack)) {
                 clearStart(stack);
                 player.sendOverlayMessage(Component.literal("Planner: start cleared"));
@@ -230,10 +288,15 @@ public class ConveyorPlannerItem extends Item {
             return InteractionResult.SUCCESS;
         }
 
-        // Second click: route and place belts. On failure the start is kept, so the player can try another end.
+        return build(player, stack, clickedPos, clickedFace);
+    }
+
+    /** Second click: route and place belts. On failure the start is kept, so the player can try another end. */
+    private InteractionResult build(Player player, ItemStack stack, BlockPos clickedPos, Direction clickedFace) {
+        Level level = player.level();
         ConveyorRoute route = plan(player, stack, clickedPos, clickedFace);
         if (route == null || !canAfford(player, stack, route)) {
-            player.sendOverlayMessage(Component.literal(route == null ? NO_ROUTE : describe(player, stack, route)));
+            player.sendOverlayMessage(Component.literal(route == null ? noRoute(stack) : describe(player, stack, route)));
             return InteractionResult.FAIL;
         }
         if (!player.isCreative()) {
@@ -241,11 +304,17 @@ public class ConveyorPlannerItem extends Item {
             BuildingStock.take(player, ModItems.CONVEYOR_LIFT.get(), route.liftItems());
         }
 
-        place(level, stack, route, BlockPos.of(getTag(stack).getLongOr(TAG_START, 0)), clickedPos);
+        boolean line = getMode(stack).isLine();
+        BlockPos start = BlockPos.of(getTag(stack).getLongOr(TAG_START, 0)), last = route.positions().getLast();
+        place(level, stack, route, start, line ? last : clickedPos);
         Undo.remember(player, Component.literal(count(stack, route)), route.positions());
         clearStart(stack);
-        level.playSound(null, clickedPos, ModSounds.BUILD.get(), SoundSource.BLOCKS, 1, 1);
-        player.sendOverlayMessage(Component.literal("Placed " + count(stack, route)));
+        level.playSound(null, line ? last : clickedPos, ModSounds.BUILD.get(), SoundSource.BLOCKS, 1, 1);
+        // a line goes on from its end, unless it ran towards what was clicked or ended at something
+        Direction on = route.lifts().getLast() != 0 ? route.facings().getLast() : Direction.getNearest(last.subtract(route.positions().get(Math.max(0, route.length() - 2))), Direction.UP);
+        boolean goesOn = line && last.distManhattan(start) > route.positions().getFirst().distManhattan(start) && level.getBlockState(last.relative(on)).canBeReplaced();
+        if (goesOn) setStart(stack, last, on);
+        player.sendOverlayMessage(Component.literal("Placed " + count(stack, route) + (goesOn ? ", click again to carry on from there or sneak-click to stop" : "")));
         return InteractionResult.SUCCESS;
     }
 
@@ -294,6 +363,7 @@ public class ConveyorPlannerItem extends Item {
     /** e.g. "12 Mk.1 belts + 4 lifts" */
     private static String count(ItemStack stack, ConveyorRoute route) {
         int belts = route.beltCount(), lifts = route.liftItems();
+        if (belts == 0) return lifts + " lifts";
         return belts + " " + tierName(getTier(stack)) + " " + ((ConveyorPlannerItem) stack.getItem()).noun() + (belts == 1 ? "" : "s") + (lifts > 0 ? " + " + lifts + " lifts" : "");
     }
 

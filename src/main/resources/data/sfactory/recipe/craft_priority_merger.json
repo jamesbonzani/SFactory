@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RsR"
+  ],
+  "key": {
+    "R": "sfactory:rotor",
+    "s": "sfactory:merger"
+  },
+  "result": {
+    "id": "sfactory:priority_merger",
+    "count": 1
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "lit=false,shards=0": {
+      "model": "sfactory:block/powered_bookshelf"
+    },
+    "lit=false,shards=1": {
+      "model": "sfactory:block/powered_bookshelf_1"
+    },
+    "lit=false,shards=2": {
+      "model": "sfactory:block/powered_bookshelf_2"
+    },
+    "lit=true,shards=0": {
+      "model": "sfactory:block/powered_bookshelf_lit"
+    },
+    "lit=true,shards=1": {
+      "model": "sfactory:block/powered_bookshelf_lit_1"
+    },
+    "lit=true,shards=2": {
+      "model": "sfactory:block/powered_bookshelf_lit_2"
+    }
+  }
+}

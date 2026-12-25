@@ -54,7 +54,7 @@ Nether Quartz works in every recipe that takes Raw Quartz.
 
 Cave spiders gather around umbrite and uranium nodes while you are near, up to three at a time. Light up the cave and they stop coming.
 
-An Assembler makes <ItemLink id="encased_uranium_cell" />s from Raw Uranium and Concrete. One burns as long as 20 coal in a Biomass Burner.
+An Assembler makes <ItemLink id="encased_uranium_cell" />s from Raw Uranium and Concrete. One burns as long as 20 coal in a Biomass Burner, but they are worth far more as fuel rods for [nuclear power](nuclear.md).
 
 A <ItemLink id="node_scanner" /> finds nodes within 128 blocks that do not have a Miner yet. Use it to scan, or sneak and use it to switch resource. It keeps pointing the way while you hold it. It only looks for resources you have picked up at least once.
 

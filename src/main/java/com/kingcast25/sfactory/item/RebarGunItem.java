@@ -3,6 +3,7 @@ package com.kingcast25.sfactory.item;
 import com.kingcast25.sfactory.entity.Rebar;
 import com.kingcast25.sfactory.init.ModItems;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.util.Unit;
@@ -41,7 +42,11 @@ public class RebarGunItem extends ProjectileWeaponItem {
 
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
-        ItemStack gun = player.getItemInHand(hand), rod = player.getProjectile(gun);
+        ItemStack gun = player.getItemInHand(hand), rod = getHeldProjectile(player, RebarGunItem::isAmmo);
+        ItemStack box = rod.isEmpty() ? RebarCaseItem.find(player) : ItemStack.EMPTY;
+        NonNullList<ItemStack> rods = box.isEmpty() ? null : RebarCaseItem.contents(box);
+        if (rods != null) rod = rods.stream().filter(stack -> !stack.isEmpty()).findFirst().orElseThrow();
+        else if (rod.isEmpty()) rod = player.getProjectile(gun);
         if (rod.isEmpty()) {
             if (!level.isClientSide()) player.sendOverlayMessage(Component.literal("No Iron Rods or Rebar to shoot"));
             return InteractionResult.FAIL;
@@ -50,6 +55,7 @@ public class RebarGunItem extends ProjectileWeaponItem {
             boolean infinite = rod.is(ModItems.IRON_ROD.get()) && EnchantmentHelper.getItemEnchantmentLevel(
                     server.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.INFINITY), gun) > 0;
             List<ItemStack> shots = draw(gun, infinite ? rod.copy() : rod, player);
+            if (rods != null) RebarCaseItem.setContents(box, rods);
             if (infinite) shots.forEach(shot -> shot.set(DataComponents.INTANGIBLE_PROJECTILE, Unit.INSTANCE)); // can't be picked up
             shoot(server, player, hand, gun, shots, Rebar.SPEED, 0.5f, false, null);
             level.playSound(null, player.blockPosition(), SoundEvents.CROSSBOW_SHOOT, SoundSource.PLAYERS, 1, 0.7f);
@@ -70,8 +76,10 @@ public class RebarGunItem extends ProjectileWeaponItem {
 
     @Override
     public Predicate<ItemStack> getAllSupportedProjectiles() {
-        return stack -> stack.is(ModItems.IRON_ROD.get()) || stack.is(ModItems.STEEL_REBAR.get()) || stack.is(ModItems.EXPLOSIVE_REBAR.get());
+        return RebarGunItem::isAmmo;
     }
+
+    static boolean isAmmo(ItemStack stack) { return stack.is(ModItems.IRON_ROD.get()) || stack.is(ModItems.STEEL_REBAR.get()) || stack.is(ModItems.EXPLOSIVE_REBAR.get()) || stack.is(ModItems.DEPLETED_URANIUM_REBAR.get()); }
 
     @Override
     public ItemStack getDefaultCreativeAmmo(@Nullable Player player, ItemStack gun) { return new ItemStack(ModItems.IRON_ROD.get()); }
@@ -84,6 +92,6 @@ public class RebarGunItem extends ProjectileWeaponItem {
         lines.accept(Component.literal("Iron Rod: " + Rebar.IRON + " damage").withStyle(ChatFormatting.GRAY));
         lines.accept(Component.literal("Steel Rebar: " + Rebar.STEEL + " damage").withStyle(ChatFormatting.GRAY));
         lines.accept(Component.literal("Explosive Rebar: damages everything nearby, breaks no blocks").withStyle(ChatFormatting.GRAY));
-        lines.accept(Component.literal("[Use] Shoot the ammo in your other hand, or the first you carry").withStyle(ChatFormatting.DARK_GRAY));
+        lines.accept(Component.literal("[Use] Shoot the ammo in your other hand, in a Rebar Case, or the first you carry").withStyle(ChatFormatting.DARK_GRAY));
     }
 }

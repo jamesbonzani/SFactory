@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "aBa",
+    "BLB",
+    "aBa"
+  ],
+  "key": {
+    "a": "sfactory:aurite_wire",
+    "B": "minecraft:bookshelf",
+    "L": "sfactory:ai_limiter"
+  },
+  "result": {
+    "id": "sfactory:powered_bookshelf",
+    "count": 1
+  }
+}

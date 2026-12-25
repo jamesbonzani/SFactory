@@ -1,0 +1,22 @@
+{
+  "parent": "sfactory:nuclear_power_plant",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sfactory:depleted_uranium"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "sfactory:depleted_uranium"
+    },
+    "title": "Not in My Backyard",
+    "description": "Turn Uranium Waste into Depleted Uranium"
+  }
+}

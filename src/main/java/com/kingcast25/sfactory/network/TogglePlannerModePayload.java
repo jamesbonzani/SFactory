@@ -45,6 +45,8 @@ public record TogglePlannerModePayload() implements CustomPacketPayload {
             if (!(stack.getItem() instanceof ConveyorPlannerItem)) return;
 
             RouteMode mode = RouteMode.fromIndex(ConveyorPlannerItem.getMode(stack).ordinal() + 1);
+            // while a line is being built, only turn it up or back down
+            if (ConveyorPlannerItem.hasStart(stack) && mode == RouteMode.DEFAULT) mode = RouteMode.ZOOP;
             ConveyorPlannerItem.setMode(stack, mode);
             player.sendOverlayMessage(
                     Component.literal("Planner route: " + mode.displayName));

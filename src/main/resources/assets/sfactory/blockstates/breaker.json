@@ -1,0 +1,49 @@
+{
+  "variants": {
+    "facing=north,position=on": {
+      "model": "sfactory:block/breaker_on"
+    },
+    "facing=north,position=off": {
+      "model": "sfactory:block/breaker_off"
+    },
+    "facing=north,position=tripped": {
+      "model": "sfactory:block/breaker_tripped"
+    },
+    "facing=east,position=on": {
+      "model": "sfactory:block/breaker_on",
+      "y": 90
+    },
+    "facing=east,position=off": {
+      "model": "sfactory:block/breaker_off",
+      "y": 90
+    },
+    "facing=east,position=tripped": {
+      "model": "sfactory:block/breaker_tripped",
+      "y": 90
+    },
+    "facing=south,position=on": {
+      "model": "sfactory:block/breaker_on",
+      "y": 180
+    },
+    "facing=south,position=off": {
+      "model": "sfactory:block/breaker_off",
+      "y": 180
+    },
+    "facing=south,position=tripped": {
+      "model": "sfactory:block/breaker_tripped",
+      "y": 180
+    },
+    "facing=west,position=on": {
+      "model": "sfactory:block/breaker_on",
+      "y": 270
+    },
+    "facing=west,position=off": {
+      "model": "sfactory:block/breaker_off",
+      "y": 270
+    },
+    "facing=west,position=tripped": {
+      "model": "sfactory:block/breaker_tripped",
+      "y": 270
+    }
+  }
+}

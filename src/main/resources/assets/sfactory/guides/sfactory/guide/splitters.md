@@ -8,6 +8,7 @@ item_ids:
   - splitter
   - merger
   - filter_splitter
+  - priority_merger
 ---
 
 # Splitters and Mergers
@@ -44,10 +45,17 @@ A <ItemLink id="filter_splitter" /> has a filter slot for each side. Open it and
 
 Sneak and click it with an empty hand to turn it.
 
+## The Priority Merger
+
+A <ItemLink id="priority_merger" /> takes from the belt behind it first. The two sides only get the room that is left. Use it to burn or build with a byproduct first and top it up from the main supply, so that the byproduct never backs up.
+
+Click it with an empty hand to turn it.
+
 ## Recipes
 
 <Row>
   <RecipeFor id="splitter" />
   <RecipeFor id="merger" />
   <RecipeFor id="filter_splitter" />
+  <RecipeFor id="priority_merger" />
 </Row>

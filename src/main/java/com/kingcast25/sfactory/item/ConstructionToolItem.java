@@ -124,7 +124,7 @@ public class ConstructionToolItem extends Item {
             start = spot;
         }
         Direction axis = mode == Mode.VERTICAL ? Direction.UP : Direction.getApproximateNearest(look.x, 0, look.z);
-        int along = length > 0 ? (mode == Mode.VERTICAL && look.y < 0 ? 1 - length : length - 1) : reach(start, axis, player.getEyePosition(), look);
+        int along = length > 0 ? (mode == Mode.VERTICAL && look.y < 0 ? 1 - length : length - 1) : reach(start, axis, player.getEyePosition(), look, Config.CONSTRUCTION_TOOL_LINE.get() - 1);
         List<BlockPos> line = new ArrayList<>();
         for (int i = 0; i <= Math.abs(along); i++) {
             BlockPos pos = start.relative(axis, Integer.signum(along) * i);
@@ -158,13 +158,12 @@ public class ConstructionToolItem extends Item {
         return spaces;
     }
 
-    /** How many blocks along {@code axis} from {@code start} the look ray passes closest, within the longest line either way. */
-    static int reach(BlockPos start, Direction axis, Vec3 eye, Vec3 look) {
+    /** How many blocks along {@code axis} from {@code start} the look ray passes closest, {@code most} at most either way. */
+    static int reach(BlockPos start, Direction axis, Vec3 eye, Vec3 look, int most) {
         Vec3 d = Vec3.atLowerCornerOf(axis.getUnitVec3i()), w = Vec3.atCenterOf(start).subtract(eye);
         double b = d.dot(look), denominator = 1 - b * b;
         if (denominator < 1e-6) return 0; // looking along the line
         double t = (b * look.dot(w) - d.dot(w)) / denominator;
-        int most = Config.CONSTRUCTION_TOOL_LINE.get() - 1;
         return (int) Math.clamp(Math.round(t), -most, most);
     }
 

@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:crafting_transmute",
+  "category": "equipment",
+  "input": "sfactory:rebar_case_mk2",
+  "material": "sfactory:alclad_aluminum_sheet",
+  "material_count": 4,
+  "result": {
+    "id": "sfactory:rebar_case_mk3"
+  }
+}

@@ -9,7 +9,21 @@
         "state_provider": {
           "type": "minecraft:rule_based",
           "fallback": {
-            "id": "sfactory:raw_quartz_ore"
+            "type": "minecraft:weighted",
+            "entries": [
+              {
+                "weight": 4,
+                "data": {
+                  "id": "sfactory:raw_quartz_ore"
+                }
+              },
+              {
+                "weight": 1,
+                "data": {
+                  "id": "minecraft:stone"
+                }
+              }
+            ]
           },
           "rules": [
             {
@@ -18,7 +32,21 @@
                 "tag": "minecraft:deepslate_ore_replaceables"
               },
               "then": {
-                "id": "sfactory:deepslate_raw_quartz_ore"
+                "type": "minecraft:weighted",
+                "entries": [
+                  {
+                    "weight": 4,
+                    "data": {
+                      "id": "sfactory:deepslate_raw_quartz_ore"
+                    }
+                  },
+                  {
+                    "weight": 1,
+                    "data": {
+                      "id": "minecraft:deepslate"
+                    }
+                  }
+                ]
               }
             }
           ]

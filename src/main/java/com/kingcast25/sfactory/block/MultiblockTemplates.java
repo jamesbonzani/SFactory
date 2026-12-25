@@ -107,6 +107,14 @@ public final class MultiblockTemplates {
             new String[]{"   ", "   ", "FPF"}
     );
 
+    /** Nuclear Power Plant — the Refinery's size. Fuel rods go in at the front on the left, waste comes out on the right, water goes in at the back. */
+    public static final MultiblockTemplate NUCLEAR_POWER_PLANT = MultiblockTemplate.fromLayers(
+            "Nuclear Power Plant",
+            new String[]{"OFI", "FFF", "FFU"},
+            new String[]{"FFF", "FCF", "FFF"},
+            new String[]{"   ", "   ", "FPF"}
+    );
+
     /** Power Storage — the Biomass Burner's size, with only the wire on top at the back. */
     public static final MultiblockTemplate POWER_STORAGE = MultiblockTemplate.fromLayers(
             "Power Storage",
@@ -116,7 +124,7 @@ public final class MultiblockTemplates {
 
     /** All registered templates — used by Build Gun for cycling. */
     public static final List<MultiblockTemplate> ALL = List.of(SMELTER, CONSTRUCTOR, ASSEMBLER, FOUNDRY, MANUFACTURER, REFINERY, GREENHOUSE, BLOCK_CUTTER, BLENDER,
-            BIOMASS_BURNER, COAL_GENERATOR, FUEL_GENERATOR, POWER_STORAGE);
+            BIOMASS_BURNER, COAL_GENERATOR, FUEL_GENERATOR, NUCLEAR_POWER_PLANT, POWER_STORAGE);
 
     private MultiblockTemplates() {}
 }

@@ -21,6 +21,7 @@ item_ids:
   - power_wire
   - transmission_tower
   - transformer
+  - breaker
 ---
 
 # Power
@@ -33,7 +34,7 @@ Machines run on FE, like most other mods, so generators and cables of other mods
 2. Click the pole with <ItemLink id="power_wire" />, then click a machine or the next pole.
 3. To remove a wire, click both ends again. Sneak and click to remove every wire on a block.
 
-A wire reaches 8 blocks, and one end is always a pole. If you are carrying poles, click the ground with the wire to place a pole there and wire it up in one go.
+A wire reaches 8 blocks, and one end is always a pole. If you are carrying poles, click the ground with the wire to place a pole there and wire it up in one go. Click a wall or ceiling to do the same with a <ItemLink id="power_connector" />. On the ground, whichever of the two comes first in your inventory is placed.
 
 A Mk.1 pole takes 4 wires, a Mk.2 takes 8 and a Mk.3 takes 12. Click a pole with a higher Mk. to swap it, wires and all. Every pole on a line shares power, so the length of the line does not matter.
 
@@ -44,6 +45,18 @@ Click any pole with an empty hand to open the [Factory Overview](overview.md).
 ## Walls and Ceilings
 
 A <ItemLink id="power_connector" /> is a pole that hangs on a wall or under a ceiling: place it against the block. A <ItemLink id="power_pass_through" /> takes the place of a wall block and has a socket on each side, so wires on both sides of the wall join through it. Both come in Mk.1 to Mk.3, which take as many wires and as much power as the poles of that Mk.
+
+## Breakers
+
+When machines want more power than the generators make, everything on the line slows down, also the Miners and extractors that feed the generators. A <ItemLink id="breaker" /> prevents that by switching off what matters least.
+
+1. Put a Breaker between the generators and a part of your factory, and wire it like a pole. It passes on 20,000 FE a tick. What is behind it must have no other way to the generators.
+2. Open it and set its priority, from 1 (the first to go) to 9 (the last to go).
+3. If the power on a line stays too low for 5 seconds, the Breaker with the lowest priority trips. If that is not enough, the next one follows.
+
+A tripped Breaker shows a red light and stays off until you switch it on. Click "Stays off until reset" to change that: then it tries again by itself after a while, the most important ones first, once there is enough power to spare for what was behind it. Breakers do not trip on a line without any power, since that would help nobody.
+
+A redstone signal holds a Breaker off, so a lever works as a power switch. A comparator gives a full signal while it is tripped, for an alarm.
 
 ## Transmission Lines
 
@@ -61,6 +74,7 @@ Power passes through poles in unloaded chunks, so a line can reach a distant min
 | <ItemLink id="biomass_burner" /> | <Value of="made" n="150" /> | Anything a furnace burns |
 | <ItemLink id="coal_generator" /> | <Value of="made" n="375" /> | 9 coal and 45 buckets of water per minute |
 | <ItemLink id="fuel_generator" /> | <Value of="made" n="1250" /> | 20 buckets of Fuel per minute, or 7.5 of Turbofuel |
+| <ItemLink id="nuclear_power_plant" /> | <Value of="made" n="12500" /> | A Uranium Fuel Rod every 5 minutes and 240 buckets of water per minute, see [Nuclear Power](nuclear.md) |
 
 Generators do not burn anything while nobody needs their power.
 
@@ -124,6 +138,7 @@ Use one to get solar panels through the night, or to keep a line running while y
 <Row>
   <RecipeFor id="transmission_tower" />
   <RecipeFor id="transformer" />
+  <RecipeFor id="breaker" />
 </Row>
 <Row>
   <RecipeFor id="biomass_burner" />

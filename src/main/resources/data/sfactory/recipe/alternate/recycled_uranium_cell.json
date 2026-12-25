@@ -1,0 +1,20 @@
+{
+  "type": "sfactory:manufacturer",
+  "ingredient1": {
+    "ingredient": "sfactory:raw_uranium",
+    "count": 5
+  },
+  "ingredient2": {
+    "ingredient": "sfactory:depleted_uranium",
+    "count": 4
+  },
+  "ingredient3": {
+    "ingredient": "sfactory:concrete",
+    "count": 3
+  },
+  "result": {
+    "id": "sfactory:encased_uranium_cell",
+    "count": 5
+  },
+  "duration": 240
+}

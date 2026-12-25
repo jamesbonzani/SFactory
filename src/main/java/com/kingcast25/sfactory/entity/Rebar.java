@@ -19,7 +19,7 @@ public class Rebar extends AbstractArrow {
 
     public static final float SPEED = 4;
     /** How hard a rod hits close by. */
-    public static final int IRON = 8, STEEL = 14, EXPLOSIVE = 8;
+    public static final int IRON = 8, STEEL = 14, EXPLOSIVE = 8, DEPLETED_URANIUM = 22;
     private static final float BLAST = 3;
 
     private static final EntityDataAccessor<ItemStack> ITEM = SynchedEntityData.defineId(Rebar.class, EntityDataSerializers.ITEM_STACK);
@@ -35,7 +35,7 @@ public class Rebar extends AbstractArrow {
 
     private void setUp() {
         entityData.set(ITEM, getPickupItemStackOrigin().copy());
-        int damage = item().is(ModItems.STEEL_REBAR.get()) ? STEEL : isExplosive() ? EXPLOSIVE : IRON;
+        int damage = item().is(ModItems.DEPLETED_URANIUM_REBAR.get()) ? DEPLETED_URANIUM : item().is(ModItems.STEEL_REBAR.get()) ? STEEL : isExplosive() ? EXPLOSIVE : IRON;
         setBaseDamage((damage - 0.5) / SPEED); // rounded up, and the air slows it a little
     }
 

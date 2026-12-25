@@ -22,13 +22,15 @@
   "rewards": {
     "recipes": [
       "sfactory:craft_power_drill",
+      "sfactory:craft_creeper_repeller",
       "sfactory:craft_pipe",
       "sfactory:craft_pipe_planner",
       "sfactory:craft_pump",
       "sfactory:craft_valve",
       "sfactory:craft_pipe_meter",
       "sfactory:craft_fluid_buffer",
-      "sfactory:craft_fluid_extractor"
+      "sfactory:craft_fluid_extractor",
+      "sfactory:craft_priority_merger"
     ]
   }
 }

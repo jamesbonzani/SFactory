@@ -22,7 +22,8 @@
   "rewards": {
     "recipes": [
       "sfactory:craft_item_magnet",
-      "sfactory:craft_factory_beacon"
+      "sfactory:craft_factory_beacon",
+      "sfactory:craft_experience_charm"
     ]
   }
 }

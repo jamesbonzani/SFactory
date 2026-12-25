@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IcI",
+    "CPC",
+    "IcI"
+  ],
+  "key": {
+    "I": "sfactory:reinforced_iron_plate",
+    "c": "sfactory:cable",
+    "C": "sfactory:copper_sheet",
+    "P": "sfactory:power_connector"
+  },
+  "result": {
+    "id": "sfactory:breaker",
+    "count": 1
+  }
+}

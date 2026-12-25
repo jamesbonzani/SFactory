@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.block.entity;
 
+import com.kingcast25.sfactory.block.PriorityMergerBlock;
 import com.kingcast25.sfactory.block.MergerBlock;
 import com.kingcast25.sfactory.init.ModBlockEntities;
 import net.minecraft.core.BlockPos;
@@ -26,6 +27,8 @@ import java.util.List;
 public class MergerBlockEntity extends BlockEntity implements WorldlyContainer {
 
     public static final int MAX_QUEUE = 4;
+    /** The sides of a Priority Merger only add to a queue shorter than this, so whatever its back brings goes first. */
+    private static final int SIDE_QUEUE = 2;
 
     private final List<ItemStack> queue = new ArrayList<>();
 
@@ -111,7 +114,8 @@ public class MergerBlockEntity extends BlockEntity implements WorldlyContainer {
     public boolean canPlaceItemThroughFace(int slot, ItemStack stack, Direction dir) {
         Direction facing = getBlockState().getValue(MergerBlock.FACING);
         if (dir == facing) return false;
-        return slot == queue.size() && queue.size() < MAX_QUEUE;
+        boolean waits = getBlockState().getBlock() instanceof PriorityMergerBlock && dir != facing.getOpposite();
+        return slot == queue.size() && queue.size() < (waits ? SIDE_QUEUE : MAX_QUEUE);
     }
 
     @Override

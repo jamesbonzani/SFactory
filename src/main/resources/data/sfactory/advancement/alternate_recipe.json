@@ -28,7 +28,8 @@
           "sfactory:alternate/wet_concrete",
           "sfactory:alternate/recycled_plastic",
           "sfactory:alternate/recycled_rubber",
-          "sfactory:alternate/heavy_oil_residue"
+          "sfactory:alternate/heavy_oil_residue",
+          "sfactory:alternate/recycled_uranium_cell"
         ]
       }
     }

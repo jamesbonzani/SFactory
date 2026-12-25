@@ -19,6 +19,7 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -120,19 +121,24 @@ public class WireRenderer {
 
     /**
      * The wire being placed, from its start to where the player looks: green if it can connect there, red if not.
-     * On the ground it ends at the pole that a click would place.
+     * On any other block it ends at the pole or connector that a click would place.
      */
     private static void submitPreview(SubmitCustomGeometryEvent event, Minecraft mc, @Nullable BlockPos start, Vec3 cam) {
         if (mc.hitResult == null) return;
         if (start != null && WireItem.connectionPoint(mc.level, start) == null) start = null;
-        if (mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK && hit.getDirection() == Direction.UP
-                && WireItem.connectionPoint(mc.level, hit.getBlockPos()) == null && !WireItem.poles(mc.player, mc.level, start).isEmpty()
-                && WireItem.poleSpot(mc.level, hit.getBlockPos()) instanceof BlockPos spot) {
-            int range = WireItem.placeRange(mc.level, start, WireItem.poles(mc.player, mc.level, start));
-            int color = start == null || start.distSqr(spot) <= range * range ? Theme.GOOD : Theme.BAD;
-            ClientEvents.submitOutline(event.getPoseStack(), event.getSubmitNodeCollector(), spot, POLE_BOX, cam, color, 2.0f);
-            if (start != null) submitWire(event, anchor(mc.level, start, Vec3.atCenterOf(spot)).subtract(cam), Vec3.atLowerCornerWithOffset(spot, 0.5, 3, 0.5).subtract(cam), color);
-            return;
+        if (mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK && WireItem.connectionPoint(mc.level, hit.getBlockPos()) == null) {
+            Direction face = WireItem.placeFace(mc.level, hit.getBlockPos(), hit.getDirection());
+            ItemStack poles = WireItem.poles(mc.player, mc.level, start, face);
+            BlockPos spot = poles.isEmpty() ? null : WireItem.poleSpot(mc.level, hit.getBlockPos(), face, poles);
+            if (spot != null) {
+                BlockState connector = WireItem.connector(poles) instanceof PowerConnectorBlock block ? block.defaultBlockState().setValue(PowerConnectorBlock.FACING, face.getOpposite()) : null;
+                int range = WireItem.placeRange(mc.level, start, poles);
+                int color = start == null || start.distSqr(spot) <= range * range ? Theme.GOOD : Theme.BAD;
+                ClientEvents.submitOutline(event.getPoseStack(), event.getSubmitNodeCollector(), spot, connector != null ? connector.getShape(mc.level, spot) : POLE_BOX, cam, color, 2.0f);
+                Vec3 end = connector != null ? PowerConnectorBlock.anchor(connector, spot, Vec3.atCenterOf(spot)) : Vec3.atLowerCornerWithOffset(spot, 0.5, 3, 0.5);
+                if (start != null) submitWire(event, anchor(mc.level, start, end).subtract(cam), end.subtract(cam), color);
+                return;
+            }
         }
         if (start == null) return;
         BlockPos target = mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK

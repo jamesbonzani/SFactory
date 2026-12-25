@@ -57,6 +57,9 @@
     },
     "sfactory:biomass": {
       "value": 3
+    },
+    "sfactory:depleted_uranium": {
+      "value": 100
     }
   }
 }

@@ -107,11 +107,22 @@ public record Overview(Power power, List<Rate> rates, List<Group> groups, List<I
             Group.STREAM_CODEC.apply(ByteBufCodecs.list()), Overview::groups,
             ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list()), Overview::madeHistory, ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list()), Overview::usedHistory, Overview::new);
 
+    /** This pole and all loaded ones it shares power with. */
+    public static List<PowerPoleBlockEntity> line(PowerPoleBlockEntity start) {
+        Set<PowerPoleBlockEntity> seen = new LinkedHashSet<>(List.of(start));
+        List<PowerPoleBlockEntity> poles = new ArrayList<>(seen);
+        for (int i = 0; i < poles.size() && !start.isOpen(); i++) {
+            for (BlockPos pos : poles.get(i).connections) {
+                if (building(start.getLevel(), pos) instanceof PowerPoleBlockEntity next && !next.isOpen() && seen.add(next)) poles.add(next);
+            }
+        }
+        return poles;
+    }
+
     /** Looks at everything that is loaded and wired to this pole, directly or through other poles, or gets power beside one of them. */
     public static Overview of(PowerPoleBlockEntity start) {
         Level level = start.getLevel();
-        Set<PowerPoleBlockEntity> seen = new LinkedHashSet<>(List.of(start));
-        List<PowerPoleBlockEntity> poles = new ArrayList<>(seen);
+        List<PowerPoleBlockEntity> poles = line(start);
         Set<Monitored> buildings = new LinkedHashSet<>();
         Map<BlockPos, double[]> others = new LinkedHashMap<>(); // average, highest and lowest power
         double made = 0, used = 0;
@@ -122,9 +133,6 @@ public record Overview(Power power, List<Rate> rates, List<Group> groups, List<I
             used += pole.usedPower.get();
             stored += pole.energyCap.getAmountAsInt();
             capacity += pole.energyCap.getCapacityAsInt();
-            for (BlockPos pos : pole.connections) {
-                if (building(level, pos) instanceof PowerPoleBlockEntity next && seen.add(next)) poles.add(next);
-            }
             pole.meters.forEach((pos, meter) -> {
                 if (building(level, pos) instanceof Monitored building) buildings.add(building);
                 else if (level.isLoaded(pos) && !level.getBlockState(pos).isAir()) {

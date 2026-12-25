@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "PLP",
+    "P P",
+    "PPP"
+  ],
+  "key": {
+    "L": "minecraft:leather",
+    "P": "sfactory:iron_plate"
+  },
+  "result": {
+    "id": "sfactory:rebar_case",
+    "count": 1
+  }
+}

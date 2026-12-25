@@ -1,0 +1,20 @@
+{
+  "type": "sfactory:manufacturer",
+  "ingredient1": {
+    "ingredient": "sfactory:encased_uranium_cell",
+    "count": 16
+  },
+  "ingredient2": {
+    "ingredient": "sfactory:encased_industrial_beam",
+    "count": 2
+  },
+  "ingredient3": {
+    "ingredient": "sfactory:electromagnetic_control_rod",
+    "count": 3
+  },
+  "result": {
+    "id": "sfactory:uranium_fuel_rod",
+    "count": 1
+  },
+  "duration": 1800
+}

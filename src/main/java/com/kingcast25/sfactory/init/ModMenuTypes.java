@@ -1,5 +1,7 @@
 package com.kingcast25.sfactory.init;
 
+import com.kingcast25.sfactory.screen.NuclearPowerPlantMenu;
+import com.kingcast25.sfactory.screen.BreakerMenu;
 import com.kingcast25.sfactory.screen.DronePortMenu;
 import com.kingcast25.sfactory.screen.BlockCutterMenu;
 import com.kingcast25.sfactory.screen.BlenderMenu;
@@ -40,6 +42,9 @@ public class ModMenuTypes {
 
     public static final DeferredHolder<MenuType<?>, MenuType<FilterSplitterMenu>> FILTER_SPLITTER_MENU =
             MENU_TYPES.register("filter_splitter", () -> new MenuType<>(FilterSplitterMenu::new, FeatureFlags.DEFAULT_FLAGS));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<BreakerMenu>> BREAKER_MENU =
+            MENU_TYPES.register("breaker", () -> new MenuType<>(BreakerMenu::new, FeatureFlags.DEFAULT_FLAGS));
 
     public static final DeferredHolder<MenuType<?>, MenuType<ValveMenu>> VALVE_MENU =
             MENU_TYPES.register("valve", () -> new MenuType<>(ValveMenu::new, FeatureFlags.DEFAULT_FLAGS));
@@ -95,6 +100,10 @@ public class ModMenuTypes {
     public static final DeferredHolder<MenuType<?>, MenuType<CoalGeneratorMenu>> COAL_GENERATOR_MENU =
             MENU_TYPES.register("coal_generator", () ->
                     IMenuTypeExtension.create(CoalGeneratorMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<NuclearPowerPlantMenu>> NUCLEAR_POWER_PLANT_MENU =
+            MENU_TYPES.register("nuclear_power_plant", () ->
+                    IMenuTypeExtension.create(NuclearPowerPlantMenu::new));
 
     public static final DeferredHolder<MenuType<?>, MenuType<MarketMenu>> MARKET_MENU =
             MENU_TYPES.register("market", () ->

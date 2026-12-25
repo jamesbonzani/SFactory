@@ -1,5 +1,10 @@
 package com.kingcast25.sfactory.init;
 
+import java.util.EnumSet;
+import net.neoforged.neoforge.event.level.ChunkEvent;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.chunk.LevelChunkSection;
+import net.minecraft.world.level.chunk.LevelChunk;
 import com.google.common.collect.ImmutableSet;
 import com.kingcast25.sfactory.SFactory;
 import com.kingcast25.sfactory.world.CrashSiteStructure;
@@ -64,6 +69,20 @@ public class ModWorld {
             pools.getOptional(Identifier.withDefaultNamespace("village/" + village + "/houses")).ifPresent(pool -> {
                 for (int i = 0; i < HOUSE_WEIGHT; i++) pool.templates.add(house);
             });
+        }
+    }
+
+    /**
+     * Rain falls to a height that chunks save. Those saved by 1.0.0, when our blocks weren't in the tag that stops rain, have it wrong,
+     * so it is worked out again for chunks with our blocks in them.
+     */
+    public static void fixRain(ChunkEvent.Load event) {
+        if (event.getLevel().isClientSide() || event.isNewChunk()) return;
+        LevelChunk chunk = event.getChunk();
+        for (LevelChunkSection section : chunk.getSections()) {
+            if (!section.maybeHas(state -> state.typeHolder().unwrapKey().orElseThrow().identifier().getNamespace().equals(SFactory.MODID))) continue;
+            Heightmap.primeHeightmaps(chunk, EnumSet.of(Heightmap.Types.MOTION_BLOCKING, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES));
+            return;
         }
     }
 }

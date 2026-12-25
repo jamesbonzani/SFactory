@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "AUA",
+    "HCH",
+    "AEA"
+  ],
+  "key": {
+    "A": "sfactory:alclad_aluminum_sheet",
+    "U": "sfactory:computer",
+    "H": "sfactory:heavy_modular_frame",
+    "C": "sfactory:crystal_oscillator",
+    "E": "sfactory:electromagnetic_control_rod"
+  },
+  "result": {
+    "id": "sfactory:nuclear_power_plant",
+    "count": 1
+  }
+}

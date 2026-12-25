@@ -1,5 +1,7 @@
 package com.kingcast25.sfactory;
 
+import com.kingcast25.sfactory.screen.NuclearPowerPlantScreen;
+import com.kingcast25.sfactory.screen.BreakerScreen;
 import it.unimi.dsi.fastutil.ints.IntList;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -414,12 +416,14 @@ public class SFactoryClient {
         event.register(ModMenuTypes.BLENDER_MENU.get(), RefineryScreen::new);
         event.register(ModMenuTypes.BIOMASS_BURNER_MENU.get(), BiomassBurnerScreen::new);
         event.register(ModMenuTypes.COAL_GENERATOR_MENU.get(), CoalGeneratorScreen::new);
+        event.register(ModMenuTypes.NUCLEAR_POWER_PLANT_MENU.get(), NuclearPowerPlantScreen::new);
         event.register(ModMenuTypes.POWER_STORAGE_MENU.get(), PowerStorageScreen::new);
         event.register(ModMenuTypes.DRONE_PORT_MENU.get(), DronePortScreen::new);
         event.register(ModMenuTypes.MARKET_MENU.get(), MarketScreen::new);
         event.register(ModMenuTypes.PACKAGER_MENU.get(), PackagerScreen::new);
         event.register(ModMenuTypes.RESEARCH_BENCH_MENU.get(), ResearchBenchScreen::new);
         event.register(ModMenuTypes.VALVE_MENU.get(), ValveScreen::new);
+        event.register(ModMenuTypes.BREAKER_MENU.get(), BreakerScreen::new);
         event.register(ModMenuTypes.STORAGE_MENU.get(), StorageScreen::new);
         event.register(ModMenuTypes.FLUID_EXTRACTOR_MENU.get(), FluidExtractorScreen::new);
     }

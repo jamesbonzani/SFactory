@@ -1,0 +1,21 @@
+{
+  "parent": "sfactory:electromagnetic_control_rod",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "sfactory:nuclear_power_plant"
+        }
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "sfactory:nuclear_power_plant"
+    },
+    "title": "Glowing Review",
+    "description": "Build a Nuclear Power Plant"
+  }
+}

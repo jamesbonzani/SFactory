@@ -160,6 +160,12 @@ public class PowerPoleBlockEntity extends BlockEntity {
     // Connection management
     // -------------------------------------------------------------------------
 
+    /** Whether it keeps its wires apart, as a breaker does that is off. */
+    public boolean isOpen() { return false; }
+
+    /** For power that passes while the chunk is unloaded. */
+    protected void saveWires() { if (level instanceof ServerLevel server) PoleWires.set(server, worldPosition, isOpen() ? List.of() : connections); }
+
     public boolean isFull() { return connections.size() >= maxWires(); }
 
     public int maxWires() { return getBlockState().getBlock() instanceof PowerConnectorBlock connector ? connector.maxWires : ((PowerPoleBlock) getBlockState().getBlock()).maxWires; }
@@ -175,14 +181,14 @@ public class PowerPoleBlockEntity extends BlockEntity {
 
     private void connectionsChanged() {
         setChanged();
-        if (level instanceof ServerLevel server) PoleWires.set(server, worldPosition, connections);
+        saveWires();
         level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
     }
 
     @Override
     public void onLoad() {
         super.onLoad();
-        if (level instanceof ServerLevel server) PoleWires.set(server, worldPosition, connections);
+        saveWires();
     }
 
     /** A broken pole drops all its wires, also the ones it shared with other poles. */
@@ -214,7 +220,7 @@ public class PowerPoleBlockEntity extends BlockEntity {
      */
     private void share() {
         long now = level.getGameTime(), total = 0, room = 0;
-        if (sharedAt == now) return;
+        if (sharedAt == now || isOpen()) return;
         sharedAt = now;
         List<PowerPoleBlockEntity> poles = new ArrayList<>(List.of(this));
         Map<PowerStorageBlockEntity, BlockPos> storages = new LinkedHashMap<>();
@@ -232,7 +238,7 @@ public class PowerPoleBlockEntity extends BlockEntity {
                 }
                 PowerStorageBlockEntity storage = from == null ? null : PowerStorageBlockEntity.at(level, pos);
                 if (storage != null && storages.putIfAbsent(storage, pos) == null) storagePoles.put(storage, from);
-                if (!(level.getBlockEntity(pos) instanceof PowerPoleBlockEntity pole) || pole.sharedAt == now) continue;
+                if (!(level.getBlockEntity(pos) instanceof PowerPoleBlockEntity pole) || pole.sharedAt == now || pole.isOpen()) continue;
                 pole.sharedAt = now;
                 poles.add(pole);
             }
@@ -240,12 +246,16 @@ public class PowerPoleBlockEntity extends BlockEntity {
         int n = poles.size();
         double[] used = new double[n];
         double wanted = 0;
+        long made = 0;
+        List<BreakerBlockEntity> breakers = new ArrayList<>();
         for (int i = 0; i < n; i++) {
             PowerPoleBlockEntity pole = poles.get(i);
             used[i] = Math.max(pole.usedNow, pole.usedPower.get()); // the last tick, so a new machine soon gets what it needs
             pole.energyCap.size(used[i] + Math.max(pole.madeNow, pole.madePower.get()));
             room += pole.energyCap.getCapacityAsInt();
             wanted += used[i];
+            made += pole.madeNow;
+            if (pole instanceof BreakerBlockEntity breaker) breakers.add(breaker);
         }
         long target = Math.min(room, (long) Math.ceil(wanted) + (long) IDLE * n);
         for (var storage : storages.entrySet()) {
@@ -253,6 +263,7 @@ public class PowerPoleBlockEntity extends BlockEntity {
             total += change;
             storagePoles.get(storage.getKey()).measure(storage.getValue(), (int) change);
         }
+        if (!breakers.isEmpty()) BreakerBlockEntity.watch(breakers, total >= target ? Boolean.TRUE : made > 0 ? false : null);
         long left = Math.min(total, room);
         long[] given = new long[n];
         for (int i = 0; wanted > 0 && i < n; i++) {
@@ -305,7 +316,7 @@ public class PowerPoleBlockEntity extends BlockEntity {
             if (other == null || pole != null && !pole.connections.contains(pos)) {
                 be.removeConnection(connPos); // whatever was wired here is gone
                 if (pole == null) Block.popResource(level, connPos, new ItemStack(ModItems.POWER_WIRE.get(), WireItem.cost(pos, connPos)));
-            } else if (pole == null) {
+            } else if (pole == null && !be.isOpen()) {
                 be.exchange(connPos, other);
             }
         }

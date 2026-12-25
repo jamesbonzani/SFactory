@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.init;
 
+import com.kingcast25.sfactory.item.ExperienceCharmItem;
 import net.minecraft.world.level.storage.loot.providers.number.floats.ContextFloatProviders;
 import net.minecraft.world.level.storage.loot.providers.number.floats.ResolvableFloat;
 import net.minecraft.world.level.storage.loot.providers.number.ints.ResolvableInt;
@@ -19,6 +20,7 @@ import com.kingcast25.sfactory.item.DimensionalBagItem;
 import net.minecraft.world.item.component.Tool;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.core.registries.BuiltInRegistries;
+import com.kingcast25.sfactory.item.RebarCaseItem;
 import com.kingcast25.sfactory.item.RebarGunItem;
 import com.kingcast25.sfactory.item.PowerDrillItem;
 import net.minecraft.resources.Identifier;
@@ -153,6 +155,12 @@ public class ModItems {
     /** Burns as long as 20 coal, in anything that burns furnace fuel. */
     public static final DeferredItem<Item> ENCASED_URANIUM_CELL =
             ITEMS.registerSimpleItem("encased_uranium_cell", p -> p.component(DataComponents.COOKING_FUEL, fuel(32_000)));
+    public static final DeferredItem<Item> ELECTROMAGNETIC_CONTROL_ROD = ITEMS.registerSimpleItem("electromagnetic_control_rod");
+    /** Only for the Nuclear Power Plant. */
+    public static final DeferredItem<Item> URANIUM_FUEL_ROD = ITEMS.registerSimpleItem("uranium_fuel_rod");
+    /** Radioactive, see Radiation. */
+    public static final DeferredItem<Item> URANIUM_WASTE = ITEMS.registerSimpleItem("uranium_waste");
+    public static final DeferredItem<Item> DEPLETED_URANIUM = ITEMS.registerSimpleItem("depleted_uranium");
     // Produced by Miner on Limestone Resource Node; crafted from stone as an early-game bootstrap.
     public static final DeferredItem<Item> LIMESTONE =
             ITEMS.registerSimpleItem("limestone");
@@ -374,6 +382,9 @@ public class ModItems {
     public static final DeferredItem<BlockItem> MERGER =
             ITEMS.registerItem("merger", p -> new BeltJunctionItem(ModBlocks.MERGER.get(), p.useBlockDescriptionPrefix()));
 
+    public static final DeferredItem<BlockItem> PRIORITY_MERGER =
+            ITEMS.registerItem("priority_merger", p -> new BeltJunctionItem(ModBlocks.PRIORITY_MERGER.get(), p.useBlockDescriptionPrefix()));
+
     public static final DeferredItem<BlockItem> CONVEYOR_MK1 =
             ITEMS.registerSimpleBlockItem("conveyor_mk1", ModBlocks.CONVEYOR_MK1);
 
@@ -397,6 +408,8 @@ public class ModItems {
 
     public static final DeferredItem<ItemMagnetItem> ITEM_MAGNET =
             ITEMS.registerItem("item_magnet", ItemMagnetItem::new, p -> p.stacksTo(1));
+    public static final DeferredItem<ExperienceCharmItem> EXPERIENCE_CHARM =
+            ITEMS.registerItem("experience_charm", ExperienceCharmItem::new, p -> p.stacksTo(1));
 
     public static final DeferredItem<ToolBeltItem> TOOL_BELT =
             ITEMS.registerItem("tool_belt", ToolBeltItem::new, p -> p.stacksTo(1));
@@ -434,10 +447,16 @@ public class ModItems {
 
     public static final DeferredItem<RebarGunItem> REBAR_GUN =
             ITEMS.registerItem("rebar_gun", RebarGunItem::new, p -> p.stacksTo(1).enchantable(1));
+    /** Upgrading a case keeps what is in it. */
+    public static final DeferredItem<RebarCaseItem> REBAR_CASE = rebarCase("rebar_case", 1), REBAR_CASE_MK2 = rebarCase("rebar_case_mk2", 3), REBAR_CASE_MK3 = rebarCase("rebar_case_mk3", 6);
+
+    private static DeferredItem<RebarCaseItem> rebarCase(String name, int rows) { return ITEMS.registerItem(name, p -> new RebarCaseItem(p, rows), p -> p.stacksTo(1)); }
+
     public static final DeferredItem<Item> STEEL_REBAR =
             ITEMS.registerSimpleItem("steel_rebar");
     public static final DeferredItem<Item> EXPLOSIVE_REBAR =
             ITEMS.registerSimpleItem("explosive_rebar");
+    public static final DeferredItem<Item> DEPLETED_URANIUM_REBAR = ITEMS.registerSimpleItem("depleted_uranium_rebar");
 
     public static final DeferredItem<JetpackItem> JETPACK =
             ITEMS.registerItem("jetpack", JetpackItem::new, p -> p.stacksTo(1).component(DataComponents.EQUIPPABLE,
@@ -511,6 +530,12 @@ public class ModItems {
     public static final DeferredItem<BlockItem> FACTORY_BEACON =
             ITEMS.registerSimpleBlockItem("factory_beacon", ModBlocks.FACTORY_BEACON);
 
+    public static final DeferredItem<BlockItem> CREEPER_REPELLER =
+            ITEMS.registerSimpleBlockItem("creeper_repeller", ModBlocks.CREEPER_REPELLER);
+
+    public static final DeferredItem<BlockItem> POWERED_BOOKSHELF =
+            ITEMS.registerSimpleBlockItem("powered_bookshelf", ModBlocks.POWERED_BOOKSHELF);
+
     public static final DeferredItem<BlockItem> MARKET =
             ITEMS.registerSimpleBlockItem("market", ModBlocks.MARKET);
 
@@ -531,6 +556,9 @@ public class ModItems {
 
     public static final DeferredItem<MachineItem> FUEL_GENERATOR =
             ITEMS.registerItem("fuel_generator", props -> new MachineItem(ModBlocks.FUEL_GENERATOR.get(), props.useBlockDescriptionPrefix()));
+
+    public static final DeferredItem<MachineItem> NUCLEAR_POWER_PLANT =
+            ITEMS.registerItem("nuclear_power_plant", props -> new MachineItem(ModBlocks.NUCLEAR_POWER_PLANT.get(), props.useBlockDescriptionPrefix()));
 
     public static final DeferredItem<MachineItem> COAL_GENERATOR =
             ITEMS.registerItem("coal_generator", props -> new MachineItem(ModBlocks.COAL_GENERATOR.get(), props.useBlockDescriptionPrefix()));
@@ -553,6 +581,9 @@ public class ModItems {
 
     public static final DeferredItem<BlockItem> TRANSFORMER =
             ITEMS.registerSimpleBlockItem("transformer", ModBlocks.TRANSFORMER);
+
+    public static final DeferredItem<BlockItem> BREAKER =
+            ITEMS.registerSimpleBlockItem("breaker", ModBlocks.BREAKER);
 
     public static final DeferredItem<MachineItem> BIOMASS_BURNER =
             ITEMS.registerItem("biomass_burner", props -> new MachineItem(ModBlocks.BIOMASS_BURNER.get(), props.useBlockDescriptionPrefix()));

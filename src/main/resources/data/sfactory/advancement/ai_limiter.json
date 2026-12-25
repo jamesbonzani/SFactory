@@ -21,7 +21,8 @@
   },
   "rewards": {
     "recipes": [
-      "sfactory:craft_filter_splitter"
+      "sfactory:craft_filter_splitter",
+      "sfactory:craft_powered_bookshelf"
     ]
   }
 }

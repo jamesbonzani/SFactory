@@ -123,7 +123,7 @@ public class ConveyorBER implements BlockEntityRenderer<ConveyorBlockEntity, Con
                 Direction entryDir = (shape == ConveyorShape.CORNER_LEFT)
                         ? facing.getCounterClockWise()
                         : facing.getClockWise();
-                float entryYaw = -entryDir.toYRot();
+                float entryYaw = -entryDir.getOpposite().toYRot(); // entryDir is where items come from
                 float delta = Mth.wrapDegrees(-facing.toYRot() - entryYaw);
                 yaw = entryYaw + delta * progress;
             } else {

@@ -46,6 +46,7 @@ import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.Objects;
 
 /** World-space outlines for the Build Gun, Splitter, Merger and Conveyor Planner. */
 public class ClientEvents {
@@ -170,12 +171,12 @@ public class ClientEvents {
         }
 
         // Conveyor Planner: the route it would build, or before the first click where a belt would start
-        if (held.getItem() instanceof ConveyorPlannerItem
-                && Minecraft.getInstance().hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK) {
+        if (held.getItem() instanceof ConveyorPlannerItem && Minecraft.getInstance().hitResult instanceof BlockHitResult hit
+                && (hit.getType() == HitResult.Type.BLOCK || ConveyorPlannerItem.hasStart(held) && ConveyorPlannerItem.getMode(held).isLine())) {
             if (ConveyorPlannerItem.hasStart(held)) {
                 updatePlan(player, held, hit);
                 if (plannedRoute == null) {
-                    submitOutline(pose, collector, hit.getBlockPos(), Shapes.block(), camPos, Theme.BAD, 3.0f);
+                    if (hit.getType() == HitResult.Type.BLOCK) submitOutline(pose, collector, hit.getBlockPos(), Shapes.block(), camPos, Theme.BAD, 3.0f);
                 } else {
                     int color = ConveyorPlannerItem.canAfford(player, held, plannedRoute) ? Theme.GOOD : Theme.BAD;
                     for (int i = 0; i < plannedRoute.length(); i++) {
@@ -248,17 +249,23 @@ public class ClientEvents {
      * (or has to climb hills) takes up to a tenth of a second, which every block swept over would cost.
      */
     private static void updatePlan(Player player, ItemStack held, BlockHitResult hit) {
-        List<Object> request = List.of(held.getComponents(), hit.getBlockPos(), hit.getDirection());
+        // a line follows the look, not the block it hits
+        List<Object> request = ConveyorPlannerItem.getMode(held).isLine() ? List.of(held.getComponents(), player.getEyePosition(), player.getLookAngle())
+                : List.of(held.getComponents(), hit.getBlockPos(), hit.getDirection());
         long now = player.level().getGameTime();
         if (!request.equals(aimedFor)) {
             aimedFor = request;
             aimedAt = now;
         }
         boolean sameStart = !plannedFor.isEmpty() && plannedFor.getFirst().equals(request.getFirst()); // a new start is shown at once
-        if (request.equals(plannedFor) || sameStart && now - aimedAt < 3) return;
-        plannedFor = request;
+        boolean line = ConveyorPlannerItem.getMode(held).isLine(); // cheap, so it always fits the blocks around it
+        if (!line && (request.equals(plannedFor) || sameStart && now - aimedAt < 3)) return;
+        ConveyorRoute before = plannedRoute;
         plannedRoute = ConveyorPlannerItem.plan(player, held, hit.getBlockPos(), hit.getDirection());
-        player.sendOverlayMessage(Component.literal(plannedRoute == null ? ConveyorPlannerItem.NO_ROUTE
+        boolean same = request.equals(plannedFor) && Objects.equals(before, plannedRoute);
+        plannedFor = request;
+        if (same) return;
+        player.sendOverlayMessage(Component.literal(plannedRoute == null ? ConveyorPlannerItem.noRoute(held)
                 : ConveyorPlannerItem.describe(player, held, plannedRoute)));
     }
 

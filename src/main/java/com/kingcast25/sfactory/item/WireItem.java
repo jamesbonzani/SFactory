@@ -1,6 +1,7 @@
 package com.kingcast25.sfactory.item;
 
 import com.kingcast25.sfactory.block.MultiblockTemplate;
+import com.kingcast25.sfactory.block.PowerConnectorBlock;
 import com.kingcast25.sfactory.block.PowerPoleBlock;
 import com.kingcast25.sfactory.block.entity.MachineFrameBlockEntity;
 import com.kingcast25.sfactory.block.entity.PowerPoleBlockEntity;
@@ -33,7 +34,7 @@ import java.util.stream.Stream;
 
 /**
  * Click two things to wire them together, or a wired pair to remove the wire. Sneak-click removes every wire.
- * Clicking the ground places a Power Pole there and goes on wiring from it.
+ * Clicking the ground places a Power Pole there, clicking a wall or ceiling a Power Connector, and goes on wiring from it.
  * A wire uses up one item for every 8 blocks, which come back when the wire is removed or an end of it is broken.
  * Anything with power can be wired, but one end must be a Power Pole, because the poles store the wires.
  * Transmission Towers are poles with 32 blocks of reach that only wire to each other and to Transformers.
@@ -136,28 +137,32 @@ public class WireItem extends Item {
         return InteractionResult.SUCCESS;
     }
 
-    /** Clicking the ground: put a pole there from the inventory, wire it to the start if there is one, and go on from it. */
+    /** Clicking any other block: put a pole or connector there from the inventory, wire it to the start if there is one, and go on from it. */
     @Override
     public InteractionResult useOn(UseOnContext ctx) {
         Level level = ctx.getLevel();
         Player player = ctx.getPlayer();
-        if (player == null || ctx.getClickedFace() != Direction.UP) return InteractionResult.PASS;
+        if (player == null) return InteractionResult.PASS;
         if (level.isClientSide()) return InteractionResult.SUCCESS;
 
         ItemStack wire = ctx.getItemInHand();
-        BlockPos start = getStart(wire), spot = poleSpot(level, ctx.getClickedPos());
+        BlockPos start = getStart(wire);
         if (start != null && connectionPoint(level, start) == null) start = null;
-        ItemStack poles = poles(player, level, start);
+        Direction face = placeFace(level, ctx.getClickedPos(), ctx.getClickedFace());
+        ItemStack poles = poles(player, level, start, face);
+        BlockPos spot = poleSpot(level, ctx.getClickedPos(), face, poles);
         int range = placeRange(level, start, poles);
-        String problem = poles.isEmpty() ? "You need a " + (start != null && isTower(level, start) ? "Transmission Tower" : "Power Pole") + " to place one here"
-                : spot == null ? "Not enough room for a pole"
+        boolean fromTower = start != null && isTower(level, start);
+        String problem = poles.isEmpty() ? fromTower && face != Direction.UP ? "Transmission Towers only wire to each other and to Transformers"
+                        : "You need a " + (fromTower ? "Transmission Tower" : face == Direction.UP ? "Power Pole or Power Connector" : "Power Connector") + " to place one here"
+                : spot == null ? "Not enough room here"
                 : start != null && start.distSqr(spot) > range * range ? "Too far, " + range + " blocks at most"
                 : start != null && pole(level, start) instanceof PowerPoleBlockEntity pole && pole.isFull() ? full(pole) : null;
         if (problem != null) {
             player.sendOverlayMessage(Component.literal(problem));
             return InteractionResult.FAIL;
         }
-        BlockHitResult hit = new BlockHitResult(Vec3.atBottomCenterOf(spot), Direction.UP, spot, false);
+        BlockHitResult hit = new BlockHitResult(Vec3.atBottomCenterOf(spot), face, spot, false);
         if (!((BlockItem) poles.getItem()).place(new BlockPlaceContext(player, ctx.getHand(), poles, hit)).consumesAction()) return InteractionResult.FAIL;
         Component done = start != null ? click(level, player, wire, spot) : Component.literal("Placed a ").append(level.getBlockState(spot).getBlock().getName());
         if (!wire.isEmpty()) setStart(wire, spot);
@@ -165,28 +170,41 @@ public class WireItem extends Item {
         return InteractionResult.SUCCESS;
     }
 
-    /** Where a pole would stand when the ground at {@code clicked} is used, or null if it doesn't fit. */
-    public static @Nullable BlockPos poleSpot(Level level, BlockPos clicked) {
-        BlockPos spot = level.getBlockState(clicked).canBeReplaced() ? clicked : clicked.above();
-        for (int i = 0; i < 3; i++) if (!level.getBlockState(spot.above(i)).canBeReplaced()) return null;
+    /** The face to build on: grass and the like count as the ground they stand on. */
+    public static Direction placeFace(Level level, BlockPos clicked, Direction face) { return level.getBlockState(clicked).canBeReplaced() ? Direction.UP : face; }
+
+    /** Where one of {@code poles} would go when this face of {@code clicked} is used, or null if it doesn't fit. */
+    public static @Nullable BlockPos poleSpot(Level level, BlockPos clicked, Direction face, ItemStack poles) {
+        BlockPos spot = level.getBlockState(clicked).canBeReplaced() ? clicked : clicked.relative(face);
+        int height = connector(poles) != null ? 1 : 3;
+        for (int i = 0; i < height; i++) if (!level.getBlockState(spot.above(i)).canBeReplaced()) return null;
         return spot;
     }
 
     /**
-     * The poles that a click on the ground places, wired from {@code start}: Transmission Towers from a tower or a Transformer,
-     * else Power Poles of any Mk. A Transformer also goes on with poles if there are no towers. In creative there are always some.
+     * What a click on this face places, wired from {@code start}: Transmission Towers from a tower or a Transformer, else the first
+     * Power Poles or Power Connectors of any Mk. in the inventory. Only connectors go on walls and ceilings.
+     * A Transformer also goes on with these if there are no towers. In creative there are always some.
      */
-    public static ItemStack poles(Player player, Level level, @Nullable BlockPos start) {
+    public static ItemStack poles(Player player, Level level, @Nullable BlockPos start, Direction face) {
+        if (face != Direction.UP) return start != null && isTower(level, start) ? ItemStack.EMPTY : poles(player, false, face);
         boolean towers = start != null && (isTower(level, start) || isTransformer(level, start));
-        ItemStack found = poles(player, towers);
-        return found.isEmpty() && towers && !isTower(level, start) ? poles(player, false) : found;
+        ItemStack found = poles(player, towers, face);
+        return found.isEmpty() && towers && !isTower(level, start) ? poles(player, false, face) : found;
     }
 
-    private static ItemStack poles(Player player, boolean towers) {
+    private static ItemStack poles(Player player, boolean towers, Direction face) {
         for (ItemStack stack : player.getInventory().getNonEquipmentItems()) {
-            if (stack.getItem() instanceof BlockItem item && item.getBlock() instanceof PowerPoleBlock pole && pole.tower == towers) return stack;
+            if (stack.getItem() instanceof BlockItem item && item.getBlock() instanceof PowerPoleBlock pole && pole.tower == towers && face == Direction.UP
+                    || !towers && connector(stack) != null) return stack;
         }
-        return player.hasInfiniteMaterials() ? new ItemStack(towers ? ModItems.TRANSMISSION_TOWER.get() : ModItems.POWER_POLE.get()) : ItemStack.EMPTY;
+        return !player.hasInfiniteMaterials() ? ItemStack.EMPTY
+                : new ItemStack(towers ? ModItems.TRANSMISSION_TOWER.get() : face == Direction.UP ? ModItems.POWER_POLE.get() : ModBlocks.POWER_CONNECTOR.get().asItem());
+    }
+
+    /** The connector for walls and ceilings that this item places, or null. Not those that go through a wall. */
+    public static @Nullable PowerConnectorBlock connector(ItemStack stack) {
+        return stack.getItem() instanceof BlockItem item && item.getBlock() instanceof PowerConnectorBlock connector && !connector.through ? connector : null;
     }
 
     /** How far from {@code start} these poles may be placed. */

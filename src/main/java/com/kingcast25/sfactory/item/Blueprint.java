@@ -108,7 +108,7 @@ public record Blueprint(Vec3i size, Direction facing, List<BlockState> palette, 
     // Saving
     // -------------------------------------------------------------------------
 
-    private static final Set<String> SETTINGS = Set.of("recipe", "speed", "filters", "limit", "emptying", "buying"), SIGN_SETTINGS = Set.of("front_text", "back_text");
+    private static final Set<String> SETTINGS = Set.of("recipe", "speed", "filters", "limit", "emptying", "buying", "priority", "resets"), SIGN_SETTINGS = Set.of("front_text", "back_text");
 
     /** How many of the item such a block stands for. */
     private static final List<IntegerProperty> AMOUNTS = List.of(BlockStateProperties.LAYERS, BlockStateProperties.CANDLES, BlockStateProperties.PICKLES,
@@ -123,7 +123,7 @@ public record Blueprint(Vec3i size, Direction facing, List<BlockState> palette, 
             BlockStateProperties.HAS_RECORD, BlockStateProperties.HAS_BOOK, BlockStateProperties.HAS_BOTTLE_0, BlockStateProperties.HAS_BOTTLE_1,
             BlockStateProperties.HAS_BOTTLE_2, BlockStateProperties.SLOT_0_OCCUPIED, BlockStateProperties.SLOT_1_OCCUPIED, BlockStateProperties.SLOT_2_OCCUPIED,
             BlockStateProperties.SLOT_3_OCCUPIED, BlockStateProperties.SLOT_4_OCCUPIED, BlockStateProperties.SLOT_5_OCCUPIED,
-            BlockStateProperties.NATURAL, BlockStateProperties.CAN_SUMMON, BlockStateProperties.SHRIEKING, AbstractMultiblockControllerBlock.FORMED);
+            BlockStateProperties.NATURAL, BlockStateProperties.CAN_SUMMON, BlockStateProperties.SHRIEKING, AbstractMultiblockControllerBlock.FORMED, com.kingcast25.sfactory.block.BreakerBlock.POSITION);
 
     public static Scan scan(Level level, BoundingBox box, Direction facing) {
         Map<BlockState, Integer> palette = new LinkedHashMap<>();

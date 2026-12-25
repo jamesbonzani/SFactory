@@ -1,5 +1,9 @@
 package com.kingcast25.sfactory.init;
 
+import com.kingcast25.sfactory.block.PoweredBookshelfBlock;
+import com.kingcast25.sfactory.block.entity.NuclearPowerPlantBlockEntity;
+import com.kingcast25.sfactory.block.BreakerBlock;
+import com.kingcast25.sfactory.block.PriorityMergerBlock;
 import com.kingcast25.sfactory.block.DronePortBlock;
 import com.kingcast25.sfactory.block.PipeMeterBlock;
 import com.kingcast25.sfactory.block.PowerConnectorBlock;
@@ -10,6 +14,7 @@ import com.kingcast25.sfactory.block.BlockCutterBlock;
 import com.kingcast25.sfactory.block.BlenderBlock;
 import com.kingcast25.sfactory.block.GreenhouseBlock;
 import com.kingcast25.sfactory.block.MarketBlock;
+import com.kingcast25.sfactory.block.CreeperRepellerBlock;
 import com.kingcast25.sfactory.block.FactoryBeaconBlock;
 import com.kingcast25.sfactory.block.entity.Running;
 import com.kingcast25.sfactory.block.entity.PowerLinkBlockEntity;
@@ -586,6 +591,16 @@ public class ModBlocks {
                             .noOcclusion()
             );
 
+    public static final DeferredBlock<BreakerBlock> BREAKER =
+            BLOCKS.registerBlock("breaker", BreakerBlock::new, () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .requiresCorrectToolForDrops()
+                            .strength(2f)
+                            .sound(SoundType.METAL)
+                            .noOcclusion()
+            );
+
     public static final DeferredBlock<GeneratorBlock> BIOMASS_BURNER =
             BLOCKS.registerBlock("biomass_burner", props -> new GeneratorBlock(props, MultiblockTemplates.BIOMASS_BURNER, MachineTier.BASIC, BiomassBurnerBlockEntity::new), () ->
                     BlockBehaviour.Properties.of()
@@ -725,6 +740,28 @@ public class ModBlocks {
                             .noOcclusion()
             );
 
+    public static final DeferredBlock<CreeperRepellerBlock> CREEPER_REPELLER =
+            BLOCKS.registerBlock("creeper_repeller", CreeperRepellerBlock::new, () ->
+                    BlockBehaviour.Properties.of()
+                            .lightLevel(state -> state.getValue(Running.LIT) ? 8 : 0)
+                            .mapColor(MapColor.METAL)
+                            .requiresCorrectToolForDrops()
+                            .strength(3f)
+                            .sound(SoundType.METAL)
+                            .noOcclusion()
+            );
+
+    public static final DeferredBlock<PoweredBookshelfBlock> POWERED_BOOKSHELF =
+            BLOCKS.registerBlock("powered_bookshelf", PoweredBookshelfBlock::new, () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .requiresCorrectToolForDrops()
+                            .strength(2f)
+                            .lightLevel(s -> s.getValue(Running.LIT) ? 7 : 0)
+                            .sound(SoundType.METAL)
+                            .noOcclusion()
+            );
+
     public static final DeferredBlock<MarketBlock> MARKET =
             BLOCKS.registerBlock("market", MarketBlock::new, () ->
                     BlockBehaviour.Properties.of()
@@ -757,6 +794,17 @@ public class ModBlocks {
 
     public static final DeferredBlock<GeneratorBlock> FUEL_GENERATOR =
             BLOCKS.registerBlock("fuel_generator", props -> new GeneratorBlock(props, MultiblockTemplates.FUEL_GENERATOR, MachineTier.STEEL, FuelGeneratorBlockEntity::new), () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .requiresCorrectToolForDrops()
+                            .strength(3f)
+                            .sound(SoundType.METAL)
+                            .noOcclusion()
+                            .lightLevel(s -> s.getValue(Running.LIT) ? 10 : 0)
+            );
+
+    public static final DeferredBlock<GeneratorBlock> NUCLEAR_POWER_PLANT =
+            BLOCKS.registerBlock("nuclear_power_plant", props -> new GeneratorBlock(props, MultiblockTemplates.NUCLEAR_POWER_PLANT, MachineTier.ALUMINUM, NuclearPowerPlantBlockEntity::new), () ->
                     BlockBehaviour.Properties.of()
                             .mapColor(MapColor.METAL)
                             .requiresCorrectToolForDrops()
@@ -814,6 +862,16 @@ public class ModBlocks {
 
     public static final DeferredBlock<MergerBlock> MERGER =
             BLOCKS.registerBlock("merger", MergerBlock::new, () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .requiresCorrectToolForDrops()
+                            .strength(2f, 6f)
+                            .sound(SoundType.METAL)
+                            .noOcclusion()
+            );
+
+    public static final DeferredBlock<PriorityMergerBlock> PRIORITY_MERGER =
+            BLOCKS.registerBlock("priority_merger", PriorityMergerBlock::new, () ->
                     BlockBehaviour.Properties.of()
                             .mapColor(MapColor.METAL)
                             .requiresCorrectToolForDrops()

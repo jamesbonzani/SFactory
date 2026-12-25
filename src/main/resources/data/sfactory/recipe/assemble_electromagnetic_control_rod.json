@@ -1,0 +1,16 @@
+{
+  "type": "sfactory:assembler",
+  "ingredient1": {
+    "ingredient": "sfactory:stator",
+    "count": 3
+  },
+  "ingredient2": {
+    "ingredient": "sfactory:ai_limiter",
+    "count": 2
+  },
+  "result": {
+    "id": "sfactory:electromagnetic_control_rod",
+    "count": 2
+  },
+  "duration": 600
+}

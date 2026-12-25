@@ -6,7 +6,11 @@ public enum RouteMode {
     /** As few turns as possible, even if the belt floats. */
     STRAIGHT("Straight", 10, 0),
     /** Stays away from the default route, which usually means turning at the opposite corner. */
-    OTHER_CORNER("Other corner", 4, 1);
+    OTHER_CORNER("Other corner", 4, 1),
+    /** No route: a line along the ground from the first click to where the player looks, which may be in the air. */
+    ZOOP("Zoop", 2, 1),
+    /** The same, but up or down. */
+    VERTICAL("Vertical", 2, 1);
 
     public final String displayName;
     final int turnCost, floatingCost;
@@ -16,6 +20,9 @@ public enum RouteMode {
         this.turnCost = turnCost;
         this.floatingCost = floatingCost;
     }
+
+    /** Whether the second click only sets how long a line is. */
+    public boolean isLine() { return this == ZOOP || this == VERTICAL; }
 
     public static RouteMode fromIndex(int index) {
         return values()[Math.floorMod(index, values().length)];

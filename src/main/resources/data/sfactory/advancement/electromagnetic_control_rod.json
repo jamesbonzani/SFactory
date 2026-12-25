@@ -1,0 +1,27 @@
+{
+  "parent": "sfactory:ai_limiter",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sfactory:electromagnetic_control_rod"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "sfactory:electromagnetic_control_rod"
+    },
+    "title": "Under Control",
+    "description": "Assemble an Electromagnetic Control Rod"
+  },
+  "rewards": {
+    "recipes": [
+      "sfactory:craft_nuclear_power_plant"
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "wOw",
+    "wSw",
+    " L "
+  ],
+  "key": {
+    "w": "sfactory:aurite_wire",
+    "O": "sfactory:crystal_oscillator",
+    "S": "sfactory:power_shard",
+    "L": "minecraft:lapis_block"
+  },
+  "result": {
+    "id": "sfactory:experience_charm",
+    "count": 1
+  }
+}

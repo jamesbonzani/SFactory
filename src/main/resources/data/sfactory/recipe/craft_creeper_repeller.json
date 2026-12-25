@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PcP",
+    "cRc",
+    "PMP"
+  ],
+  "key": {
+    "P": "sfactory:reinforced_iron_plate",
+    "c": "sfactory:cable",
+    "R": "sfactory:rotor",
+    "M": "sfactory:machine_frame"
+  },
+  "result": {
+    "id": "sfactory:creeper_repeller",
+    "count": 1
+  }
+}

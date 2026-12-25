@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "sfactory:block/creeper_repeller"
+    },
+    "lit=true": {
+      "model": "sfactory:block/creeper_repeller_lit"
+    }
+  }
+}

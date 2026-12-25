@@ -25,7 +25,8 @@
       "sfactory:craft_blueprint",
       "sfactory:craft_conveyor_mk3",
       "sfactory:craft_pipe_mk2",
-      "sfactory:craft_large_fluid_buffer"
+      "sfactory:craft_large_fluid_buffer",
+      "sfactory:craft_rebar_case_mk2"
     ]
   }
 }
