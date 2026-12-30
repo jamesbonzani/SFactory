@@ -9,7 +9,7 @@
     "count": 3
   },
   "ingredient3": {
-    "ingredient": "sfactory:aurite_wire",
+    "ingredient": "#sfactory:precious_wire",
     "count": 4
   },
   "result": {

@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.init;
 
+import com.kingcast25.sfactory.screen.LaunchPadMenu;
 import com.kingcast25.sfactory.screen.NuclearPowerPlantMenu;
 import com.kingcast25.sfactory.screen.BreakerMenu;
 import com.kingcast25.sfactory.screen.DronePortMenu;
@@ -9,6 +10,7 @@ import com.kingcast25.sfactory.screen.GreenhouseMenu;
 import com.kingcast25.sfactory.screen.MarketMenu;
 import com.kingcast25.sfactory.screen.StorageMenu;
 import com.kingcast25.sfactory.screen.PackagerMenu;
+import com.kingcast25.sfactory.screen.XeniumMachineMenu;
 import com.kingcast25.sfactory.screen.ResearchBenchMenu;
 import com.kingcast25.sfactory.screen.RefineryMenu;
 import com.kingcast25.sfactory.screen.ValveMenu;
@@ -105,9 +107,17 @@ public class ModMenuTypes {
             MENU_TYPES.register("nuclear_power_plant", () ->
                     IMenuTypeExtension.create(NuclearPowerPlantMenu::new));
 
+    public static final DeferredHolder<MenuType<?>, MenuType<LaunchPadMenu>> LAUNCH_PAD_MENU =
+            MENU_TYPES.register("launch_pad", () ->
+                    IMenuTypeExtension.create(LaunchPadMenu::new));
+
     public static final DeferredHolder<MenuType<?>, MenuType<MarketMenu>> MARKET_MENU =
             MENU_TYPES.register("market", () ->
                     IMenuTypeExtension.create(MarketMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<XeniumMachineMenu>> XENIUM_MACHINE_MENU =
+            MENU_TYPES.register("xenium_machine", () ->
+                    IMenuTypeExtension.create(XeniumMachineMenu::new));
 
     public static final DeferredHolder<MenuType<?>, MenuType<PackagerMenu>> PACKAGER_MENU =
             MENU_TYPES.register("packager", () ->

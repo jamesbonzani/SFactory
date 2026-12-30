@@ -7,7 +7,7 @@
     " L "
   ],
   "key": {
-    "w": "sfactory:aurite_wire",
+    "w": "#sfactory:precious_wire",
     "O": "sfactory:crystal_oscillator",
     "S": "sfactory:power_shard",
     "L": "minecraft:lapis_block"

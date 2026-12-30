@@ -1,16 +1,14 @@
 package com.kingcast25.sfactory.client.renderer;
 
 import com.kingcast25.sfactory.block.PowerConnectorBlock;
-import com.kingcast25.sfactory.block.DisplayBlock;
 import com.kingcast25.sfactory.block.entity.DataPort;
 import com.kingcast25.sfactory.item.DataCableItem;
-import com.kingcast25.sfactory.block.PowerInterfaceBlock;
 import com.kingcast25.sfactory.block.PowerPoleBlock;
-import com.kingcast25.sfactory.block.ResearchBenchBlock;
 import com.kingcast25.sfactory.block.entity.MachineFrameBlockEntity;
 import com.kingcast25.sfactory.block.entity.PowerPoleBlockEntity;
 import com.kingcast25.sfactory.item.WireItem;
 import com.kingcast25.sfactory.screen.Theme;
+import com.kingcast25.sfactory.world.Wire;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
@@ -36,7 +34,6 @@ import java.util.Set;
 public class WireRenderer {
 
     private static final int SEGMENTS   = 24;
-    private static final float SAG_FACTOR = 0.15f;
 
     private static final int COPPER = 0xFFCC8820, STEEL = 0xFF2E3238, DATA = 0xFF3A7FE0;
     private static final int HINT_RANGE = 16;
@@ -64,12 +61,15 @@ public class WireRenderer {
         BlockPos cableStart = held.getItem() instanceof DataCableItem ? DataCableItem.getStart(held) : null;
         if (cableStart != null) {
             BlockPos target = mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK && DataPort.at(level, hit.getBlockPos()) != null ? hit.getBlockPos() : null;
-            Vec3 end = target != null ? anchor(level, target, Vec3.atCenterOf(cableStart)) : mc.hitResult.getLocation();
-            submitWire(event, anchor(level, cableStart, end).subtract(cam), end.subtract(cam),
+            Vec3 end = target != null ? Wire.anchor(level, target, Vec3.atCenterOf(cableStart)) : mc.hitResult.getLocation();
+            submitWire(event, Wire.anchor(level, cableStart, end).subtract(cam), end.subtract(cam),
                     cableStart.distSqr(BlockPos.containing(end)) <= DataPort.RANGE * DataPort.RANGE ? DATA : Theme.BAD);
         }
 
         Set<WirePair> drawn = new HashSet<>();
+        Set<BlockPos> ends = new HashSet<>(), wired = new HashSet<>(); // what the held wire could go to, and what has a wire
+        BlockPos near = start != null ? start : mc.player.blockPosition();
+        int hintRange = start == null ? HINT_RANGE : PowerPoleBlockEntity.HV_RANGE + 2; // a machine is further away than its power port
 
         int pcx = mc.player.blockPosition().getX() >> 4;
         int pcz = mc.player.blockPosition().getZ() >> 4;
@@ -82,13 +82,14 @@ public class WireRenderer {
 
                 for (var entry : chunk.getBlockEntities().entrySet()) {
                     if (wiring && !(entry.getValue() instanceof MachineFrameBlockEntity)
-                            && entry.getKey().closerThan(mc.player.blockPosition(), HINT_RANGE)) {
-                        submitHint(event, level, WireItem.connectionPoint(level, entry.getKey()), start, cam);
+                            && entry.getKey().closerThan(near, hintRange)) {
+                        BlockPos point = WireItem.connectionPoint(level, entry.getKey());
+                        if (point != null) ends.add(point);
                     }
                     if (entry.getValue() instanceof DataPort.End end) {
                         for (BlockPos other : List.copyOf(end.port().cables())) {
                             if (drawn.add(WirePair.of(entry.getKey(), other))) {
-                                submitWire(event, anchor(level, entry.getKey(), Vec3.atCenterOf(other)).subtract(cam), anchor(level, other, Vec3.atCenterOf(entry.getKey())).subtract(cam), DATA);
+                                submitWire(event, Wire.anchor(level, entry.getKey(), Vec3.atCenterOf(other)).subtract(cam), Wire.anchor(level, other, Vec3.atCenterOf(entry.getKey())).subtract(cam), DATA);
                             }
                         }
                     }
@@ -97,22 +98,22 @@ public class WireRenderer {
 
                     // Snapshot to avoid CME if network thread modifies connections
                     List<BlockPos> conns = List.copyOf(pole.connections);
+                    wired.addAll(conns);
                     for (BlockPos connPos : conns) {
                         if (!drawn.add(WirePair.of(polePos, connPos))) continue;
 
-                        boolean high = WireItem.isHighVoltage(level, polePos, connPos);
-                        submitWire(event, anchor(level, polePos, Vec3.atCenterOf(connPos)).subtract(cam), anchor(level, connPos, Vec3.atCenterOf(polePos)).subtract(cam), high ? STEEL : COPPER, high);
+                        boolean high = WireItem.isTowerLine(level, polePos, connPos);
+                        submitWire(event, Wire.anchor(level, polePos, Vec3.atCenterOf(connPos)).subtract(cam), Wire.anchor(level, connPos, Vec3.atCenterOf(polePos)).subtract(cam), high ? STEEL : COPPER, high);
                     }
                 }
             }
         }
 
+        for (BlockPos end : ends) if (end.equals(start) || WireItem.suggests(level, end, start, wired)) submitHint(event, level, end, start, cam);
     }
 
-    /** Outlines a place the wire can go to: everything before the first click, only valid other ends after it. */
-    private static void submitHint(SubmitCustomGeometryEvent event, ClientLevel level, @Nullable BlockPos point,
-                                   @Nullable BlockPos start, Vec3 cam) {
-        if (point == null || start != null && !point.equals(start) && !WireItem.canConnect(level, start, point)) return;
+    /** Outlines a place the wire can go to, or where it starts. */
+    private static void submitHint(SubmitCustomGeometryEvent event, ClientLevel level, BlockPos point, @Nullable BlockPos start, Vec3 cam) {
         boolean pole = level.getBlockState(point).getBlock() instanceof PowerPoleBlock;
         ClientEvents.submitOutline(event.getPoseStack(), event.getSubmitNodeCollector(), point,
                 pole ? POLE_BOX : level.getBlockState(point).getShape(level, point),
@@ -136,7 +137,7 @@ public class WireRenderer {
                 int color = start == null || start.distSqr(spot) <= range * range ? Theme.GOOD : Theme.BAD;
                 ClientEvents.submitOutline(event.getPoseStack(), event.getSubmitNodeCollector(), spot, connector != null ? connector.getShape(mc.level, spot) : POLE_BOX, cam, color, 2.0f);
                 Vec3 end = connector != null ? PowerConnectorBlock.anchor(connector, spot, Vec3.atCenterOf(spot)) : Vec3.atLowerCornerWithOffset(spot, 0.5, 3, 0.5);
-                if (start != null) submitWire(event, anchor(mc.level, start, end).subtract(cam), end.subtract(cam), color);
+                if (start != null) submitWire(event, Wire.anchor(mc.level, start, end).subtract(cam), end.subtract(cam), color);
                 return;
             }
         }
@@ -144,32 +145,15 @@ public class WireRenderer {
         BlockPos target = mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK
                 ? WireItem.connectionPoint(mc.level, hit.getBlockPos()) : null;
         if (start.equals(target)) return;
-        Vec3 end = target != null ? anchor(mc.level, target, Vec3.atCenterOf(start)) : mc.hitResult.getLocation();
+        Vec3 end = target != null ? Wire.anchor(mc.level, target, Vec3.atCenterOf(start)) : mc.hitResult.getLocation();
         int color = target == null && WireItem.inRange(start, BlockPos.containing(end)) ? Theme.POWER
                 : target != null && WireItem.canConnect(mc.level, start, target) ? Theme.GOOD : Theme.BAD;
-        submitWire(event, anchor(mc.level, start, end).subtract(cam), end.subtract(cam), color);
-    }
-
-    /** Where a wire to {@code other} touches a block: the top of a pole, a connector's socket, or the top centre of anything else. */
-    private static Vec3 anchor(ClientLevel level, BlockPos pos, Vec3 other) {
-        if (level.getBlockState(pos).getBlock() instanceof PowerConnectorBlock) return PowerConnectorBlock.anchor(level.getBlockState(pos), pos, other);
-        if (level.getBlockState(pos).getBlock() instanceof DisplayBlock) { // the top of the screen
-            return Vec3.atLowerCornerWithOffset(pos, 0.5, 1, 0.5).relative(level.getBlockState(pos).getValue(DisplayBlock.FACING), 7.0 / 16);
-        }
-        if (level.getBlockState(pos).getBlock() instanceof PowerPoleBlock pole) return Vec3.atLowerCornerWithOffset(pos, 0.5, pole.tower ? 3.5 : 3, 0.5);
-        if (level.getBlockState(pos).getBlock() instanceof PowerInterfaceBlock) {
-            return Vec3.atCenterOf(pos).relative(level.getBlockState(pos).getValue(PowerInterfaceBlock.FACING), -3.5 / 16);
-        }
-        if (level.getBlockState(pos).getBlock() instanceof ResearchBenchBlock) { // the socket behind its screen
-            return Vec3.atLowerCornerWithOffset(pos, 0.5, 14.5 / 16, 0.5).relative(level.getBlockState(pos).getValue(ResearchBenchBlock.FACING), -6.0 / 16);
-        }
-        VoxelShape shape = level.getBlockState(pos).getShape(level, pos);
-        return Vec3.atLowerCornerWithOffset(pos, 0.5, shape.isEmpty() ? 1 : shape.max(Direction.Axis.Y), 0.5);
+        submitWire(event, Wire.anchor(mc.level, start, end).subtract(cam), end.subtract(cam), color);
     }
 
     private static void submitWire(SubmitCustomGeometryEvent event, Vec3 a, Vec3 b, int color) { submitWire(event, a, b, color, false); }
 
-    /** A high voltage wire is thicker and, as it is long, sags less for its length. */
+    /** A high voltage wire is thicker. */
     private static void submitWire(SubmitCustomGeometryEvent event, Vec3 a, Vec3 b, int color, boolean high) {
         event.getSubmitNodeCollector().submitCustomGeometry(event.getPoseStack(), RenderTypes.lines(),
                 (poseEntry, vc) -> drawCatenary(poseEntry, vc, a.x, a.y, a.z, b.x, b.y, b.z, color, high));
@@ -183,18 +167,14 @@ public class WireRenderer {
     private static void drawCatenary(PoseStack.Pose pose, VertexConsumer vc,
                                      double x1, double y1, double z1,
                                      double x2, double y2, double z2, int color, boolean high) {
-        double dx = x2 - x1, dy = y2 - y1, dz = z2 - z1;
-        double hDist = Math.sqrt(dx * dx + dz * dz);
-        double sag   = hDist * (high ? SAG_FACTOR / 2.5 : SAG_FACTOR);
+        Wire wire = Wire.of(new Vec3(x1, y1, z1), new Vec3(x2, y2, z2), high);
         float thick  = high ? 2 : 1;
 
 
         double px = x1, py = y1, pz = z1;
         for (int i = 1; i <= SEGMENTS; i++) {
-            float t  = (float) i / SEGMENTS;
-            double nx = x1 + dx * t;
-            double ny = y1 + dy * t - sag * Math.sin(Math.PI * t);
-            double nz = z1 + dz * t;
+            Vec3 next = wire.at((double) i / SEGMENTS);
+            double nx = next.x, ny = next.y, nz = next.z;
 
             // Segment direction for normal
             double sdx = nx - px, sdy = ny - py, sdz = nz - pz;

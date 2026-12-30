@@ -1,0 +1,20 @@
+{
+  "name": "A Crystal Choir",
+  "contract": true,
+  "advancement": "sfactory:crystal_oscillator",
+  "wants": [
+    {
+      "item": "sfactory:crystal_oscillator",
+      "count": 96
+    }
+  ],
+  "gives": [
+    {
+      "item": "sfactory:xenium",
+      "count": 17
+    },
+    {
+      "item": "sfactory:ancient_relic"
+    }
+  ]
+}

@@ -21,12 +21,21 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
-/** Joins a line of Transmission Towers to ordinary poles: one wire from a tower, four to poles. */
+/** Joins a line of Transmission Towers of its kind (MV or HV) to ordinary poles and machines: one wire from a tower, the rest to those. */
 public class TransformerBlock extends BaseEntityBlock {
 
     private static final VoxelShape SHAPE = box(1, 0, 1, 15, 14, 15);
 
-    public TransformerBlock(BlockBehaviour.Properties props) { super(props); }
+    public final int maxWires, capacity;
+    /** As in {@link PowerPoleBlock#towerRange}. */
+    public final int towerRange;
+
+    public TransformerBlock(BlockBehaviour.Properties props, int maxWires, int capacity, int towerRange) {
+        super(props);
+        this.maxWires = maxWires;
+        this.capacity = capacity;
+        this.towerRange = towerRange;
+    }
 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) { return SHAPE; }

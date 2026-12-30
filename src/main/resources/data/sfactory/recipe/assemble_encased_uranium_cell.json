@@ -2,7 +2,7 @@
   "type": "sfactory:assembler",
   "ingredient1": {
     "ingredient": "sfactory:raw_uranium",
-    "count": 10
+    "count": 20
   },
   "ingredient2": {
     "ingredient": "sfactory:concrete",

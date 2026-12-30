@@ -1,0 +1,13 @@
+{
+  "type": "sfactory:infuser",
+  "ingredient": {
+    "ingredient": "minecraft:lapis_block",
+    "count": 1
+  },
+  "result": {
+    "id": "minecraft:emerald",
+    "count": 1
+  },
+  "xenium": 100,
+  "duration": 200
+}

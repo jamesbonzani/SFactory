@@ -10,7 +10,7 @@
     "0": "sfactory:umbrite_fluctuator",
     "1": "sfactory:alclad_aluminum_sheet",
     "D": "sfactory:motor",
-    "u": "sfactory:heavy_modular_frame"
+    "u": "sfactory:fused_modular_frame"
   },
   "result": {
     "id": "sfactory:hypertube_gate",

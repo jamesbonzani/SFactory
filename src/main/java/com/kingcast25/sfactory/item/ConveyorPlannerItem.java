@@ -93,6 +93,14 @@ public class ConveyorPlannerItem extends Item {
         setTag(stack, tag);
     }
 
+    /** Steps through the modes. Leaving the line modes also stops the line, so that the next click starts afresh. */
+    public static RouteMode nextMode(ItemStack stack, boolean back) {
+        RouteMode mode = RouteMode.fromIndex(getMode(stack).ordinal() + (back ? -1 : 1));
+        if (getMode(stack).isLine() && !mode.isLine()) clearStart(stack);
+        setMode(stack, mode);
+        return mode;
+    }
+
     public static boolean hasStart(ItemStack stack) {
         return getTag(stack).contains(TAG_START);
     }
@@ -268,13 +276,13 @@ public class ConveyorPlannerItem extends Item {
         // -----------------------------------------------------------------------
         if (player.isShiftKeyDown()) {
             int newTier = blocks().indexOf(clickedState.getBlock());
-            if (newTier >= 0) {
+            if (newTier >= 0 && !hasStart(stack)) {
                 // Copy that belt's tier
                 setTier(stack, newTier);
                 player.sendOverlayMessage(
                         Component.literal("Planner: tier set to " + tierName(newTier)));
             } else {
-                // Any other block: clear start
+                // Any other block, or a line is being built: clear start
                 clearStart(stack);
                 player.sendOverlayMessage(Component.literal("Planner: start cleared"));
             }
@@ -352,7 +360,7 @@ public class ConveyorPlannerItem extends Item {
             tooltipAdder.accept(Component.literal("Start set, sneak-click to clear it").withStyle(ChatFormatting.AQUA));
         }
         tooltipAdder.accept(Component.empty().append(BuildGunItem.keyHint("key.sfactory.cycle_machine_tier", "Cycle tier  "))
-                .append(BuildGunItem.keyHint("key.sfactory.toggle_planner_mode", "Change route mode")).withStyle(ChatFormatting.DARK_GRAY));
+                .append(BuildGunItem.keyHint("key.sfactory.toggle_planner_mode", "Change route mode (sneak: back)")).withStyle(ChatFormatting.DARK_GRAY));
         tooltipAdder.accept(BuildGunItem.keyHint("key.sfactory.undo", "Undo last build").withStyle(ChatFormatting.DARK_GRAY));
     }
 

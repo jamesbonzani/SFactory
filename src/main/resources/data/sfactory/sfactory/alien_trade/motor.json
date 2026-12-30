@@ -1,0 +1,14 @@
+{
+  "name": "Moving Parts",
+  "wants": [
+    {
+      "item": "sfactory:motor",
+      "count": 50
+    }
+  ],
+  "gives": [
+    {
+      "item": "sfactory:xenium"
+    }
+  ]
+}

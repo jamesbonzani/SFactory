@@ -55,8 +55,11 @@ public abstract class AbstractGeneratorBE extends MultiblockBE implements Clock.
 
     protected void makePower() {
         made = true;
-        energyCap.set(energyCap.getAmountAsInt() + Config.powerMade(powerPerTick));
+        store();
     }
+
+    /** Keeps what one tick of burning made. There is room for it. */
+    protected void store() { energyCap.set(energyCap.getAmountAsInt() + Config.powerMade(powerPerTick)); }
 
     /** What it has too little of, or null. */
     protected abstract Running.@Nullable Stop lacking();
@@ -68,7 +71,7 @@ public abstract class AbstractGeneratorBE extends MultiblockBE implements Clock.
     protected void dropExtras() { clock.drop(level, worldPosition); }
 
     /** FE per tick while it burns, at its speed. */
-    private int made() { return (int) ((long) Config.powerMade(powerPerTick) * clock.speed() / Clock.NORMAL); }
+    protected int made() { return (int) ((long) Config.powerMade(powerPerTick) * clock.speed() / Clock.NORMAL); }
 
     @Override
     public int mostPower() { return -made(); }

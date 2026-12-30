@@ -14,7 +14,9 @@ import com.kingcast25.sfactory.block.BlockCutterBlock;
 import com.kingcast25.sfactory.block.BlenderBlock;
 import com.kingcast25.sfactory.block.GreenhouseBlock;
 import com.kingcast25.sfactory.block.MarketBlock;
+import com.kingcast25.sfactory.block.CatcherBlock;
 import com.kingcast25.sfactory.block.CreeperRepellerBlock;
+import com.kingcast25.sfactory.block.LauncherBlock;
 import com.kingcast25.sfactory.block.FactoryBeaconBlock;
 import com.kingcast25.sfactory.block.entity.Running;
 import com.kingcast25.sfactory.block.entity.PowerLinkBlockEntity;
@@ -23,14 +25,20 @@ import com.kingcast25.sfactory.block.entity.BeltLinkBlockEntity;
 import com.kingcast25.sfactory.block.HypertubeGateBlock;
 import com.kingcast25.sfactory.block.LinkBlock;
 import com.kingcast25.sfactory.block.PersonalPowerLinkBlock;
+import com.kingcast25.sfactory.block.DimensionalInterfaceBlock;
 import com.kingcast25.sfactory.block.DimensionalStorageBlock;
+import com.kingcast25.sfactory.block.RelicAltarBlock;
 import com.kingcast25.sfactory.block.MultiblockTemplates;
 import com.kingcast25.sfactory.block.multiblock.GeneratorBlock;
 import com.kingcast25.sfactory.block.entity.BiomassBurnerBlockEntity;
 import com.kingcast25.sfactory.block.entity.PowerStorageBlockEntity;
 import com.kingcast25.sfactory.block.entity.CoalGeneratorBlockEntity;
 import com.kingcast25.sfactory.block.entity.FuelGeneratorBlockEntity;
+import com.kingcast25.sfactory.block.entity.PowerPoleBlockEntity;
+import com.kingcast25.sfactory.block.entity.SteamTurbineBlockEntity;
 import com.kingcast25.sfactory.block.PackagerBlock;
+import com.kingcast25.sfactory.block.PowerAugmenterBlock;
+import com.kingcast25.sfactory.block.XeniumMachineBlock;
 import com.kingcast25.sfactory.block.ResearchBenchBlock;
 import com.kingcast25.sfactory.block.OilExtractorBlock;
 import com.kingcast25.sfactory.block.RefineryBlock;
@@ -44,6 +52,7 @@ import com.kingcast25.sfactory.block.AssemblerBlock;
 import com.kingcast25.sfactory.block.FilterSplitterBlock;
 import com.kingcast25.sfactory.block.FoundryBlock;
 import com.kingcast25.sfactory.block.ManufacturerBlock;
+import com.kingcast25.sfactory.block.LaunchPadBlock;
 import com.kingcast25.sfactory.block.LiftBlock;
 import com.kingcast25.sfactory.block.ConveyorBlock;
 import com.kingcast25.sfactory.block.ConstructorBlock;
@@ -572,7 +581,7 @@ public class ModBlocks {
             );
 
     public static final DeferredBlock<PowerPoleBlock> TRANSMISSION_TOWER =
-            BLOCKS.registerBlock("transmission_tower", props -> new PowerPoleBlock(props, 2, 20_000, true), () ->
+            BLOCKS.registerBlock("transmission_tower", props -> new PowerPoleBlock(props, 2, 20_000, PowerPoleBlockEntity.MV_RANGE), () ->
                     BlockBehaviour.Properties.of()
                             .mapColor(MapColor.METAL)
                             .requiresCorrectToolForDrops()
@@ -582,7 +591,27 @@ public class ModBlocks {
             );
 
     public static final DeferredBlock<TransformerBlock> TRANSFORMER =
-            BLOCKS.registerBlock("transformer", TransformerBlock::new, () ->
+            BLOCKS.registerBlock("transformer", props -> new TransformerBlock(props, 5, 20_000, PowerPoleBlockEntity.MV_RANGE), () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .requiresCorrectToolForDrops()
+                            .strength(2f)
+                            .sound(SoundType.METAL)
+                            .noOcclusion()
+            );
+
+    public static final DeferredBlock<PowerPoleBlock> HV_TRANSMISSION_TOWER =
+            BLOCKS.registerBlock("hv_transmission_tower", props -> new PowerPoleBlock(props, 2, PowerPoleBlockEntity.HV_CAPACITY, PowerPoleBlockEntity.HV_RANGE), () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .requiresCorrectToolForDrops()
+                            .strength(2f)
+                            .sound(SoundType.METAL)
+                            .noOcclusion()
+            );
+
+    public static final DeferredBlock<TransformerBlock> HV_TRANSFORMER =
+            BLOCKS.registerBlock("hv_transformer", props -> new TransformerBlock(props, 9, PowerPoleBlockEntity.HV_CAPACITY, PowerPoleBlockEntity.HV_RANGE), () ->
                     BlockBehaviour.Properties.of()
                             .mapColor(MapColor.METAL)
                             .requiresCorrectToolForDrops()
@@ -710,7 +739,17 @@ public class ModBlocks {
             );
 
     public static final DeferredBlock<FluidExtractorBlock> FLUID_EXTRACTOR =
-            BLOCKS.registerBlock("fluid_extractor", FluidExtractorBlock::new, () ->
+            BLOCKS.registerBlock("fluid_extractor", props -> new FluidExtractorBlock(props, 100, 100), () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .requiresCorrectToolForDrops()
+                            .strength(3f)
+                            .sound(SoundType.METAL)
+                            .noOcclusion()
+            );
+
+    public static final DeferredBlock<FluidExtractorBlock> FLUID_EXTRACTOR_MK2 =
+            BLOCKS.registerBlock("fluid_extractor_mk2", props -> new FluidExtractorBlock(props, 400, 500), () ->
                     BlockBehaviour.Properties.of()
                             .mapColor(MapColor.METAL)
                             .requiresCorrectToolForDrops()
@@ -730,9 +769,83 @@ public class ModBlocks {
             );
 
     public static final DeferredBlock<FactoryBeaconBlock> FACTORY_BEACON =
-            BLOCKS.registerBlock("factory_beacon", FactoryBeaconBlock::new, () ->
+            BLOCKS.registerBlock("factory_beacon", props -> new FactoryBeaconBlock(props, 1), () ->
                     BlockBehaviour.Properties.of()
                             .lightLevel(state -> state.getValue(Running.LIT) ? 12 : 0)
+                            .mapColor(MapColor.METAL)
+                            .requiresCorrectToolForDrops()
+                            .strength(3f)
+                            .sound(SoundType.METAL)
+                            .noOcclusion()
+            );
+
+    public static final DeferredBlock<FactoryBeaconBlock> FACTORY_BEACON_MK2 =
+            BLOCKS.registerBlock("factory_beacon_mk2", props -> new FactoryBeaconBlock(props, 3), () ->
+                    BlockBehaviour.Properties.of()
+                            .lightLevel(state -> state.getValue(Running.LIT) ? 12 : 0)
+                            .mapColor(MapColor.METAL)
+                            .requiresCorrectToolForDrops()
+                            .strength(3f)
+                            .sound(SoundType.METAL)
+                            .noOcclusion()
+            );
+
+    public static final DeferredBlock<XeniumMachineBlock> XENIUM_INFUSER =
+            BLOCKS.registerBlock("xenium_infuser", props -> new XeniumMachineBlock(props, false), () ->
+                    BlockBehaviour.Properties.of()
+                            .lightLevel(state -> state.getValue(Running.LIT) ? 10 : 0)
+                            .mapColor(MapColor.METAL)
+                            .requiresCorrectToolForDrops()
+                            .strength(3f)
+                            .sound(SoundType.METAL)
+                            .noOcclusion()
+            );
+
+    public static final DeferredBlock<XeniumMachineBlock> MATTER_DUPLICATOR =
+            BLOCKS.registerBlock("matter_duplicator", props -> new XeniumMachineBlock(props, true), () ->
+                    BlockBehaviour.Properties.of()
+                            .lightLevel(state -> state.getValue(Running.LIT) ? 10 : 0)
+                            .mapColor(MapColor.METAL)
+                            .requiresCorrectToolForDrops()
+                            .strength(3f)
+                            .sound(SoundType.METAL)
+                            .noOcclusion()
+            );
+
+    public static final DeferredBlock<PowerAugmenterBlock> POWER_AUGMENTER =
+            BLOCKS.registerBlock("power_augmenter", props -> new PowerAugmenterBlock(props), () ->
+                    BlockBehaviour.Properties.of()
+                            .lightLevel(state -> state.getValue(Running.LIT) ? 10 : 0)
+                            .mapColor(MapColor.METAL)
+                            .requiresCorrectToolForDrops()
+                            .strength(3f)
+                            .sound(SoundType.METAL)
+                            .noOcclusion()
+            );
+
+    public static final DeferredBlock<LauncherBlock> LAUNCHER =
+            BLOCKS.registerBlock("launcher", props -> new LauncherBlock(props, 256, 60, false), () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .requiresCorrectToolForDrops()
+                            .strength(3f)
+                            .sound(SoundType.METAL)
+                            .noOcclusion()
+            );
+
+    public static final DeferredBlock<LauncherBlock> LAUNCHER_MK2 =
+            BLOCKS.registerBlock("launcher_mk2", props -> new LauncherBlock(props, 1024, 150, true), () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .requiresCorrectToolForDrops()
+                            .strength(3f)
+                            .sound(SoundType.METAL)
+                            .noOcclusion()
+            );
+
+    public static final DeferredBlock<CatcherBlock> CATCHER =
+            BLOCKS.registerBlock("catcher", CatcherBlock::new, () ->
+                    BlockBehaviour.Properties.of()
                             .mapColor(MapColor.METAL)
                             .requiresCorrectToolForDrops()
                             .strength(3f)
@@ -812,6 +925,27 @@ public class ModBlocks {
                             .sound(SoundType.METAL)
                             .noOcclusion()
                             .lightLevel(s -> s.getValue(Running.LIT) ? 10 : 0)
+            );
+
+    public static final DeferredBlock<GeneratorBlock> STEAM_TURBINE =
+            BLOCKS.registerBlock("steam_turbine", props -> new GeneratorBlock(props, MultiblockTemplates.STEAM_TURBINE, MachineTier.ALUMINUM, SteamTurbineBlockEntity::new), () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .requiresCorrectToolForDrops()
+                            .strength(3f)
+                            .sound(SoundType.METAL)
+                            .noOcclusion()
+            );
+
+    public static final DeferredBlock<LaunchPadBlock> LAUNCH_PAD =
+            BLOCKS.registerBlock("launch_pad", LaunchPadBlock::new, () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .requiresCorrectToolForDrops()
+                            .strength(3f)
+                            .sound(SoundType.METAL)
+                            .noOcclusion()
+                            .lightLevel(s -> s.getValue(Running.LIT) ? 15 : 0)
             );
 
     public static final DeferredBlock<GeneratorBlock> COAL_GENERATOR =
@@ -952,6 +1086,27 @@ public class ModBlocks {
                             .requiresCorrectToolForDrops()
                             .strength(3f)
                             .sound(SoundType.METAL)
+                            .noOcclusion()
+            );
+
+    public static final DeferredBlock<DimensionalInterfaceBlock> DIMENSIONAL_INTERFACE =
+            BLOCKS.registerBlock("dimensional_interface", DimensionalInterfaceBlock::new, () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .requiresCorrectToolForDrops()
+                            .strength(3f)
+                            .sound(SoundType.METAL)
+                            .noOcclusion()
+            );
+
+    /** Too tough for explosions, so that no creeper takes the relic. */
+    public static final DeferredBlock<RelicAltarBlock> RELIC_ALTAR =
+            BLOCKS.registerBlock("relic_altar", RelicAltarBlock::new, () ->
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.DEEPSLATE)
+                            .strength(5f, 1200f)
+                            .sound(SoundType.DEEPSLATE_BRICKS)
+                            .lightLevel(state -> state.getValue(RelicAltarBlock.RELIC) ? 10 : 0)
                             .noOcclusion()
             );
 

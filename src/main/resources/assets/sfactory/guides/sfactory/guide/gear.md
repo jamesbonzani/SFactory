@@ -52,6 +52,7 @@ item_ids:
   - jetpack
   - blade_runners
   - hover_pack
+  - hover_pack_mk2
 ---
 
 # Tools and Gear
@@ -75,7 +76,7 @@ Anything with a battery charges while you are within 8 blocks of a powered [Powe
 * <ItemLink id="experience_charm" />: doubles the experience of every orb you pick up. It works anywhere in your inventory, or in a charm slot if you have Curios. Each point it adds uses <Value of="use" n="100" /> FE, and it holds 200,000. A second charm adds nothing more, but takes over when the first is empty.
 * <ItemLink id="jetpack" />: hold <KeyBind id="key.jump" /> to fly. A full tank lasts a minute and refills from Fuel or Turbofuel canisters you carry.
 * <ItemLink id="blade_runners" />: boots for running faster, jumping higher and landing softly.
-* <ItemLink id="hover_pack" />: creative-style flight within 24 blocks of a powered pole. Double-tap <KeyBind id="key.jump" />. Anywhere else, you fall slowly.
+* <ItemLink id="hover_pack" />: creative-style flight within 24 blocks of a powered pole. Double-tap <KeyBind id="key.jump" />. Anywhere else, you fall slowly. The <ItemLink id="hover_pack_mk2" /> flies twice as fast and works within 48 blocks, for three times the power.
 
 ## Steel and Alclad Gear
 
@@ -111,4 +112,5 @@ Chests at crash sites in the Nether hold 1 or 2 <ItemLink id="reinforcement_kit"
   <RecipeFor id="jetpack" />
   <RecipeFor id="blade_runners" />
   <RecipeFor id="hover_pack" />
+  <RecipeFor id="hover_pack_mk2" />
 </Row>

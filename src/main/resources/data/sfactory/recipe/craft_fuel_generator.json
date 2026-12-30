@@ -9,7 +9,7 @@
   "key": {
     "D": "sfactory:motor",
     "U": "sfactory:computer",
-    "a": "sfactory:aurite_wire",
+    "a": "#sfactory:precious_wire",
     "r": "sfactory:rubber",
     "u": "sfactory:heavy_modular_frame"
   },

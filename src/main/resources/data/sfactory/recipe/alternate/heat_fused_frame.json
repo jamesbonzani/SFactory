@@ -1,0 +1,13 @@
+{
+  "type": "sfactory:foundry",
+  "ingredient1": "sfactory:heavy_modular_frame",
+  "ingredient2": {
+    "ingredient": "#c:ingots/aluminum",
+    "count": 28
+  },
+  "result": {
+    "id": "sfactory:fused_modular_frame",
+    "count": 1
+  },
+  "duration": 800
+}

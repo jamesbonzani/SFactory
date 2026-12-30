@@ -6,7 +6,7 @@
       "conditions": {
         "items": [
           {
-            "items": "sfactory:aurite_wire"
+            "items": "#sfactory:precious_wire"
           }
         ]
       }
@@ -17,7 +17,7 @@
       "id": "sfactory:aurite_wire"
     },
     "title": "Going Underground",
-    "description": "Make Aurite Wire. Look below your feet"
+    "description": "Make Aurite Wire or Gold Wire. Look below your feet"
   },
   "rewards": {
     "recipes": [

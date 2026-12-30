@@ -3,6 +3,7 @@ package com.kingcast25.sfactory.item;
 import com.kingcast25.sfactory.block.ValveBlock;
 import com.kingcast25.sfactory.SFactory;
 import com.kingcast25.sfactory.block.ConveyorBlock;
+import com.kingcast25.sfactory.block.ConveyorShape;
 import com.kingcast25.sfactory.block.MachineFrameBlock;
 import com.kingcast25.sfactory.block.MachineTier;
 import com.kingcast25.sfactory.block.MinerBlock;
@@ -12,6 +13,7 @@ import com.kingcast25.sfactory.block.PipeBlock;
 import com.kingcast25.sfactory.block.LiftBlock;
 import com.kingcast25.sfactory.block.PowerPoleBlock;
 import com.kingcast25.sfactory.block.ResourceNodeBlock;
+import com.kingcast25.sfactory.block.building.BundleCornerBlock;
 import com.kingcast25.sfactory.block.building.RailingBlock;
 import com.kingcast25.sfactory.block.entity.MachineFrameBlockEntity;
 import com.kingcast25.sfactory.block.entity.PowerPoleBlockEntity;
@@ -30,6 +32,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.item.Item;
@@ -39,9 +42,11 @@ import net.minecraft.world.level.block.AbstractCauldronBlock;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.FlowerPotBlock;
 import net.minecraft.world.level.block.GameMasterBlock;
 import net.minecraft.world.level.block.LiquidBlock;
+import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
@@ -50,10 +55,12 @@ import net.minecraft.world.level.block.entity.SignTextSlot;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.block.state.properties.SlabType;
+import net.minecraft.world.level.block.state.properties.StairsShape;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.TagValueInput;
@@ -73,6 +80,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.BiConsumer;
+import java.util.function.IntUnaryOperator;
 import java.util.stream.Stream;
 
 /**
@@ -108,7 +116,7 @@ public record Blueprint(Vec3i size, Direction facing, List<BlockState> palette, 
     // Saving
     // -------------------------------------------------------------------------
 
-    private static final Set<String> SETTINGS = Set.of("recipe", "speed", "filters", "limit", "emptying", "buying", "priority", "resets"), SIGN_SETTINGS = Set.of("front_text", "back_text");
+    private static final Set<String> SETTINGS = Set.of("recipe", "speed", "filters", "limit", "emptying", "buying", "priority", "resets", "color", "steam"), SIGN_SETTINGS = Set.of("front_text", "back_text");
 
     /** How many of the item such a block stands for. */
     private static final List<IntegerProperty> AMOUNTS = List.of(BlockStateProperties.LAYERS, BlockStateProperties.CANDLES, BlockStateProperties.PICKLES,
@@ -186,7 +194,7 @@ public record Blueprint(Vec3i size, Direction facing, List<BlockState> palette, 
         }
         BlockState state = level.getBlockState(pos);
         if (isFormed(state)) {
-            return ((AbstractMultiblockControllerBlock) state.getBlock()).getTemplate().getWorldEntries(pos, state.getValue(AbstractMultiblockControllerBlock.FACING))
+            return ((AbstractMultiblockControllerBlock) state.getBlock()).getTemplate(state).getWorldEntries(pos, state.getValue(AbstractMultiblockControllerBlock.FACING))
                     .stream().map(MultiblockTemplate.WorldEntry::pos).toList();
         }
         return partsOf(state, pos);
@@ -326,7 +334,7 @@ public record Blueprint(Vec3i size, Direction facing, List<BlockState> palette, 
     public void forEach(Placement at, BiConsumer<BlockPos, BlockState> action) {
         forEachBlock(at, (pos, state) -> {
             if (state.getBlock() instanceof AbstractMultiblockControllerBlock machine) {
-                machine.getTemplate().getWorldEntries(pos, state.getValue(AbstractMultiblockControllerBlock.FACING)).forEach(e -> action.accept(e.pos(), state));
+                machine.getTemplate(state).getWorldEntries(pos, state.getValue(AbstractMultiblockControllerBlock.FACING)).forEach(e -> action.accept(e.pos(), state));
             } else {
                 action.accept(pos, state);
             }
@@ -348,6 +356,71 @@ public record Blueprint(Vec3i size, Direction facing, List<BlockState> palette, 
         BlockState turned = state;
         for (Direction side : Direction.values()) turned = turned.setValue(PipeBlock.SIDES.get(rotation.rotate(side)), state.getValue(PipeBlock.SIDES.get(side)));
         return turned;
+    }
+
+    // -------------------------------------------------------------------------
+    // Mirroring
+    // -------------------------------------------------------------------------
+
+    /** The same with left and right swapped, as seen from the front. Mirroring it again gives this one back. */
+    public Blueprint mirrored() {
+        Mirror mirror = facing.getAxis() == Direction.Axis.X ? Mirror.LEFT_RIGHT : Mirror.FRONT_BACK;
+        IntUnaryOperator moved = index -> {
+            BlockPos pos = relative(index);
+            return mirror == Mirror.FRONT_BACK ? index(size, size.getX() - 1 - pos.getX(), pos.getY(), pos.getZ()) : index(size, pos.getX(), pos.getY(), size.getZ() - 1 - pos.getZ());
+        };
+        IntList blocks = new IntArrayList(this.blocks), wires = new IntArrayList(this.wires);
+        for (int i = 0; i < blocks.size(); i += 2) blocks.set(i, moved.applyAsInt(blocks.getInt(i)));
+        wires.replaceAll(moved);
+        Map<Integer, CompoundTag> settings = new HashMap<>();
+        this.settings.forEach((index, tag) -> settings.put(moved.applyAsInt(index), mirror(tag)));
+        return new Blueprint(size, facing, palette.stream().map(s -> mirror(s, mirror)).toList(), blocks, settings, wires);
+    }
+
+    /** Swaps the right and left filter of a Filter Splitter. */
+    private static CompoundTag mirror(CompoundTag settings) {
+        CompoundTag mirrored = settings.copy();
+        for (Tag filter : mirrored.getCompoundOrEmpty("filters").getListOrEmpty("Items")) {
+            int slot = ((CompoundTag) filter).getIntOr("Slot", 0);
+            if (slot > 0) ((CompoundTag) filter).putByte("Slot", (byte) (3 - slot));
+        }
+        return mirrored;
+    }
+
+    private static BlockState mirror(BlockState state, Mirror mirror) {
+        boolean stairs = state.hasProperty(BlockStateProperties.STAIRS_SHAPE); // the game turns inner corners the wrong way
+        if (!isOurs(state.getBlock()) && !stairs || state.getBlock() instanceof DoorBlock) return state.mirror(mirror);
+        BlockState mirrored = state;
+        for (var facing : List.of(BlockStateProperties.HORIZONTAL_FACING, BlockStateProperties.FACING)) {
+            if (state.hasProperty(facing)) mirrored = mirrored.setValue(facing, mirror.mirror(state.getValue(facing)));
+        }
+        for (Direction side : Direction.Plane.HORIZONTAL) { // pipes, railings and windows
+            BooleanProperty open = PipeBlock.SIDES.get(side);
+            if (state.hasProperty(open)) mirrored = mirrored.setValue(PipeBlock.SIDES.get(mirror.mirror(side)), state.getValue(open));
+        }
+        if (stairs) {
+            mirrored = mirrored.setValue(BlockStateProperties.STAIRS_SHAPE, switch (state.getValue(BlockStateProperties.STAIRS_SHAPE)) {
+                case INNER_LEFT -> StairsShape.INNER_RIGHT;
+                case INNER_RIGHT -> StairsShape.INNER_LEFT;
+                case OUTER_LEFT -> StairsShape.OUTER_RIGHT;
+                case OUTER_RIGHT -> StairsShape.OUTER_LEFT;
+                case STRAIGHT -> StairsShape.STRAIGHT;
+            });
+        }
+        if (state.getBlock() instanceof AbstractMultiblockControllerBlock) return mirrored.cycle(AbstractMultiblockControllerBlock.MIRRORED);
+        if (state.getBlock() instanceof LiftBlock) return mirrored.setValue(LiftBlock.IN, mirror.mirror(state.getValue(LiftBlock.IN)));
+        if (state.getBlock() instanceof ConveyorBlock) {
+            return switch (state.getValue(ConveyorBlock.SHAPE)) {
+                case CORNER_LEFT -> mirrored.setValue(ConveyorBlock.SHAPE, ConveyorShape.CORNER_RIGHT);
+                case CORNER_RIGHT -> mirrored.setValue(ConveyorBlock.SHAPE, ConveyorShape.CORNER_LEFT);
+                default -> mirrored;
+            };
+        }
+        // its second side is the one clockwise of its facing, so now that one comes first
+        if (state.getBlock() instanceof BundleCornerBlock && state.getValue(BundleCornerBlock.TURN) == BundleCornerBlock.Turn.SIDE) {
+            return mirrored.setValue(BundleCornerBlock.FACING, mirrored.getValue(BundleCornerBlock.FACING).getCounterClockWise());
+        }
+        return mirrored;
     }
 
     // -------------------------------------------------------------------------
@@ -411,8 +484,8 @@ public record Blueprint(Vec3i size, Direction facing, List<BlockState> palette, 
         // forming a machine updates what is around it, so nothing that could fall off may be there yet
         Map<BlockPos, BlockState> placed = new LinkedHashMap<>();
         forEachBlock(at, (pos, state) -> {
-            if (state.getBlock() instanceof AbstractMultiblockControllerBlock machine) {
-                BuildGunItem.assemble(level, machine, pos, state.getValue(AbstractMultiblockControllerBlock.FACING), state.getValue(AbstractMultiblockControllerBlock.TIER));
+            if (state.getBlock() instanceof AbstractMultiblockControllerBlock) {
+                BuildGunItem.assemble(level, state, pos, state.getValue(AbstractMultiblockControllerBlock.TIER));
             } else {
                 placed.put(pos, state);
             }

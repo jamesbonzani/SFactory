@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FCF",
+    "ALA",
+    "AMA"
+  ],
+  "key": {
+    "F": "sfactory:umbrite_fluctuator",
+    "C": "sfactory:computer",
+    "A": "sfactory:aluminum_casing",
+    "L": "sfactory:launcher",
+    "M": "sfactory:motor"
+  },
+  "result": {
+    "id": "sfactory:launcher_mk2",
+    "count": 1
+  }
+}

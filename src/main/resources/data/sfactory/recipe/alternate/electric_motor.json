@@ -1,0 +1,13 @@
+{
+  "type": "sfactory:assembler",
+  "ingredient1": "sfactory:electromagnetic_control_rod",
+  "ingredient2": {
+    "ingredient": "sfactory:rotor",
+    "count": 4
+  },
+  "result": {
+    "id": "sfactory:motor",
+    "count": 5
+  },
+  "duration": 600
+}

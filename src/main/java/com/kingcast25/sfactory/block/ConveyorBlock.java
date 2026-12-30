@@ -9,7 +9,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -45,18 +48,20 @@ public class ConveyorBlock extends BaseEntityBlock {
     /** Stopped by redstone. */
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
 
-    private final Function<BlockState, VoxelShape> outlines;
+    private final Function<BlockState, VoxelShape> outlines, slopes;
 
     public enum Tier {
-        MK1(1.0f / 20, 2),  // 120 items/min
-        MK2(1.0f / 15, 3),  // 240 items/min
-        MK3(1.0f / 12, 4),  // 400 items/min
-        MK4(1.0f / 10, 5),  // 600 items/min, a pure node under a Miner Mk.3
-        MK5(1.0f / 6, 6);   // 1200 items/min, one a tick, the most a belt can take
+        MK1(1.0f / 20, 2, 0xDE7A28),  // 120 items/min
+        MK2(1.0f / 15, 3, 0x1E9BAF),  // 240 items/min
+        MK3(1.0f / 12, 4, 0x8A5CCC),  // 400 items/min
+        MK4(1.0f / 10, 5, 0x46B054),  // 600 items/min, a pure node under a Miner Mk.3
+        MK5(1.0f / 6, 6, 0xD64040);   // 1200 items/min, one a tick, the most a belt can take
         /** Blocks per tick. Faster belts also carry items closer together, or they would be a blur. */
         public final float speed;
         public final int itemsPerBlock;
-        Tier(float speed, int itemsPerBlock) { this.speed = speed; this.itemsPerBlock = itemsPerBlock; }
+        /** Of its arrows and, until it is dyed, its rails; as BELTS in generate_machine_models.py. */
+        public final int colour;
+        Tier(float speed, int itemsPerBlock, int colour) { this.speed = speed; this.itemsPerBlock = itemsPerBlock; this.colour = colour; }
         public float spacing() { return 1.0f / itemsPerBlock; }
     }
 
@@ -72,6 +77,7 @@ public class ConveyorBlock extends BaseEntityBlock {
                 .setValue(FEET, false)
                 .setValue(POWERED, false));
         this.outlines = getShapeForEachState(ConveyorBlock::outline);
+        this.slopes = getShapeForEachState(ConveyorBlock::steps);
     }
 
     @Override
@@ -260,6 +266,47 @@ public class ConveyorBlock extends BaseEntityBlock {
                     12 + Math.max(x, 0), slope ? 16 : 5, 12 + Math.max(z, 0)));
         }
         return outline;
+    }
+
+    private static boolean isSlope(BlockState state) { return state.getValue(SHAPE) == ConveyorShape.ASCENDING || state.getValue(SHAPE) == ConveyorShape.DESCENDING; }
+
+    /** A slope is walked on and ridden as low steps, from the height of the belt below to that of the one above. */
+    @Override
+    protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+        return isSlope(state) ? slopes.apply(state) : super.getCollisionShape(state, level, pos, ctx);
+    }
+
+    private static VoxelShape steps(BlockState state) {
+        VoxelShape steps = Shapes.empty();
+        if (!isSlope(state)) return steps;
+        Direction up = state.getValue(SHAPE) == ConveyorShape.ASCENDING ? state.getValue(FACING) : state.getValue(FACING).getOpposite();
+        boolean alongX = up.getAxis() == Direction.Axis.X;
+        for (int i = 0; i < 4; i++) {
+            int from = up.getAxisDirection() == Direction.AxisDirection.POSITIVE ? 4 * i : 12 - 4 * i;
+            steps = Shapes.or(steps, alongX ? box(from, 0, 4, from + 4, 7 + 4 * i, 12) : box(4, 0, from, 12, 7 + 4 * i, from + 4));
+        }
+        return steps;
+    }
+
+    /** What the ground leaves of an entity's speed each tick. */
+    private static final double SLIDES = 0.6 * 0.91;
+
+    /** Carries whoever stands on it along with the items, unless they sneak. Whoever moves the entity does this: a player's own game, or the server. */
+    @Override
+    public void stepOn(Level level, BlockPos pos, BlockState state, Entity entity) {
+        super.stepOn(level, pos, state, entity);
+        if (!(entity instanceof LivingEntity) || state.getValue(POWERED) || entity.isShiftKeyDown() || !entity.isLocalInstanceAuthoritative()) return;
+        Vec3 at = entity.position().subtract(Vec3.atBottomCenterOf(pos));
+        Direction facing = state.getValue(FACING), way = switch (state.getValue(SHAPE)) {
+            case CORNER_LEFT -> facing.getClockWise();
+            case CORNER_RIGHT -> facing.getCounterClockWise();
+            default -> facing;
+        };
+        if (way != facing && at.x * way.getStepX() + at.z * way.getStepZ() >= 0) way = facing; // past the middle of a corner
+        double speed = tier(state).speed * (1 - SLIDES);
+        // and gently to the middle, so that nobody falls off
+        Vec3 aside = way.getAxis() == Direction.Axis.X ? new Vec3(0, 0, at.z) : new Vec3(at.x, 0, 0);
+        entity.setDeltaMovement(entity.getDeltaMovement().add(way.getStepX() * speed, 0, way.getStepZ() * speed).subtract(aside.scale(0.1)));
     }
 
     @Override

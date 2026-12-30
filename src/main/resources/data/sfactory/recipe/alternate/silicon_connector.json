@@ -1,0 +1,17 @@
+{
+  "type": "sfactory:manufacturer",
+  "ingredient1": {
+    "ingredient": "#sfactory:precious_wire",
+    "count": 18
+  },
+  "ingredient2": {
+    "ingredient": "sfactory:silica",
+    "count": 10
+  },
+  "ingredient3": "sfactory:circuit_board",
+  "result": {
+    "id": "sfactory:high_speed_connector",
+    "count": 2
+  },
+  "duration": 1200
+}

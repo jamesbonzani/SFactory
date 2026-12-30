@@ -1,0 +1,27 @@
+{
+  "parent": "sfactory:hard_drive",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sfactory:ancient_relic"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "sfactory:ancient_relic"
+    },
+    "title": "Older Than Umbrite",
+    "description": "Take an Ancient Relic from a ruin deep underground, or from a wreck in the End"
+  },
+  "rewards": {
+    "recipes": [
+      "sfactory:craft_umbrite_amplifier"
+    ]
+  }
+}

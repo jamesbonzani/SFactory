@@ -1,0 +1,16 @@
+{
+  "type": "sfactory:assembler",
+  "ingredient1": {
+    "ingredient": "sfactory:plutonium_pellet",
+    "count": 3
+  },
+  "ingredient2": {
+    "ingredient": "sfactory:concrete",
+    "count": 2
+  },
+  "result": {
+    "id": "sfactory:encased_plutonium_cell",
+    "count": 3
+  },
+  "duration": 600
+}

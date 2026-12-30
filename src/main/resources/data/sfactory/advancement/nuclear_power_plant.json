@@ -17,5 +17,11 @@
     },
     "title": "Glowing Review",
     "description": "Build a Nuclear Power Plant"
+  },
+  "rewards": {
+    "recipes": [
+      "sfactory:craft_hv_transmission_tower",
+      "sfactory:craft_hv_transformer"
+    ]
   }
 }

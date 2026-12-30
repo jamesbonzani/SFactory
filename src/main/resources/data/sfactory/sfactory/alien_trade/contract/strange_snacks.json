@@ -1,0 +1,21 @@
+{
+  "name": "Strange Snacks",
+  "contract": true,
+  "advancement": "sfactory:rubber",
+  "wants": [
+    {
+      "item": "sfactory:plastic",
+      "count": 640
+    },
+    {
+      "item": "sfactory:rubber",
+      "count": 640
+    }
+  ],
+  "gives": [
+    {
+      "item": "sfactory:xenium",
+      "count": 21
+    }
+  ]
+}

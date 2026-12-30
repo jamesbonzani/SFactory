@@ -1,0 +1,21 @@
+{
+  "name": "Gossip Network",
+  "contract": true,
+  "advancement": "sfactory:computer",
+  "wants": [
+    {
+      "item": "sfactory:high_speed_connector",
+      "count": 96
+    }
+  ],
+  "gives": [
+    {
+      "item": "sfactory:xenium",
+      "count": 15
+    },
+    {
+      "item": "sfactory:power_shard",
+      "count": 2
+    }
+  ]
+}

@@ -27,4 +27,9 @@ public class ModDataMaps {
     /** {@code data/<namespace>/data_maps/item/market_value.json} */
     public static final DataMapType<Item, MarketValue> MARKET_VALUE = DataMapType.<MarketValue, Item>builder(
             Identifier.fromNamespaceAndPath(SFactory.MODID, "market_value"), Registries.ITEM, MarketValue.CODEC).build();
+
+    /** Credits that a Matter Duplicator takes a copy of an item for, if the Market doesn't know its value or should not decide:
+     *  {@code data/<namespace>/data_maps/item/duplicator_value.json}. With 0, it can't be copied. One Xenium copies 12,000 worth. */
+    public static final DataMapType<Item, Integer> DUPLICATOR_VALUE = DataMapType.<Integer, Item>builder(
+            Identifier.fromNamespaceAndPath(SFactory.MODID, "duplicator_value"), Registries.ITEM, Codec.intRange(0, 10_000_000)).build();
 }

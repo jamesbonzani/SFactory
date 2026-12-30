@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "XUX",
+    "FSF",
+    "XUX"
+  ],
+  "key": {
+    "X": "sfactory:xenium",
+    "U": "sfactory:umbrite_fluctuator",
+    "F": "sfactory:fused_modular_frame",
+    "S": "sfactory:supercomputer"
+  },
+  "result": {
+    "id": "sfactory:dimensional_nexus",
+    "count": 1
+  }
+}

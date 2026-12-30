@@ -1,0 +1,16 @@
+{
+  "type": "sfactory:assembler",
+  "ingredient1": {
+    "ingredient": "sfactory:depleted_uranium",
+    "count": 8
+  },
+  "ingredient2": {
+    "ingredient": "sfactory:uranium_waste",
+    "count": 2
+  },
+  "result": {
+    "id": "sfactory:plutonium_pellet",
+    "count": 3
+  },
+  "duration": 1200
+}

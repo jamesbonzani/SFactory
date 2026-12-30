@@ -1,6 +1,8 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
+    "rail": "sfactory:block/belt_rail",
+    "strip": "sfactory:block/belt_strip",
     "top": "sfactory:block/conveyor_mk2_top",
     "metal": "sfactory:block/machine_metal",
     "pipe": "sfactory:block/machine_pipe",
@@ -92,6 +94,74 @@
       ],
       "to": [
         5,
+        11,
+        19.314
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            1.0,
+            0.5,
+            2.0
+          ],
+          "texture": "#metal"
+        },
+        "south": {
+          "uv": [
+            0,
+            1.0,
+            0.5,
+            2.0
+          ],
+          "texture": "#metal"
+        },
+        "east": {
+          "uv": [
+            0,
+            1.0,
+            11.314,
+            2.0
+          ],
+          "texture": "#metal"
+        },
+        "west": {
+          "uv": [
+            0,
+            1.0,
+            11.314,
+            2.0
+          ],
+          "texture": "#metal"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0.5,
+            11.314
+          ],
+          "texture": "#metal"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          12,
+          8
+        ],
+        "axis": "x",
+        "angle": -45
+      }
+    },
+    {
+      "from": [
+        4,
+        11,
+        -3.314
+      ],
+      "to": [
+        5,
         13,
         19.314
       ],
@@ -101,6 +171,79 @@
             0,
             0,
             0.5,
+            1.0
+          ],
+          "texture": "#rail",
+          "tintindex": 1
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0.5,
+            1.0
+          ],
+          "texture": "#rail",
+          "tintindex": 1
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            11.314,
+            1.0
+          ],
+          "texture": "#rail",
+          "tintindex": 1
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            11.314,
+            1.0
+          ],
+          "texture": "#rail",
+          "tintindex": 1
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0.5,
+            11.314
+          ],
+          "texture": "#strip",
+          "tintindex": 0
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          12,
+          8
+        ],
+        "axis": "x",
+        "angle": -45
+      }
+    },
+    {
+      "from": [
+        11,
+        9,
+        -3.314
+      ],
+      "to": [
+        12,
+        11,
+        19.314
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            1.0,
+            0.5,
             2.0
           ],
           "texture": "#metal"
@@ -108,7 +251,7 @@
         "south": {
           "uv": [
             0,
-            0,
+            1.0,
             0.5,
             2.0
           ],
@@ -117,7 +260,7 @@
         "east": {
           "uv": [
             0,
-            0,
+            1.0,
             11.314,
             2.0
           ],
@@ -126,20 +269,11 @@
         "west": {
           "uv": [
             0,
-            0,
+            1.0,
             11.314,
             2.0
           ],
           "texture": "#metal"
-        },
-        "up": {
-          "uv": [
-            2.0,
-            0.0,
-            2.5,
-            8.0
-          ],
-          "texture": "#top"
         },
         "down": {
           "uv": [
@@ -164,7 +298,7 @@
     {
       "from": [
         11,
-        9,
+        11,
         -3.314
       ],
       "to": [
@@ -178,54 +312,50 @@
             0,
             0,
             0.5,
-            2.0
+            1.0
           ],
-          "texture": "#metal"
+          "texture": "#rail",
+          "tintindex": 1
         },
         "south": {
           "uv": [
             0,
             0,
             0.5,
-            2.0
+            1.0
           ],
-          "texture": "#metal"
+          "texture": "#rail",
+          "tintindex": 1
         },
         "east": {
           "uv": [
             0,
             0,
             11.314,
-            2.0
+            1.0
           ],
-          "texture": "#metal"
+          "texture": "#rail",
+          "tintindex": 1
         },
         "west": {
           "uv": [
             0,
             0,
             11.314,
-            2.0
+            1.0
           ],
-          "texture": "#metal"
+          "texture": "#rail",
+          "tintindex": 1
         },
         "up": {
-          "uv": [
-            5.5,
-            0.0,
-            6.0,
-            8.0
-          ],
-          "texture": "#top"
-        },
-        "down": {
           "uv": [
             0,
             0,
             0.5,
             11.314
           ],
-          "texture": "#metal"
+          "texture": "#strip",
+          "tintindex": 0
         }
       },
       "rotation": {

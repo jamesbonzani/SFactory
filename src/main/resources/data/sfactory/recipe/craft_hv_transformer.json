@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "aOa",
+    "PTP",
+    "PHP"
+  ],
+  "key": {
+    "a": "#sfactory:precious_wire",
+    "O": "sfactory:crystal_oscillator",
+    "P": "sfactory:steel_pipe",
+    "T": "sfactory:transformer",
+    "H": "sfactory:heavy_modular_frame"
+  },
+  "result": {
+    "id": "sfactory:hv_transformer",
+    "count": 1
+  }
+}

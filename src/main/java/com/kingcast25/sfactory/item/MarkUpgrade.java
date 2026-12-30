@@ -31,6 +31,9 @@ public final class MarkUpgrade {
     private static List<List<? extends Block>> families() {
         return List.of(List.of(ModBlocks.CONVEYOR_MK1.get(), ModBlocks.CONVEYOR_MK2.get(), ModBlocks.CONVEYOR_MK3.get(), ModBlocks.CONVEYOR_MK4.get(), ModBlocks.CONVEYOR_MK5.get()),
                 List.of(ModBlocks.MINER_MK1.get(), ModBlocks.MINER_MK2.get(), ModBlocks.MINER_MK3.get()),
+                List.of(ModBlocks.LAUNCHER.get(), ModBlocks.LAUNCHER_MK2.get()),
+                List.of(ModBlocks.FACTORY_BEACON.get(), ModBlocks.FACTORY_BEACON_MK2.get()),
+                List.of(ModBlocks.FLUID_EXTRACTOR.get(), ModBlocks.FLUID_EXTRACTOR_MK2.get()),
                 List.of(ModBlocks.PIPE.get(), ModBlocks.PIPE_MK2.get()),
                 List.of(ModBlocks.PUMP.get(), ModBlocks.PUMP_MK2.get()),
                 List.of(ModBlocks.POWER_POLE.get(), ModBlocks.POWER_POLE_MK2.get(), ModBlocks.POWER_POLE_MK3.get()),

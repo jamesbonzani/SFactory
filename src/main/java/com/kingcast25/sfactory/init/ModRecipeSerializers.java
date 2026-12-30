@@ -7,6 +7,7 @@ import com.kingcast25.sfactory.recipe.AssemblerRecipe;
 import com.kingcast25.sfactory.recipe.FoundryRecipe;
 import com.kingcast25.sfactory.recipe.ManufacturerRecipe;
 import com.kingcast25.sfactory.recipe.ConstructorRecipe;
+import com.kingcast25.sfactory.recipe.InfuserRecipe;
 import com.kingcast25.sfactory.recipe.MinerRecipe;
 import com.kingcast25.sfactory.recipe.SmelterRecipe;
 import net.minecraft.core.registries.Registries;
@@ -26,6 +27,10 @@ public class ModRecipeSerializers {
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<MinerRecipe>> MINER =
             RECIPE_SERIALIZERS.register("miner",
                     () -> new RecipeSerializer<>(MinerRecipe.CODEC, MinerRecipe.STREAM_CODEC));
+
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<InfuserRecipe>> INFUSER =
+            RECIPE_SERIALIZERS.register("infuser",
+                    () -> new RecipeSerializer<>(InfuserRecipe.CODEC, InfuserRecipe.STREAM_CODEC));
 
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<ConstructorRecipe>> CONSTRUCTOR =
             RECIPE_SERIALIZERS.register("constructor",

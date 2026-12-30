@@ -67,7 +67,7 @@ public class MachineScreen<M extends AbstractMachineMenu> extends ThemedContaine
                         g.item(result, button.getX() + 1, button.getY() + 1);
                         g.itemDecorations(font, result, button.getX() + 1, button.getY() + 1);
                         if (recipe.name().isPresent()) g.fill(button.getX() + 1, button.getY() + 1, button.getX() + 4, button.getY() + 4, Theme.ALTERNATE);
-                        if (button.isHovered()) g.setComponentTooltipForNextFrame(font, describe(recipe.atSpeed(menu.speed())), mx, my);
+                        if (button.isHovered()) g.setComponentTooltipForNextFrame(font, describe(menu.now(recipe)), mx, my);
                     },
                     () -> ClientPacketDistributor.sendToServer(new SelectRecipePayload(index))));
         }
@@ -90,7 +90,7 @@ public class MachineScreen<M extends AbstractMachineMenu> extends ThemedContaine
         }
         if (!fluidIn.isEmpty()) lines.add(describe("In: ", fluidIn, recipe).withStyle(ChatFormatting.AQUA));
         if (!result.isEmpty()) lines.add(Component.literal("Out: " + result.getCount() + " ").append(result.getHoverName())
-                .append(", " + recipe.rate(result.getCount()) + RecipeInfo.unit(false)).withStyle(ChatFormatting.GOLD));
+                .append(", " + recipe.resultRate() + RecipeInfo.unit(false)).withStyle(ChatFormatting.GOLD));
         if (!fluidOut.isEmpty()) lines.add(describe("Out: ", fluidOut, recipe).withStyle(ChatFormatting.GOLD));
         return lines;
     }
@@ -144,7 +144,7 @@ public class MachineScreen<M extends AbstractMachineMenu> extends ThemedContaine
                     }
                 }
                 if (!output && recipe.grows()) continue; // the seed stays
-                g.centeredText(font, recipe.rate(perCraft.getCount()) + RecipeInfo.unit(false),
+                g.centeredText(font, (output ? recipe.resultRate() : recipe.rate(perCraft.getCount())) + RecipeInfo.unit(false),
                         x + 8, y + 19, output ? Theme.OUTPUT : Theme.INPUT);
             }
         }

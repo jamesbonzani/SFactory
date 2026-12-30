@@ -14,11 +14,12 @@ item_ids:
   - fluid_buffer
   - large_fluid_buffer
   - fluid_extractor
+  - fluid_extractor_mk2
 ---
 
 # Pipes and Pumps
 
-Coal Generators and Refineries get their water from a <ItemLink id="fluid_extractor" />. Place it on water with at least two source blocks next to or under it. It pumps 120 buckets a minute and uses <Value of="use" n="100" /> FE/t.
+Coal Generators and Refineries get their water from a <ItemLink id="fluid_extractor" />. Place it on water with at least two source blocks next to or under it. It pumps 120 buckets a minute and uses <Value of="use" n="100" /> FE/t. A <ItemLink id="fluid_extractor_mk2" /> pumps 480 for <Value of="use" n="500" /> FE/t. Click a Mk.1 with it to swap it in place. One Mk.2 Pipe carries all it gives.
 
 <GameScene zoom="2.5" interactive={true}>
   <Block x="7" y="-1" id="minecraft:water" /><Block x="8" y="-1" id="minecraft:water" /><Block x="8" y="-1" z="1" id="minecraft:water" /><Block x="7" y="-1" z="1" id="minecraft:water" />
@@ -62,6 +63,7 @@ Click a pipe with an empty hand to see how much is flowing, how much higher it c
   <RecipeFor id="pipe" />
   <RecipeFor id="pipe_mk2" />
   <RecipeFor id="fluid_extractor" />
+  <RecipeFor id="fluid_extractor_mk2" />
 </Row>
 <Row>
   <RecipeFor id="pump" />

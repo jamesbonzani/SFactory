@@ -21,6 +21,8 @@ item_ids:
   - power_wire
   - transmission_tower
   - transformer
+  - hv_transmission_tower
+  - hv_transformer
   - breaker
 ---
 
@@ -32,13 +34,18 @@ Machines run on FE, like most other mods, so generators and cables of other mods
 
 1. Place a <ItemLink id="power_pole" />.
 2. Click the pole with <ItemLink id="power_wire" />, then click a machine or the next pole.
+   While you hold the wire, machines without one and poles with room are outlined. After the first click, only what the wire can reach is.
 3. To remove a wire, click both ends again. Sneak and click to remove every wire on a block.
 
-A wire reaches 8 blocks, and one end is always a pole. If you are carrying poles, click the ground with the wire to place a pole there and wire it up in one go. Click a wall or ceiling to do the same with a <ItemLink id="power_connector" />. On the ground, whichever of the two comes first in your inventory is placed.
+A wire reaches 16 blocks and costs a Power Wire per 8 blocks, and one end is always a pole. If you are carrying poles, click the ground with the wire to place a pole there and wire it up in one go. Click a wall or ceiling to do the same with a <ItemLink id="power_connector" />. On the ground, whichever of the two comes first in your inventory is placed.
 
-A Mk.1 pole takes 4 wires, a Mk.2 takes 8 and a Mk.3 takes 12. Click a pole with a higher Mk. to swap it, wires and all. Every pole on a line shares power, so the length of the line does not matter.
+A Mk.1 pole takes 4 wires, a Mk.2 takes 8 and a Mk.3 takes 12. Click a pole with a higher Mk. to swap it, wires and all. Every pole on a line shares power, and the length of the line does not matter.
 
-Poles only pass power along. A Mk.1 handles up to <Value of="pole" n="1000" /> FE a tick, a Mk.2 <Value of="pole" n="5000" /> and a Mk.3 <Value of="pole" n="20000" />. They only hold about two ticks' worth, so generators only make what your machines use. To store power, build a Power Storage (below). Mk.1 poles are fine for a few small generators; use a higher Mk. where big ones feed the line.
+Each pole passes on only so much, for its own machines and for the poles behind it together. A Mk.1 handles up to <Value of="pole" n="1000" /> FE a tick, a Mk.2 <Value of="pole" n="5000" /> and a Mk.3 <Value of="pole" n="20000" />. So the weakest pole on the way limits what a machine gets. Where a line splits and joins again, power takes the strongest way, and a second line beside it does not add to it.
+
+Mk.1 poles are fine at the ends of a line, with a few machines each. Use a higher Mk. for the main line and where big generators feed it. If a pole passes on all it can and that is too little, the [Factory Overview](overview.md) lists it first; click the row to see where it is.
+
+Poles only hold about two ticks' worth of power, so generators only make what your machines use. To store power, build a Power Storage (below).
 
 Click any pole with an empty hand to open the [Factory Overview](overview.md).
 
@@ -60,11 +67,20 @@ A redstone signal holds a Breaker off, so a lever works as a power switch. A com
 
 ## Transmission Lines
 
-To send power a long way, build a line of <ItemLink id="transmission_tower" />s. Their wires reach 32 blocks and cost a Power Wire per 8 blocks, so a full-length wire costs 4. A tower takes 2 wires, and only connects to other towers and to a <ItemLink id="transformer" />.
+To send power a long way, build a line of <ItemLink id="transmission_tower" />s. Their wires reach 64 blocks and cost a Power Wire per 8 blocks, so a full-length wire costs 8. A tower takes 2 wires, and only connects to other towers and to a <ItemLink id="transformer" />.
 
-A Transformer connects a tower line to ordinary poles. It takes one wire from a tower and 4 to poles. Put one at each end of the line.
+An MV Transformer connects a tower line to ordinary poles. It takes one wire from a tower and 4 to poles. Put one at each end of the line.
 
-Power passes through poles in unloaded chunks, so a line can reach a distant mine while you work there. Machines and generators in unloaded chunks stop, so a distant factory needs a <ItemLink id="factory_beacon" /> to keep running while you are away.
+For large plants there is a second kind, HV. The two do not connect to each other.
+
+| Line | Wires reach | A Transformer passes on | It takes |
+| --- | --- | --- | --- |
+| MV | 64 blocks | <Value of="pole" n="20000" /> FE a tick | 4 wires and one to a tower |
+| HV | 128 blocks | <Value of="pole" n="500000" /> FE a tick | 8 wires and one to a tower |
+
+A tower passes on as much as a Transformer of its kind. Wire a [Steam Turbine](nuclear.md) straight to an <ItemLink id="hv_transformer" />, which has room for six of them. At the other end of the <ItemLink id="hv_transmission_tower" />s, a second one shares the power among the poles you wire to it. Wire several Mk.3 poles to it for a large factory, since each passes on only its part.
+
+Power passes through poles in unloaded chunks, so a line can reach a distant mine while you work there. Machines and generators in unloaded chunks stop, so put a <ItemLink id="factory_beacon" /> on the line to keep all of it running while you are away.
 
 ## Generators
 
@@ -75,6 +91,7 @@ Power passes through poles in unloaded chunks, so a line can reach a distant min
 | <ItemLink id="coal_generator" /> | <Value of="made" n="375" /> | 9 coal and 45 buckets of water per minute |
 | <ItemLink id="fuel_generator" /> | <Value of="made" n="1250" /> | 20 buckets of Fuel per minute, or 7.5 of Turbofuel |
 | <ItemLink id="nuclear_power_plant" /> | <Value of="made" n="12500" /> | A Uranium Fuel Rod every 5 minutes and 240 buckets of water per minute, see [Nuclear Power](nuclear.md) |
+| <ItemLink id="steam_turbine" /> | <Value of="made" n="75000" /> | The steam of two Nuclear Power Plants |
 
 Generators do not burn anything while nobody needs their power.
 
@@ -138,6 +155,8 @@ Use one to get solar panels through the night, or to keep a line running while y
 <Row>
   <RecipeFor id="transmission_tower" />
   <RecipeFor id="transformer" />
+  <RecipeFor id="hv_transmission_tower" />
+  <RecipeFor id="hv_transformer" />
   <RecipeFor id="breaker" />
 </Row>
 <Row>

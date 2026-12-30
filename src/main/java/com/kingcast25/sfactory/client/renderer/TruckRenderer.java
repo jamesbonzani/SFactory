@@ -1,7 +1,6 @@
 package com.kingcast25.sfactory.client.renderer;
 
 import com.kingcast25.sfactory.entity.Truck;
-import com.kingcast25.sfactory.init.ModItems;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -13,7 +12,6 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
-import net.minecraft.world.item.ItemStack;
 
 /** Draws the truck's item model, which generate_machine_models.py makes at full size, centred on the truck. */
 public class TruckRenderer extends EntityRenderer<Truck, TruckRenderer.State> {
@@ -42,7 +40,7 @@ public class TruckRenderer extends EntityRenderer<Truck, TruckRenderer.State> {
         state.hurtTime = truck.getHurtTime() - partialTicks;
         state.hurtDir = truck.getHurtDir();
         state.damage = Math.max(0, truck.getDamage() - partialTicks);
-        context.getItemModelResolver().updateForTopItem(state.body, new ItemStack(ModItems.TRUCK.get()), ItemDisplayContext.NONE, truck.level(), null, truck.getId());
+        context.getItemModelResolver().updateForTopItem(state.body, truck.asItem(), ItemDisplayContext.NONE, truck.level(), null, truck.getId());
     }
 
     @Override

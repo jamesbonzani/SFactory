@@ -1,0 +1,14 @@
+{
+  "name": "Good Bones",
+  "wants": [
+    {
+      "item": "sfactory:heavy_modular_frame",
+      "count": 8
+    }
+  ],
+  "gives": [
+    {
+      "item": "sfactory:xenium"
+    }
+  ]
+}

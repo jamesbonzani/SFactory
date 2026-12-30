@@ -10,6 +10,13 @@ import com.kingcast25.sfactory.world.Links;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.Collections;
+import java.util.Optional;
+import java.util.Set;
+import java.util.WeakHashMap;
+import java.util.stream.Stream;
+import com.kingcast25.sfactory.network.VehiclesPayload;
+import net.minecraft.core.component.DataComponents;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -77,6 +84,8 @@ public class DronePortBlockEntity extends BlockEntity implements LinkEnd, Worldl
     /** Where the drone flies from and to, or where it is while away. */
     private BlockPos from = BlockPos.ZERO, to = BlockPos.ZERO;
     private @Nullable Drone drone;
+    /** Those that tick, on the server. */
+    private static final Set<DronePortBlockEntity> LOADED = Collections.newSetFromMap(new WeakHashMap<>());
 
     public DronePortBlockEntity(BlockPos pos, BlockState state) { super(ModBlockEntities.DRONE_PORT.get(), pos, state); }
 
@@ -86,10 +95,25 @@ public class DronePortBlockEntity extends BlockEntity implements LinkEnd, Worldl
 
     public boolean hasDrone() { return !items.get(DRONE).isEmpty(); }
 
+    /** The name of the Drone item, which it keeps wherever it goes. */
+    public @Nullable Component droneName() { return items.get(DRONE).get(DataComponents.CUSTOM_NAME); }
+
+    public void nameDrone(Component name) {
+        items.get(DRONE).set(DataComponents.CUSTOM_NAME, name);
+        setChanged();
+    }
+
+    /** Where every loaded port's drone is, for maps. */
+    public static Stream<VehiclesPayload.Vehicle> drones(ServerLevel level) {
+        return LOADED.stream().filter(port -> port.level == level && !port.isRemoved() && port.hasDrone())
+                .map(port -> new VehiclesPayload.Vehicle(true, Optional.ofNullable(port.droneName()), BlockPos.containing(port.dronePosition()), -1));
+    }
+
     public boolean isHome() { return phase == HOME; }
 
     @Override
     public void tick() {
+        LOADED.add(this);
         energyCap.tick(level, worldPosition);
         Direction front = getBlockState().getValue(LinkBlock.FACING);
         for (ItemStack stack : received()) {
@@ -196,7 +220,7 @@ public class DronePortBlockEntity extends BlockEntity implements LinkEnd, Worldl
         }
         // it faces where the leg goes, so it does not swing about while it climbs and sinks
         Vec3 heading = phase == HOME || phase == AWAY ? Vec3.ZERO : Vec3.atLowerCornerOf(to.subtract(from));
-        drone.flyTo(at, heading.horizontalDistanceSqr() > 1e-4 ? (float) (Mth.atan2(-heading.x, heading.z) * Mth.RAD_TO_DEG) : drone.getYRot());
+        drone.flyTo(this, at, heading.horizontalDistanceSqr() > 1e-4 ? (float) (Mth.atan2(-heading.x, heading.z) * Mth.RAD_TO_DEG) : drone.getYRot());
     }
 
     /** Moves as much as fits of what {@code moves}. Returns whether all of that did. */
@@ -289,6 +313,7 @@ public class DronePortBlockEntity extends BlockEntity implements LinkEnd, Worldl
     @Override
     public void setRemoved() {
         super.setRemoved();
+        LOADED.remove(this);
         if (drone != null) drone.discard();
     }
 

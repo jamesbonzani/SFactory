@@ -1,0 +1,22 @@
+{
+  "parent": "sfactory:launch_pad",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sfactory:satellite"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "sfactory:satellite"
+    },
+    "title": "Anyone Out There?",
+    "description": "Make a Satellite, ready to be launched"
+  }
+}

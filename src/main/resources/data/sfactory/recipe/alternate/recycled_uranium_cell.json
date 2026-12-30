@@ -2,7 +2,7 @@
   "type": "sfactory:manufacturer",
   "ingredient1": {
     "ingredient": "sfactory:raw_uranium",
-    "count": 5
+    "count": 10
   },
   "ingredient2": {
     "ingredient": "sfactory:depleted_uranium",

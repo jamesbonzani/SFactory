@@ -1,0 +1,28 @@
+{
+  "parent": "sfactory:heavy_modular_frame",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sfactory:fused_modular_frame"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "sfactory:fused_modular_frame"
+    },
+    "title": "Heavier Lifting",
+    "description": "Make a Fused Modular Frame"
+  },
+  "rewards": {
+    "recipes": [
+      "sfactory:craft_hypertube_gate",
+      "sfactory:craft_launch_pad"
+    ]
+  }
+}

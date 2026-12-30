@@ -2,7 +2,7 @@
   "type": "sfactory:assembler",
   "ingredient1": "sfactory:power_pole",
   "ingredient2": {
-    "ingredient": "sfactory:aurite_wire",
+    "ingredient": "#sfactory:precious_wire",
     "count": 3
   },
   "result": {

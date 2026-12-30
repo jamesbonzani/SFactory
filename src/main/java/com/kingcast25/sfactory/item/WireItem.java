@@ -3,6 +3,7 @@ package com.kingcast25.sfactory.item;
 import com.kingcast25.sfactory.block.MultiblockTemplate;
 import com.kingcast25.sfactory.block.PowerConnectorBlock;
 import com.kingcast25.sfactory.block.PowerPoleBlock;
+import com.kingcast25.sfactory.block.TransformerBlock;
 import com.kingcast25.sfactory.block.entity.MachineFrameBlockEntity;
 import com.kingcast25.sfactory.block.entity.PowerPoleBlockEntity;
 import com.kingcast25.sfactory.block.entity.TransformerBlockEntity;
@@ -30,6 +31,7 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Stream;
 
 /**
@@ -37,11 +39,13 @@ import java.util.stream.Stream;
  * Clicking the ground places a Power Pole there, clicking a wall or ceiling a Power Connector, and goes on wiring from it.
  * A wire uses up one item for every 8 blocks, which come back when the wire is removed or an end of it is broken.
  * Anything with power can be wired, but one end must be a Power Pole, because the poles store the wires.
- * Transmission Towers are poles with 32 blocks of reach that only wire to each other and to Transformers.
+ * Transmission Towers are poles with a long reach that only wire to each other and to Transformers, MV to MV and HV to HV.
  */
 public class WireItem extends Item {
 
     private static final String TAG_START = "wire_start";
+    private static final int BLOCKS_PER_WIRE = 8;
+    private static final String TOWERS_ONLY = "Transmission Towers only wire to towers and Transformers of their kind, MV or HV";
 
     public WireItem(Properties props) {
         super(props);
@@ -64,7 +68,7 @@ public class WireItem extends Item {
         }
         if (state.getBlock() instanceof AbstractMultiblockControllerBlock machine) {
             if (!state.getValue(AbstractMultiblockControllerBlock.FORMED)) return null;
-            return machine.getTemplate().getWorldEntries(pos, state.getValue(AbstractMultiblockControllerBlock.FACING)).stream()
+            return machine.getTemplate(state).getWorldEntries(pos, state.getValue(AbstractMultiblockControllerBlock.FACING)).stream()
                     .filter(e -> e.role() == MultiblockTemplate.BlockRole.POWER_IN)
                     .map(MultiblockTemplate.WorldEntry::pos).findFirst().orElse(null);
         }
@@ -75,25 +79,32 @@ public class WireItem extends Item {
         return a.distSqr(b) <= PowerPoleBlockEntity.MAX_RANGE_SQ;
     }
 
-    public static boolean isTower(Level level, BlockPos pos) { return level.getBlockState(pos).getBlock() instanceof PowerPoleBlock pole && pole.tower; }
+    public static boolean isTower(Level level, BlockPos pos) { return level.getBlockState(pos).getBlock() instanceof PowerPoleBlock pole && pole.towerRange > 0; }
 
-    private static boolean isTransformer(Level level, BlockPos pos) { return level.getBlockEntity(pos) instanceof TransformerBlockEntity; }
-
-    /** Whether a wire between these is a high voltage one: from a tower to a tower or a Transformer. */
-    public static boolean isHighVoltage(Level level, BlockPos a, BlockPos b) {
-        return (isTower(level, a) || isTower(level, b)) && (isTower(level, a) || isTransformer(level, a)) && (isTower(level, b) || isTransformer(level, b));
+    /** How far wires of its kind of tower or Transformer (MV or HV) reach, 0 for anything else. */
+    private static int towerRange(Level level, BlockPos pos) {
+        return switch (level.getBlockState(pos).getBlock()) {
+            case PowerPoleBlock pole -> pole.towerRange;
+            case TransformerBlock transformer -> transformer.towerRange;
+            default -> 0;
+        };
     }
 
-    /** How long a wire between these may be, 0 if they can't be wired: a tower only to towers and Transformers. */
+    /** Whether a wire between these belongs to a line of towers: from a tower to a tower or a Transformer of its kind. */
+    public static boolean isTowerLine(Level level, BlockPos a, BlockPos b) {
+        return (isTower(level, a) || isTower(level, b)) && towerRange(level, a) == towerRange(level, b);
+    }
+
+    /** How long a wire between these may be, 0 if they can't be wired: a tower only to towers and Transformers of its kind. */
     public static int reach(Level level, BlockPos a, BlockPos b) {
         if (!isTower(level, a) && !isTower(level, b)) return PowerPoleBlockEntity.RANGE;
-        return isHighVoltage(level, a, b) ? PowerPoleBlockEntity.TOWER_RANGE : 0;
+        return isTowerLine(level, a, b) ? towerRange(level, a) : 0;
     }
 
     public static boolean inRange(Level level, BlockPos a, BlockPos b) { return a.distSqr(b) <= (long) reach(level, a, b) * reach(level, a, b); }
 
     /** How much Power Wire a wire between these takes: one for every 8 blocks. */
-    public static int cost(BlockPos a, BlockPos b) { return Math.max(1, (int) Math.ceil(Math.sqrt(a.distSqr(b)) / PowerPoleBlockEntity.RANGE)); }
+    public static int cost(BlockPos a, BlockPos b) { return Math.max(1, (int) Math.ceil(Math.sqrt(a.distSqr(b)) / BLOCKS_PER_WIRE)); }
 
     /** A Transformer takes only one wire from a tower. */
     private static boolean secondTowerWire(Level level, BlockPos a, BlockPos b) {
@@ -104,6 +115,16 @@ public class WireItem extends Item {
     /** Whether a wire may join these two connection points. */
     public static boolean canConnect(Level level, BlockPos a, BlockPos b) {
         return !a.equals(b) && reach(level, a, b) > 0 && inRange(level, a, b) && (pole(level, a) != null || pole(level, b) != null) && !secondTowerWire(level, a, b);
+    }
+
+    /**
+     * Whether to outline a connection point for the next click, given those that are {@code wired} to a pole: machines only while they
+     * have no wire, poles only with room for one. After the first click ({@code start}), only what can be joined to it and isn't yet.
+     */
+    public static boolean suggests(Level level, BlockPos point, @Nullable BlockPos start, Set<BlockPos> wired) {
+        PowerPoleBlockEntity pole = pole(level, point);
+        if (pole == null ? wired.contains(point) : pole.isFull()) return false;
+        return start == null || canConnect(level, start, point) && (pole == null || !pole.connections.contains(start));
     }
 
     /** The connection point clicked first, or null. */
@@ -153,8 +174,8 @@ public class WireItem extends Item {
         BlockPos spot = poleSpot(level, ctx.getClickedPos(), face, poles);
         int range = placeRange(level, start, poles);
         boolean fromTower = start != null && isTower(level, start);
-        String problem = poles.isEmpty() ? fromTower && face != Direction.UP ? "Transmission Towers only wire to each other and to Transformers"
-                        : "You need a " + (fromTower ? "Transmission Tower" : face == Direction.UP ? "Power Pole or Power Connector" : "Power Connector") + " to place one here"
+        String problem = poles.isEmpty() ? fromTower && face != Direction.UP ? TOWERS_ONLY
+                        : "You need a " + (fromTower ? towerRange(level, start) == PowerPoleBlockEntity.HV_RANGE ? "HV Transmission Tower" : "MV Transmission Tower" : face == Direction.UP ? "Power Pole or Power Connector" : "Power Connector") + " to place one here"
                 : spot == null ? "Not enough room here"
                 : start != null && start.distSqr(spot) > range * range ? "Too far, " + range + " blocks at most"
                 : start != null && pole(level, start) instanceof PowerPoleBlockEntity pole && pole.isFull() ? full(pole) : null;
@@ -187,19 +208,19 @@ public class WireItem extends Item {
      * A Transformer also goes on with these if there are no towers. In creative there are always some.
      */
     public static ItemStack poles(Player player, Level level, @Nullable BlockPos start, Direction face) {
-        if (face != Direction.UP) return start != null && isTower(level, start) ? ItemStack.EMPTY : poles(player, false, face);
-        boolean towers = start != null && (isTower(level, start) || isTransformer(level, start));
+        if (face != Direction.UP) return start != null && isTower(level, start) ? ItemStack.EMPTY : poles(player, 0, face);
+        int towers = start == null ? 0 : towerRange(level, start);
         ItemStack found = poles(player, towers, face);
-        return found.isEmpty() && towers && !isTower(level, start) ? poles(player, false, face) : found;
+        return found.isEmpty() && towers > 0 && !isTower(level, start) ? poles(player, 0, face) : found;
     }
 
-    private static ItemStack poles(Player player, boolean towers, Direction face) {
+    private static ItemStack poles(Player player, int towerRange, Direction face) {
         for (ItemStack stack : player.getInventory().getNonEquipmentItems()) {
-            if (stack.getItem() instanceof BlockItem item && item.getBlock() instanceof PowerPoleBlock pole && pole.tower == towers && face == Direction.UP
-                    || !towers && connector(stack) != null) return stack;
+            if (stack.getItem() instanceof BlockItem item && item.getBlock() instanceof PowerPoleBlock pole && pole.towerRange == towerRange && face == Direction.UP
+                    || towerRange == 0 && connector(stack) != null) return stack;
         }
         return !player.hasInfiniteMaterials() ? ItemStack.EMPTY
-                : new ItemStack(towers ? ModItems.TRANSMISSION_TOWER.get() : face == Direction.UP ? ModItems.POWER_POLE.get() : ModBlocks.POWER_CONNECTOR.get().asItem());
+                : new ItemStack(towerRange == PowerPoleBlockEntity.HV_RANGE ? ModItems.HV_TRANSMISSION_TOWER.get() : towerRange > 0 ? ModItems.TRANSMISSION_TOWER.get() : face == Direction.UP ? ModItems.POWER_POLE.get() : ModBlocks.POWER_CONNECTOR.get().asItem());
     }
 
     /** The connector for walls and ceilings that this item places, or null. Not those that go through a wall. */
@@ -209,8 +230,8 @@ public class WireItem extends Item {
 
     /** How far from {@code start} these poles may be placed. */
     public static int placeRange(Level level, @Nullable BlockPos start, ItemStack poles) {
-        boolean tower = poles.getItem() instanceof BlockItem item && item.getBlock() instanceof PowerPoleBlock pole && pole.tower;
-        return tower && start != null && (isTower(level, start) || isTransformer(level, start)) ? PowerPoleBlockEntity.TOWER_RANGE : PowerPoleBlockEntity.RANGE;
+        int range = poles.getItem() instanceof BlockItem item && item.getBlock() instanceof PowerPoleBlock pole ? pole.towerRange : 0;
+        return range > 0 && start != null && towerRange(level, start) == range ? range : PowerPoleBlockEntity.RANGE;
     }
 
     private static String full(PowerPoleBlockEntity pole) {
@@ -249,7 +270,7 @@ public class WireItem extends Item {
         BlockPos start = getStart(stack);
         if (start != null && connectionPoint(level, start) == null) start = null;
         if (start != null && !start.equals(point) && reach(level, start, point) == 0) {
-            return Component.literal("Transmission Towers only wire to each other and to Transformers");
+            return Component.literal(TOWERS_ONLY);
         }
         if (start == null || !inRange(level, start, point)) {
             setStart(stack, point);
@@ -276,7 +297,7 @@ public class WireItem extends Item {
         if (b != null && b.isFull()) return Component.literal(full(b));
         if (secondTowerWire(level, start, point)) return Component.literal("A Transformer takes only one wire from a Transmission Tower");
         int cost = cost(start, point);
-        if (!player.hasInfiniteMaterials() && stack.getCount() < cost) return Component.literal("This wire takes " + cost + " Power Wire, one for every 8 blocks");
+        if (!player.hasInfiniteMaterials() && stack.getCount() < cost) return Component.literal("This wire takes " + cost + " Power Wire, one for every " + BLOCKS_PER_WIRE + " blocks");
         if (a != null) a.addConnection(point);
         if (b != null) b.addConnection(start);
         stack.consume(cost, player);

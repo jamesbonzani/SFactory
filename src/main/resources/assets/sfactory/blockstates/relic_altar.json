@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "relic=true": {
+      "model": "sfactory:block/relic_altar"
+    },
+    "relic=false": {
+      "model": "sfactory:block/relic_altar_empty"
+    }
+  }
+}

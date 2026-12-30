@@ -7,6 +7,7 @@ import com.kingcast25.sfactory.recipe.AssemblerRecipe;
 import com.kingcast25.sfactory.recipe.FoundryRecipe;
 import com.kingcast25.sfactory.recipe.ManufacturerRecipe;
 import com.kingcast25.sfactory.recipe.ConstructorRecipe;
+import com.kingcast25.sfactory.recipe.InfuserRecipe;
 import com.kingcast25.sfactory.recipe.MinerRecipe;
 import com.kingcast25.sfactory.recipe.SmelterRecipe;
 import net.minecraft.core.registries.Registries;
@@ -24,6 +25,9 @@ public class ModRecipeTypes {
 
     public static final DeferredHolder<RecipeType<?>, RecipeType<MinerRecipe>> MINER =
             RECIPE_TYPES.register("miner", RecipeType::simple);
+
+    public static final DeferredHolder<RecipeType<?>, RecipeType<InfuserRecipe>> INFUSER =
+            RECIPE_TYPES.register("infuser", RecipeType::simple);
 
     public static final DeferredHolder<RecipeType<?>, RecipeType<ConstructorRecipe>> CONSTRUCTOR =
             RECIPE_TYPES.register("constructor", RecipeType::simple);

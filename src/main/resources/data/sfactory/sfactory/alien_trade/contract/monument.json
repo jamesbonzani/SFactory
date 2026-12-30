@@ -1,0 +1,24 @@
+{
+  "name": "A Monument to Something",
+  "contract": true,
+  "advancement": "sfactory:encased_industrial_beam",
+  "wants": [
+    {
+      "item": "sfactory:encased_industrial_beam",
+      "count": 256
+    },
+    {
+      "item": "sfactory:concrete",
+      "count": 576
+    }
+  ],
+  "gives": [
+    {
+      "item": "sfactory:xenium",
+      "count": 13
+    },
+    {
+      "item": "sfactory:hard_drive"
+    }
+  ]
+}

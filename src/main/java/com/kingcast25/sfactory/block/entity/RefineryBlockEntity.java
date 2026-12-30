@@ -78,8 +78,13 @@ public class RefineryBlockEntity extends AbstractMultiblockControllerBE {
 
     private boolean fluidFits(RefineryRecipe recipe) {
         if (recipe.fluidResult().isEmpty()) return true;
-        FluidStack made = recipe.fluidResult().get().create(), stored = contents(out);
+        FluidStack made = madeFluid(recipe), stored = contents(out);
         return stored.isEmpty() || FluidStack.isSameFluidSameComponents(stored, made) && stored.getAmount() + made.getAmount() <= TANK;
+    }
+
+    private FluidStack madeFluid(RefineryRecipe recipe) {
+        FluidStack made = recipe.fluidResult().get().create();
+        return made.copyWithAmount((int) (made.getAmount() * clock().boost()));
     }
 
     @Override
@@ -88,7 +93,7 @@ public class RefineryBlockEntity extends AbstractMultiblockControllerBE {
         RefineryRecipe recipe = (RefineryRecipe) machineRecipe;
         recipe.fluidIngredient().ifPresent(used -> set(in, contents(in).copyWithAmount(contents(in).getAmount() - used.amount())));
         if (recipe.fluidResult().isPresent() && fluidFits(recipe)) {
-            FluidStack made = recipe.fluidResult().get().create();
+            FluidStack made = madeFluid(recipe);
             set(out, made.copyWithAmount(contents(out).getAmount() + made.getAmount()));
         }
     }
@@ -96,6 +101,9 @@ public class RefineryBlockEntity extends AbstractMultiblockControllerBE {
     private static FluidStack contents(FluidStacksResourceHandler tank) { return tank.getResource(0).toStack(tank.getAmountAsInt(0)); }
 
     private static void set(FluidStacksResourceHandler tank, FluidStack stack) { tank.set(0, FluidResource.of(stack), stack.getAmount()); }
+
+    @Override
+    protected int amplifierSlots() { return 2; }
 
     @Override
     public AbstractContainerMenu createMenu(int id, Inventory playerInv, Player player) {

@@ -17,7 +17,7 @@ Things that are easy to miss.
 * End a sorting line in a [Market](market.md) or a chest. A [Filter Splitter](splitters.md) whose overflow goes nowhere jams the whole belt.
 * Two slow machines use less power than one fast one of a better [tier](tiers.md).
 * Coal power that runs dry does not start again by itself.
-* A factory far from your base stops when its chunks unload. A [Factory Beacon](market.md) keeps it running.
+* A factory far from your base stops when its chunks unload. A [Factory Beacon](market.md) on its power line keeps it running.
 * Belts do not need power. Neither do Splitters, Mergers or lifts. Everything else does.
 * Pressed something you regret? <KeyBind id="key.sfactory.undo" /> twice takes down your last build and gives everything back.
 * Umbrite and uranium nodes come with cave spiders in the dark.

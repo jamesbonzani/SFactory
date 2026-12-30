@@ -1,0 +1,20 @@
+{
+  "name": "Hive Expansion",
+  "contract": true,
+  "advancement": "sfactory:modular_frame",
+  "wants": [
+    {
+      "item": "sfactory:modular_frame",
+      "count": 512
+    }
+  ],
+  "gives": [
+    {
+      "item": "sfactory:xenium",
+      "count": 13
+    },
+    {
+      "item": "sfactory:hard_drive"
+    }
+  ]
+}

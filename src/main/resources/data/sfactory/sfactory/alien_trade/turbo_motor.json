@@ -1,0 +1,15 @@
+{
+  "name": "Fast Moving Parts",
+  "wants": [
+    {
+      "item": "sfactory:turbo_motor",
+      "count": 6
+    }
+  ],
+  "gives": [
+    {
+      "item": "sfactory:xenium",
+      "count": 2
+    }
+  ]
+}

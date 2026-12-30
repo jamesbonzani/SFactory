@@ -1,0 +1,22 @@
+{
+  "parent": "sfactory:xenium",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sfactory:matter_duplicator"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "sfactory:matter_duplicator"
+    },
+    "title": "Copy and Paste",
+    "description": "Make a Matter Duplicator"
+  }
+}

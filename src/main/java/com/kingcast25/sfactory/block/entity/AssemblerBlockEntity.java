@@ -20,6 +20,9 @@ public class AssemblerBlockEntity extends AbstractMultiblockControllerBE {
     }
 
     @Override
+    protected int amplifierSlots() { return 2; }
+
+    @Override
     public AbstractContainerMenu createMenu(int id, Inventory playerInv, Player player) {
         return new AssemblerMenu(id, playerInv, worldPosition, inventory, containerData);
     }

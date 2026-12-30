@@ -1,5 +1,6 @@
 package com.kingcast25.sfactory.block;
 
+import com.kingcast25.sfactory.Config;
 import com.kingcast25.sfactory.block.entity.FactoryBeaconBlockEntity;
 import com.kingcast25.sfactory.block.entity.Running;
 import com.kingcast25.sfactory.init.ModBlockEntities;
@@ -23,13 +24,19 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
-/** Keeps the chunks around it loaded while it has power, so that a factory goes on without its player. */
+/** Keeps the chunks along its power line loaded while it has power, so that a factory goes on without its player. */
 public class FactoryBeaconBlock extends BaseEntityBlock {
 
-    public FactoryBeaconBlock(BlockBehaviour.Properties props) {
+    /** How many times {@link Config#BEACON_CHUNKS} it holds. */
+    private final int times;
+
+    public FactoryBeaconBlock(BlockBehaviour.Properties props, int times) {
         super(props);
+        this.times = times;
         registerDefaultState(defaultBlockState().setValue(Running.LIT, false));
     }
+
+    public int most() { return times * Config.BEACON_CHUNKS.get(); }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { builder.add(Running.LIT); }

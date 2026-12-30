@@ -15,7 +15,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
  * Sent client → server when the player presses the toggle-planner-mode keybind (default M)
- * while holding a Conveyor Planner or a Construction Tool. Switches to its next mode.
+ * while holding a Conveyor Planner or a Construction Tool. Switches to its next mode, or a planner to the one before while sneaking.
  */
 public record TogglePlannerModePayload() implements CustomPacketPayload {
 
@@ -44,10 +44,7 @@ public record TogglePlannerModePayload() implements CustomPacketPayload {
             }
             if (!(stack.getItem() instanceof ConveyorPlannerItem)) return;
 
-            RouteMode mode = RouteMode.fromIndex(ConveyorPlannerItem.getMode(stack).ordinal() + 1);
-            // while a line is being built, only turn it up or back down
-            if (ConveyorPlannerItem.hasStart(stack) && mode == RouteMode.DEFAULT) mode = RouteMode.ZOOP;
-            ConveyorPlannerItem.setMode(stack, mode);
+            RouteMode mode = ConveyorPlannerItem.nextMode(stack, player.isShiftKeyDown());
             player.sendOverlayMessage(
                     Component.literal("Planner route: " + mode.displayName));
         });

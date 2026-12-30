@@ -1,0 +1,15 @@
+{
+  "name": "Bottled Lightning",
+  "wants": [
+    {
+      "item": "sfactory:plutonium_fuel_rod",
+      "count": 2
+    }
+  ],
+  "gives": [
+    {
+      "item": "sfactory:xenium",
+      "count": 1
+    }
+  ]
+}

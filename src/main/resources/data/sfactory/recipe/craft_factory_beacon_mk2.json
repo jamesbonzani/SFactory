@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "XHX",
+    "SBS",
+    "XHX"
+  ],
+  "key": {
+    "X": "sfactory:xenium",
+    "H": "sfactory:high_speed_connector",
+    "S": "sfactory:supercomputer",
+    "B": "sfactory:factory_beacon"
+  },
+  "result": {
+    "id": "sfactory:factory_beacon_mk2",
+    "count": 1
+  }
+}

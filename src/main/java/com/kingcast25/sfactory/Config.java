@@ -34,6 +34,12 @@ public class Config {
             .comment("How much power poles, towers and Transformers pass on in a tick, compared to normal")
             .defineInRange("poleCapacity", 1.0, 0.1, 100);
 
+    public static final ModConfigSpec.BooleanValue POLE_LIMITS = BUILDER
+            .comment("Whether power poles, towers and Transformers pass on only so much power, depending on their Mk. If not, every line carries any amount")
+            .define("poleLimits", true);
+    /** Far more than anything makes, and small enough to add some up. */
+    private static final int NO_LIMIT = 500_000_000;
+
     public static final ModConfigSpec.IntValue CONSTRUCTION_TOOL_BLOCKS = BUILDER
             .comment("How many blocks the Construction Tool places at most with one click")
             .defineInRange("constructionToolBlocks", 64, 1, 128);
@@ -51,8 +57,11 @@ public class Config {
             .defineInRange("blueprintSizeAluminum", 32, 1, 64);
 
     public static final ModConfigSpec.IntValue BEACONS = BUILDER
-            .comment("How many Factory Beacons of one player work at the same time. Each keeps 5 by 5 chunks loaded")
+            .comment("How many Factory Beacons of one player work at the same time. Each keeps the chunks along its power line loaded")
             .defineInRange("beacons", 4, 0, 1000);
+    public static final ModConfigSpec.IntValue BEACON_CHUNKS = BUILDER
+            .comment("How many chunks along its power line a Factory Beacon keeps loaded at most. A Mk.2 keeps three times as many")
+            .defineInRange("beaconChunks", 64, 1, 1000);
     public static final ModConfigSpec.DoubleValue MARKET_PRICE = BUILDER
             .comment("How many times more the Market asks for a part than it pays for it. Below 2, making things of bought parts and selling them can pay off")
             .defineInRange("marketPrice", 3.0, 1, 100);
@@ -66,7 +75,7 @@ public class Config {
 
     public static int powerMade(int fe) { return (int) Math.ceil(fe * POWER_MADE.get()); }
 
-    public static int poleCapacity(int fe) { return (int) Math.ceil(fe * POLE_CAPACITY.get()); }
+    public static int poleCapacity(int fe) { return POLE_LIMITS.get() ? (int) Math.ceil(fe * POLE_CAPACITY.get()) : NO_LIMIT; }
 
     static final ModConfigSpec SPEC = BUILDER.build();
 

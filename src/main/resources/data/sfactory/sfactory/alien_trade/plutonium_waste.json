@@ -1,0 +1,15 @@
+{
+  "name": "Someone Else's Problem",
+  "wants": [
+    {
+      "item": "sfactory:plutonium_waste",
+      "count": 256
+    }
+  ],
+  "gives": [
+    {
+      "item": "minecraft:emerald",
+      "count": 4
+    }
+  ]
+}

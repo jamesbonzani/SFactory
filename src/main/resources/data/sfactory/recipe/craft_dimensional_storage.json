@@ -8,9 +8,9 @@
   ],
   "key": {
     "0": "sfactory:umbrite_fluctuator",
-    "1": "sfactory:alclad_aluminum_sheet",
-    "U": "sfactory:computer",
-    "u": "sfactory:heavy_modular_frame"
+    "1": "sfactory:plastic",
+    "U": "sfactory:circuit_board",
+    "u": "sfactory:encased_industrial_beam"
   },
   "result": {
     "id": "sfactory:dimensional_storage",

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BPB",
+    "MSM",
+    "BCB"
+  ],
+  "key": {
+    "B": "sfactory:steel_beam",
+    "P": "sfactory:steel_pipe",
+    "M": "sfactory:motor",
+    "S": "sfactory:modular_frame",
+    "C": "sfactory:cable"
+  },
+  "result": {
+    "id": "sfactory:launcher",
+    "count": 1
+  }
+}

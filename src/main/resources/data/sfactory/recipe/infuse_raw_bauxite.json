@@ -1,0 +1,13 @@
+{
+  "type": "sfactory:infuser",
+  "ingredient": {
+    "ingredient": "sfactory:raw_quartz",
+    "count": 8
+  },
+  "result": {
+    "id": "sfactory:raw_bauxite",
+    "count": 8
+  },
+  "xenium": 40,
+  "duration": 40
+}

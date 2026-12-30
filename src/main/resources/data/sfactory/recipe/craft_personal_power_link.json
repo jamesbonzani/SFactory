@@ -4,13 +4,14 @@
   "pattern": [
     "A0A",
     "WLW",
-    "AAA"
+    "ASA"
   ],
   "key": {
     "A": "sfactory:alclad_aluminum_sheet",
     "0": "sfactory:umbrite_fluctuator",
     "W": "sfactory:power_wire",
-    "L": "sfactory:power_link"
+    "L": "sfactory:power_link",
+    "S": "sfactory:supercomputer"
   },
   "result": {
     "id": "sfactory:personal_power_link",

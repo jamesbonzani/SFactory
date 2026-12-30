@@ -1,0 +1,21 @@
+{
+  "name": "Calming a Star",
+  "contract": true,
+  "advancement": "sfactory:electromagnetic_control_rod",
+  "wants": [
+    {
+      "item": "sfactory:electromagnetic_control_rod",
+      "count": 96
+    }
+  ],
+  "gives": [
+    {
+      "item": "sfactory:xenium",
+      "count": 15
+    },
+    {
+      "item": "sfactory:power_shard",
+      "count": 2
+    }
+  ]
+}

@@ -6,7 +6,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "minecraft:porkchop",
+          "name": "sfactory:alien_meat",
           "modifier": [
             {
               "type": "minecraft:set_count",

@@ -1,0 +1,21 @@
+{
+  "parent": "sfactory:nuclear_power_plant",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "sfactory:steam_turbine"
+        }
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "sfactory:steam_turbine"
+    },
+    "title": "Letting Off Steam",
+    "description": "Build a Steam Turbine"
+  }
+}

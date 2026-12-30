@@ -75,6 +75,12 @@ public record MultiblockTemplate(String name, List<Entry> entries) {
         return new MultiblockTemplate(name, Collections.unmodifiableList(entries));
     }
 
+    /** The same machine with left and right swapped. */
+    public MultiblockTemplate mirrored() {
+        return new MultiblockTemplate(name, entries.stream()
+                .map(e -> new Entry(new BlockPos(-e.offset().getX(), e.offset().getY(), e.offset().getZ()), e.role())).toList());
+    }
+
     /**
      * Rotate a template-local offset to a world-space offset for the given facing direction.
      *

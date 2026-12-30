@@ -50,7 +50,7 @@ Ore comes out of the Miner's front, onto a belt or into a chest. It also holds a
 | Umbrite | Caves deep underground, and rich ones on the outer islands of the End |
 | Uranium | Rare, on cave floors deep underground. It glows, so look for green light |
 
-Nether Quartz works in every recipe that takes Raw Quartz.
+Nether Quartz works in every recipe that takes Raw Quartz. No aurite nearby? A Constructor makes Gold Wire from Gold Ingots, and it works in every recipe that takes Aurite Wire.
 
 Cave spiders gather around umbrite and uranium nodes while you are near, up to three at a time. Light up the cave and they stop coming.
 

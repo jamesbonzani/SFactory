@@ -3,6 +3,7 @@ package com.kingcast25.sfactory.compat;
 import com.kingcast25.sfactory.SFactory;
 import com.kingcast25.sfactory.SFactoryClient;
 import com.kingcast25.sfactory.block.multiblock.AbstractMultiblockControllerBlock;
+import com.kingcast25.sfactory.block.entity.XeniumMachineBlockEntity;
 import com.kingcast25.sfactory.init.ModBlocks;
 import com.kingcast25.sfactory.init.ModDataComponents;
 import com.kingcast25.sfactory.init.ModItems;
@@ -62,7 +63,10 @@ import java.util.Optional;
 @JeiPlugin
 public class JeiCompat implements IModPlugin {
 
-    public record Entry(Identifier id, RecipeInfo info) {}
+    /** {@code xenium} is what one craft in an Infuser takes of it, as the last ingredient; 0 for all other machines. */
+    public record Entry(Identifier id, RecipeInfo info, double xenium) {
+        Entry(Identifier id, RecipeInfo info) { this(id, info, 0); }
+    }
 
     /** A machine with its recipes. {@code recipes} and {@code menu} are null for the ones that aren't a crafting machine. */
     private record Machine(IRecipeType<Entry> type, Block block, RecipeType<? extends MachineRecipe> recipes, MenuType<?> menu) {
@@ -73,6 +77,7 @@ public class JeiCompat implements IModPlugin {
 
     private static final IRecipeType<Entry> MINER = IRecipeType.create(SFactory.MODID, "miner", Entry.class);
     private static final IRecipeType<Entry> PACKAGER = IRecipeType.create(SFactory.MODID, "packager", Entry.class);
+    private static final IRecipeType<Entry> INFUSER = IRecipeType.create(SFactory.MODID, "infuser", Entry.class);
 
     /** Filled in when JEI asks for the categories, because it creates this plugin before there are any blocks. */
     private List<Machine> machines = List.of();
@@ -98,7 +103,7 @@ public class JeiCompat implements IModPlugin {
                 Machine.of("blender", ModBlocks.BLENDER.get(), ModRecipeTypes.BLENDER.get(), ModMenuTypes.BLENDER_MENU.get()));
         IGuiHelper gui = registration.getJeiHelpers().getGuiHelper();
         for (Machine machine : machines) registration.addRecipeCategories(new Category(machine.type, machine.block, gui));
-        registration.addRecipeCategories(new Category(MINER, ModBlocks.MINER_MK1.get(), gui), new Category(PACKAGER, ModBlocks.PACKAGER.get(), gui));
+        registration.addRecipeCategories(new Category(MINER, ModBlocks.MINER_MK1.get(), gui), new Category(PACKAGER, ModBlocks.PACKAGER.get(), gui), new Category(INFUSER, ModBlocks.XENIUM_INFUSER.get(), gui));
     }
 
     @Override
@@ -106,6 +111,7 @@ public class JeiCompat implements IModPlugin {
         for (Machine machine : machines) registration.addCraftingStation(machine.type, machine.block);
         registration.addCraftingStation(MINER, ModBlocks.MINER_MK1.get(), ModBlocks.MINER_MK2.get(), ModBlocks.MINER_MK3.get());
         registration.addCraftingStation(PACKAGER, ModBlocks.PACKAGER.get());
+        registration.addCraftingStation(INFUSER, ModBlocks.XENIUM_INFUSER.get());
         registration.addCraftingStation(mezz.jei.api.constants.RecipeTypes.STONECUTTING, ModBlocks.BLOCK_CUTTER.get());
         registration.addCraftingStation(mezz.jei.api.constants.RecipeTypes.SMELTING, ModBlocks.SMELTER_MK1.get());
         registration.addCraftingStation(mezz.jei.api.constants.RecipeTypes.BREWING, ModBlocks.BLENDER.get());
@@ -117,13 +123,17 @@ public class JeiCompat implements IModPlugin {
         for (Machine machine : machines) {
             float speed = ((AbstractMultiblockControllerBlock) machine.block).getMinTier().speed();
             registration.addRecipes(machine.type, recipes.byType(machine.recipes).stream()
-                    .map(r -> new Entry(r.id().identifier(), RecipeInfo.of(r.value(), (int) (r.value().duration() / speed)).named(r.id().identifier()))).toList());
+                    .map(r -> new Entry(r.id().identifier(), RecipeInfo.of(r.value(), r.value().duration() / speed).named(r.id().identifier()))).toList());
         }
         registration.addRecipes(MINER, recipes.byType(ModRecipeTypes.MINER.get()).stream().flatMap(r -> {
             Item[] blocks = r.value().block().stream().map(b -> b.value().asItem()).filter(i -> i != Items.AIR).toArray(Item[]::new);
             return blocks.length == 0 ? java.util.stream.Stream.empty() : java.util.stream.Stream.of(new Entry(r.id().identifier(),
                     info(Ingredient.of(blocks), r.value().result(), r.value().duration(), Optional.empty())));
         }).toList());
+
+        registration.addRecipes(INFUSER, recipes.byType(ModRecipeTypes.INFUSER.get()).stream().map(r -> new Entry(r.id().identifier(),
+                new RecipeInfo(List.of(r.value().ingredient(), new SizedIngredient(Ingredient.of(ModItems.XENIUM.get()), 1)), Optional.of(r.value().result()), r.value().duration(),
+                        Optional.empty(), Optional.empty(), false, Optional.empty(), false), r.value().xenium() / (double) XeniumMachineBlockEntity.INFUSER_UNITS)).toList());
 
         List<Entry> filling = new ArrayList<>();
         for (Fluid fluid : BuiltInRegistries.FLUID) {
@@ -139,7 +149,11 @@ public class JeiCompat implements IModPlugin {
         registration.addIngredientInfo(ModBlocks.MARKET.get(), Component.literal("Belt parts into the back or sides to sell them. Pick a part and it comes out the front, for more than it costs to make. You can only buy parts you have sold before. Teams share credits."));
         for (var pole : List.of(ModBlocks.POWER_POLE, ModBlocks.POWER_POLE_MK2)) registration.addIngredientInfo(pole.get(), Component.literal("Click it with an empty hand to see the power, production and stopped machines on its line."));
         registration.addIngredientInfo(ModBlocks.POWER_INTERFACE.get(), Component.literal("Put it on a machine or generator from another mod and wire it to a pole, and the Factory Overview shows its power. Machines that take power on every side can be wired directly."));
-        registration.addIngredientInfo(ModBlocks.FACTORY_BEACON.get(), Component.literal("Keeps the 5×5 chunks around it running while powered, also with nobody nearby."));
+        registration.addIngredientInfo(ModBlocks.FACTORY_BEACON.get(), Component.literal("Keeps everything on its power line running while powered, also with nobody nearby."));
+        registration.addIngredientInfo(ModBlocks.FACTORY_BEACON_MK2.get(), Component.literal("Keeps everything on its power line running while powered, also with nobody nearby. Reaches three times as many chunks as a Mk.1."));
+        registration.addIngredientInfo(ModBlocks.MATTER_DUPLICATOR.get(), Component.literal("Put in one item and it copies that for Xenium. Anything the Market has a price for works, and many other materials."));
+        registration.addIngredientInfo(ModBlocks.POWER_AUGMENTER.get(), Component.literal("Wire it to a line and the generators there give 20% more. A second one on the same line adds nothing."));
+        registration.addIngredientInfo(ModItems.XENIUM.get(), Component.literal("Aliens pay with it for parts that a rocket brings them from a Launch Pad."));
         registration.addIngredientInfo(ModBlocks.CREEPER_REPELLER.get(), Component.literal("Keeps creepers 32 blocks away while powered. Their explosions break no blocks there."));
         registration.addIngredientInfo(ModItems.HARD_DRIVE.get(), Component.literal("Found in crash sites in every dimension; look for the smoke. A Research Bench reads it and lets you pick one of three alternate recipes. Village Engineers sell maps to crash sites."));
         registration.addIngredientInfo(ModItems.POWER_SHARD.get(), Component.literal("Up to 2 go in the slot beside a machine, miner or extractor. Each allows 50% more speed, for more power. Mine them from the glowing ore around umbrite nodes, deep underground."));
@@ -208,7 +222,10 @@ public class JeiCompat implements IModPlugin {
         public void createRecipeExtras(IRecipeExtrasBuilder builder, Entry entry, IFocusGroup focuses) {
             RecipeInfo info = entry.info;
             int slot = 0;
-            for (SizedIngredient ingredient : info.ingredients()) rate(builder, x(slot++), info.grows() ? "stays" : info.rate(ingredient.count()));
+            for (SizedIngredient ingredient : info.ingredients()) {
+                boolean xenium = entry.xenium > 0 && slot == info.ingredients().size() - 1;
+                rate(builder, x(slot++), info.grows() ? "stays" : xenium ? RecipeInfo.number(1200 * entry.xenium / info.ticks(), false) : info.rate(ingredient.count()));
+            }
             if (info.fluidIngredient().isPresent()) rate(builder, x(slot++), info.fluidRate(info.fluidIngredient().get().amount()));
             builder.addAnimatedRecipeArrow(Math.max(1, (int) info.ticks())).setPosition(x(slot) - 8, TOP);
             rate(builder, x(slot) - 4, info.name().isPresent() ? "Alt." : !RecipeInfo.perSecond() ? "/min" : info.fluidIngredient().isPresent() || info.fluidResult().isPresent() ? "/s /t" : "/s");

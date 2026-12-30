@@ -13,6 +13,7 @@ import com.kingcast25.sfactory.recipe.Alternates;
 import com.kingcast25.sfactory.recipe.MachineRecipe;
 import com.kingcast25.sfactory.recipe.RecipeInfo;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -23,7 +24,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Prediction;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeMap;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -56,12 +59,14 @@ public abstract class AbstractMultiblockControllerBE extends MultiblockBE implem
 
     public final PowerBuffer energyCap = new PowerBuffer(this::setChanged);
 
-    private final Clock clock = new Clock(this::setChanged);
+    private final Clock clock = new Clock(this::setChanged, amplifierSlots());
 
     private final RecipeType<? extends MachineRecipe> recipeType;
     private final int inputs;
     private final int powerPerTick;
 
+    /** Parts of a tick at Basic speed that progress is counted in, so that every tier's speed is a whole number of them. */
+    private static final int STEPS = 2;
     private int progress    = 0;
     private int maxProgress = 200;
     /** Recipe picked by the player; null until one is needed. */
@@ -104,6 +109,32 @@ public abstract class AbstractMultiblockControllerBE extends MultiblockBE implem
 
     @Override
     public Clock clock() { return clock; }
+
+    /** How many Umbrite Amplifiers it takes to make twice as much. Asked before the machine is complete. */
+    protected int amplifierSlots() { return 1; }
+
+    /** Parts of an item that amplifiers made so far, in amplifier slots, and of which item. */
+    private int extra;
+    private Item extraOf = Items.AIR;
+
+    /** What one craft makes, which has to fit into the output. */
+    protected final ItemStack made(MachineRecipe recipe) {
+        ItemStack made = MachineRecipe.create(recipe.result());
+        if (clock.amplifiers() > 0) made.setCount(Math.max(made.getCount(), Math.min(made.getCount() + extraParts(made) / clock.mostAmplifiers(), inventory.getMaxStackSize(made))));
+        return made;
+    }
+
+    private int extraParts(ItemStack normal) { return (normal.is(extraOf) ? extra : 0) + normal.getCount() * clock.amplifiers(); }
+
+    /** Puts what one craft makes into the output and keeps what is left of an item. */
+    protected final void output(MachineRecipe recipe) {
+        ItemStack made = made(recipe), normal = MachineRecipe.create(recipe.result());
+        if (clock.amplifiers() > 0) {
+            extra = extraParts(normal) % clock.mostAmplifiers();
+            extraOf = normal.getItem();
+        }
+        inventory.setItem(outputSlot(), made.copyWithCount(inventory.getItem(outputSlot()).getCount() + made.getCount()));
+    }
 
     @Override
     public int outputSlot() { return inputs; }
@@ -207,14 +238,14 @@ public abstract class AbstractMultiblockControllerBE extends MultiblockBE implem
             if (progress != 0) { progress = 0; setChanged(); }
             return stop;
         }
-        maxProgress = craftTicks(recipe);
+        maxProgress = Math.max(1, recipe.duration() * STEPS);
 
         if (stop != null) return stop;
 
         energyCap.set(energyCap.getAmountAsInt() - power);
-        progress += clock.work(1);
+        progress += clock.work((int) (tier.speed() * STEPS));
         if (progress >= maxProgress) {
-            progress -= maxProgress;
+            progress %= maxProgress;
             craft(recipe);
         }
         setChanged();
@@ -229,15 +260,15 @@ public abstract class AbstractMultiblockControllerBE extends MultiblockBE implem
         return energyCap.getAmountAsInt() < power ? Running.Stop.NO_POWER : null;
     }
 
-    /** At normal speed. */
-    private int craftTicks(MachineRecipe recipe) {
-        return Math.max(1, (int) (recipe.duration() / tier.speed()));
+    /** At normal speed, not in whole ticks. */
+    private double craftTicks(MachineRecipe recipe) {
+        return Math.max(1, recipe.duration() / tier.speed());
     }
 
     /** What it makes now, at the speed it has now. */
     public @Nullable RecipeInfo making() {
         MachineRecipe recipe = currentRecipe();
-        return recipe == null ? null : RecipeInfo.of(recipe, craftTicks(recipe)).atSpeed(clock.speed());
+        return recipe == null ? null : RecipeInfo.of(recipe, craftTicks(recipe)).atSpeed(clock.speed()).amplified(clock.boost());
     }
 
     /** Why it stands still, or null if it runs. */
@@ -255,7 +286,7 @@ public abstract class AbstractMultiblockControllerBE extends MultiblockBE implem
         if (making == null) return List.of();
         double crafts = 1200 / making.ticks(); // per minute
         List<Overview.Flow> flows = new ArrayList<>();
-        if (making.result().isPresent()) flows.add(Overview.Flow.of(making.resultStack(), crafts * making.resultStack().getCount()));
+        if (making.result().isPresent()) flows.add(Overview.Flow.of(making.resultStack(), crafts * making.resultCount()));
         if (making.fluidResult().isPresent()) flows.add(making.fluidIsMain() ? 0 : flows.size(), Overview.Flow.of(making.fluidOut(), crafts * making.fluidOut().getAmount()));
         for (int slot = 0; slot < making.ingredients().size(); slot++) {
             var needed = making.ingredients().get(slot);
@@ -282,7 +313,7 @@ public abstract class AbstractMultiblockControllerBE extends MultiblockBE implem
 
     protected final boolean itemFits(MachineRecipe recipe) {
         if (recipe.result() == null) return true;
-        ItemStack result = MachineRecipe.create(recipe.result()), output = inventory.getItem(outputSlot());
+        ItemStack result = made(recipe), output = inventory.getItem(outputSlot());
         return output.isEmpty() || (ItemStack.isSameItemSameComponents(output, result)
                 && output.getCount() + result.getCount() <= inventory.getMaxStackSize(output));
     }
@@ -291,8 +322,7 @@ public abstract class AbstractMultiblockControllerBE extends MultiblockBE implem
     protected void craft(MachineRecipe recipe) {
         for (int slot = 0; slot < recipe.ingredients().size(); slot++) inventory.removeItem(slot, recipe.ingredients().get(slot).count());
         if (recipe.result() == null || !itemFits(recipe)) return;
-        ItemStack result = MachineRecipe.create(recipe.result());
-        inventory.setItem(outputSlot(), result.copyWithCount(inventory.getItem(outputSlot()).getCount() + result.getCount()));
+        output(recipe);
     }
 
     protected boolean hasIngredients(MachineRecipe recipe) {
@@ -339,6 +369,10 @@ public abstract class AbstractMultiblockControllerBE extends MultiblockBE implem
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
         output.putInt("progress", progress);
+        if (extra > 0) {
+            output.putInt("extra", extra);
+            output.store("extra_of", BuiltInRegistries.ITEM.byNameCodec(), extraOf);
+        }
         if (selectedRecipe != null) output.putString("recipe", selectedRecipe.toString());
         clock.save(output);
     }
@@ -347,6 +381,8 @@ public abstract class AbstractMultiblockControllerBE extends MultiblockBE implem
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
         progress = input.getIntOr("progress", 0);
+        extra = input.getIntOr("extra", 0);
+        extraOf = input.read("extra_of", BuiltInRegistries.ITEM.byNameCodec()).orElse(Items.AIR);
         String recipe = input.getStringOr("recipe", "");
         selectedRecipe = recipe.isEmpty() ? null : Identifier.tryParse(recipe);
         clock.load(input);

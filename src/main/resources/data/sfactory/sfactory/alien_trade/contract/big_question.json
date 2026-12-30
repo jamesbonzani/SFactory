@@ -1,0 +1,20 @@
+{
+  "name": "The Big Question",
+  "contract": true,
+  "advancement": "sfactory:supercomputer",
+  "wants": [
+    {
+      "item": "sfactory:supercomputer",
+      "count": 32
+    }
+  ],
+  "gives": [
+    {
+      "item": "sfactory:xenium",
+      "count": 28
+    },
+    {
+      "item": "sfactory:hard_drive"
+    }
+  ]
+}

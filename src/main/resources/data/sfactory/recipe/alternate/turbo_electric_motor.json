@@ -1,0 +1,14 @@
+{
+  "type": "sfactory:manufacturer",
+  "ingredient1": {
+    "ingredient": "sfactory:motor",
+    "count": 8
+  },
+  "ingredient2": "sfactory:electromagnetic_control_rod",
+  "ingredient3": "sfactory:cooling_system",
+  "result": {
+    "id": "sfactory:turbo_motor",
+    "count": 1
+  },
+  "duration": 600
+}

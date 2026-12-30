@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CPC",
+    "DED",
+    "CCC"
+  ],
+  "key": {
+    "C": "sfactory:aluminum_casing",
+    "P": "sfactory:pipe_mk2",
+    "D": "sfactory:motor",
+    "E": "sfactory:fluid_extractor"
+  },
+  "result": {
+    "id": "sfactory:fluid_extractor_mk2",
+    "count": 1
+  }
+}

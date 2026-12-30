@@ -1,0 +1,20 @@
+{
+  "type": "sfactory:manufacturer",
+  "ingredient1": {
+    "ingredient": "sfactory:turbo_motor",
+    "count": 8
+  },
+  "ingredient2": {
+    "ingredient": "sfactory:fused_modular_frame",
+    "count": 4
+  },
+  "ingredient3": {
+    "ingredient": "sfactory:supercomputer",
+    "count": 4
+  },
+  "result": {
+    "id": "sfactory:steam_turbine",
+    "count": 1
+  },
+  "duration": 1200
+}

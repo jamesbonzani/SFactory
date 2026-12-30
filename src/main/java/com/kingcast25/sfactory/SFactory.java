@@ -9,7 +9,9 @@ import com.kingcast25.sfactory.network.MarkPayload;
 import com.kingcast25.sfactory.network.ToolBeltPayload;
 import com.kingcast25.sfactory.network.ToolLengthPayload;
 import com.kingcast25.sfactory.network.UndoPayload;
+import com.kingcast25.sfactory.network.LauncherPayload;
 import com.kingcast25.sfactory.network.TruckRoutePayload;
+import com.kingcast25.sfactory.network.VehiclesPayload;
 import guideme.Guides;
 import com.kingcast25.sfactory.network.OverviewRequestPayload;
 import com.kingcast25.sfactory.network.OverviewPayload;
@@ -19,6 +21,7 @@ import com.kingcast25.sfactory.init.ModSounds;
 import java.util.List;
 import net.minecraft.world.item.Item;
 import com.kingcast25.sfactory.item.PoweredArmorItem;
+import com.kingcast25.sfactory.world.AlienTrade;
 import com.kingcast25.sfactory.world.DimensionalStorage;
 import com.kingcast25.sfactory.network.StorageClickPayload;
 import com.kingcast25.sfactory.network.StoragePayload;
@@ -132,6 +135,10 @@ public class SFactory {
                         output.accept(ModItems.URANIUM_FUEL_ROD.get());
                         output.accept(ModItems.URANIUM_WASTE.get());
                         output.accept(ModItems.DEPLETED_URANIUM.get());
+                        output.accept(ModItems.PLUTONIUM_PELLET.get());
+                        output.accept(ModItems.ENCASED_PLUTONIUM_CELL.get());
+                        output.accept(ModItems.PLUTONIUM_FUEL_ROD.get());
+                        output.accept(ModItems.PLUTONIUM_WASTE.get());
                         // --- Concrete ---
                         output.accept(ModItems.CONCRETE.get());
                         // --- Iron Chain ---
@@ -157,6 +164,7 @@ public class SFactory {
                         // --- Aurite Chain ---
                         output.accept(ModItems.AURITE_INGOT.get());
                         output.accept(ModItems.AURITE_WIRE.get());
+                        output.accept(ModItems.GOLD_WIRE.get());
                         output.accept(ModItems.AI_LIMITER.get());
                         // --- Quartz Chain ---
                         output.accept(ModItems.QUARTZ_CRYSTAL.get());
@@ -173,6 +181,12 @@ public class SFactory {
                         output.accept(ModItems.CIRCUIT_BOARD.get());
                         output.accept(ModItems.HIGH_SPEED_CONNECTOR.get());
                         output.accept(ModItems.COMPUTER.get());
+                        output.accept(ModItems.COOLING_SYSTEM.get());
+                        output.accept(ModItems.SUPERCOMPUTER.get());
+                        output.accept(ModItems.TURBO_MOTOR.get());
+                        output.accept(ModItems.FUSED_MODULAR_FRAME.get());
+                        output.accept(ModItems.SATELLITE.get());
+                        output.accept(ModItems.XENIUM.get());
                         // --- Aluminum Chain ---
                         output.accept(ModItems.ALUMINUM_SCRAP.get());
                         output.accept(ModItems.ALUMINUM_INGOT.get());
@@ -181,12 +195,16 @@ public class SFactory {
                         // --- Umbrite Chain ---
                         output.accept(ModItems.POWER_SHARD.get());
                         output.accept(ModItems.UMBRITE_FLUCTUATOR.get());
+                        output.accept(ModItems.ANCIENT_RELIC.get());
+                        output.accept(ModItems.UMBRITE_AMPLIFIER.get());
                         // --- Dimensional ---
                         output.accept(ModItems.DIMENSIONAL_STORAGE.get());
                         output.accept(ModItems.DIMENSIONAL_STORAGE_MK2.get());
                         output.accept(ModItems.DIMENSIONAL_STORAGE_MK3.get());
+                        output.accept(ModItems.DIMENSIONAL_INTERFACE.get());
                         output.accept(ModItems.DIMENSIONAL_EXPANSION.get());
                         output.accept(ModItems.DIMENSIONAL_COMPRESSOR.get());
+                        output.accept(ModItems.DIMENSIONAL_NEXUS.get());
                         output.accept(ModItems.DIMENSIONAL_WRENCH.get());
                         output.accept(ModItems.DIMENSIONAL_BAG.get());
                         output.accept(ModItems.BELT_LINK.get());
@@ -194,7 +212,7 @@ public class SFactory {
                         output.accept(ModItems.POWER_LINK.get());
                         output.accept(ModItems.PERSONAL_POWER_LINK.get());
                         output.accept(ModItems.HYPERTUBE_GATE.get());
-                        for (Item gear : List.of(ModItems.BLADE_RUNNERS.get(), ModItems.HOVER_PACK.get())) {
+                        for (Item gear : List.of(ModItems.BLADE_RUNNERS.get(), ModItems.HOVER_PACK.get(), ModItems.HOVER_PACK_MK2.get())) {
                             output.accept(gear);
                             ItemStack full = new ItemStack(gear);
                             full.set(ModDataComponents.ENERGY.get(), PoweredArmorItem.CAPACITY);
@@ -216,9 +234,12 @@ public class SFactory {
                         output.accept(ModItems.BLENDER.get());
                         output.accept(ModItems.BUILD_GUN.get());
                         output.accept(ModItems.BLUEPRINT.get());
+                        output.accept(ModItems.BLUEPRINT_CACHE.get());
                         output.accept(ModItems.NODE_SCANNER.get());
                         output.accept(ModItems.NODE_SCANNER_MK2.get());
                         output.accept(ModItems.ITEM_MAGNET.get());
+                        output.accept(ModItems.ALIEN_MEAT.get());
+                        output.accept(ModItems.COOKED_ALIEN_MEAT.get());
                         output.accept(ModItems.EXPERIENCE_CHARM.get());
                         ItemStack chargedCharm = new ItemStack(ModItems.EXPERIENCE_CHARM.get());
                         chargedCharm.set(ModDataComponents.ENERGY.get(), ExperienceCharmItem.CAPACITY);
@@ -252,7 +273,15 @@ public class SFactory {
                         output.accept(ModItems.DEPLETED_URANIUM_REBAR.get());
                         output.accept(ModItems.PACKAGER.get());
                         output.accept(ModItems.FACTORY_BEACON.get());
+                        output.accept(ModItems.FACTORY_BEACON_MK2.get());
+                        output.accept(ModItems.XENIUM_INFUSER.get());
+                        output.accept(ModItems.MATTER_DUPLICATOR.get());
+                        output.accept(ModItems.POWER_AUGMENTER.get());
                         output.accept(ModItems.CREEPER_REPELLER.get());
+                        output.accept(ModItems.ZIPLINE.get());
+                        output.accept(ModItems.LAUNCHER.get());
+                        output.accept(ModItems.LAUNCHER_MK2.get());
+                        output.accept(ModItems.CATCHER.get());
                         output.accept(ModItems.POWERED_BOOKSHELF.get());
                         output.accept(ModItems.MARKET.get());
                         output.accept(ModItems.RESEARCH_BENCH.get());
@@ -282,6 +311,8 @@ public class SFactory {
                         output.accept(ModItems.POWER_POLE_MK3.get());
                         output.accept(ModItems.TRANSMISSION_TOWER.get());
                         output.accept(ModItems.TRANSFORMER.get());
+                        output.accept(ModItems.HV_TRANSMISSION_TOWER.get());
+                        output.accept(ModItems.HV_TRANSFORMER.get());
                         output.accept(ModItems.BREAKER.get());
                         output.accept(ModItems.POWER_CONNECTOR.get());
                         output.accept(ModItems.POWER_CONNECTOR_MK2.get());
@@ -307,6 +338,7 @@ public class SFactory {
                         output.accept(ModItems.DATA_PASS_THROUGH.get());
                         output.accept(ModItems.DISPLAY.get());
                         output.accept(ModItems.TRUCK.get());
+                        output.accept(ModItems.ROUTE_COPIER.get());
                         output.accept(ModItems.TRUCK_STATION.get());
                         output.accept(ModItems.DRONE.get());
                         output.accept(ModItems.DRONE_PORT.get());
@@ -315,10 +347,13 @@ public class SFactory {
                         output.accept(ModItems.FLUID_BUFFER.get());
                         output.accept(ModItems.LARGE_FLUID_BUFFER.get());
                         output.accept(ModItems.FLUID_EXTRACTOR.get());
+                        output.accept(ModItems.FLUID_EXTRACTOR_MK2.get());
                         output.accept(ModItems.COAL_GENERATOR.get());
                         output.accept(ModItems.OIL_EXTRACTOR.get());
                         output.accept(ModItems.FUEL_GENERATOR.get());
                         output.accept(ModItems.NUCLEAR_POWER_PLANT.get());
+                        output.accept(ModItems.STEAM_TURBINE.get());
+                        output.accept(ModItems.LAUNCH_PAD.get());
                         ModFluids.ALL.forEach(fluid -> output.accept(fluid.bucket().get()));
                     })
                     .build());
@@ -359,6 +394,9 @@ public class SFactory {
         ModFluids.FLUIDS.register(modEventBus);
         modEventBus.addListener((RegisterDataMapTypesEvent event) -> event.register(ModDataMaps.GENERATOR_FUEL));
         modEventBus.addListener((RegisterDataMapTypesEvent event) -> event.register(ModDataMaps.MARKET_VALUE));
+        modEventBus.addListener((RegisterDataMapTypesEvent event) -> event.register(ModDataMaps.DUPLICATOR_VALUE));
+        modEventBus.addListener((net.neoforged.neoforge.registries.NewDatapackRegistryEvent event) -> event.worldRegistry(AlienTrade.KEY, AlienTrade.CODEC, AlienTrade.CODEC));
+        AlienTrade.ATTACHMENTS.register(modEventBus);
         modEventBus.addListener((RegisterTicketControllersEvent event) -> event.register(FactoryBeaconBlockEntity.TICKETS));
         ModDataComponents.DATA_COMPONENT_TYPES.register(modEventBus);
         ModBlockEntities.BLOCK_ENTITY_TYPES.register(modEventBus);
@@ -374,6 +412,9 @@ public class SFactory {
         LinkedStorage.ATTACHMENTS.register(modEventBus);
         ModGameTests.register(modEventBus);
         modEventBus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent event) -> event.put(ModEntities.HOG.get(), com.kingcast25.sfactory.entity.Hog.createAttributes().build()));
+        modEventBus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent event) -> event.put(ModEntities.MOSSBACK.get(), com.kingcast25.sfactory.entity.Mossback.createAttributes().build()));
+        modEventBus.addListener((net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent event) -> event.register(ModEntities.MOSSBACK.get(), net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
+                net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, net.minecraft.world.entity.animal.Animal::checkAnimalSpawnRules, net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent.Operation.REPLACE));
         modEventBus.addListener((net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent event) -> event.register(ModEntities.HOG.get(), net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
                 net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, com.kingcast25.sfactory.entity.Hog::canSpawn, net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent.Operation.REPLACE));
         modEventBus.addListener(SFactory::onRegisterPayloads);
@@ -415,6 +456,7 @@ public class SFactory {
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.OIL_EXTRACTOR.get(), (be, side) -> be.energyCap);
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.FUEL_GENERATOR.get(), (be, side) -> be.energyCap);
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.NUCLEAR_POWER_PLANT.get(), (be, side) -> be.energyCap);
+        event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.STEAM_TURBINE.get(), (be, side) -> be.energyCap);
         event.registerBlockEntity(Capabilities.Fluid.BLOCK, ModBlockEntities.OIL_EXTRACTOR.get(), (be, side) -> be.fluidCap);
         event.registerBlockEntity(Capabilities.Fluid.BLOCK, ModBlockEntities.MACHINE_FRAME.get(), (be, side) -> be.tank());
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.MINER.get(),          (be, side) -> be.energyCap);
@@ -431,7 +473,10 @@ public class SFactory {
         event.registerBlockEntity(Capabilities.Fluid.BLOCK, ModBlockEntities.VALVE.get(),             (be, side) -> be.inlet(side));
         event.registerBlockEntity(Capabilities.Fluid.BLOCK, ModBlockEntities.PIPE_METER.get(),        (be, side) -> be.inlet(side));
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.FACTORY_BEACON.get(), (be, side) -> be.energyCap);
+        event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.XENIUM_MACHINE.get(), (be, side) -> be.energyCap);
+        event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.POWER_AUGMENTER.get(), (be, side) -> be.energyCap);
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.CREEPER_REPELLER.get(), (be, side) -> be.energyCap);
+        event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.LAUNCHER.get(), (be, side) -> be.energyCap);
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.MARKET.get(), (be, side) -> be.energyCap);
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.PACKAGER.get(),         (be, side) -> be.energyCap);
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.RESEARCH_BENCH.get(),   (be, side) -> be.energyCap);
@@ -442,6 +487,8 @@ public class SFactory {
         event.registerItem(Capabilities.Fluid.ITEM, (stack, access) -> new ItemAccessFluidHandler(access, ModDataComponents.FLUID.get(), CanisterItem.CAPACITY), ModItems.FLUID_CANISTER.get());
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.PUMP.get(),             (be, side) -> be.energyCap);
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.DIMENSIONAL_STORAGE.get(), (be, side) -> be.energyCap);
+        event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.DIMENSIONAL_INTERFACE.get(), (be, side) -> be.energyCap);
+        event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlockEntities.DIMENSIONAL_INTERFACE.get(), (be, side) -> be);
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.BELT_LINK.get(), (be, side) -> be.energyCap);
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.DRONE_PORT.get(), (be, side) -> be.energyCap);
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.PIPE_LINK.get(), (be, side) -> be.energyCap);
@@ -455,7 +502,7 @@ public class SFactory {
         event.registerBlockEntity(Capabilities.Fluid.BLOCK, ModBlockEntities.PIPE_LINK.get(), (be, side) -> be.tank(side));
         event.registerItem(Capabilities.Energy.ITEM, (stack, access) -> new ItemAccessEnergyHandler(access, ModDataComponents.ENERGY.get(), ExperienceCharmItem.CAPACITY), ModItems.EXPERIENCE_CHARM.get());
         event.registerItem(Capabilities.Energy.ITEM, (stack, access) -> new ItemAccessEnergyHandler(access, ModDataComponents.ENERGY.get(), PoweredArmorItem.CAPACITY),
-                ModItems.BLADE_RUNNERS.get(), ModItems.HOVER_PACK.get());
+                ModItems.BLADE_RUNNERS.get(), ModItems.HOVER_PACK.get(), ModItems.HOVER_PACK_MK2.get());
         // Machine frames delegate to their controller's energy handler, so a pole placed
         // against any frame block (including the top of the machine) can deliver power.
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.MACHINE_FRAME.get(), (be, side) -> {
@@ -532,9 +579,21 @@ public class SFactory {
                 UndoPayload.CODEC,
                 UndoPayload::handle);
         registrar.playToServer(
+                LauncherPayload.TYPE,
+                LauncherPayload.CODEC,
+                LauncherPayload::handle);
+        registrar.playToServer(
                 TruckRoutePayload.TYPE,
                 TruckRoutePayload.CODEC,
                 TruckRoutePayload::handle);
+        registrar.playToServer(
+                VehiclesPayload.Request.TYPE,
+                VehiclesPayload.Request.CODEC,
+                VehiclesPayload.Request::handle);
+        registrar.playToClient(
+                VehiclesPayload.TYPE,
+                VehiclesPayload.CODEC,
+                VehiclesPayload::handle);
         registrar.playToClient(
                 MarkPayload.TYPE,
                 MarkPayload.CODEC,

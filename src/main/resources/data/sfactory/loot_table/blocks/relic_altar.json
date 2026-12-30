@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "sfactory:ancient_relic"
+        }
+      ],
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "sfactory:relic_altar",
+        "state": {
+          "relic": "true"
+        }
+      }
+    }
+  ]
+}

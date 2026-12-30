@@ -66,16 +66,16 @@ public class PowerPoleBlock extends BaseEntityBlock {
     public final int maxWires;
     /** FE it holds on its way: poles pass power on, they aren't batteries. */
     public final int capacity;
-    /** Whether it is a Transmission Tower, whose wires are longer but only go to towers and Transformers. */
-    public final boolean tower;
+    /** How far wires reach between Transmission Towers of this kind and to Transformers of the same, the only things they go to. 0 if it is no tower. */
+    public final int towerRange;
 
-    public PowerPoleBlock(BlockBehaviour.Properties props, int maxWires, int capacity) { this(props, maxWires, capacity, false); }
+    public PowerPoleBlock(BlockBehaviour.Properties props, int maxWires, int capacity) { this(props, maxWires, capacity, 0); }
 
-    public PowerPoleBlock(BlockBehaviour.Properties props, int maxWires, int capacity, boolean tower) {
+    public PowerPoleBlock(BlockBehaviour.Properties props, int maxWires, int capacity, int towerRange) {
         super(props);
         this.maxWires = maxWires;
         this.capacity = capacity;
-        this.tower = tower;
+        this.towerRange = towerRange;
         registerDefaultState(stateDefinition.any().setValue(PART, Part.BOTTOM));
     }
 
@@ -116,7 +116,7 @@ public class PowerPoleBlock extends BaseEntityBlock {
         BlockPos topPos = pos.above(2);
 
         // a tower's model reaches one block higher still
-        if (level.getBlockState(midPos).canBeReplaced() && level.getBlockState(topPos).canBeReplaced() && (!tower || level.getBlockState(topPos.above()).canBeReplaced())) {
+        if (level.getBlockState(midPos).canBeReplaced() && level.getBlockState(topPos).canBeReplaced() && (towerRange == 0 || level.getBlockState(topPos.above()).canBeReplaced())) {
             level.setBlockAndUpdate(midPos, defaultBlockState().setValue(PART, Part.MIDDLE));
             level.setBlockAndUpdate(topPos, defaultBlockState().setValue(PART, Part.TOP));
         } else {

@@ -1,0 +1,13 @@
+{
+  "type": "sfactory:infuser",
+  "ingredient": {
+    "ingredient": "minecraft:golden_apple",
+    "count": 8
+  },
+  "result": {
+    "id": "minecraft:enchanted_golden_apple",
+    "count": 1
+  },
+  "xenium": 4000,
+  "duration": 1200
+}

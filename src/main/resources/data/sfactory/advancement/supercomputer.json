@@ -1,0 +1,28 @@
+{
+  "parent": "sfactory:computer",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sfactory:supercomputer"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "sfactory:supercomputer"
+    },
+    "title": "Deep Thought",
+    "description": "Make a Supercomputer"
+  },
+  "rewards": {
+    "recipes": [
+      "sfactory:craft_dimensional_storage_mk3",
+      "sfactory:craft_personal_power_link"
+    ]
+  }
+}

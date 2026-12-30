@@ -12,6 +12,10 @@
       "value": 20,
       "for_sale": false
     },
+    "minecraft:gold_ingot": {
+      "value": 60,
+      "for_sale": false
+    },
     "sfactory:limestone": {
       "value": 4,
       "for_sale": false
@@ -60,6 +64,9 @@
     },
     "sfactory:depleted_uranium": {
       "value": 100
+    },
+    "sfactory:plutonium_pellet": {
+      "value": 350
     }
   }
 }

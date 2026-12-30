@@ -1,0 +1,9 @@
+{
+  "type": "sfactory:constructor",
+  "ingredient": "#c:ingots/gold",
+  "result": {
+    "id": "sfactory:gold_wire",
+    "count": 1
+  },
+  "duration": 120
+}

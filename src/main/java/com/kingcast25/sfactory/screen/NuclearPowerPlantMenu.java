@@ -1,6 +1,6 @@
 package com.kingcast25.sfactory.screen;
 
-import com.kingcast25.sfactory.init.ModItems;
+import com.kingcast25.sfactory.block.entity.NuclearPowerPlantBlockEntity;
 import com.kingcast25.sfactory.init.ModMenuTypes;
 import com.kingcast25.sfactory.screen.multiblock.AbstractMachineMenu;
 import net.minecraft.core.BlockPos;
@@ -22,7 +22,7 @@ public class NuclearPowerPlantMenu extends ClockedMenu {
     private final BlockPos pos;
 
     public NuclearPowerPlantMenu(int id, Inventory playerInv, FriendlyByteBuf buf) {
-        this(id, playerInv, buf.readBlockPos(), new SimpleContainer(SLOTS), new SimpleContainerData(5));
+        this(id, playerInv, buf.readBlockPos(), new SimpleContainer(SLOTS), new SimpleContainerData(NuclearPowerPlantBlockEntity.DATA));
     }
 
     public NuclearPowerPlantMenu(int id, Inventory playerInv, BlockPos pos, Container container, ContainerData data) {
@@ -30,7 +30,7 @@ public class NuclearPowerPlantMenu extends ClockedMenu {
         this.pos = pos;
         this.data = data;
         addSlot(new Slot(container, 0, 56, 36) {
-            @Override public boolean mayPlace(ItemStack stack) { return stack.is(ModItems.URANIUM_FUEL_ROD.get()); }
+            @Override public boolean mayPlace(ItemStack stack) { return NuclearPowerPlantBlockEntity.isRod(stack); }
         });
         addSlot(new Slot(container, 1, 104, 36) {
             @Override public boolean mayPlace(ItemStack stack) { return false; }
@@ -40,6 +40,16 @@ public class NuclearPowerPlantMenu extends ClockedMenu {
         for (int col = 0; col < 9; col++) addSlot(new Slot(playerInv, col, 8 + col * 18, 142));
         addDataSlots(data);
         addClock(playerInv, pos);
+    }
+
+    public boolean makesSteam() { return data.get(6) != 0; }
+
+    /** 0 switches between power and steam, all others set the speed. */
+    @Override
+    public boolean clickMenuButton(Player player, int button) {
+        if (button != 0) return super.clickMenuButton(player, button);
+        if (player.level().getBlockEntity(pos) instanceof NuclearPowerPlantBlockEntity plant && !player.level().isClientSide()) plant.toggleSteam();
+        return true;
     }
 
     @Override

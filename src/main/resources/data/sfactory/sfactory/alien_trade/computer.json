@@ -1,0 +1,14 @@
+{
+  "name": "Slow Thinkers",
+  "wants": [
+    {
+      "item": "sfactory:computer",
+      "count": 24
+    }
+  ],
+  "gives": [
+    {
+      "item": "sfactory:xenium"
+    }
+  ]
+}

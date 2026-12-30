@@ -1,0 +1,13 @@
+{
+  "type": "sfactory:infuser",
+  "ingredient": {
+    "ingredient": "minecraft:diamond_block",
+    "count": 1
+  },
+  "result": {
+    "id": "minecraft:netherite_scrap",
+    "count": 1
+  },
+  "xenium": 500,
+  "duration": 600
+}

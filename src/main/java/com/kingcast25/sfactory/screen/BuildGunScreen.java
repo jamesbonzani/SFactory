@@ -10,27 +10,28 @@ import com.kingcast25.sfactory.item.BuildGunItem;
 import com.kingcast25.sfactory.item.BuildingStock;
 import com.kingcast25.sfactory.network.SelectMachinePayload;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /** The Build Gun's menu: pick a tier, then click a machine to start placing it. */
-public class BuildGunScreen extends Screen {
+public class BuildGunScreen extends PanelScreen {
 
-    private static final int WIDTH = 276, HEIGHT = 238, PAD = 8;
-    private static final int TIER_Y = 22, ROW_Y = 46, ROW_H = 27, COLUMN_W = (WIDTH - 2 * PAD) / 2, LINES_Y = 184;
+    /** The game never makes a window lower than 240, so all rows have to fit into that. */
+    private static final int WIDTH = 288, HEIGHT = 238, PAD = 8;
+    private static final int TIER_Y = 20, ROW_Y = 42, ROW_H = 24, COLUMN_W = (WIDTH - 2 * PAD) / 2;
 
     private final ItemStack gun;
     private final int template;
     private int tier;
     private boolean wholeLines;
     private final List<ThemeButton> machineButtons = new ArrayList<>();
-    private int left, top;
+    private int left, top, linesY;
 
     public BuildGunScreen(ItemStack gun) {
         super(Component.translatable("item.sfactory.build_gun"));
@@ -46,6 +47,8 @@ public class BuildGunScreen extends Screen {
         top = (height - HEIGHT) / 2;
 
         MachineTier[] tiers = MachineTier.values();
+        long most = Arrays.stream(tiers).mapToLong(t -> MultiblockTemplates.ALL.stream().filter(m -> BuildGunItem.machineBlock(m).canUse(t)).count()).max().orElse(0);
+        linesY = top + ROW_Y + ROW_H * (int) ((most + 1) / 2) + 2;
         int w = (WIDTH - 2 * PAD) / tiers.length;
         for (MachineTier t : tiers) {
             ThemeButton button = addRenderableWidget(new ThemeButton(left + PAD + w * t.ordinal(), top + TIER_Y, w - 2, 20,
@@ -75,7 +78,7 @@ public class BuildGunScreen extends Screen {
         updateButtons();
 
         for (boolean lines : new boolean[]{true, false}) {
-            addRenderableWidget(new ThemeButton(left + WIDTH - PAD - (lines ? 164 : 82), top + LINES_Y, 80, 18,
+            addRenderableWidget(new ThemeButton(left + WIDTH - PAD - (lines ? 164 : 82), linesY, 80, 18,
                     Component.literal(lines ? "Whole line" : "One belt"), () -> wholeLines == lines, () -> {
                 wholeLines = lines;
                 ClientPacketDistributor.sendToServer(new SelectMachinePayload(template, tier, wholeLines));
@@ -110,23 +113,23 @@ public class BuildGunScreen extends Screen {
         super.extractRenderState(g, mx, my, partialTick);
         g.text(font, title, left + PAD, top + PAD, Theme.TEXT);
 
-        g.text(font, "Dismantling takes", left + PAD, top + LINES_Y + 5, Theme.TEXT);
+        g.text(font, "Dismantling takes", left + PAD, linesY + 5, Theme.TEXT);
 
         ItemStack product = BuildGunItem.getRecipeResult(gun);
         if (!product.isEmpty()) {
-            g.item(product, left + PAD, top + HEIGHT - 34);
-            g.text(font, "Copied recipe: " + product.getHoverName().getString(), left + PAD + 20, top + HEIGHT - 30, Theme.TEXT);
+            g.item(product, left + PAD, top + HEIGHT - 31);
+            g.text(font, "Copied recipe: " + product.getHoverName().getString(), left + PAD + 20, top + HEIGHT - 27, Theme.TEXT);
         }
-        g.text(font, BuildGunItem.keyHint("key.pickItem", BuildGunItem.COPY_HINT), left + PAD, top + HEIGHT - 14, Theme.DIM);
+        g.text(font, BuildGunItem.keyHint("key.pickItem", BuildGunItem.COPY_HINT), left + PAD, top + HEIGHT - 12, Theme.DIM);
     }
 
     private void paintMachine(GuiGraphicsExtractor g, ThemeButton row, MultiblockTemplate machine) {
         ItemStack icon = new ItemStack(BuildGunItem.machineBlock(machine));
         int x = row.getX() + 26, y = row.getY();
-        g.item(icon, row.getX() + 5, y + 5);
-        g.text(font, BuildGunItem.displayName(machine), x, y + 4, Theme.TEXT);
-        cost(g, icon, 1, "", x, y + 15);
-        cost(g, new ItemStack(ModItems.frameItemForTier(MachineTier.fromIndex(tier))), machine.entries().size() - 1, " frames", x + 28, y + 15);
+        g.item(icon, row.getX() + 5, y + 3);
+        g.text(font, BuildGunItem.displayName(machine), x, y + 3, Theme.TEXT);
+        cost(g, icon, 1, "", x, y + 13);
+        cost(g, new ItemStack(ModItems.frameItemForTier(MachineTier.fromIndex(tier))), machine.entries().size() - 1, " frames", x + 28, y + 13);
     }
 
     /** "have/need" of an item; just the amount in creative, where building is free. */

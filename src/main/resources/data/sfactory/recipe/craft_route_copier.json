@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "CnC",
+    "PpP"
+  ],
+  "key": {
+    "C": "sfactory:cable",
+    "n": "minecraft:compass",
+    "P": "sfactory:iron_plate",
+    "p": "minecraft:paper"
+  },
+  "result": {
+    "id": "sfactory:route_copier",
+    "count": 1
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "A Warm Nest",
+  "contract": true,
+  "advancement": "sfactory:nuclear_power_plant",
+  "wants": [
+    {
+      "item": "sfactory:uranium_fuel_rod",
+      "count": 16
+    }
+  ],
+  "gives": [
+    {
+      "item": "sfactory:xenium",
+      "count": 20
+    },
+    {
+      "item": "sfactory:ancient_relic"
+    }
+  ]
+}

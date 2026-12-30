@@ -8,6 +8,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
@@ -89,12 +90,28 @@ public final class LinkedStorage {
         return level == null ? null : new Place(level, at.pos());
     }
 
+    /**
+     * Someone with a Dimensional Bag builds from their Dimensional Storage anyway. If the linked storage reaches it too, through a Dimensional
+     * Interface, its items must not count twice, so it is left out there.
+     */
+    private static <T> T withoutBag(ServerPlayer player, Supplier<T> task) {
+        DimensionalStorage.hidden = DimensionalBagItem.isCarriedBy(player) ? DimensionalStorage.of(player) : null;
+        try {
+            return task.get();
+        } finally {
+            DimensionalStorage.hidden = null;
+        }
+    }
+
     public static int count(Player player, Item item) {
         ItemResource resource = ItemResource.of(item);
-        if (!(player instanceof ServerPlayer server)) return client.getOrDefault(resource, 0);
+        return player instanceof ServerPlayer server ? withoutBag(server, () -> count(server, resource)) : client.getOrDefault(resource, 0);
+    }
+
+    private static int count(ServerPlayer server, ItemResource resource) {
         Place at = place(server);
         if (at == null) return 0;
-        if (isNetwork(at.level, at.pos)) return Ae2Compat.count(at.level, at.pos, player, resource);
+        if (isNetwork(at.level, at.pos)) return Ae2Compat.count(at.level, at.pos, server, resource);
         ResourceHandler<ItemResource> handler = handler(at.level, at.pos);
         if (handler == null) return 0;
         long count = 0;
@@ -103,7 +120,9 @@ public final class LinkedStorage {
     }
 
     /** Takes up to {@code count} and says how many it got. */
-    public static int take(ServerPlayer player, Item item, int count) {
+    public static int take(ServerPlayer player, Item item, int count) { return withoutBag(player, () -> takeFrom(player, item, count)); }
+
+    private static int takeFrom(ServerPlayer player, Item item, int count) {
         Place at = place(player);
         if (at == null || count <= 0) return 0;
         if (isNetwork(at.level, at.pos)) return Ae2Compat.take(at.level, at.pos, player, ItemResource.of(item), count);
@@ -123,17 +142,26 @@ public final class LinkedStorage {
         Item held = player.getMainHandItem().getItem();
         if (!(held instanceof BuildGunItem || held instanceof ConveyorPlannerItem || held instanceof ConstructionToolItem || held instanceof BlueprintItem)) return;
         Place at = place(player);
-        if (at == null) return;
+        if (at != null) send(player, withoutBag(player, () -> contents(player, at)));
+    }
+
+    private static List<DimensionalStorage.Entry> contents(ServerPlayer player, Place at) {
         Map<ItemResource, Integer> counts = new LinkedHashMap<>();
         boolean network = isNetwork(at.level, at.pos);
-        if (network) Ae2Compat.addContents(at.level, at.pos, counts);
+        if (network) {
+            Ae2Compat.addContents(at.level, at.pos, counts);
+            // AE2 remembers what it saw earlier, so what is hidden now has to be counted again
+            if (DimensionalStorage.hidden != null) for (DimensionalStorage.Entry e : DimensionalStorage.hidden.entries()) {
+                counts.computeIfPresent(e.item(), (item, n) -> Ae2Compat.count(at.level, at.pos, player, item));
+            }
+        }
         ResourceHandler<ItemResource> handler = network ? null : handler(at.level, at.pos);
         for (int i = 0; handler != null && i < handler.size(); i++) {
             if (!handler.getResource(i).isEmpty()) counts.merge(handler.getResource(i), handler.getAmountAsInt(i), Integer::sum);
         }
         List<DimensionalStorage.Entry> entries = new ArrayList<>();
         counts.forEach((item, n) -> entries.add(new DimensionalStorage.Entry(item, n)));
-        send(player, entries);
+        return entries;
     }
 
     private static void send(ServerPlayer player, List<DimensionalStorage.Entry> entries) {

@@ -59,6 +59,9 @@ public class PowerStorageBlockEntity extends MultiblockBE {
         return be instanceof PowerStorageBlockEntity storage && storage.formed ? storage : null;
     }
 
+    /** What it would take in a tick. */
+    int takes() { return Math.min(CHARGE_RATE, CAPACITY - energyCap.getAmountAsInt()); }
+
     /** Gives up to {@code need} FE, or takes up to {@code -need}, and returns what it gave (negative for what it took). */
     long even(long need) {
         int stored = energyCap.getAmountAsInt();

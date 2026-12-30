@@ -7,7 +7,7 @@ import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
 public class PowerBuffer extends SimpleEnergyHandler {
 
     /** {@link #MAX} has to fit in the short that menus send. */
-    private static final int MIN = 2_000, MAX = 30_000;
+    static final int MIN = 2_000, MAX = 30_000;
 
     private final Runnable onChange;
 

@@ -1,0 +1,20 @@
+{
+  "name": "School Supplies",
+  "contract": true,
+  "advancement": "sfactory:computer",
+  "wants": [
+    {
+      "item": "sfactory:computer",
+      "count": 128
+    }
+  ],
+  "gives": [
+    {
+      "item": "sfactory:xenium",
+      "count": 14
+    },
+    {
+      "item": "sfactory:hard_drive"
+    }
+  ]
+}

@@ -115,8 +115,11 @@ public abstract class AbstractMachineMenu extends ClockedMenu {
     /** The recipe the screen should show, or null if there is none. Client only. */
     public @Nullable RecipeInfo currentRecipe() {
         int index = getSelectedRecipeIndex();
-        return index < recipes.size() ? recipes.get(index).atSpeed(speed()) : null;
+        return index < recipes.size() ? now(recipes.get(index)) : null;
     }
+
+    /** The recipe as this machine runs it. Client only. */
+    public RecipeInfo now(RecipeInfo recipe) { return recipe.atSpeed(speed()).amplified(boost()); }
 
     public int getProgress()            { return data.get(0); }
     public int getMaxProgress()         { return data.get(1); }

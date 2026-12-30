@@ -8,8 +8,8 @@
   ],
   "key": {
     "0": "sfactory:umbrite_fluctuator",
-    "1": "sfactory:alclad_aluminum_sheet",
-    "U": "sfactory:computer",
+    "1": "sfactory:plastic",
+    "U": "sfactory:circuit_board",
     "r": "sfactory:rubber"
   },
   "result": {

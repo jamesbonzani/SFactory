@@ -1,0 +1,15 @@
+{
+  "name": "Better Bones",
+  "wants": [
+    {
+      "item": "sfactory:fused_modular_frame",
+      "count": 8
+    }
+  ],
+  "gives": [
+    {
+      "item": "sfactory:xenium",
+      "count": 3
+    }
+  ]
+}

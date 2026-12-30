@@ -21,7 +21,8 @@
   },
   "rewards": {
     "recipes": [
-      "sfactory:craft_manufacturer"
+      "sfactory:craft_manufacturer",
+      "sfactory:craft_blueprint_cache"
     ]
   }
 }

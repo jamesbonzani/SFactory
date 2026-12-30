@@ -97,13 +97,15 @@ public abstract class ThemedContainerScreen<M extends AbstractContainerMenu> ext
 
     /** What is drawn outside the panel, so that JEI stays clear of it. */
     public List<Rect2i> besidePanel() {
-        return menu instanceof ClockedMenu clocked && clocked.hasClock() ? List.of(new Rect2i(leftPos + CLOCK_X, topPos, CLOCK_WIDTH, CLOCK_HEIGHT)) : List.of();
+        return menu instanceof ClockedMenu clocked && clocked.hasClock() ? List.of(new Rect2i(leftPos + CLOCK_X, topPos, CLOCK_WIDTH, clockHeight(clocked))) : List.of();
     }
 
-    /** The speed of a machine, the power that takes, and its Power Shards. */
+    private static int clockHeight(ClockedMenu clocked) { return clocked.mostAmplifiers() > 0 ? CLOCK_HEIGHT + 20 : CLOCK_HEIGHT; }
+
+    /** The speed of a machine, the power that takes, its Power Shards and its amplifiers. */
     private void drawClock(GuiGraphicsExtractor g, ClockedMenu clocked, int mouseX, int mouseY) {
         int x = leftPos + CLOCK_X, middle = x + CLOCK_WIDTH / 2, speed = clocked.speed();
-        Theme.panel(g, x, topPos, CLOCK_WIDTH, CLOCK_HEIGHT);
+        Theme.panel(g, x, topPos, CLOCK_WIDTH, clockHeight(clocked));
         g.centeredText(font, "Speed", middle, topPos + titleLabelY, Theme.DIM);
         g.centeredText(font, RecipeInfo.rounded(speed / 100.0, 100) + "%", middle, topPos + 19, speed > Clock.NORMAL ? Theme.ACCENT : Theme.TEXT);
         g.centeredText(font, !RecipeInfo.perSecond() ? "Per min" : rateIsFluid() ? "mB/t" : "Per sec", middle, topPos + 54, Theme.DIM);
@@ -120,6 +122,9 @@ public abstract class ThemedContainerScreen<M extends AbstractContainerMenu> ext
         if (isHovering(ClockedMenu.SHARD_X, ClockedMenu.SHARD_Y, 16, 16, mouseX, mouseY) && clocked.maxSpeed() == Clock.NORMAL) {
             g.setTooltipForNextFrame(Component.literal("Each Power Shard allows 50% more speed"), mouseX, mouseY);
         }
+        if (clocked.amplifiers() < clocked.mostAmplifiers() && isHovering(ClockedMenu.SHARD_X, ClockedMenu.AMPLIFIER_Y, 16, 16, mouseX, mouseY)) {
+            g.setTooltipForNextFrame(Component.literal("Umbrite Amplifiers: " + clocked.amplifiers() + " of " + clocked.mostAmplifiers() + ". Each makes it " + 100 / clocked.mostAmplifiers() + "% more, for more power"), mouseX, mouseY);
+        }
     }
 
     /** Draws what is specific to this machine, on top of the panel and slots. */
@@ -135,7 +140,7 @@ public abstract class ThemedContainerScreen<M extends AbstractContainerMenu> ext
         g.fill(leftPos + 7, topPos + 79, leftPos + WIDTH - 7, topPos + 80, Theme.EDGE);
         if (menu instanceof ClockedMenu clocked && clocked.hasClock()) drawClock(g, clocked, mouseX, mouseY);
         for (Slot slot : menu.slots) {
-            Theme.slot(g, leftPos + slot.x, topPos + slot.y, slot.container instanceof Inventory ? Theme.EDGE : slot.x < 0 ? Theme.POWER : slotColor(slot));
+            Theme.slot(g, leftPos + slot.x, topPos + slot.y, slot.container instanceof Inventory ? Theme.EDGE : slot.x < 0 ? slot.y == ClockedMenu.AMPLIFIER_Y ? Theme.ALTERNATE : Theme.POWER : slotColor(slot));
         }
         drawMachine(g, mouseX, mouseY);
     }
@@ -157,7 +162,7 @@ public abstract class ThemedContainerScreen<M extends AbstractContainerMenu> ext
         labelledGauge(g, 16, label, "mB", stored, capacity, color, mouseX, mouseY);
     }
 
-    private void labelledGauge(GuiGraphicsExtractor g, int x, String label, String unit, int value, int max, int color,
+    protected void labelledGauge(GuiGraphicsExtractor g, int x, String label, String unit, int value, int max, int color,
                                int mouseX, int mouseY) {
         gauge(g, x, GAUGE_Y, GAUGE_W, GAUGE_H, value, max, color,
                 Component.literal(label + ": " + value + " / " + max + " " + unit), mouseX, mouseY);

@@ -15,7 +15,7 @@ import org.jetbrains.annotations.Nullable;
 /** Goes on top of an oil node. */
 public class OilExtractorBlock extends FluidExtractorBlock {
 
-    public OilExtractorBlock(BlockBehaviour.Properties props) { super(props); }
+    public OilExtractorBlock(BlockBehaviour.Properties props) { super(props, FluidExtractorBlockEntity.FLUID_PER_TICK, 200); }
 
     @Override
     public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new OilExtractorBlockEntity(pos, state); }

@@ -86,6 +86,9 @@ public class BlenderBlockEntity extends AbstractMultiblockControllerBE {
     private void set(FluidStack stack) { in.set(0, FluidResource.of(stack), stack.getAmount()); }
 
     @Override
+    protected int amplifierSlots() { return 4; }
+
+    @Override
     public AbstractContainerMenu createMenu(int id, Inventory playerInv, Player player) {
         return new BlenderMenu(id, playerInv, worldPosition, inventory, containerData);
     }

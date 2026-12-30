@@ -5,7 +5,6 @@ import com.kingcast25.sfactory.init.ModBlockEntities;
 import com.kingcast25.sfactory.init.ModBlocks;
 import com.kingcast25.sfactory.init.ModFluids;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 
@@ -22,9 +21,6 @@ public class OilExtractorBlockEntity extends FluidExtractorBlockEntity {
     @Override
     protected Running.Stop noSource() { return Running.Stop.NO_NODE; }
 
-    @Override
-    protected int powerPerTick() { return 200; }
-
     /** Percent of the normal speed. */
     @Override
     protected int lookAround() {
@@ -35,6 +31,4 @@ public class OilExtractorBlockEntity extends FluidExtractorBlockEntity {
     @Override
     protected int perTick() { return FLUID_PER_TICK * found / 100; }
 
-    @Override
-    public Component getDisplayName() { return getBlockState().getBlock().getName(); }
 }

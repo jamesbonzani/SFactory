@@ -18,6 +18,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import com.kingcast25.sfactory.init.ModFluids;
+import com.kingcast25.sfactory.init.ModItems;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -43,7 +45,7 @@ public record Overview(Power power, List<Rate> rates, List<Group> groups, List<I
         public Component name() { return isFluid() ? fluid.toStack(1).getHoverName() : item.toStack().getHoverName(); }
 
         /** The item, or the bucket of the fluid. */
-        public ItemStack icon() { return isFluid() ? new ItemStack(fluid.getFluid().getBucket()) : item.toStack(); }
+        public ItemStack icon() { return !isFluid() ? item.toStack() : fluid.is(ModFluids.STEAM.get()) ? new ItemStack(ModItems.STEAM_TURBINE.get()) : new ItemStack(fluid.getFluid().getBucket()); }
     }
 
     /** Something that a building makes, or uses if it is negative. In items or millibuckets. */
@@ -125,6 +127,7 @@ public record Overview(Power power, List<Rate> rates, List<Group> groups, List<I
         List<PowerPoleBlockEntity> poles = line(start);
         Set<Monitored> buildings = new LinkedHashSet<>();
         Map<BlockPos, double[]> others = new LinkedHashMap<>(); // average, highest and lowest power
+        Map<List<Object>, Group> groups = new LinkedHashMap<>();
         double made = 0, used = 0;
         long stored = 0, capacity = 0;
         for (int i = 0; i < poles.size(); i++) {
@@ -133,6 +136,10 @@ public record Overview(Power power, List<Rate> rates, List<Group> groups, List<I
             used += pole.usedPower.get();
             stored += pole.energyCap.getAmountAsInt();
             capacity += pole.energyCap.getCapacityAsInt();
+            if (pole.isOverloaded()) {
+                Block block = pole.getBlockState().getBlock();
+                groups.merge(List.of(block), new Group(new ItemStack(block), block.getName(), Optional.empty(), 1, Optional.of(Stop.OVERLOADED), Optional.empty(), new ArrayList<>(List.of(pole.getBlockPos()))), Group::add);
+            }
             pole.meters.forEach((pos, meter) -> {
                 if (building(level, pos) instanceof Monitored building) buildings.add(building);
                 else if (level.isLoaded(pos) && !level.getBlockState(pos).isAir()) {
@@ -143,7 +150,6 @@ public record Overview(Power power, List<Rate> rates, List<Group> groups, List<I
 
         int mostMade = 0, mostUsed = 0;
         Map<Thing, Rate> rates = new LinkedHashMap<>();
-        Map<List<Object>, Group> groups = new LinkedHashMap<>();
         for (Monitored building : buildings) {
             int most = building.mostPower();
             if (most < 0) mostMade -= most;
@@ -193,7 +199,7 @@ public record Overview(Power power, List<Rate> rates, List<Group> groups, List<I
     }
 
     /** A machine's frame stands for the machine. */
-    private static @Nullable BlockEntity building(Level level, BlockPos pos) {
+    public static @Nullable BlockEntity building(Level level, BlockPos pos) {
         if (!level.isLoaded(pos)) return null;
         BlockEntity be = level.getBlockEntity(pos);
         return be instanceof MachineFrameBlockEntity frame && level.isLoaded(frame.controllerPos) ? level.getBlockEntity(frame.controllerPos) : be;

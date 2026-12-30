@@ -10,7 +10,7 @@
   },
   "ingredient3": {
     "ingredient": "sfactory:reinforced_iron_plate",
-    "count": 5
+    "count": 4
   },
   "result": {
     "id": "sfactory:crystal_oscillator",

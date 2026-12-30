@@ -1,33 +1,63 @@
 {
   "variants": {
-    "facing=north,lit=false": {
+    "facing=north,lit=false,mirrored=false": {
       "model": "sfactory:block/nuclear_power_plant"
     },
-    "facing=east,lit=false": {
+    "facing=east,lit=false,mirrored=false": {
       "model": "sfactory:block/nuclear_power_plant",
       "y": 90
     },
-    "facing=south,lit=false": {
+    "facing=south,lit=false,mirrored=false": {
       "model": "sfactory:block/nuclear_power_plant",
       "y": 180
     },
-    "facing=west,lit=false": {
+    "facing=west,lit=false,mirrored=false": {
       "model": "sfactory:block/nuclear_power_plant",
       "y": 270
     },
-    "facing=north,lit=true": {
+    "facing=north,lit=true,mirrored=false": {
       "model": "sfactory:block/nuclear_power_plant_lit"
     },
-    "facing=east,lit=true": {
+    "facing=east,lit=true,mirrored=false": {
       "model": "sfactory:block/nuclear_power_plant_lit",
       "y": 90
     },
-    "facing=south,lit=true": {
+    "facing=south,lit=true,mirrored=false": {
       "model": "sfactory:block/nuclear_power_plant_lit",
       "y": 180
     },
-    "facing=west,lit=true": {
+    "facing=west,lit=true,mirrored=false": {
       "model": "sfactory:block/nuclear_power_plant_lit",
+      "y": 270
+    },
+    "facing=north,lit=false,mirrored=true": {
+      "model": "sfactory:block/nuclear_power_plant_mirrored"
+    },
+    "facing=east,lit=false,mirrored=true": {
+      "model": "sfactory:block/nuclear_power_plant_mirrored",
+      "y": 90
+    },
+    "facing=south,lit=false,mirrored=true": {
+      "model": "sfactory:block/nuclear_power_plant_mirrored",
+      "y": 180
+    },
+    "facing=west,lit=false,mirrored=true": {
+      "model": "sfactory:block/nuclear_power_plant_mirrored",
+      "y": 270
+    },
+    "facing=north,lit=true,mirrored=true": {
+      "model": "sfactory:block/nuclear_power_plant_lit_mirrored"
+    },
+    "facing=east,lit=true,mirrored=true": {
+      "model": "sfactory:block/nuclear_power_plant_lit_mirrored",
+      "y": 90
+    },
+    "facing=south,lit=true,mirrored=true": {
+      "model": "sfactory:block/nuclear_power_plant_lit_mirrored",
+      "y": 180
+    },
+    "facing=west,lit=true,mirrored=true": {
+      "model": "sfactory:block/nuclear_power_plant_lit_mirrored",
       "y": 270
     }
   }

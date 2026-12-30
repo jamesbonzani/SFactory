@@ -17,6 +17,8 @@ Put a <ItemLink id="drone" /> into the slot in the middle of the port's menu. Be
 
 A drone carries 9 stacks and flies about 20 blocks a second. It only leaves when there is something to carry in either direction. The port takes <Value of="use" n="500" /> FE/t while its drone is out, so put it on a power line; a drone with too little power waits at home and never runs out on the way.
 
+Use a Name Tag renamed in an Anvil on a drone to name it, which does not use up the tag. The drone keeps its name when you take it out of the port. Using anything else on a drone that is home opens its port. With the mod JourneyMap, the map shows [trucks](trucks.md) and drones.
+
 ## Routes
 
 The panel on the right of the menu sets a route of up to four stops. Click a stop to pick the next of your Drone Ports in this dimension, or "No stop". The drone flies to the stops in order, then home. Click a port with a renamed Name Tag, or place one renamed in an anvil, to show its name here instead of where it is.

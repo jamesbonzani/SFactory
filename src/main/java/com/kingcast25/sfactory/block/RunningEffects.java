@@ -2,6 +2,7 @@ package com.kingcast25.sfactory.block;
 
 import com.kingcast25.sfactory.Config;
 import com.kingcast25.sfactory.block.entity.Running;
+import com.kingcast25.sfactory.block.multiblock.AbstractMultiblockControllerBlock;
 import com.kingcast25.sfactory.init.ModBlocks;
 import com.kingcast25.sfactory.init.ModSounds;
 import net.minecraft.core.BlockPos;
@@ -92,18 +93,24 @@ public final class RunningEffects {
         } else if (block == ModBlocks.NUCLEAR_POWER_PLANT.get()) {
             if (t % 2 == 0) particle(level, pos, state, ParticleTypes.CLOUD, -11 + random.nextInt(9), 33, 18 + random.nextInt(9), 0.06);
             if (t % STROKE == 0) sound(level, pos, ModSounds.HUM, 0.5f);
+        } else if (block == ModBlocks.STEAM_TURBINE.get()) {
+            if (t % 5 == 0) particle(level, pos, state, ParticleTypes.CLOUD, -11 + 4 * random.nextDouble(), 17, 20 + 4 * random.nextDouble(), 0.05);
+            if (t % 16 == 0) sound(level, pos, ModSounds.HUM, 1.6f);
         } else if (block instanceof MinerBlock) {
             if (t % 3 == 0) particle(level, pos, state, new BlockParticleOption(ParticleTypes.BLOCK, level.getBlockState(pos.below())),
                     5 + 6 * random.nextDouble(), 1, 8 + 5 * random.nextDouble(), 0.1);
             if (t % 20 == 0) sound(level, pos, ModSounds.DRILL, 0.6f);
         } else if (block == ModBlocks.OIL_EXTRACTOR.get()) {
             if (stroke == 0) sound(level, pos, ModSounds.PUMP, 0.7f);
-        } else if (block == ModBlocks.FLUID_EXTRACTOR.get()) {
+        } else if (block == ModBlocks.FLUID_EXTRACTOR.get() || block == ModBlocks.FLUID_EXTRACTOR_MK2.get()) {
             if (t % 4 == 0) particle(level, pos, state, ParticleTypes.SPLASH, random.nextBoolean() ? -2 : 18, 1, 16 * random.nextDouble(), 0);
             if (stroke == 0) sound(level, pos, ModSounds.PUMP, 1);
             if (t == HIT) sound(level, pos, ModSounds.BUBBLES, 1);
-        } else if (block == ModBlocks.FACTORY_BEACON.get() || block == ModBlocks.CREEPER_REPELLER.get()) {
+        } else if (block instanceof FactoryBeaconBlock || block == ModBlocks.CREEPER_REPELLER.get()) {
             if (t == 0) sound(level, pos, ModSounds.HUM, 1.8f);
+        } else if (block instanceof XeniumMachineBlock || block == ModBlocks.POWER_AUGMENTER.get()) {
+            if (t % 4 == 0) particle(level, pos, state, ParticleTypes.GLOW, 1 + 14 * random.nextDouble(), 15 + 8 * random.nextDouble(), 1 + 14 * random.nextDouble(), 0.5);
+            if (t == 0) sound(level, pos, ModSounds.HUM, 1.5f);
         } else if (block == ModBlocks.MARKET.get()) {
             if (t == 0) sound(level, pos, ModSounds.ARM, 0.8f);
         } else if (block == ModBlocks.PACKAGER.get()) {
@@ -121,6 +128,7 @@ public final class RunningEffects {
 
     private static void particle(Level level, BlockPos pos, BlockState state, ParticleOptions kind, double x, double y, double z, double up) {
         if (!playerNear(level, pos, SEEING)) return;
+        if (state.getValueOrElse(AbstractMultiblockControllerBlock.MIRRORED, false)) x = 16 - x;
         Vec3 at = turn(state.getValueOrElse(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH), x, y, z).add(Vec3.atLowerCornerOf(pos));
         level.addParticle(kind, at.x, at.y, at.z, 0, up, 0);
     }

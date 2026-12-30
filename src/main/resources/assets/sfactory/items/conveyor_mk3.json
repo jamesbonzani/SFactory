@@ -1,6 +1,16 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "sfactory:item/conveyor_mk3"
+    "model": "sfactory:item/conveyor_mk3",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 9067724
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 6975611
+      }
+    ]
   }
 }

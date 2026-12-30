@@ -18,9 +18,20 @@
     "sfactory:electromagnetic_control_rod",
     "sfactory:uranium_fuel_rod",
     "sfactory:depleted_uranium",
+    "sfactory:plutonium_pellet",
+    "sfactory:encased_plutonium_cell",
+    "sfactory:plutonium_fuel_rod",
+    "sfactory:steam_turbine",
     "sfactory:alclad_aluminum_sheet",
     "sfactory:umbrite_fluctuator",
     "sfactory:power_pole_mk3",
-    "sfactory:conveyor_mk5"
+    "sfactory:conveyor_mk5",
+    "sfactory:cooling_system",
+    "sfactory:supercomputer",
+    "sfactory:turbo_motor",
+    "sfactory:fused_modular_frame",
+    "sfactory:satellite",
+    "sfactory:xenium_infuser",
+    "sfactory:matter_duplicator"
   ]
 }

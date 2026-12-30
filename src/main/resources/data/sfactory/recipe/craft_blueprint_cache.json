@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "sLs",
+    "pCp",
+    "sLs"
+  ],
+  "key": {
+    "s": "sfactory:steel_beam",
+    "L": "minecraft:lapis_lazuli",
+    "p": "sfactory:plastic",
+    "C": "sfactory:circuit_board"
+  },
+  "result": {
+    "id": "sfactory:blueprint_cache",
+    "count": 1
+  }
+}

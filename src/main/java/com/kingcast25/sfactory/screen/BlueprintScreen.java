@@ -8,9 +8,11 @@ import com.kingcast25.sfactory.network.BlueprintPayload;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
@@ -19,7 +21,7 @@ import java.util.List;
 import java.util.Map;
 
 /** The menu of a Blueprint: its name, the parts it takes, and buttons to save, copy or clear it. */
-public class BlueprintScreen extends Screen {
+public class BlueprintScreen extends PanelScreen {
 
     private static final int WIDTH = 276, HEIGHT = 222, PAD = 8, PARTS_Y = 66, COLUMNS = 4, ROWS = 6, ROW_H = 20;
 
@@ -29,6 +31,9 @@ public class BlueprintScreen extends Screen {
     private final int leftOut;
     private final List<Map.Entry<Item, Integer>> parts;
     private EditBox name;
+
+    @Override
+    protected boolean isWriting() { return name.isFocused(); }
     private int left, top;
 
     /** {@code leftOut} is how many blocks in the marked area can't be saved. */
@@ -64,6 +69,7 @@ public class BlueprintScreen extends Screen {
                 case TEXT -> "Copy text";
                 case PASTE -> "Paste text";
                 case CLEAR -> saved ? "Erase" : "Start over";
+                case MIRROR, CHOOSE, STORE, TAKE -> throw new IllegalArgumentException(); // have no button here
             };
             ThemeButton button = addRenderableWidget(new ThemeButton(left + PAD + i * w, top + HEIGHT - PAD - 20, w - 2, 20,
                     Component.literal(label), () -> false, () -> {
@@ -98,17 +104,23 @@ public class BlueprintScreen extends Screen {
         else g.text(font, parts.isEmpty() ? BlueprintItem.marked(stack, minecraft.level) == null ? "Click the corners of what you want to save"
                 : "There is nothing here that can be saved" : "Takes these parts", left + PAD, top + 48, Theme.TEXT);
 
-        boolean free = minecraft.player.isCreative(), more = parts.size() > COLUMNS * ROWS;
-        int shown = more ? COLUMNS * ROWS - 1 : parts.size(), w = (WIDTH - 2 * PAD) / COLUMNS;
+        drawParts(g, font, parts, left + PAD, top + PARTS_Y, COLUMNS, ROWS, WIDTH - 2 * PAD, mx, my);
+    }
+
+    /** How many of each part there are and how many it takes. */
+    static void drawParts(GuiGraphicsExtractor g, Font font, List<Map.Entry<Item, Integer>> parts, int left, int top, int columns, int rows, int width, int mx, int my) {
+        Player player = Minecraft.getInstance().player;
+        boolean free = player.isCreative(), more = parts.size() > columns * rows;
+        int shown = more ? columns * rows - 1 : parts.size(), w = width / columns;
         for (int i = 0; i < shown; i++) {
             ItemStack item = new ItemStack(parts.get(i).getKey());
-            int need = parts.get(i).getValue(), have = BuildingStock.count(minecraft.player, item.getItem());
-            int x = left + PAD + i % COLUMNS * w, y = top + PARTS_Y + i / COLUMNS * ROW_H;
+            int need = parts.get(i).getValue(), have = BuildingStock.count(player, item.getItem());
+            int x = left + i % columns * w, y = top + i / columns * ROW_H;
             g.item(item, x, y);
             g.text(font, free ? "" + need : have + "/" + need, x + 18, y + 4, free || have >= need ? Theme.GOOD : Theme.BAD);
             if (mx >= x && mx < x + w && my >= y && my < y + ROW_H) g.setTooltipForNextFrame(item.getHoverName(), mx, my);
         }
-        if (more) g.text(font, "+" + (parts.size() - shown) + " more", left + PAD + 3 * w, top + PARTS_Y + (ROWS - 1) * ROW_H + 4, Theme.DIM);
+        if (more) g.text(font, "+" + (parts.size() - shown) + " more", left + (columns - 1) * w, top + (rows - 1) * ROW_H + 4, Theme.DIM);
     }
 
     @Override

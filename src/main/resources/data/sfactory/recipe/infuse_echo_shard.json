@@ -1,0 +1,13 @@
+{
+  "type": "sfactory:infuser",
+  "ingredient": {
+    "ingredient": "minecraft:amethyst_shard",
+    "count": 8
+  },
+  "result": {
+    "id": "minecraft:echo_shard",
+    "count": 1
+  },
+  "xenium": 250,
+  "duration": 300
+}

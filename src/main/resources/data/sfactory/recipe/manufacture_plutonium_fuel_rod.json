@@ -1,0 +1,20 @@
+{
+  "type": "sfactory:manufacturer",
+  "ingredient1": {
+    "ingredient": "sfactory:encased_plutonium_cell",
+    "count": 12
+  },
+  "ingredient2": {
+    "ingredient": "sfactory:alclad_aluminum_sheet",
+    "count": 2
+  },
+  "ingredient3": {
+    "ingredient": "sfactory:electromagnetic_control_rod",
+    "count": 2
+  },
+  "result": {
+    "id": "sfactory:plutonium_fuel_rod",
+    "count": 1
+  },
+  "duration": 2400
+}

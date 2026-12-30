@@ -6,6 +6,7 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import com.kingcast25.sfactory.init.ModBlockEntities;
 import com.kingcast25.sfactory.screen.FluidExtractorMenu;
+import com.kingcast25.sfactory.block.FluidExtractorBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -32,9 +33,10 @@ import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
-/** Pumps up 120 buckets of water per minute while it has power and enough water around it. */
+/** Pumps up 120 buckets of water per minute (480 with Mk.2) while it has power and enough water around it. */
 public class FluidExtractorBlockEntity extends BlockEntity implements MenuProvider, Clock.Owner, Monitored {
 
+    /** Of a Mk.1, and of an Oil Extractor on a normal node. */
     public static final int FLUID_PER_TICK = 100;
     public static final int SOURCES_NEEDED = 2;
     public static final int MAX_FLUID      = 1_000;
@@ -113,7 +115,7 @@ public class FluidExtractorBlockEntity extends BlockEntity implements MenuProvid
 
     protected Fluid fluid() { return Fluids.WATER; }
 
-    protected int powerPerTick() { return 100; }
+    private int powerPerTick() { return ((FluidExtractorBlock) getBlockState().getBlock()).powerPerTick; }
 
     /** How many sources of water there are beside it and in the 3x3 below. Checked once a second, and shown on the screen. */
     protected int lookAround() {
@@ -125,7 +127,7 @@ public class FluidExtractorBlockEntity extends BlockEntity implements MenuProvid
     }
 
     /** Millibuckets at normal speed, as long as there is power. */
-    protected int perTick() { return found >= SOURCES_NEEDED ? FLUID_PER_TICK : 0; }
+    protected int perTick() { return found >= SOURCES_NEEDED ? ((FluidExtractorBlock) getBlockState().getBlock()).fluidPerTick : 0; }
 
     private void countSource(BlockPos at) {
         if (level.isLoaded(at) && level.getFluidState(at).isSourceOfType(Fluids.WATER)) found++;
@@ -181,7 +183,7 @@ public class FluidExtractorBlockEntity extends BlockEntity implements MenuProvid
 
     @Override
     public Component getDisplayName() {
-        return Component.translatable("menu.sfactory.fluid_extractor");
+        return getBlockState().getBlock().getName();
     }
 
     @Override

@@ -1,0 +1,21 @@
+{
+  "name": "Mothership Ribs",
+  "contract": true,
+  "advancement": "sfactory:heavy_modular_frame",
+  "wants": [
+    {
+      "item": "sfactory:heavy_modular_frame",
+      "count": 64
+    }
+  ],
+  "gives": [
+    {
+      "item": "sfactory:xenium",
+      "count": 22
+    },
+    {
+      "item": "sfactory:power_shard",
+      "count": 2
+    }
+  ]
+}

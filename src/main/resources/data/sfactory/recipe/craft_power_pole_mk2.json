@@ -9,7 +9,7 @@
   "key": {
     "R": "sfactory:iron_rod",
     "X": "sfactory:concrete",
-    "a": "sfactory:aurite_wire",
+    "a": "#sfactory:precious_wire",
     "w": "sfactory:power_pole"
   },
   "result": {

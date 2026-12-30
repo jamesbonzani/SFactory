@@ -42,7 +42,7 @@ public final class ConveyorStops {
                     ? state.getValue(MachineFrameBlock.PORT_TYPE) : MachineFrameBlock.PortType.NONE;
             boolean onItemPort = clicked != MachineFrameBlock.PortType.NONE && clicked != MachineFrameBlock.PortType.POWER_IN;
             Direction facing = machine.getValue(AbstractMultiblockControllerBlock.FACING);
-            for (MultiblockTemplate.Entry entry : block.getTemplate().entries()) {
+            for (MultiblockTemplate.Entry entry : block.getTemplate(machine).entries()) {
                 boolean output = entry.role() == MultiblockTemplate.BlockRole.OUTPUT;
                 boolean input = entry.role() == MultiblockTemplate.BlockRole.INPUT || entry.role() == MultiblockTemplate.BlockRole.INPUT2;
                 if (!(out ? output : input)) continue;

@@ -4,13 +4,12 @@ import com.kingcast25.sfactory.Config;
 import com.kingcast25.sfactory.item.ConstructionToolItem;
 import com.kingcast25.sfactory.network.ToolLengthPayload;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 /** Sets how long the Construction Tool's lines are: Auto ends them where the player looks. */
-public class ConstructionToolScreen extends Screen {
+public class ConstructionToolScreen extends PanelScreen {
 
     private static final int WIDTH = 170, HEIGHT = 74, PAD = 8;
 

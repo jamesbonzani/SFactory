@@ -4,13 +4,13 @@
   "pattern": [
     "0A0",
     "AsA",
-    "0c0"
+    "0S0"
   ],
   "key": {
     "0": "sfactory:umbrite_fluctuator",
     "A": "sfactory:alclad_aluminum_sheet",
     "s": "sfactory:dimensional_storage_mk2",
-    "c": "sfactory:high_speed_connector"
+    "S": "sfactory:supercomputer"
   },
   "result": {
     "id": "sfactory:dimensional_storage_mk3",

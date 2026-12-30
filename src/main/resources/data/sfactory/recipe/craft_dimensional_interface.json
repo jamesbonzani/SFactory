@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "0h0",
+    "pUp",
+    "0h0"
+  ],
+  "key": {
+    "0": "sfactory:umbrite_fluctuator",
+    "h": "sfactory:high_speed_connector",
+    "p": "sfactory:plastic",
+    "U": "sfactory:computer"
+  },
+  "result": {
+    "id": "sfactory:dimensional_interface",
+    "count": 1
+  }
+}

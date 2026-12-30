@@ -1,0 +1,20 @@
+{
+  "type": "sfactory:manufacturer",
+  "ingredient1": {
+    "ingredient": "sfactory:computer",
+    "count": 4
+  },
+  "ingredient2": {
+    "ingredient": "sfactory:high_speed_connector",
+    "count": 2
+  },
+  "ingredient3": {
+    "ingredient": "sfactory:plastic",
+    "count": 8
+  },
+  "result": {
+    "id": "sfactory:supercomputer",
+    "count": 1
+  },
+  "duration": 600
+}

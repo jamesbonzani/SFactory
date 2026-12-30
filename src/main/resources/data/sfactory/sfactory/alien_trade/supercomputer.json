@@ -1,0 +1,15 @@
+{
+  "name": "Fast Thinkers",
+  "wants": [
+    {
+      "item": "sfactory:supercomputer",
+      "count": 5
+    }
+  ],
+  "gives": [
+    {
+      "item": "sfactory:xenium",
+      "count": 2
+    }
+  ]
+}

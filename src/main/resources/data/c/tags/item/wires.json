@@ -1,6 +1,7 @@
 {
   "values": [
     "#c:wires/copper",
-    "#c:wires/aurite"
+    "#c:wires/aurite",
+    "#c:wires/gold"
   ]
 }

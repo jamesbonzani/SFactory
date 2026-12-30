@@ -1,0 +1,17 @@
+{
+  "type": "sfactory:manufacturer",
+  "ingredient1": {
+    "ingredient": "sfactory:quartz_crystal",
+    "count": 12
+  },
+  "ingredient2": {
+    "ingredient": "sfactory:rubber",
+    "count": 5
+  },
+  "ingredient3": "sfactory:ai_limiter",
+  "result": {
+    "id": "sfactory:crystal_oscillator",
+    "count": 2
+  },
+  "duration": 2400
+}

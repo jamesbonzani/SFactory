@@ -308,7 +308,7 @@ public class BuildGunItem extends Item {
             consumeMaterials(player, template, tier, (int) frameCount);
         }
 
-        assemble(level, machineBlock, controllerPos, facing, tier);
+        assemble(level, machineBlock.defaultBlockState().setValue(AbstractMultiblockControllerBlock.FACING, facing), controllerPos, tier);
         level.playSound(null, controllerPos, ModSounds.BUILD.get(), SoundSource.BLOCKS, 1, 1);
         Identifier recipe = Identifier.tryParse(data(stack).getStringOr(TAG_RECIPE, ""));
         if (recipe != null && level.getBlockEntity(controllerPos) instanceof AbstractMultiblockControllerBE machine) machine.selectRecipe(recipe);
@@ -365,13 +365,14 @@ public class BuildGunItem extends Item {
         return true;
     }
 
-    /** Places the blocks of a machine and forms it. */
-    static void assemble(Level level, AbstractMultiblockControllerBlock machineBlock, BlockPos controllerPos, Direction facing, MachineTier tier) {
-        for (MultiblockTemplate.WorldEntry entry : machineBlock.getTemplate().getWorldEntries(controllerPos, facing)) {
+    /** Places the blocks of a machine and forms it. {@code machine} says which way it faces and whether it is mirrored. */
+    static void assemble(Level level, BlockState machine, BlockPos controllerPos, MachineTier tier) {
+        AbstractMultiblockControllerBlock machineBlock = (AbstractMultiblockControllerBlock) machine.getBlock();
+        Direction facing = machine.getValue(AbstractMultiblockControllerBlock.FACING);
+        for (MultiblockTemplate.WorldEntry entry : machineBlock.getTemplate(machine).getWorldEntries(controllerPos, facing)) {
             BlockPos wp = entry.pos();
             if (entry.role() == MultiblockTemplate.BlockRole.CONTROLLER) {
-                level.setBlock(wp, machineBlock.defaultBlockState()
-                        .setValue(AbstractMultiblockControllerBlock.FACING, facing), 3);
+                level.setBlock(wp, machine, 3);
             } else {
                 level.setBlock(wp, ModBlocks.frameBlockForTier(tier).defaultBlockState(), 3);
             }
@@ -409,7 +410,9 @@ public class BuildGunItem extends Item {
         if (template == MultiblockTemplates.COAL_GENERATOR) return ModItems.COAL_GENERATOR.get();
         if (template == MultiblockTemplates.FUEL_GENERATOR) return ModItems.FUEL_GENERATOR.get();
         if (template == MultiblockTemplates.NUCLEAR_POWER_PLANT) return ModItems.NUCLEAR_POWER_PLANT.get();
+        if (template == MultiblockTemplates.STEAM_TURBINE)  return ModItems.STEAM_TURBINE.get();
         if (template == MultiblockTemplates.POWER_STORAGE)  return ModItems.POWER_STORAGE.get();
+        if (template == MultiblockTemplates.LAUNCH_PAD)     return ModItems.LAUNCH_PAD.get();
         return null;
     }
 

@@ -25,10 +25,10 @@ import java.util.Optional;
 import java.util.stream.IntStream;
 
 /** What a machine's screen shows about a recipe; the client has no recipes of its own. Ticks are at the machine's tier. Only alternate recipes have a name.
- *  With {@code grows}, the item ingredient is a seed that stays in the machine. */
+ *  With {@code grows}, the item ingredient is a seed that stays in the machine. Amplifiers make {@code boost} times as much; the server never sends that. */
 public record RecipeInfo(List<SizedIngredient> ingredients, Optional<ItemStackTemplate> result, double ticks,
                          Optional<SizedFluidIngredient> fluidIngredient, Optional<FluidStackTemplate> fluidResult, boolean fluidIsMain,
-                         Optional<Component> name, boolean grows) {
+                         Optional<Component> name, boolean grows, double boost) {
 
     public static final StreamCodec<RegistryFriendlyByteBuf, RecipeInfo> STREAM_CODEC = StreamCodec.composite(
             SizedIngredient.STREAM_CODEC.apply(ByteBufCodecs.list()), RecipeInfo::ingredients,
@@ -40,6 +40,11 @@ public record RecipeInfo(List<SizedIngredient> ingredients, Optional<ItemStackTe
             ByteBufCodecs.optional(ComponentSerialization.STREAM_CODEC), RecipeInfo::name,
             ByteBufCodecs.BOOL, RecipeInfo::grows,
             RecipeInfo::new);
+
+    public RecipeInfo(List<SizedIngredient> ingredients, Optional<ItemStackTemplate> result, double ticks, Optional<SizedFluidIngredient> fluidIngredient,
+                      Optional<FluidStackTemplate> fluidResult, boolean fluidIsMain, Optional<Component> name, boolean grows) {
+        this(ingredients, result, ticks, fluidIngredient, fluidResult, fluidIsMain, name, grows, 1);
+    }
 
     /** Item tags that say which tier of the recipe list something is in; within a tier, the order of the tag counts. */
     private static final List<TagKey<Item>> TIERS = IntStream.rangeClosed(1, 5)
@@ -65,7 +70,7 @@ public record RecipeInfo(List<SizedIngredient> ingredients, Optional<ItemStackTe
         return tier * 1000 + place;
     }
 
-    public static RecipeInfo of(MachineRecipe recipe, int ticks) {
+    public static RecipeInfo of(MachineRecipe recipe, double ticks) {
         Optional<ItemStackTemplate> result = Optional.ofNullable(recipe.result());
         if (recipe instanceof BlenderRecipe b) return new RecipeInfo(recipe.ingredients(), result, ticks, b.fluidIngredient(), Optional.empty(), false, Optional.empty(), false);
         return recipe instanceof RefineryRecipe r
@@ -80,8 +85,19 @@ public record RecipeInfo(List<SizedIngredient> ingredients, Optional<ItemStackTe
 
     /** The same recipe in a machine that runs at this speed, see {@link Clock#NORMAL}. */
     public RecipeInfo atSpeed(int speed) {
-        return new RecipeInfo(ingredients, result, ticks * Clock.NORMAL / speed, fluidIngredient, fluidResult, fluidIsMain, name, grows);
+        return new RecipeInfo(ingredients, result, ticks * Clock.NORMAL / speed, fluidIngredient, fluidResult, fluidIsMain, name, grows, boost);
     }
+
+    /** The same recipe in a machine with Umbrite Amplifiers, see {@link Clock#boost()}. */
+    public RecipeInfo amplified(double boost) {
+        return new RecipeInfo(ingredients, result, ticks, fluidIngredient, fluidResult, fluidIsMain, name, grows, boost);
+    }
+
+    /** How many items one craft makes on average. */
+    public double resultCount() { return result.map(r -> r.count() * boost).orElse(0.0); }
+
+    /** As {@link #rate}, for what it makes. */
+    public String resultRate() { return number(1200 * resultCount() / ticks, false); }
 
     /** Items per minute for something used or made {@code count} at a time, e.g. "30" or "7.5". */
     public static String perMinute(int count, double ticks) { return rounded(1200 * count / ticks, 10); }
@@ -121,7 +137,7 @@ public record RecipeInfo(List<SizedIngredient> ingredients, Optional<ItemStackTe
 
     /** How much of its main product one craft makes, in items or buckets. */
     public double mainAmount() {
-        return mainIsFluid() ? fluidOut().getAmount() / 1000.0 : resultStack().getCount();
+        return mainIsFluid() ? fluidOut().getAmount() / 1000.0 : resultCount();
     }
 
     /** The first item that fits ingredient {@code i}, as many as one craft takes. Empty if the recipe has fewer ingredients. */
@@ -138,7 +154,12 @@ public record RecipeInfo(List<SizedIngredient> ingredients, Optional<ItemStackTe
         return new ItemStack(items.get((int) (System.currentTimeMillis() / 1000 % items.size())), ingredients.get(i).count());
     }
 
-    public ItemStack resultStack() { return result.map(MachineRecipe::create).orElse(ItemStack.EMPTY); }
+    /** At least this many: with some amplifiers, there is one more now and then. */
+    public ItemStack resultStack() {
+        ItemStack stack = result.map(MachineRecipe::create).orElse(ItemStack.EMPTY);
+        if (boost > 1) stack.setCount((int) resultCount());
+        return stack;
+    }
 
     /** What the recipe is for: its item, or the bucket of its fluid. */
     public ItemStack icon() {
@@ -149,5 +170,5 @@ public record RecipeInfo(List<SizedIngredient> ingredients, Optional<ItemStackTe
         return fluidIngredient.flatMap(i -> i.ingredient().fluids().stream().findFirst().map(f -> new FluidStack(f, i.amount()))).orElse(FluidStack.EMPTY);
     }
 
-    public FluidStack fluidOut() { return fluidResult.map(FluidStackTemplate::create).orElse(FluidStack.EMPTY); }
+    public FluidStack fluidOut() { return fluidResult.map(f -> f.withAmount((int) (f.amount() * boost)).create()).orElse(FluidStack.EMPTY); }
 }

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "XRX",
+    "TST",
+    "XFX"
+  ],
+  "key": {
+    "X": "sfactory:xenium",
+    "R": "sfactory:ancient_relic",
+    "T": "sfactory:turbo_motor",
+    "S": "sfactory:supercomputer",
+    "F": "sfactory:fused_modular_frame"
+  },
+  "result": {
+    "id": "sfactory:power_augmenter",
+    "count": 1
+  }
+}

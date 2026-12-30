@@ -279,6 +279,21 @@
           "dimension": "minecraft:the_nether"
         }
       }
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "sfactory:ancient_relic"
+        }
+      ],
+      "condition": {
+        "type": "minecraft:location_check",
+        "predicate": {
+          "dimension": "minecraft:the_end"
+        }
+      }
     }
   ]
 }

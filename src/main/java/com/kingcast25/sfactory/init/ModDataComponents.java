@@ -2,6 +2,7 @@ package com.kingcast25.sfactory.init;
 
 import net.neoforged.neoforge.fluids.SimpleFluidContent;
 import com.kingcast25.sfactory.SFactory;
+import com.kingcast25.sfactory.entity.TruckRoute;
 import com.kingcast25.sfactory.item.Blueprint;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.GlobalPos;
@@ -28,6 +29,13 @@ public class ModDataComponents {
                     .networkSynchronized(ByteBufCodecs.fromCodecWithRegistriesTrusted(Blueprint.CODEC))
                     .build());
 
+    /** Which of the Blueprints in a Blueprint Cache it builds. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> CHOSEN_BLUEPRINT =
+            DATA_COMPONENT_TYPES.register("chosen_blueprint", () -> DataComponentType.<Integer>builder()
+                    .persistent(Codec.INT)
+                    .networkSynchronized(ByteBufCodecs.VAR_INT)
+                    .build());
+
     /** The link end a Dimensional Wrench picked first. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<GlobalPos>> WRENCH_PICK =
             DATA_COMPONENT_TYPES.register("wrench_pick", () -> DataComponentType.<GlobalPos>builder()
@@ -48,6 +56,13 @@ public class ModDataComponents {
             DATA_COMPONENT_TYPES.register("truck_fuel", () -> DataComponentType.<Integer>builder()
                     .persistent(Codec.INT)
                     .networkSynchronized(ByteBufCodecs.VAR_INT)
+                    .build());
+
+    /** The route of a picked up truck, or in a Route Copier. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<TruckRoute>> TRUCK_ROUTE =
+            DATA_COMPONENT_TYPES.register("truck_route", () -> DataComponentType.<TruckRoute>builder()
+                    .persistent(TruckRoute.CODEC)
+                    .networkSynchronized(TruckRoute.STREAM_CODEC)
                     .build());
 
     /** The Tool Belt slot that the tool in hand came from. */

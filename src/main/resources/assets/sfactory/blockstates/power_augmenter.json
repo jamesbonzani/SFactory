@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "sfactory:block/power_augmenter"
+    },
+    "lit=true": {
+      "model": "sfactory:block/power_augmenter_lit"
+    }
+  }
+}

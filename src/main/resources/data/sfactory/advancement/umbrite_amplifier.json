@@ -1,0 +1,22 @@
+{
+  "parent": "sfactory:umbrite_fluctuator",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sfactory:umbrite_amplifier"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "sfactory:umbrite_amplifier"
+    },
+    "title": "Two for One",
+    "description": "Make an Umbrite Amplifier"
+  }
+}

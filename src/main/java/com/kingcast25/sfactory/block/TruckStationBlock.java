@@ -18,29 +18,33 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
-/** Loads trucks parked beside it from what belts bring, or unloads them onto a belt at its front. Sneak and use it to switch. */
+/**
+ * Loads trucks parked beside it from what belts bring, unloads them onto a belt at its front,
+ * or fills their tanks with the fuel in it. Sneak and use it to switch.
+ */
 public class TruckStationBlock extends StorageContainerBlock {
 
-    public static final BooleanProperty UNLOADING = BooleanProperty.create("unloading");
+    public static final BooleanProperty UNLOADING = BooleanProperty.create("unloading"), REFUELING = BooleanProperty.create("refueling"); // never both
 
     public TruckStationBlock(BlockBehaviour.Properties props) {
         super(props);
-        registerDefaultState(defaultBlockState().setValue(UNLOADING, false));
+        registerDefaultState(defaultBlockState().setValue(UNLOADING, false).setValue(REFUELING, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
-        builder.add(UNLOADING);
+        builder.add(UNLOADING, REFUELING);
     }
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!player.isSecondaryUseActive()) return super.useWithoutItem(state, level, pos, player, hit);
         if (!level.isClientSide()) {
-            BlockState switched = state.cycle(UNLOADING);
+            boolean unload = !state.getValue(UNLOADING) && !state.getValue(REFUELING), refuel = state.getValue(UNLOADING);
+            BlockState switched = state.setValue(UNLOADING, unload).setValue(REFUELING, refuel);
             level.setBlockAndUpdate(pos, switched);
-            player.sendOverlayMessage(Component.literal(switched.getValue(UNLOADING) ? "Unloads trucks" : "Loads trucks"));
+            player.sendOverlayMessage(Component.literal(unload ? "Unloads trucks" : refuel ? "Refuels trucks" : "Loads trucks"));
         }
         return InteractionResult.SUCCESS;
     }

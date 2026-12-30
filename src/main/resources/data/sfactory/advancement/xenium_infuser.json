@@ -1,0 +1,22 @@
+{
+  "parent": "sfactory:xenium",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sfactory:xenium_infuser"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "sfactory:xenium_infuser"
+    },
+    "title": "Alchemy",
+    "description": "Make a Xenium Infuser"
+  }
+}

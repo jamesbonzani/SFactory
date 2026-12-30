@@ -1,0 +1,22 @@
+{
+  "parent": "sfactory:fused_modular_frame",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sfactory:launch_pad"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "sfactory:launch_pad"
+    },
+    "title": "Up, Up and Away",
+    "description": "Make a Launch Pad"
+  }
+}

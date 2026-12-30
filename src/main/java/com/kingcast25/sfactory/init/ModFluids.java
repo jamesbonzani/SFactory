@@ -41,6 +41,19 @@ public class ModFluids {
     public static final Oil TURBOFUEL = register("turbofuel", 0xFFE03A28, MapColor.COLOR_RED, 1000);
     public static final Oil ALUMINA_SOLUTION = register("alumina_solution", 0xFFD3E3EA, MapColor.ICE, 1500);
 
+    /** What a Nuclear Power Plant can make instead of power. It has no bucket and no block, so it only exists in pipes and tanks. */
+    public static final DeferredHolder<Fluid, FlowingFluid> STEAM, FLOWING_STEAM;
+    public static final int STEAM_COLOR = 0xFFF2F6F8;
+
+    static {
+        var type = FLUID_TYPES.register("steam", () -> new FluidType(FluidType.Properties.create().descriptionId("block.sfactory.steam").density(-100).temperature(600)));
+        BaseFlowingFluid.Properties props = new BaseFlowingFluid.Properties(type, () -> steam(true), () -> steam(false));
+        STEAM = FLUIDS.register("steam", () -> new BaseFlowingFluid.Source(props));
+        FLOWING_STEAM = FLUIDS.register("flowing_steam", () -> new BaseFlowingFluid.Flowing(props));
+    }
+
+    private static Fluid steam(boolean still) { return (still ? STEAM : FLOWING_STEAM).get(); }
+
     public static final List<Oil> ALL = List.of(CRUDE_OIL, HEAVY_OIL_RESIDUE, FUEL, TURBOFUEL, ALUMINA_SOLUTION);
 
     /** Thicker fluids (water is 1000) spread more slowly and less far. */

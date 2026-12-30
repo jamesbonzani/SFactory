@@ -1,0 +1,21 @@
+{
+  "name": "Nerve Centers",
+  "contract": true,
+  "advancement": "sfactory:circuit_board",
+  "wants": [
+    {
+      "item": "sfactory:circuit_board",
+      "count": 256
+    }
+  ],
+  "gives": [
+    {
+      "item": "sfactory:xenium",
+      "count": 15
+    },
+    {
+      "item": "sfactory:power_shard",
+      "count": 2
+    }
+  ]
+}

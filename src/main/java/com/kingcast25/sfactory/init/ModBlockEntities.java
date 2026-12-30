@@ -2,6 +2,7 @@ package com.kingcast25.sfactory.init;
 
 import com.kingcast25.sfactory.block.entity.PoweredBookshelfBlockEntity;
 import com.kingcast25.sfactory.block.entity.NuclearPowerPlantBlockEntity;
+import com.kingcast25.sfactory.block.entity.LaunchPadBlockEntity;
 import com.kingcast25.sfactory.block.entity.BreakerBlockEntity;
 import com.kingcast25.sfactory.block.entity.DronePortBlockEntity;
 import com.kingcast25.sfactory.block.entity.BlockCutterBlockEntity;
@@ -13,6 +14,7 @@ import com.kingcast25.sfactory.block.entity.BlenderBlockEntity;
 import com.kingcast25.sfactory.block.entity.GreenhouseBlockEntity;
 import com.kingcast25.sfactory.block.entity.MarketBlockEntity;
 import com.kingcast25.sfactory.block.entity.CreeperRepellerBlockEntity;
+import com.kingcast25.sfactory.block.entity.LauncherBlockEntity;
 import com.kingcast25.sfactory.block.entity.FactoryBeaconBlockEntity;
 import com.kingcast25.sfactory.block.entity.HypertubeGateBlockEntity;
 import com.kingcast25.sfactory.block.entity.PowerInterfaceBlockEntity;
@@ -21,10 +23,14 @@ import com.kingcast25.sfactory.block.entity.PowerLinkBlockEntity;
 import com.kingcast25.sfactory.block.entity.PersonalPowerLinkBlockEntity;
 import com.kingcast25.sfactory.block.entity.PipeLinkBlockEntity;
 import com.kingcast25.sfactory.block.entity.BeltLinkBlockEntity;
+import com.kingcast25.sfactory.block.entity.DimensionalInterfaceBlockEntity;
 import com.kingcast25.sfactory.block.entity.DimensionalStorageBlockEntity;
 import com.kingcast25.sfactory.block.entity.PackagerBlockEntity;
+import com.kingcast25.sfactory.block.entity.PowerAugmenterBlockEntity;
+import com.kingcast25.sfactory.block.entity.XeniumMachineBlockEntity;
 import com.kingcast25.sfactory.block.entity.ResearchBenchBlockEntity;
 import com.kingcast25.sfactory.block.entity.FuelGeneratorBlockEntity;
+import com.kingcast25.sfactory.block.entity.SteamTurbineBlockEntity;
 import com.kingcast25.sfactory.block.entity.OilExtractorBlockEntity;
 import com.kingcast25.sfactory.block.entity.RefineryBlockEntity;
 import com.kingcast25.sfactory.block.entity.FluidBufferBlockEntity;
@@ -133,7 +139,7 @@ public class ModBlockEntities {
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PowerPoleBlockEntity>> POWER_POLE =
             BLOCK_ENTITY_TYPES.register("power_pole", () ->
-                    new BlockEntityType<>(PowerPoleBlockEntity::new, Set.of(ModBlocks.POWER_POLE.get(), ModBlocks.POWER_POLE_MK2.get(), ModBlocks.POWER_POLE_MK3.get(), ModBlocks.TRANSMISSION_TOWER.get(),
+                    new BlockEntityType<>(PowerPoleBlockEntity::new, Set.of(ModBlocks.POWER_POLE.get(), ModBlocks.POWER_POLE_MK2.get(), ModBlocks.POWER_POLE_MK3.get(), ModBlocks.TRANSMISSION_TOWER.get(), ModBlocks.HV_TRANSMISSION_TOWER.get(),
                             ModBlocks.POWER_CONNECTOR.get(), ModBlocks.POWER_CONNECTOR_MK2.get(), ModBlocks.POWER_CONNECTOR_MK3.get(), ModBlocks.POWER_PASS_THROUGH.get(), ModBlocks.POWER_PASS_THROUGH_MK2.get(), ModBlocks.POWER_PASS_THROUGH_MK3.get())));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BiomassBurnerBlockEntity>> BIOMASS_BURNER =
@@ -150,7 +156,7 @@ public class ModBlockEntities {
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FluidExtractorBlockEntity>> FLUID_EXTRACTOR =
             BLOCK_ENTITY_TYPES.register("fluid_extractor", () ->
-                    new BlockEntityType<>(FluidExtractorBlockEntity::new, Set.of(ModBlocks.FLUID_EXTRACTOR.get())));
+                    new BlockEntityType<>(FluidExtractorBlockEntity::new, Set.of(ModBlocks.FLUID_EXTRACTOR.get(), ModBlocks.FLUID_EXTRACTOR_MK2.get())));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<RefineryBlockEntity>> REFINERY =
             BLOCK_ENTITY_TYPES.register("refinery", () ->
@@ -170,7 +176,11 @@ public class ModBlockEntities {
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FactoryBeaconBlockEntity>> FACTORY_BEACON =
             BLOCK_ENTITY_TYPES.register("factory_beacon", () ->
-                    new BlockEntityType<>(FactoryBeaconBlockEntity::new, Set.of(ModBlocks.FACTORY_BEACON.get())));
+                    new BlockEntityType<>(FactoryBeaconBlockEntity::new, Set.of(ModBlocks.FACTORY_BEACON.get(), ModBlocks.FACTORY_BEACON_MK2.get())));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<LauncherBlockEntity>> LAUNCHER =
+            BLOCK_ENTITY_TYPES.register("launcher", () ->
+                    new BlockEntityType<>(LauncherBlockEntity::new, Set.of(ModBlocks.LAUNCHER.get(), ModBlocks.LAUNCHER_MK2.get())));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CreeperRepellerBlockEntity>> CREEPER_REPELLER =
             BLOCK_ENTITY_TYPES.register("creeper_repeller", () ->
@@ -179,6 +189,14 @@ public class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MarketBlockEntity>> MARKET =
             BLOCK_ENTITY_TYPES.register("market", () ->
                     new BlockEntityType<>(MarketBlockEntity::new, Set.of(ModBlocks.MARKET.get())));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<XeniumMachineBlockEntity>> XENIUM_MACHINE =
+            BLOCK_ENTITY_TYPES.register("xenium_machine", () ->
+                    new BlockEntityType<>(XeniumMachineBlockEntity::new, Set.of(ModBlocks.XENIUM_INFUSER.get(), ModBlocks.MATTER_DUPLICATOR.get())));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PowerAugmenterBlockEntity>> POWER_AUGMENTER =
+            BLOCK_ENTITY_TYPES.register("power_augmenter", () ->
+                    new BlockEntityType<>(PowerAugmenterBlockEntity::new, Set.of(ModBlocks.POWER_AUGMENTER.get())));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PackagerBlockEntity>> PACKAGER =
             BLOCK_ENTITY_TYPES.register("packager", () ->
@@ -199,6 +217,14 @@ public class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<NuclearPowerPlantBlockEntity>> NUCLEAR_POWER_PLANT =
             BLOCK_ENTITY_TYPES.register("nuclear_power_plant", () ->
                     new BlockEntityType<>(NuclearPowerPlantBlockEntity::new, Set.of(ModBlocks.NUCLEAR_POWER_PLANT.get())));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SteamTurbineBlockEntity>> STEAM_TURBINE =
+            BLOCK_ENTITY_TYPES.register("steam_turbine", () ->
+                    new BlockEntityType<>(SteamTurbineBlockEntity::new, Set.of(ModBlocks.STEAM_TURBINE.get())));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<LaunchPadBlockEntity>> LAUNCH_PAD =
+            BLOCK_ENTITY_TYPES.register("launch_pad", () ->
+                    new BlockEntityType<>(LaunchPadBlockEntity::new, Set.of(ModBlocks.LAUNCH_PAD.get())));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CoalGeneratorBlockEntity>> COAL_GENERATOR =
             BLOCK_ENTITY_TYPES.register("coal_generator", () ->
@@ -252,6 +278,10 @@ public class ModBlockEntities {
             BLOCK_ENTITY_TYPES.register("dimensional_storage", () ->
                     new BlockEntityType<>(DimensionalStorageBlockEntity::new, Set.of(ModBlocks.DIMENSIONAL_STORAGE.get(), ModBlocks.DIMENSIONAL_STORAGE_MK2.get(), ModBlocks.DIMENSIONAL_STORAGE_MK3.get())));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DimensionalInterfaceBlockEntity>> DIMENSIONAL_INTERFACE =
+            BLOCK_ENTITY_TYPES.register("dimensional_interface", () ->
+                    new BlockEntityType<>(DimensionalInterfaceBlockEntity::new, Set.of(ModBlocks.DIMENSIONAL_INTERFACE.get())));
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DronePortBlockEntity>> DRONE_PORT =
             BLOCK_ENTITY_TYPES.register("drone_port", () ->
                     new BlockEntityType<>(DronePortBlockEntity::new, Set.of(ModBlocks.DRONE_PORT.get())));
@@ -266,7 +296,7 @@ public class ModBlockEntities {
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TransformerBlockEntity>> TRANSFORMER =
             BLOCK_ENTITY_TYPES.register("transformer", () ->
-                    new BlockEntityType<>(TransformerBlockEntity::new, Set.of(ModBlocks.TRANSFORMER.get())));
+                    new BlockEntityType<>(TransformerBlockEntity::new, Set.of(ModBlocks.TRANSFORMER.get(), ModBlocks.HV_TRANSFORMER.get())));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PowerInterfaceBlockEntity>> POWER_INTERFACE =
             BLOCK_ENTITY_TYPES.register("power_interface", () ->

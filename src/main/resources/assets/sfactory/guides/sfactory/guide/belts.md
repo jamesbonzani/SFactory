@@ -62,7 +62,15 @@ Belts do not need power. They turn corners on their own, and slope up or down a 
   <BoxAnnotation min="4 0 0" max="5 3 1" color="#ff9c2a" alwaysOnTop={true}>Three Conveyor Lifts</BoxAnnotation>
 </GameScene>
 
+## Riding along
+
+Stand on a belt and it carries you, as fast as its items: 1 block a second on a Mk.1, 3.3 on a Mk.5. Walking along with it is faster still. It takes you around corners and up and down slopes, and animals and other mobs ride too. Sneak to stand still. A belt stopped by [redstone](redstone.md) carries nobody.
+
+Splitters, mergers, lifts and machines are in the way of riders, so give people a belt of their own.
+
 ## Out of a Chest
+
+Click a belt with a dye to color its sides. That colors the whole line, with its lifts, up to the next splitter, merger or machine, and does not use up the dye. The arrows keep the color of the Mk. A belt you add later starts plain, so click once more. A Wet Sponge takes the color off again.
 
 Click a belt with an empty hand to turn on import, and it pulls items out of the chest behind it.
 

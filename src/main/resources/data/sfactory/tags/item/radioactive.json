@@ -1,5 +1,7 @@
 {
   "values": [
-    "sfactory:uranium_waste"
+    "sfactory:uranium_waste",
+    "sfactory:plutonium_pellet",
+    "sfactory:plutonium_waste"
   ]
 }

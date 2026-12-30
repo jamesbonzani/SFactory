@@ -30,7 +30,8 @@
       "sfactory:craft_pipe_meter",
       "sfactory:craft_fluid_buffer",
       "sfactory:craft_fluid_extractor",
-      "sfactory:craft_priority_merger"
+      "sfactory:craft_priority_merger",
+      "sfactory:craft_zipline"
     ]
   }
 }

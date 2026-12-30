@@ -9,7 +9,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-/** Sent client → server when a button in the menu of the held Blueprint is pressed. {@code name} is the pasted text for {@code PASTE}. */
+/** Sent client → server when a button in the menu of the held Blueprint is pressed. {@code name} is the pasted text for {@code PASTE}, and a number for a cache. */
 public record BlueprintPayload(BlueprintItem.Action action, String name) implements CustomPacketPayload {
 
     public static final Type<BlueprintPayload> TYPE = new Type<>(Identifier.fromNamespaceAndPath(SFactory.MODID, "blueprint"));

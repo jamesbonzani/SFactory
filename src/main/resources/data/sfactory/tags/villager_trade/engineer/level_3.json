@@ -3,6 +3,7 @@
     "sfactory:engineer/3/buy_rotor",
     "sfactory:engineer/3/sell_reinforced_iron_plate",
     "sfactory:engineer/3/sell_steel_pipe",
-    "sfactory:engineer/3/sell_crude_oil"
+    "sfactory:engineer/3/sell_crude_oil",
+    "sfactory:engineer/3/buy_hard_drive"
   ]
 }

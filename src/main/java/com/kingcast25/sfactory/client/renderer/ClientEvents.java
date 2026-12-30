@@ -11,7 +11,11 @@ import com.kingcast25.sfactory.block.MultiblockTemplates;
 import com.kingcast25.sfactory.block.PowerPoleBlock;
 import com.kingcast25.sfactory.block.multiblock.AbstractMultiblockControllerBlock;
 import com.kingcast25.sfactory.item.BlueprintItem;
+import com.kingcast25.sfactory.block.entity.LauncherBlockEntity;
+import com.kingcast25.sfactory.entity.LaunchRide;
+import com.kingcast25.sfactory.init.ModBlocks;
 import com.kingcast25.sfactory.item.BuildGunItem;
+import com.kingcast25.sfactory.screen.LauncherScreen;
 import com.kingcast25.sfactory.item.ConstructionToolItem;
 import com.kingcast25.sfactory.item.ConveyorPlannerItem;
 import com.kingcast25.sfactory.item.PipePlannerItem;
@@ -51,6 +55,9 @@ import java.util.Objects;
 /** World-space outlines for the Build Gun, Splitter, Merger and Conveyor Planner. */
 public class ClientEvents {
 
+    /** The last one a player looked at. */
+    private static @Nullable LauncherBlockEntity lastLauncher;
+
     private static final VoxelShape PORT_BOX = Shapes.box(0.04, 0.04, 0.04, 0.96, 0.96, 0.96);
     private static final VoxelShape PIPE_BOX = Shapes.box(0.25, 0.25, 0.25, 0.75, 0.75, 0.75);
     private static final VoxelShape BELT_SPACE = Shapes.box(0.04, 0.01, 0.04, 0.96, 0.3, 0.96);
@@ -65,6 +72,15 @@ public class ClientEvents {
         SubmitNodeCollector collector = event.getSubmitNodeCollector();
         Vec3 camPos = event.getLevelRenderState().cameraRenderState.pos;
         ItemStack held = player.getMainHandItem();
+
+        Minecraft mc = Minecraft.getInstance();
+        LauncherBlockEntity launcher = mc.gui.screen() instanceof LauncherScreen screen ? screen.launcher
+                : mc.hitResult instanceof BlockHitResult at && player.level().getBlockEntity(at.getBlockPos()) instanceof LauncherBlockEntity looked ? looked : null;
+        if (launcher != null) lastLauncher = launcher;
+        // with a Catcher in hand the last one stays, also from far away, so that you can walk to where it has to be
+        else if (held.is(ModBlocks.CATCHER.get().asItem()) && lastLauncher != null && lastLauncher.getLevel() == player.level()
+                && (!player.level().isLoaded(lastLauncher.getBlockPos()) || !lastLauncher.isRemoved())) launcher = lastLauncher;
+        if (launcher != null) submitFlight(pose, collector, launcher, camPos, held.is(ModBlocks.CATCHER.get().asItem()));
 
         if (SFactoryClient.DISMANTLE_KEY.isDown() && !BuildGunItem.heldBy(player).isEmpty()) {
             submitDismantling(pose, collector, player.level(), camPos);
@@ -89,7 +105,7 @@ public class ClientEvents {
                 && BuildGunItem.upgradeTarget(player.level(), hit.getBlockPos(), held) instanceof MultiblockBE building) {
             AABB bounds = new AABB(building.getBlockPos());
             Direction facing = building.getBlockState().getValue(AbstractMultiblockControllerBlock.FACING);
-            for (MultiblockTemplate.Entry entry : MultiblockTemplates.ALL.get(BuildGunItem.getTemplateIndex(held)).entries()) {
+            for (MultiblockTemplate.Entry entry : ((AbstractMultiblockControllerBlock) building.getBlockState().getBlock()).getTemplate(building.getBlockState()).entries()) {
                 bounds = bounds.minmax(new AABB(building.getBlockPos().offset(MultiblockTemplate.rotateOffset(entry.offset(), facing))));
             }
             submitOutline(pose, collector, BlockPos.containing(bounds.getMinPosition()),
@@ -189,7 +205,7 @@ public class ClientEvents {
                     }
                 }
             } else if (held.getItem() instanceof PipePlannerItem) {
-                for (BlockPos stop : PipeRouter.stops(player.level(), hit.getBlockPos(), hit.getDirection())) {
+                for (BlockPos stop : PipeRouter.stops(player.level(), hit.getBlockPos(), hit.getDirection(), true)) {
                     submitOutline(pose, collector, stop, PIPE_BOX, camPos, Theme.GOOD, 3.0f);
                 }
             } else {
@@ -231,7 +247,7 @@ public class ClientEvents {
         AABB box = state.getShape(level, pos).bounds();
         if (state.getBlock() instanceof PowerPoleBlock) box = box.setMaxY(3);
         if (state.getBlock() instanceof AbstractMultiblockControllerBlock machine && state.getValue(AbstractMultiblockControllerBlock.FORMED)) {
-            for (MultiblockTemplate.WorldEntry entry : machine.getTemplate().getWorldEntries(BlockPos.ZERO, state.getValue(AbstractMultiblockControllerBlock.FACING))) {
+            for (MultiblockTemplate.WorldEntry entry : machine.getTemplate(state).getWorldEntries(BlockPos.ZERO, state.getValue(AbstractMultiblockControllerBlock.FACING))) {
                 box = box.minmax(new AABB(entry.pos()));
             }
         }
@@ -281,6 +297,20 @@ public class ClientEvents {
                                    Vec3 camera, int color) {
         submitOutline(pose, collector, pos, facing.getAxis() == Direction.Axis.X ? BELT_X : BELT_Z, camera, color, 3.0f);
         submitArrow(pose, collector, pos, BlockPos.ZERO.relative(facing), camera, color);
+    }
+
+    /** The arc a Launcher throws along, and a frame where it ends (a {@code column} if a Catcher can go there at any height): green at a Catcher, yellow on open ground, red if it needs one. */
+    private static void submitFlight(PoseStack pose, SubmitNodeCollector collector, LauncherBlockEntity launcher, Vec3 camera, boolean column) {
+        int color = launcher.caught() ? Theme.GOOD : launcher.needsCatcher() ? Theme.BAD : Theme.POWER, steps = 64;
+        Vec3 from = launcher.from(), to = launcher.target();
+        collector.submitCustomGeometry(pose, RenderTypes.lines(), (last, vc) -> {
+            for (int i = 0; i < steps; i++) {
+                Vec3 a = LaunchRide.point(from, to, (double) i / steps).subtract(camera), b = LaunchRide.point(from, to, (i + 1.0) / steps).subtract(camera), way = b.subtract(a).normalize();
+                for (Vec3 at : new Vec3[]{a, b}) vc.addVertex(last, (float) at.x, (float) at.y, (float) at.z).setColor(color)
+                        .setNormal(last, (float) way.x, (float) way.y, (float) way.z).setLineWidth(3);
+            }
+        });
+        submitOutline(pose, collector, BlockPos.containing(to), column ? Shapes.box(0, -512, 0, 1, 512, 1) : Shapes.block(), camera, color, 3.0f);
     }
 
     static void submitOutline(PoseStack pose, SubmitNodeCollector collector, BlockPos pos,

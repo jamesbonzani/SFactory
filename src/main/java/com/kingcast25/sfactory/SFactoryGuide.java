@@ -43,12 +43,13 @@ final class SFactoryGuide {
                 case "made" -> String.format("%,d", Config.powerMade(n));
                 case "construction" -> "" + Config.CONSTRUCTION_TOOL_BLOCKS.get();
                 case "construction_line" -> "" + Config.CONSTRUCTION_TOOL_LINE.get();
-                case "pole" -> String.format("%,d", Config.poleCapacity(n));
+                case "pole" -> !Config.POLE_LIMITS.get() ? "any amount of" : String.format("%,d", Config.poleCapacity(n));
                 case "lift" -> "" + Config.lift(n);
                 case "flow" -> "" + Math.round(n * Config.PIPE_FLOW.get());
                 case "blueprint" -> Config.BLUEPRINT_SIZE.get().toString();
                 case "blueprint_aluminum" -> Config.BLUEPRINT_SIZE_ALUMINUM.get().toString();
                 case "beacons" -> Config.BEACONS.get().toString();
+                case "beacon_chunks" -> "" + n * Config.BEACON_CHUNKS.get();
                 case "market_speed" -> Config.MARKET_SPEED.get().toString();
                 case "market_price" -> String.format("%.3g", Config.MARKET_PRICE.get()).replaceAll("[.,]0+$", "");
                 default -> null;

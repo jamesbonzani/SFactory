@@ -1,0 +1,27 @@
+{
+  "parent": "sfactory:aluminum_casing",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sfactory:turbo_motor"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "sfactory:turbo_motor"
+    },
+    "title": "Full Throttle",
+    "description": "Make a Turbo Motor"
+  },
+  "rewards": {
+    "recipes": [
+      "sfactory:craft_hover_pack_mk2"
+    ]
+  }
+}

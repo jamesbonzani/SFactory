@@ -18,6 +18,7 @@ import com.kingcast25.sfactory.item.HoverPackItem;
 import com.kingcast25.sfactory.item.BladeRunnersItem;
 import com.kingcast25.sfactory.item.DimensionalBagItem;
 import net.minecraft.world.item.component.Tool;
+import net.minecraft.world.item.Rarity;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.core.registries.BuiltInRegistries;
 import com.kingcast25.sfactory.item.RebarCaseItem;
@@ -32,6 +33,7 @@ import com.kingcast25.sfactory.item.JetpackItem;
 import com.kingcast25.sfactory.item.CanisterItem;
 import com.kingcast25.sfactory.item.FluidBufferItem;
 import com.kingcast25.sfactory.item.StorageItem;
+import com.kingcast25.sfactory.item.RouteCopierItem;
 import com.kingcast25.sfactory.item.TruckItem;
 import com.kingcast25.sfactory.item.InlinePipeItem;
 import com.kingcast25.sfactory.item.WaterExtractorItem;
@@ -40,6 +42,7 @@ import com.kingcast25.sfactory.block.MachineTier;
 import com.kingcast25.sfactory.block.entity.SolarPanelBlockEntity;
 import com.kingcast25.sfactory.item.BeltJunctionItem;
 import com.kingcast25.sfactory.item.DataCableItem;
+import com.kingcast25.sfactory.item.BlueprintCacheItem;
 import com.kingcast25.sfactory.item.BlueprintItem;
 import com.kingcast25.sfactory.item.BuildGunItem;
 import com.kingcast25.sfactory.item.ConstructionToolItem;
@@ -50,13 +53,20 @@ import com.kingcast25.sfactory.item.MachineItem;
 import com.kingcast25.sfactory.item.DimensionalWrenchItem;
 import com.kingcast25.sfactory.item.NodeScannerItem;
 import com.kingcast25.sfactory.item.StorageUpgradeItem;
+import com.kingcast25.sfactory.world.DimensionalStorage;
 import com.kingcast25.sfactory.item.PipePlannerItem;
 import com.kingcast25.sfactory.item.WireItem;
+import com.kingcast25.sfactory.item.ZiplineItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.component.Consumables;
+import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
 import net.minecraft.world.item.component.ItemLore;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -160,6 +170,11 @@ public class ModItems {
     public static final DeferredItem<Item> URANIUM_FUEL_ROD = ITEMS.registerSimpleItem("uranium_fuel_rod");
     /** Radioactive, see Radiation. */
     public static final DeferredItem<Item> URANIUM_WASTE = ITEMS.registerSimpleItem("uranium_waste");
+    public static final DeferredItem<Item> PLUTONIUM_PELLET = ITEMS.registerSimpleItem("plutonium_pellet");
+    public static final DeferredItem<Item> ENCASED_PLUTONIUM_CELL = ITEMS.registerSimpleItem("encased_plutonium_cell");
+    public static final DeferredItem<Item> PLUTONIUM_FUEL_ROD = ITEMS.registerSimpleItem("plutonium_fuel_rod");
+    /** Nothing can be made of it, only the aliens take it. */
+    public static final DeferredItem<Item> PLUTONIUM_WASTE = ITEMS.registerSimpleItem("plutonium_waste");
     public static final DeferredItem<Item> DEPLETED_URANIUM = ITEMS.registerSimpleItem("depleted_uranium");
     // Produced by Miner on Limestone Resource Node; crafted from stone as an early-game bootstrap.
     public static final DeferredItem<Item> LIMESTONE =
@@ -213,6 +228,17 @@ public class ModItems {
             ITEMS.registerSimpleItem("encased_industrial_beam");
     public static final DeferredItem<Item> HEAVY_MODULAR_FRAME =
             ITEMS.registerSimpleItem("heavy_modular_frame");
+    public static final DeferredItem<Item> COOLING_SYSTEM = ITEMS.registerSimpleItem("cooling_system");
+    public static final DeferredItem<Item> SUPERCOMPUTER = ITEMS.registerSimpleItem("supercomputer");
+    public static final DeferredItem<Item> TURBO_MOTOR = ITEMS.registerSimpleItem("turbo_motor");
+    public static final DeferredItem<Item> FUSED_MODULAR_FRAME = ITEMS.registerSimpleItem("fused_modular_frame");
+    public static final DeferredItem<Item> SATELLITE = ITEMS.registerSimpleItem("satellite", p -> p.stacksTo(1));
+    /** From Hogs and Mossbacks. Raw, it makes whoever eats it glow for a while. */
+    public static final DeferredItem<Item> ALIEN_MEAT = ITEMS.registerSimpleItem("alien_meat", p -> p.food(new FoodProperties.Builder().nutrition(3).saturationModifier(0.3f).build(),
+            Consumables.defaultFood().onConsume(new ApplyStatusEffectsConsumeEffect(new MobEffectInstance(MobEffects.GLOWING, 300))).build()));
+    public static final DeferredItem<Item> COOKED_ALIEN_MEAT = ITEMS.registerSimpleItem("cooked_alien_meat", p -> p.food(new FoodProperties.Builder().nutrition(8).saturationModifier(0.8f).build()));
+    /** The aliens pay with it. */
+    public static final DeferredItem<Item> XENIUM = ITEMS.registerSimpleItem("xenium", p -> p.rarity(Rarity.EPIC));
 
     // =========================================================================
     // CONCRETE CHAIN  (limestone → concrete)
@@ -229,6 +255,9 @@ public class ModItems {
             ITEMS.registerSimpleItem("aurite_ingot");
     public static final DeferredItem<Item> AURITE_WIRE =
             ITEMS.registerSimpleItem("aurite_wire");
+    /** Works wherever aurite wire does, through the tag precious_wire. */
+    public static final DeferredItem<Item> GOLD_WIRE =
+            ITEMS.registerSimpleItem("gold_wire");
     public static final DeferredItem<Item> AI_LIMITER =
             ITEMS.registerSimpleItem("ai_limiter");
 
@@ -359,6 +388,9 @@ public class ModItems {
 
     public static final DeferredItem<BlueprintItem> BLUEPRINT =
             ITEMS.registerItem("blueprint", BlueprintItem::new);
+
+    public static final DeferredItem<BlueprintCacheItem> BLUEPRINT_CACHE =
+            ITEMS.registerItem("blueprint_cache", BlueprintCacheItem::new);
 
     // =========================================================================
     // MACHINES
@@ -504,6 +536,9 @@ public class ModItems {
     public static final DeferredItem<TruckItem> TRUCK =
             ITEMS.registerItem("truck", TruckItem::new, p -> p.stacksTo(1));
 
+    public static final DeferredItem<RouteCopierItem> ROUTE_COPIER =
+            ITEMS.registerItem("route_copier", RouteCopierItem::new, p -> p.stacksTo(1));
+
     public static final DeferredItem<Item> DRONE =
             ITEMS.registerSimpleItem("drone", p -> p.stacksTo(1));
 
@@ -526,10 +561,20 @@ public class ModItems {
 
     public static final DeferredItem<BlockItem> FLUID_EXTRACTOR =
             ITEMS.registerItem("fluid_extractor", p -> new WaterExtractorItem(ModBlocks.FLUID_EXTRACTOR.get(), p.useBlockDescriptionPrefix()));
+    public static final DeferredItem<BlockItem> FLUID_EXTRACTOR_MK2 =
+            ITEMS.registerItem("fluid_extractor_mk2", p -> new WaterExtractorItem(ModBlocks.FLUID_EXTRACTOR_MK2.get(), p.useBlockDescriptionPrefix()));
 
     public static final DeferredItem<BlockItem> FACTORY_BEACON =
             ITEMS.registerSimpleBlockItem("factory_beacon", ModBlocks.FACTORY_BEACON);
 
+    public static final DeferredItem<BlockItem> LAUNCHER =
+            ITEMS.registerSimpleBlockItem("launcher", ModBlocks.LAUNCHER);
+    public static final DeferredItem<BlockItem> LAUNCHER_MK2 =
+            ITEMS.registerSimpleBlockItem("launcher_mk2", ModBlocks.LAUNCHER_MK2);
+    public static final DeferredItem<BlockItem> CATCHER =
+            ITEMS.registerSimpleBlockItem("catcher", ModBlocks.CATCHER);
+    public static final DeferredItem<ZiplineItem> ZIPLINE =
+            ITEMS.registerItem("zipline", ZiplineItem::new, p -> p.stacksTo(1));
     public static final DeferredItem<BlockItem> CREEPER_REPELLER =
             ITEMS.registerSimpleBlockItem("creeper_repeller", ModBlocks.CREEPER_REPELLER);
 
@@ -539,6 +584,14 @@ public class ModItems {
     public static final DeferredItem<BlockItem> MARKET =
             ITEMS.registerSimpleBlockItem("market", ModBlocks.MARKET);
 
+    public static final DeferredItem<BlockItem> FACTORY_BEACON_MK2 =
+            ITEMS.registerSimpleBlockItem("factory_beacon_mk2", ModBlocks.FACTORY_BEACON_MK2);
+    public static final DeferredItem<BlockItem> XENIUM_INFUSER =
+            ITEMS.registerSimpleBlockItem("xenium_infuser", ModBlocks.XENIUM_INFUSER);
+    public static final DeferredItem<BlockItem> MATTER_DUPLICATOR =
+            ITEMS.registerSimpleBlockItem("matter_duplicator", ModBlocks.MATTER_DUPLICATOR);
+    public static final DeferredItem<BlockItem> POWER_AUGMENTER =
+            ITEMS.registerSimpleBlockItem("power_augmenter", ModBlocks.POWER_AUGMENTER);
     public static final DeferredItem<BlockItem> PACKAGER =
             ITEMS.registerSimpleBlockItem("packager", ModBlocks.PACKAGER);
 
@@ -559,6 +612,12 @@ public class ModItems {
 
     public static final DeferredItem<MachineItem> NUCLEAR_POWER_PLANT =
             ITEMS.registerItem("nuclear_power_plant", props -> new MachineItem(ModBlocks.NUCLEAR_POWER_PLANT.get(), props.useBlockDescriptionPrefix()));
+
+    public static final DeferredItem<MachineItem> STEAM_TURBINE =
+            ITEMS.registerItem("steam_turbine", props -> new MachineItem(ModBlocks.STEAM_TURBINE.get(), props.useBlockDescriptionPrefix()));
+
+    public static final DeferredItem<MachineItem> LAUNCH_PAD =
+            ITEMS.registerItem("launch_pad", props -> new MachineItem(ModBlocks.LAUNCH_PAD.get(), props.useBlockDescriptionPrefix()));
 
     public static final DeferredItem<MachineItem> COAL_GENERATOR =
             ITEMS.registerItem("coal_generator", props -> new MachineItem(ModBlocks.COAL_GENERATOR.get(), props.useBlockDescriptionPrefix()));
@@ -581,6 +640,12 @@ public class ModItems {
 
     public static final DeferredItem<BlockItem> TRANSFORMER =
             ITEMS.registerSimpleBlockItem("transformer", ModBlocks.TRANSFORMER);
+
+    public static final DeferredItem<BlockItem> HV_TRANSMISSION_TOWER =
+            ITEMS.registerSimpleBlockItem("hv_transmission_tower", ModBlocks.HV_TRANSMISSION_TOWER);
+
+    public static final DeferredItem<BlockItem> HV_TRANSFORMER =
+            ITEMS.registerSimpleBlockItem("hv_transformer", ModBlocks.HV_TRANSFORMER);
 
     public static final DeferredItem<BlockItem> BREAKER =
             ITEMS.registerSimpleBlockItem("breaker", ModBlocks.BREAKER);
@@ -621,10 +686,16 @@ public class ModItems {
             ITEMS.registerSimpleBlockItem("dimensional_storage_mk2", ModBlocks.DIMENSIONAL_STORAGE_MK2);
     public static final DeferredItem<BlockItem> DIMENSIONAL_STORAGE_MK3 =
             ITEMS.registerSimpleBlockItem("dimensional_storage_mk3", ModBlocks.DIMENSIONAL_STORAGE_MK3);
+    public static final DeferredItem<BlockItem> DIMENSIONAL_INTERFACE =
+            ITEMS.registerSimpleBlockItem("dimensional_interface", ModBlocks.DIMENSIONAL_INTERFACE);
+    public static final DeferredItem<Item> ANCIENT_RELIC = ITEMS.registerSimpleItem("ancient_relic");
+    public static final DeferredItem<Item> UMBRITE_AMPLIFIER = ITEMS.registerSimpleItem("umbrite_amplifier");
     public static final DeferredItem<StorageUpgradeItem> DIMENSIONAL_EXPANSION =
-            ITEMS.registerItem("dimensional_expansion", p -> new StorageUpgradeItem(p, true));
+            ITEMS.registerItem("dimensional_expansion", p -> new StorageUpgradeItem(p, store -> store.upgrade(true)));
     public static final DeferredItem<StorageUpgradeItem> DIMENSIONAL_COMPRESSOR =
-            ITEMS.registerItem("dimensional_compressor", p -> new StorageUpgradeItem(p, false));
+            ITEMS.registerItem("dimensional_compressor", p -> new StorageUpgradeItem(p, store -> store.upgrade(false)));
+    public static final DeferredItem<StorageUpgradeItem> DIMENSIONAL_NEXUS =
+            ITEMS.registerItem("dimensional_nexus", p -> new StorageUpgradeItem(p.rarity(Rarity.EPIC), DimensionalStorage.Store::addNexus));
     public static final DeferredItem<BlockItem> PERSONAL_POWER_LINK =
             ITEMS.registerSimpleBlockItem("personal_power_link", ModBlocks.PERSONAL_POWER_LINK);
     public static final DeferredItem<DimensionalWrenchItem> DIMENSIONAL_WRENCH =
@@ -670,7 +741,10 @@ public class ModItems {
             ITEMS.registerItem("blade_runners", BladeRunnersItem::new, p -> poweredArmor(p, "blade_runners", EquipmentSlot.FEET, 3));
 
     public static final DeferredItem<HoverPackItem> HOVER_PACK =
-            ITEMS.registerItem("hover_pack", HoverPackItem::new, p -> poweredArmor(p, "hover_pack", EquipmentSlot.CHEST, 8));
+            ITEMS.registerItem("hover_pack", p -> new HoverPackItem(p, 24, 50, false), p -> poweredArmor(p, "hover_pack", EquipmentSlot.CHEST, 8));
+
+    public static final DeferredItem<HoverPackItem> HOVER_PACK_MK2 =
+            ITEMS.registerItem("hover_pack_mk2", p -> new HoverPackItem(p, 48, 150, true), p -> poweredArmor(p, "hover_pack_mk2", EquipmentSlot.CHEST, 8));
 
     // STEEL AND ALCLAD GEAR: steel is about diamond, alclad between diamond and netherite, Reinforced Alclad (a Reinforcement Kit from a
     // Nether crash site upgrades alclad in a Smithing Table) like netherite but faster and lighter

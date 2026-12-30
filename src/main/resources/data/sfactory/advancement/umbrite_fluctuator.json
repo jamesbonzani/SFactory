@@ -1,5 +1,5 @@
 {
-  "parent": "sfactory:aluminum_casing",
+  "parent": "sfactory:manufacturer",
   "criteria": {
     "done": {
       "trigger": "minecraft:inventory_changed",
@@ -22,19 +22,18 @@
   "rewards": {
     "recipes": [
       "sfactory:craft_dimensional_storage",
+      "sfactory:craft_dimensional_interface",
       "sfactory:craft_dimensional_storage_mk2",
-      "sfactory:craft_dimensional_storage_mk3",
       "sfactory:craft_dimensional_expansion",
       "sfactory:craft_dimensional_compressor",
       "sfactory:craft_dimensional_bag",
       "sfactory:craft_belt_link",
       "sfactory:craft_pipe_link",
       "sfactory:craft_power_link",
-      "sfactory:craft_hypertube_gate",
-      "sfactory:craft_hover_pack",
       "sfactory:craft_node_scanner_mk2",
       "sfactory:craft_dimensional_wrench",
-      "sfactory:craft_personal_power_link"
+      "sfactory:craft_launcher_mk2",
+      "sfactory:craft_hover_pack"
     ]
   }
 }

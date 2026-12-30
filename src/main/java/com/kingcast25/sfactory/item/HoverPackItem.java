@@ -14,11 +14,20 @@ import net.neoforged.neoforge.common.NeoForgeMod;
 public class HoverPackItem extends PoweredArmorItem {
 
     /** From a powered pole, in blocks. */
-    public static final int RANGE = 24;
-    private static final int FE_PER_TICK = 50, INTERVAL = 10;
+    public final int range;
+    private final int powerPerTick;
+    /** Flies twice as fast as in creative mode. */
+    private final boolean fast;
+    private static final int INTERVAL = 10;
+    private static final float NORMAL_SPEED = 0.05f, FAST_SPEED = 0.1f;
     private static final double FALL_SPEED = 0.2;
 
-    public HoverPackItem(Properties props) { super(props); }
+    public HoverPackItem(Properties props, int range, int powerPerTick, boolean fast) {
+        super(props);
+        this.range = range;
+        this.powerPerTick = powerPerTick;
+        this.fast = fast;
+    }
 
     /** Whether it lets this player fly now. Their client knows it too. */
     public static boolean nearPole(Player player) {
@@ -27,9 +36,16 @@ public class HoverPackItem extends PoweredArmorItem {
 
     static void tick(Player player) {
         ItemStack pack = Worn.get(player, EquipmentSlot.CHEST, HoverPackItem.class);
-        boolean powered = pack.getItem() instanceof HoverPackItem && energy(pack) > 0, check = player.tickCount % INTERVAL == 0;
+        HoverPackItem item = pack.getItem() instanceof HoverPackItem worn ? worn : null;
+        boolean powered = item != null && energy(pack) > 0, check = player.tickCount % INTERVAL == 0;
         if (!player.level().isClientSide() && (check || !powered)) {
-            modify(player, NeoForgeMod.CREATIVE_FLIGHT, "hover_pack", 1, AttributeModifier.Operation.ADD_VALUE, powered && PoleCharging.poweredPole(player, RANGE) != null);
+            boolean flies = powered && PoleCharging.poweredPole(player, item.range) != null;
+            modify(player, NeoForgeMod.CREATIVE_FLIGHT, "hover_pack", 1, AttributeModifier.Operation.ADD_VALUE, flies);
+            float speed = flies && item.fast ? FAST_SPEED : NORMAL_SPEED, now = player.getAbilities().getFlyingSpeed();
+            if (speed != now && (now == FAST_SPEED || now == NORMAL_SPEED)) { // other speeds come from elsewhere
+                player.getAbilities().setFlyingSpeed(speed);
+                player.onUpdateAbilities();
+            }
         }
         if (!powered || player.onGround() || player.isInLiquid() || player.isPassenger() || player.isFallFlying() || player.isSpectator()) return;
         boolean flying = player.getAbilities().flying;
@@ -40,11 +56,11 @@ public class HoverPackItem extends PoweredArmorItem {
             if (player.level().isClientSide()) player.setDeltaMovement(speed.x, Math.max(speed.y, -FALL_SPEED), speed.z);
         }
         player.resetFallDistance();
-        if (check) use(player, pack, FE_PER_TICK * INTERVAL);
+        if (check) use(player, pack, item.powerPerTick * INTERVAL);
     }
 
     @Override
     protected List<String> help() {
-        return List.of("[Jump twice] Fly within " + RANGE + " blocks of a powered pole", "Falls slowly elsewhere   [Sneak] Fall fast");
+        return List.of("[Jump twice] Fly" + (fast ? " fast" : "") + " within " + range + " blocks of a powered pole", "Falls slowly elsewhere   [Sneak] Fall fast");
     }
 }

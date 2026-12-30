@@ -8,6 +8,7 @@ import com.kingcast25.sfactory.world.Overview;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import com.kingcast25.sfactory.block.PowerConnectorBlock;
 import com.kingcast25.sfactory.block.PowerPoleBlock;
+import com.kingcast25.sfactory.block.TransformerBlock;
 import com.kingcast25.sfactory.init.ModBlockEntities;
 import com.kingcast25.sfactory.Config;
 import com.kingcast25.sfactory.init.ModItems;
@@ -29,10 +30,9 @@ import net.neoforged.neoforge.transfer.energy.EnergyHandler;
 import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
 
 import com.kingcast25.sfactory.world.PoleWires;
+import com.kingcast25.sfactory.world.PowerFlow;
 import net.minecraft.server.level.ServerLevel;
-import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.Deque;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.Arrays;
@@ -41,14 +41,19 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.PriorityQueue;
+import java.util.function.ToIntFunction;
 
 public class PowerPoleBlockEntity extends BlockEntity {
 
-    public static final int RANGE = 8, MAX_RANGE_SQ = RANGE * RANGE; // 8-block max wire length
-    /** Between Transmission Towers, and from one to a Transformer. */
-    public static final int TOWER_RANGE = 32;
+    public static final int RANGE = 16, MAX_RANGE_SQ = RANGE * RANGE; // max wire length
+    /** Between Transmission Towers, and from one to a Transformer: MV and HV. */
+    public static final int MV_RANGE = 64, HV_RANGE = 128;
+    /** What an HV Transformer or tower passes on, enough for six Steam Turbines. */
+    public static final int HV_CAPACITY = 500_000;
 
-    /** What blocks that aren't {@link PowerPoleBlock}s hold: Transformers, Power Interfaces and Power Links. */
+    /** What blocks that aren't {@link PowerPoleBlock}s hold: Power Interfaces, Breakers and Power Links. */
     private static final int OTHER_CAPACITY = 20_000;
     /** What a pole holds when nothing goes through it. */
     public static final int IDLE = 100;
@@ -58,6 +63,12 @@ public class PowerPoleBlockEntity extends BlockEntity {
 
     public final Buffer energyCap = new Buffer();
 
+    /** What this block passes on in a tick, before the config changes it. */
+    private static int rated(BlockState state) {
+        return state.getBlock() instanceof PowerPoleBlock pole ? pole.capacity : state.getBlock() instanceof PowerConnectorBlock connector ? connector.capacity
+                : state.getBlock() instanceof TransformerBlock transformer ? transformer.capacity : OTHER_CAPACITY;
+    }
+
     /**
      * Passes on at most what the pole's Mk. says in a tick, which changes when it is upgraded in place.
      * It holds only about two ticks of what goes through it ({@link #share}), so a line is no battery.
@@ -66,12 +77,15 @@ public class PowerPoleBlockEntity extends BlockEntity {
         Buffer() { super(OTHER_CAPACITY, OTHER_CAPACITY, OTHER_CAPACITY); }
 
         private void fit(BlockState state) {
-            capacity = maxInsert = maxExtract = Config.poleCapacity(state.getBlock() instanceof PowerPoleBlock pole ? pole.capacity : state.getBlock() instanceof PowerConnectorBlock connector ? connector.capacity : OTHER_CAPACITY);
-            energy = Math.min(energy, capacity);
+            capacity = maxInsert = maxExtract = Config.poleCapacity(rated(state));
         }
 
         /** Room for twice {@code flow}, FE per tick, and a little more so an idle line can start. */
-        private void size(double flow) { capacity = (int) Math.min(maxInsert, IDLE + 2 * Math.ceil(flow)); }
+        private void size(double flow) {
+            fit(getBlockState()); // the config may have changed
+            capacity = (int) Math.min(maxInsert, IDLE + 2 * Math.ceil(flow));
+            energy = Math.min(energy, capacity);
+        }
 
         @Override protected void onEnergyChanged(int previousAmount) {
             setChanged();
@@ -134,6 +148,13 @@ public class PowerPoleBlockEntity extends BlockEntity {
             return meter.inUse = false;
         });
     }
+    /** What our generators gave this pole in the last tick. Not what came from batteries, links or other mods, which could go round in a circle. */
+    private long generated() {
+        if (!((ServerLevel) level).shouldTickBlocksAt(worldPosition)) return 0; // its meters stand still
+        return meters.entrySet().stream().filter(e -> e.getValue().now > 0 && Overview.building(level, e.getKey()) instanceof Monitored m && m.mostPower() < 0)
+                .mapToLong(e -> e.getValue().now).sum();
+    }
+
     private boolean counting = true;
 
     private void count(int change) {
@@ -154,6 +175,7 @@ public class PowerPoleBlockEntity extends BlockEntity {
     public void setBlockState(BlockState state) {
         super.setBlockState(state);
         energyCap.fit(state);
+        saveWires();
     }
 
     // -------------------------------------------------------------------------
@@ -164,7 +186,7 @@ public class PowerPoleBlockEntity extends BlockEntity {
     public boolean isOpen() { return false; }
 
     /** For power that passes while the chunk is unloaded. */
-    protected void saveWires() { if (level instanceof ServerLevel server) PoleWires.set(server, worldPosition, isOpen() ? List.of() : connections); }
+    protected void saveWires() { if (level instanceof ServerLevel server) PoleWires.set(server, worldPosition, isOpen() ? List.of() : connections, rated(getBlockState())); }
 
     public boolean isFull() { return connections.size() >= maxWires(); }
 
@@ -207,84 +229,181 @@ public class PowerPoleBlockEntity extends BlockEntity {
     // Tick
     // -------------------------------------------------------------------------
 
+    /** When power last went through this line. */
+    private long flowedAt = Long.MIN_VALUE / 2;
+
+    /** Whether anything on its line used power in the last three seconds. */
+    public boolean carriesPower() { return level.getGameTime() - flowedAt < 60; }
+
     /** The last tick in which the poles wired together with this one shared their power. */
     private long sharedAt = -1;
 
+    /** Goes up while it passes on all it can and some pole still lacks power. */
+    private int overload;
+
+    /** Whether it has been holding its line back for a while. */
+    public boolean isOverloaded() { return overload > 40; }
+
+    /** A wire to a pole that isn't in the line yet, from the pole number {@code from}, and what gets through it. */
+    private record Way(BlockPos to, int from, long capacity, int found) {}
+
     /**
-     * Poles that are wired together share their power, so a long line carries as much as a short one. Each is first made
-     * to hold about two ticks of what went through it. Power goes first to the poles that machines took it from, by how much
-     * they took, and the rest is spread evenly, so poles that generators give to keep room. What no longer fits is lost.
-     * Power Storage wired to the line first evens it out: it gives what the poles lack of what the machines took, and takes
-     * the rest, which makes the generators burn more to fill the room it left. Wires through poles whose chunks aren't loaded
+     * Poles that are wired together share their power, each passing on at most what its Mk. says in a tick ({@link PowerFlow}).
+     * Each is first made to hold about two ticks of what went through it. Power goes first to the poles that machines took it
+     * from, by how much they took, and the rest is spread evenly, so poles that generators give to keep room. What no longer fits is lost.
+     * Power Storage wired to the line gives what the poles still lack of what the machines took, and takes what they don't need,
+     * which makes the generators burn more to fill the room it left. Wires through poles whose chunks aren't loaded
      * still join the line ({@link PoleWires}); those poles hold nothing meanwhile.
      */
     private void share() {
-        long now = level.getGameTime(), total = 0, room = 0;
+        long now = level.getGameTime();
         if (sharedAt == now || isOpen()) return;
-        sharedAt = now;
-        List<PowerPoleBlockEntity> poles = new ArrayList<>(List.of(this));
+        List<PowerPoleBlockEntity> poles = new ArrayList<>(); // null for those that aren't loaded
+        List<Integer> parents = new ArrayList<>();
+        List<Long> capacities = new ArrayList<>();
         Map<PowerStorageBlockEntity, BlockPos> storages = new LinkedHashMap<>();
-        Map<PowerStorageBlockEntity, PowerPoleBlockEntity> storagePoles = new HashMap<>();
-        // ponytail: walks the unloaded part of a line every tick; cache it per line if long unloaded lines get slow
-        Deque<BlockPos> far = new ArrayDeque<>();
-        Set<BlockPos> farSeen = new HashSet<>();
-        for (int i = 0; i < poles.size() || !far.isEmpty(); ) {
-            PowerPoleBlockEntity from = i < poles.size() ? poles.get(i++) : null;
-            if (from != null) total += from.energyCap.getAmountAsInt();
-            for (BlockPos pos : from != null ? from.connections : PoleWires.of((ServerLevel) level, far.pop())) {
-                if (!level.isLoaded(pos)) {
-                    if (farSeen.add(pos)) far.add(pos);
-                    continue;
+        Map<PowerStorageBlockEntity, Integer> storagePoles = new HashMap<>();
+        PowerAugmenterBlockEntity augmenter = null;
+        BlockPos augmenterPos = null;
+        int augmenterPole = 0;
+        // Always goes on through the strongest pole found so far, which gives the strongest way to each.
+        // ponytail: walks the whole line every tick; cache it per line if long ones get slow
+        PriorityQueue<Way> ways = new PriorityQueue<>(Comparator.comparingLong(Way::capacity).reversed().thenComparingInt(Way::found));
+        Set<BlockPos> seen = new HashSet<>();
+        int found = 0;
+        ways.add(new Way(worldPosition, 0, Long.MAX_VALUE, found++));
+        while (!ways.isEmpty()) {
+            Way way = ways.remove();
+            if (!seen.add(way.to)) continue;
+            boolean loaded = level.isLoaded(way.to);
+            PowerPoleBlockEntity pole = loaded && level.getBlockEntity(way.to) instanceof PowerPoleBlockEntity p ? p : null;
+            int from = poles.size();
+            if (pole != null) pole.sharedAt = now;
+            poles.add(pole);
+            parents.add(way.from);
+            capacities.add(capacity(way.to));
+            for (BlockPos pos : pole != null ? pole.connections : PoleWires.of((ServerLevel) level, way.to)) {
+                if (seen.contains(pos)) continue;
+                if (level.isLoaded(pos)) {
+                    PowerStorageBlockEntity storage = pole == null ? null : PowerStorageBlockEntity.at(level, pos);
+                    if (storage != null && storages.putIfAbsent(storage, pos) == null) storagePoles.put(storage, from);
+                    if (augmenter == null && pole != null && level.getBlockEntity(pos) instanceof PowerAugmenterBlockEntity one) {
+                        augmenter = one;
+                        augmenterPos = pos;
+                        augmenterPole = from;
+                    }
+                    if (!(level.getBlockEntity(pos) instanceof PowerPoleBlockEntity next) || next.sharedAt == now || next.isOpen()) continue;
                 }
-                PowerStorageBlockEntity storage = from == null ? null : PowerStorageBlockEntity.at(level, pos);
-                if (storage != null && storages.putIfAbsent(storage, pos) == null) storagePoles.put(storage, from);
-                if (!(level.getBlockEntity(pos) instanceof PowerPoleBlockEntity pole) || pole.sharedAt == now || pole.isOpen()) continue;
-                pole.sharedAt = now;
-                poles.add(pole);
+                ways.add(new Way(pos, from, Math.min(capacities.get(from), capacity(pos)), found++));
             }
         }
         int n = poles.size();
+        long[] held = new long[n];
+        if (augmenter != null) {
+            int bonus = (int) (poles.stream().filter(Objects::nonNull).mapToLong(PowerPoleBlockEntity::generated).sum() * PowerAugmenterBlockEntity.BONUS);
+            held[augmenterPole] += bonus;
+            poles.get(augmenterPole).count(bonus);
+            poles.get(augmenterPole).measure(augmenterPos, bonus);
+            augmenter.added(bonus);
+        }
         double[] used = new double[n];
+        long[] room = new long[n], needed = new long[n];
         double wanted = 0;
-        long made = 0;
+        long made = 0, taken = 0, total = 0;
         List<BreakerBlockEntity> breakers = new ArrayList<>();
         for (int i = 0; i < n; i++) {
             PowerPoleBlockEntity pole = poles.get(i);
+            if (pole == null) continue;
             used[i] = Math.max(pole.usedNow, pole.usedPower.get()); // the last tick, so a new machine soon gets what it needs
+            held[i] += pole.energyCap.getAmountAsInt();
             pole.energyCap.size(used[i] + Math.max(pole.madeNow, pole.madePower.get()));
-            room += pole.energyCap.getCapacityAsInt();
+            room[i] = pole.energyCap.getCapacityAsInt();
+            needed[i] = Math.min(room[i], (long) Math.ceil(used[i]) + IDLE);
             wanted += used[i];
+            total += held[i];
             made += pole.madeNow;
+            taken += pole.usedNow;
             if (pole instanceof BreakerBlockEntity breaker) breakers.add(breaker);
         }
-        long target = Math.min(room, (long) Math.ceil(wanted) + (long) IDLE * n);
-        for (var storage : storages.entrySet()) {
-            long change = storage.getKey().even(target - total);
-            total += change;
-            storagePoles.get(storage.getKey()).measure(storage.getValue(), (int) change);
+        if (taken > 0) for (PowerPoleBlockEntity pole : poles) if (pole != null) pole.flowedAt = now;
+
+        PowerFlow flow = new PowerFlow(parents, capacities);
+        long stored = storages.keySet().stream().mapToLong(storage -> storage.energyCap.getAmountAsInt()).sum();
+        if (total + stored < wanted) { // everyone gets the same part of what they need
+            double part = (total + stored) / wanted;
+            level(flow, held, Arrays.stream(used).mapToLong(need -> (long) (need * part)).toArray());
         }
-        if (!breakers.isEmpty()) BreakerBlockEntity.watch(breakers, total >= target ? Boolean.TRUE : made > 0 ? false : null);
-        long left = Math.min(total, room);
-        long[] given = new long[n];
-        for (int i = 0; wanted > 0 && i < n; i++) {
-            given[i] = Math.min(poles.get(i).energyCap.getCapacityAsInt(), (long) (Math.min(total, room) * used[i] / wanted));
-            left -= given[i];
+        level(flow, held, needed);
+        if (!storages.isEmpty()) {
+            PowerFlow.Moved moved = flow.move(perPole(n, storages.keySet(), storagePoles, storage -> storage.energyCap.getAmountAsInt()), above(needed, held));
+            for (var storage : storages.entrySet()) {
+                int at = storagePoles.get(storage.getKey());
+                if (moved.given()[at] > 0) moved.given()[at] -= poles.get(at).exchange(storage, moved.given()[at]);
+            }
+            for (int i = 0; i < n; i++) held[i] += moved.got()[i];
         }
-        Integer[] order = new Integer[n];
-        for (int i = 0; i < n; i++) order[i] = i;
-        Arrays.sort(order, Comparator.comparingLong(i -> poles.get(i).energyCap.getCapacityAsInt() - given[i]));
-        for (int k = 0; k < n; k++) {
-            int i = order[k];
-            long more = Math.min(poles.get(i).energyCap.getCapacityAsInt() - given[i], left / (n - k));
-            given[i] += more;
-            left -= more;
+        boolean enough = total + stored >= Arrays.stream(needed).sum(), lacking = false;
+        for (int i = 0; i < n; i++) lacking |= held[i] < needed[i];
+        for (int i = 0; i < n; i++) {
+            PowerPoleBlockEntity pole = poles.get(i);
+            if (pole == null) continue;
+            boolean over = flow.isSpent(i) && (lacking || used[i] >= capacities.get(i));
+            pole.overload = Math.clamp(pole.overload + (over ? 1 : -1), 0, 80);
+        }
+        if (!breakers.isEmpty()) BreakerBlockEntity.watch(breakers, enough ? Boolean.TRUE : made > 0 ? false : null);
+        if (!storages.isEmpty()) {
+            PowerFlow.Moved moved = flow.move(above(held, needed), perPole(n, storages.keySet(), storagePoles, PowerStorageBlockEntity::takes));
+            for (var storage : storages.entrySet()) {
+                int at = storagePoles.get(storage.getKey());
+                if (moved.got()[at] > 0) moved.got()[at] += poles.get(at).exchange(storage, -moved.got()[at]);
+            }
+            for (int i = 0; i < n; i++) held[i] -= moved.given()[i];
+        }
+        long rest = Arrays.stream(held).sum() - Arrays.stream(needed).sum(), free = Arrays.stream(room).sum() - Arrays.stream(needed).sum();
+        if (rest > 0) {
+            double part = free <= 0 ? 1 : Math.min(1, (double) rest / free);
+            long[] even = new long[n];
+            for (int i = 0; i < n; i++) even[i] = needed[i] + (long) ((room[i] - needed[i]) * part);
+            level(flow, held, even);
         }
         for (int i = 0; i < n; i++) {
             PowerPoleBlockEntity pole = poles.get(i);
+            if (pole == null) continue;
             pole.counting = false;
-            pole.energyCap.set((int) given[i]);
+            pole.energyCap.set((int) Math.min(held[i], room[i]));
             pole.counting = true;
         }
+    }
+
+    /** What the pole there passes on in a tick. One that hasn't loaded since this is saved is no limit. */
+    private long capacity(BlockPos pos) {
+        int rated = level.isLoaded(pos) ? rated(level.getBlockState(pos)) : PoleWires.passes((ServerLevel) level, pos);
+        return rated == 0 ? Long.MAX_VALUE / 4 : Config.poleCapacity(rated);
+    }
+
+    /** Moves power from poles that hold more than {@code to} to those that hold less. */
+    private static void level(PowerFlow flow, long[] held, long[] to) {
+        PowerFlow.Moved moved = flow.move(above(held, to), above(to, held));
+        for (int i = 0; i < held.length; i++) held[i] += moved.got()[i] - moved.given()[i];
+    }
+
+    private static long[] above(long[] a, long[] b) {
+        long[] more = new long[a.length];
+        for (int i = 0; i < a.length; i++) more[i] = Math.max(0, a[i] - b[i]);
+        return more;
+    }
+
+    private static long[] perPole(int n, Set<PowerStorageBlockEntity> storages, Map<PowerStorageBlockEntity, Integer> poles, ToIntFunction<PowerStorageBlockEntity> amount) {
+        long[] sums = new long[n];
+        for (PowerStorageBlockEntity storage : storages) sums[poles.get(storage)] += amount.applyAsInt(storage);
+        return sums;
+    }
+
+    /** Takes up to {@code amount} from a storage wired to this pole, or puts {@code -amount} in, and returns that change. */
+    private long exchange(Map.Entry<PowerStorageBlockEntity, BlockPos> storage, long amount) {
+        long change = storage.getKey().even(amount);
+        measure(storage.getValue(), (int) change);
+        return change;
     }
 
     private @Nullable Overview overview;

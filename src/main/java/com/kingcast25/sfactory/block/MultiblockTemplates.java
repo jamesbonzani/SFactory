@@ -107,10 +107,18 @@ public final class MultiblockTemplates {
             new String[]{"   ", "   ", "FPF"}
     );
 
-    /** Nuclear Power Plant — the Refinery's size. Fuel rods go in at the front on the left, waste comes out on the right, water goes in at the back. */
+    /** Nuclear Power Plant — the Refinery's size. Fuel rods go in at the front on the left, waste comes out on the right; at the back water goes in and steam comes out. */
     public static final MultiblockTemplate NUCLEAR_POWER_PLANT = MultiblockTemplate.fromLayers(
             "Nuclear Power Plant",
-            new String[]{"OFI", "FFF", "FFU"},
+            new String[]{"OFI", "FFF", "VFU"},
+            new String[]{"FFF", "FCF", "FFF"},
+            new String[]{"   ", "   ", "FPF"}
+    );
+
+    /** Steam Turbine — the plant's size. Steam goes in at the back on the left, water comes out on the right. */
+    public static final MultiblockTemplate STEAM_TURBINE = MultiblockTemplate.fromLayers(
+            "Steam Turbine",
+            new String[]{"FFF", "FFF", "VFU"},
             new String[]{"FFF", "FCF", "FFF"},
             new String[]{"   ", "   ", "FPF"}
     );
@@ -122,9 +130,19 @@ public final class MultiblockTemplates {
             new String[]{"FF", "PF"}
     );
 
+    /** Launch Pad — five by five, with ports at the front and a tower at the back. The rocket stands on it, above the controller. */
+    public static final MultiblockTemplate LAUNCH_PAD = MultiblockTemplate.fromLayers("Launch Pad", launchPad());
+
+    private static String[][] launchPad() {
+        String[][] layers = new String[12][];
+        layers[0] = new String[]{"IFUFO", "FFFFF", "FFCFF", "FFFFF", "FFFFF", " FFF "};
+        for (int y = 1; y < layers.length; y++) layers[y] = new String[]{"", "", "", "", "", y == 1 ? " FFF " : "  F  "};
+        return layers;
+    }
+
     /** All registered templates — used by Build Gun for cycling. */
     public static final List<MultiblockTemplate> ALL = List.of(SMELTER, CONSTRUCTOR, ASSEMBLER, FOUNDRY, MANUFACTURER, REFINERY, GREENHOUSE, BLOCK_CUTTER, BLENDER,
-            BIOMASS_BURNER, COAL_GENERATOR, FUEL_GENERATOR, NUCLEAR_POWER_PLANT, POWER_STORAGE);
+            BIOMASS_BURNER, COAL_GENERATOR, FUEL_GENERATOR, NUCLEAR_POWER_PLANT, STEAM_TURBINE, POWER_STORAGE, LAUNCH_PAD);
 
     private MultiblockTemplates() {}
 }

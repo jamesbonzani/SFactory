@@ -1,0 +1,17 @@
+{
+  "type": "sfactory:manufacturer",
+  "ingredient1": {
+    "ingredient": "sfactory:motor",
+    "count": 4
+  },
+  "ingredient2": {
+    "ingredient": "sfactory:cooling_system",
+    "count": 2
+  },
+  "ingredient3": "sfactory:crystal_oscillator",
+  "result": {
+    "id": "sfactory:turbo_motor",
+    "count": 1
+  },
+  "duration": 600
+}

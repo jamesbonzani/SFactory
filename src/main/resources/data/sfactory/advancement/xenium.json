@@ -1,0 +1,29 @@
+{
+  "parent": "sfactory:satellite",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sfactory:xenium"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "sfactory:xenium"
+    },
+    "title": "Out of This World",
+    "description": "Get paid in Xenium by an alien civilization"
+  },
+  "rewards": {
+    "recipes": [
+      "sfactory:craft_factory_beacon_mk2",
+      "sfactory:craft_power_augmenter",
+      "sfactory:craft_dimensional_nexus"
+    ]
+  }
+}

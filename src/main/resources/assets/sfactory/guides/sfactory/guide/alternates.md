@@ -22,4 +22,4 @@ The recipe now shows up in its machine's list, marked in purple. Copying a machi
 
 ## The Engineer
 
-A villager next to a Research Bench becomes an Engineer, and some villages already have one. They trade parts for emeralds, and after a few trades they sell maps to crash sites.
+A villager next to a Research Bench becomes an Engineer, and some villages already have one. They trade parts for emeralds, and after a few trades they sell maps to crash sites. They also buy Hard Drives you have no use for, for 8 emeralds each. Once you know every recipe, the Research Bench has nothing left to offer.

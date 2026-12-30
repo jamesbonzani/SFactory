@@ -1,0 +1,28 @@
+{
+  "name": "Colony Starter Kit",
+  "contract": true,
+  "advancement": "sfactory:computer",
+  "wants": [
+    {
+      "item": "sfactory:motor",
+      "count": 64
+    },
+    {
+      "item": "sfactory:computer",
+      "count": 64
+    },
+    {
+      "item": "sfactory:modular_frame",
+      "count": 128
+    }
+  ],
+  "gives": [
+    {
+      "item": "sfactory:xenium",
+      "count": 13
+    },
+    {
+      "item": "sfactory:hard_drive"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ROR",
+    "C C",
+    " R "
+  ],
+  "key": {
+    "R": "sfactory:iron_rod",
+    "O": "sfactory:rotor",
+    "C": "sfactory:cable"
+  },
+  "result": {
+    "id": "sfactory:zipline",
+    "count": 1
+  }
+}

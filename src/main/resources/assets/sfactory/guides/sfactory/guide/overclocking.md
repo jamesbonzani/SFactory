@@ -32,3 +32,5 @@ A generator's speed changes the power it makes and the fuel it burns alike: at 5
 They cannot be crafted. <ItemLink id="power_shard_ore" /> glows in the ring of ore around umbrite nodes, deep underground. Fortune gives up to 3 per ore.
 
 Shards are never used up, so move them between machines whenever you like.
+
+To make more from the same ingredients instead, use an [Umbrite Amplifier](amplifier.md).

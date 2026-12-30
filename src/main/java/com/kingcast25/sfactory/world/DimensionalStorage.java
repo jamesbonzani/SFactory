@@ -21,6 +21,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.WeakHashMap;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.util.Util;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -35,6 +36,8 @@ import net.minecraft.world.scores.PlayerTeam;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -45,7 +48,11 @@ import org.jetbrains.annotations.Nullable;
 public class DimensionalStorage extends SavedData {
 
     /** Kinds of items it starts with and each upgrade adds; most kinds and most stacks of each it can be upgraded to. */
+    /** What a Dimensional Nexus adds, on top of what the other upgrades can reach. */
+    public static final int NEXUS_KINDS = 64, NEXUS_STACKS = 16, MOST_NEXUSES = 4;
     public static final int KINDS = 16, MOST_KINDS = 128, MOST_STACKS = 16;
+    /** How many contracts are offered at once. */
+    public static final int CONTRACTS = 3;
 
     public record Entry(ItemResource item, int count) {
         private static final Codec<Entry> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -55,13 +62,17 @@ public class DimensionalStorage extends SavedData {
                 ItemResource.STREAM_CODEC, Entry::item, ByteBufCodecs.VAR_INT, Entry::count, Entry::new);
     }
 
-    /** What a player or team has at the Market: credits, and the items they have delivered at least once. */
-    private record Account(int credits, List<Identifier> delivered, int kindUpgrades, int stackUpgrades) {
+    /** What a player or team has at the Market (credits, and the items they have delivered at least once) and with the aliens. */
+    private record Account(int credits, List<Identifier> delivered, int kindUpgrades, int stackUpgrades, boolean satellite, List<Identifier> contracts, long swapped, int nexuses) {
         private static final Codec<Account> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.INT.fieldOf("credits").forGetter(Account::credits),
                 Identifier.CODEC.listOf().fieldOf("delivered").forGetter(Account::delivered),
                 Codec.INT.optionalFieldOf("kind_upgrades", 0).forGetter(Account::kindUpgrades),
-                Codec.INT.optionalFieldOf("stack_upgrades", 0).forGetter(Account::stackUpgrades)).apply(i, Account::new));
+                Codec.INT.optionalFieldOf("stack_upgrades", 0).forGetter(Account::stackUpgrades),
+                Codec.BOOL.optionalFieldOf("satellite", false).forGetter(Account::satellite),
+                Identifier.CODEC.listOf().optionalFieldOf("contracts", List.of()).forGetter(Account::contracts),
+                Codec.LONG.optionalFieldOf("swapped", -1L).forGetter(Account::swapped),
+                Codec.INT.optionalFieldOf("nexuses", 0).forGetter(Account::nexuses)).apply(i, Account::new));
     }
 
     /** One player's or one team's items. */
@@ -71,10 +82,30 @@ public class DimensionalStorage extends SavedData {
         private final List<Dynamic<?>> unknown = new ArrayList<>();
         /** Changes with the contents, so that players are only told about news. */
         private int version;
-        private int credits, kindUpgrades, stackUpgrades;
+        private int credits, kindUpgrades, stackUpgrades, nexuses;
         private final Set<Identifier> delivered = new HashSet<>();
+        /** Whether its satellite is up, the contracts that the aliens offer, and the day one was last swapped. */
+        private boolean satellite;
+        private final List<Identifier> contracts = new ArrayList<>();
+        private long swapped = -1;
 
         private Store() {}
+
+        /** The entries, until something changes. */
+        private @Nullable List<Entry> listed;
+
+        private record Before(Map<ItemResource, Integer> items, int version) {}
+
+        /** Takes back what was moved by a transaction that didn't go through. */
+        private final SnapshotJournal<Before> journal = new SnapshotJournal<>() {
+            @Override protected Before createSnapshot() { return new Before(new LinkedHashMap<>(items), version); }
+            @Override protected void revertToSnapshot(Before before) {
+                items.clear();
+                items.putAll(before.items);
+                version = before.version;
+                listed = null;
+            }
+        };
 
         public int credits() { return credits; }
 
@@ -87,6 +118,47 @@ public class DimensionalStorage extends SavedData {
 
         public void deliver(Item item) { if (delivered.add(BuiltInRegistries.ITEM.getKey(item))) setDirty(); }
 
+        public boolean hasSatellite() { return satellite; }
+
+        public void launchedSatellite() {
+            satellite = true;
+            setDirty();
+        }
+
+        public List<Identifier> contracts() { return contracts; }
+
+        /** Fills up the contracts with some that this player can do. */
+        public void offerContracts(ServerPlayer player) {
+            contracts.removeIf(id -> !AlienTrade.all(player.level()).containsKey(id));
+            while (contracts.size() < CONTRACTS) {
+                Identifier next = nextContract(player);
+                if (next == null) return;
+                contracts.add(next);
+                setDirty();
+            }
+        }
+
+        private @Nullable Identifier nextContract(ServerPlayer player) {
+            List<Identifier> all = AlienTrade.all(player.level()).entrySet().stream().filter(e -> e.getValue().contract() && !contracts.contains(e.getKey().identifier())
+                    && e.getValue().suits(player)).map(e -> e.getKey().identifier()).toList();
+            return all.isEmpty() ? null : Util.getRandom(all, player.getRandom());
+        }
+
+        public boolean canSwap() { return swapped != today(); }
+
+        private long today() { return server.overworld().getGameTime() / 24_000; }
+
+        /** Another contract in place of this one, once a day. */
+        public void swapContract(ServerPlayer player, int index) {
+            Identifier next = canSwap() && index < contracts.size() ? nextContract(player) : null;
+            if (next == null) return;
+            contracts.set(index, next);
+            swapped = today();
+            setDirty();
+        }
+
+        public void finish(Identifier contract) { if (contracts.remove(contract)) setDirty(); }
+
         private Store(List<Either<Entry, Dynamic<?>>> saved) {
             for (var entry : saved) entry.ifLeft(e -> items.merge(e.item, e.count, Integer::sum)).ifRight(unknown::add);
         }
@@ -98,23 +170,34 @@ public class DimensionalStorage extends SavedData {
             return all;
         }
 
-        public List<Entry> entries() { return items.entrySet().stream().map(e -> new Entry(e.getKey(), e.getValue())).toList(); }
+        public List<Entry> entries() {
+            if (listed == null) listed = items.entrySet().stream().map(e -> new Entry(e.getKey(), e.getValue())).toList();
+            return listed;
+        }
 
         public int version() { return version; }
 
         public int count(ItemResource item) { return items.getOrDefault(item, 0); }
 
         /** How many kinds of items fit. */
-        public int kinds() { return KINDS * (1 + kindUpgrades); }
+        public int kinds() { return KINDS * (1 + kindUpgrades) + NEXUS_KINDS * nexuses; }
 
         /** How many stacks of each kind fit. */
-        public int stacks() { return 1 + stackUpgrades; }
+        public int stacks() { return 1 + stackUpgrades + NEXUS_STACKS * nexuses; }
 
         /** Adds room for more kinds, or for more stacks of each. Returns false if there is as much room as there can be. */
         public boolean upgrade(boolean kinds) {
-            if (kinds ? kinds() >= MOST_KINDS : stacks() >= MOST_STACKS) return false;
+            if (kinds ? KINDS * (1 + kindUpgrades) >= MOST_KINDS : 1 + stackUpgrades >= MOST_STACKS) return false;
             if (kinds) kindUpgrades++;
             else stackUpgrades++;
+            changed();
+            return true;
+        }
+
+        /** Adds room for more of both, up to {@link #MOST_NEXUSES} times. */
+        public boolean addNexus() {
+            if (nexuses >= MOST_NEXUSES) return false;
+            nexuses++;
             changed();
             return true;
         }
@@ -139,6 +222,18 @@ public class DimensionalStorage extends SavedData {
             return taken;
         }
 
+        public int insert(ItemResource item, int count, TransactionContext transaction) {
+            if (room(item) == 0) return 0;
+            journal.updateSnapshots(transaction);
+            return insert(item, count);
+        }
+
+        public int extract(ItemResource item, int count, TransactionContext transaction) {
+            if (count(item) == 0) return 0;
+            journal.updateSnapshots(transaction);
+            return extract(item, count);
+        }
+
         private void set(ItemResource item, int count) {
             if (count == 0) items.remove(item);
             else items.put(item, count);
@@ -147,15 +242,19 @@ public class DimensionalStorage extends SavedData {
 
         private void changed() {
             version++;
+            listed = null;
             setDirty();
         }
 
         private void takeAll(Store other) {
-            if (other.kindUpgrades > kindUpgrades || other.stackUpgrades > stackUpgrades) {  // a team gets the largest of its stores
+            if (other.kindUpgrades > kindUpgrades || other.stackUpgrades > stackUpgrades || other.nexuses > nexuses) {  // a team gets the largest of its stores
                 kindUpgrades = Math.max(kindUpgrades, other.kindUpgrades);
                 stackUpgrades = Math.max(stackUpgrades, other.stackUpgrades);
+                nexuses = Math.max(nexuses, other.nexuses);
                 changed();
             }
+            if (other.satellite && !satellite) launchedSatellite();
+            if (contracts.isEmpty() && !other.contracts.isEmpty()) contracts.addAll(other.contracts);
             if (other.credits > 0 || !other.delivered.isEmpty()) {
                 addCredits(other.credits);
                 delivered.addAll(other.delivered);
@@ -172,6 +271,9 @@ public class DimensionalStorage extends SavedData {
         }
     }
 
+    /** A store that Dimensional Interfaces pretend not to have right now, see {@link com.kingcast25.sfactory.item.LinkedStorage}. Only for the server thread. */
+    public static @Nullable Store hidden;
+
     private final Map<String, Store> stores = new HashMap<>();
     /** Teams know their members by name, also those who are offline. */
     private final Map<UUID, String> names = new HashMap<>();
@@ -186,7 +288,8 @@ public class DimensionalStorage extends SavedData {
             Codec.unboundedMap(UUIDUtil.STRING_CODEC, Codec.STRING).fieldOf("names").forGetter(s -> s.names),
             Codec.unboundedMap(Codec.STRING, Account.CODEC).optionalFieldOf("accounts", Map.of()).forGetter(s -> {
                 Map<String, Account> saved = new HashMap<>();
-                s.stores.forEach((name, store) -> saved.put(name, new Account(store.credits, List.copyOf(store.delivered), store.kindUpgrades, store.stackUpgrades)));
+                s.stores.forEach((name, store) -> saved.put(name, new Account(store.credits, List.copyOf(store.delivered), store.kindUpgrades, store.stackUpgrades,
+                        store.satellite, List.copyOf(store.contracts), store.swapped, store.nexuses)));
                 return saved;
             })).apply(i, DimensionalStorage::new));
 
@@ -204,6 +307,10 @@ public class DimensionalStorage extends SavedData {
             store.delivered.addAll(account.delivered);
             store.kindUpgrades = account.kindUpgrades;
             store.stackUpgrades = account.stackUpgrades;
+            store.satellite = account.satellite;
+            store.contracts.addAll(account.contracts);
+            store.swapped = account.swapped;
+            store.nexuses = account.nexuses;
         });
     }
 

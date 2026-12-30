@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CTC",
+    " H ",
+    "SXS"
+  ],
+  "key": {
+    "C": "sfactory:high_speed_connector",
+    "T": "sfactory:transmission_tower",
+    "H": "sfactory:modular_frame",
+    "S": "sfactory:steel_beam",
+    "X": "sfactory:concrete"
+  },
+  "result": {
+    "id": "sfactory:hv_transmission_tower",
+    "count": 1
+  }
+}

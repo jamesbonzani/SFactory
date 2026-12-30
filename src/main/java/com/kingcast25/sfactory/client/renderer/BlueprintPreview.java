@@ -6,6 +6,7 @@ import com.kingcast25.sfactory.block.MachineTier;
 import com.kingcast25.sfactory.block.MultiblockTemplate;
 import com.kingcast25.sfactory.block.multiblock.AbstractMultiblockControllerBlock;
 import com.kingcast25.sfactory.item.Blueprint;
+import com.kingcast25.sfactory.item.BlueprintCacheItem;
 import com.kingcast25.sfactory.item.BlueprintItem;
 import com.kingcast25.sfactory.item.PlacementRotation;
 import com.kingcast25.sfactory.screen.Theme;
@@ -19,7 +20,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -31,7 +31,11 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 /** What a held Blueprint shows in the world: the area it would save, or what it would build. */
 final class BlueprintPreview {
@@ -41,6 +45,7 @@ final class BlueprintPreview {
     static void submit(PoseStack pose, SubmitNodeCollector collector, Player player, ItemStack stack, Vec3 camera) {
         BlockHitResult hit = BlueprintItem.aim(player);
         Blueprint blueprint = BlueprintItem.saved(stack);
+        if (blueprint == null && stack.getItem() instanceof BlueprintCacheItem) return;
         if (blueprint == null) submitArea(pose, collector, player.level(), stack, hit, camera);
         else if (hit != null) submitGhost(pose, collector, player, blueprint, hit, camera);
     }
@@ -81,7 +86,7 @@ final class BlueprintPreview {
     // -------------------------------------------------------------------------
 
     /** Lines and faces of a blueprint, measured from its origin. Working them out takes too long to do it for every frame. */
-    private record Ghost(Blueprint blueprint, Rotation rotation, List<Vec3> lines, List<Vec3> arrows, List<Vec3> faces) {}
+    private record Ghost(Blueprint blueprint, Rotation rotation, List<Vec3> lines, List<Vec3> arrows, List<Vec3> faces, Map<Integer, List<Vec3>> ports) {}
 
     private static @Nullable Ghost ghost;
     private static @Nullable Blueprint.Placement checked;
@@ -110,6 +115,7 @@ final class BlueprintPreview {
         });
         submitLines(pose, collector, shown.lines, color, 2.0f);
         submitLines(pose, collector, shown.arrows, color == Theme.BAD ? color : Theme.OUTPUT, 3.0f);
+        shown.ports.forEach((port, edges) -> submitLines(pose, collector, edges, port, 3.0f));
         pose.popPose();
         for (BlockPos pos : blocked) ClientEvents.submitOutline(pose, collector, pos, BLOCKED, camera, Theme.BAD, 5.0f);
     }
@@ -142,7 +148,7 @@ final class BlueprintPreview {
                         lines.add(Vec3.atLowerCornerOf(pos).add(x1, y1, z1));
                         lines.add(Vec3.atLowerCornerOf(pos).add(x2, y2, z2));
                     });
-                    if (state.getBlock() instanceof ConveyorBlock) arrow(arrows, pos, state);
+                    if (state.getBlock() instanceof ConveyorBlock) arrow(arrows, pos, state.getValue(ConveyorBlock.FACING));
                     return;
                 }
                 walls.fill(cell.getX(), cell.getY(), cell.getZ());
@@ -153,22 +159,50 @@ final class BlueprintPreview {
             lines.add(corner.add(x1, y1, z1));
             lines.add(corner.add(x2, y2, z2));
         }, true);
-        machines(blueprint, rotation, lines);
+        Map<Integer, List<Vec3>> ports = new HashMap<>();
+        machines(blueprint, rotation, lines, ports);
         solid.forAllFaces((side, fx, fy, fz) -> {
             Vec3 middle = corner.add(fx + 0.5, fy + 0.5, fz + 0.5).add(side.getUnitVec3().scale(0.5));
             Vec3 a = side.getAxis() == Direction.Axis.X ? new Vec3(0, 0.5, 0) : new Vec3(0.5, 0, 0);
             Vec3 b = side.getAxis() == Direction.Axis.Z ? new Vec3(0, 0.5, 0) : new Vec3(0, 0, 0.5);
             faces.addAll(List.of(middle.subtract(a).subtract(b), middle.add(a).subtract(b), middle.add(a).add(b), middle.subtract(a).add(b)));
         });
-        return new Ghost(blueprint, rotation, lines, arrows, faces);
+        return new Ghost(blueprint, rotation, lines, arrows, faces, ports);
     }
 
-    /** A box around each machine. */
-    private static void machines(Blueprint blueprint, Rotation rotation, List<Vec3> lines) {
+    /** A box around each machine, and one in its colour around each port. An arrow shows where a belt is still missing. */
+    private static void machines(Blueprint blueprint, Rotation rotation, List<Vec3> lines, Map<Integer, List<Vec3>> ports) {
+        Set<BlockPos> filled = new HashSet<>();
+        blueprint.forEach(new Blueprint.Placement(BlockPos.ZERO, rotation), (pos, state) -> filled.add(pos));
         blueprint.forEachBlock(new Blueprint.Placement(BlockPos.ZERO, rotation), (pos, state) -> {
             if (!(state.getBlock() instanceof AbstractMultiblockControllerBlock machine)) return;
             AABB box = new AABB(pos);
-            for (MultiblockTemplate.WorldEntry entry : machine.getTemplate().getWorldEntries(pos, state.getValue(AbstractMultiblockControllerBlock.FACING))) box = box.minmax(new AABB(entry.pos()));
+            Direction facing = state.getValue(AbstractMultiblockControllerBlock.FACING);
+            for (MultiblockTemplate.Entry entry : machine.getTemplate(state).entries()) {
+                BlockPos at = pos.offset(MultiblockTemplate.rotateOffset(entry.offset(), facing));
+                box = box.minmax(new AABB(at));
+                boolean in = false, item = false;
+                int color;
+                switch (entry.role()) {
+                    case INPUT, INPUT2 -> { color = Theme.INPUT; in = item = true; }
+                    case OUTPUT -> { color = Theme.OUTPUT; item = true; }
+                    case FLUID_IN -> color = Theme.INPUT;
+                    case FLUID_OUT -> color = Theme.OUTPUT;
+                    case POWER_IN -> color = Theme.POWER;
+                    default -> { continue; }
+                }
+                List<Vec3> port = ports.computeIfAbsent(color, c -> new ArrayList<>());
+                Shapes.create(new AABB(at).deflate(0.04)).forAllEdges((x1, y1, z1, x2, y2, z2) -> {
+                    port.add(new Vec3(x1, y1, z1));
+                    port.add(new Vec3(x2, y2, z2));
+                });
+                // item ports are on the machine's left and right sides
+                BlockPos side = MultiblockTemplate.rotateOffset(new BlockPos(Integer.signum(entry.offset().getX()), 0, 0), facing);
+                if (item && !filled.contains(at.offset(side))) {
+                    Direction out = Direction.getApproximateNearest(side.getX(), 0, side.getZ());
+                    arrow(port, at.offset(side), in ? out.getOpposite() : out);
+                }
+            }
             Shapes.create(box).forAllEdges((x1, y1, z1, x2, y2, z2) -> {
                 lines.add(new Vec3(x1, y1, z1));
                 lines.add(new Vec3(x2, y2, z2));
@@ -176,8 +210,8 @@ final class BlueprintPreview {
         });
     }
 
-    private static void arrow(List<Vec3> lines, BlockPos pos, BlockState belt) {
-        Vec3 d = Vec3.atLowerCornerOf(belt.getValue(ConveyorBlock.FACING).getUnitVec3i()).scale(0.3), side = new Vec3(-d.z, 0, d.x).scale(0.65);
+    private static void arrow(List<Vec3> lines, BlockPos pos, Direction facing) {
+        Vec3 d = Vec3.atLowerCornerOf(facing.getUnitVec3i()).scale(0.3), side = new Vec3(-d.z, 0, d.x).scale(0.65);
         Vec3 middle = Vec3.atLowerCornerWithOffset(pos, 0.5, 0.35, 0.5), tip = middle.add(d);
         lines.addAll(List.of(middle.subtract(d), tip, middle.add(side), tip, middle.subtract(side), tip));
     }

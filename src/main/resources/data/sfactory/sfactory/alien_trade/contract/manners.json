@@ -1,0 +1,20 @@
+{
+  "name": "Teaching Manners",
+  "contract": true,
+  "advancement": "sfactory:ai_limiter",
+  "wants": [
+    {
+      "item": "sfactory:ai_limiter",
+      "count": 256
+    }
+  ],
+  "gives": [
+    {
+      "item": "sfactory:xenium",
+      "count": 19
+    },
+    {
+      "item": "sfactory:ancient_relic"
+    }
+  ]
+}

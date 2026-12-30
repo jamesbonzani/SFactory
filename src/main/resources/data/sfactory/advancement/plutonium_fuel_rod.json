@@ -1,0 +1,22 @@
+{
+  "parent": "sfactory:depleted_uranium",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sfactory:plutonium_fuel_rod"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "sfactory:plutonium_fuel_rod"
+    },
+    "title": "Waste Not",
+    "description": "Turn Uranium Waste into a Plutonium Fuel Rod"
+  }
+}

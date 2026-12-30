@@ -109,7 +109,7 @@ public class JadeCompat implements IWailaPlugin {
                 if (making != null) {
                     int count = making.resultStack().getCount();
                     Component name = count > 0 ? making.resultStack().getHoverName() : making.fluidOut().getHoverName();
-                    String rate = count > 0 ? making.rate(count) + RecipeInfo.unit(false) : making.fluidRate(making.fluidOut().getAmount()) + RecipeInfo.unit(true);
+                    String rate = count > 0 ? making.resultRate() + RecipeInfo.unit(false) : making.fluidRate(making.fluidOut().getAmount()) + RecipeInfo.unit(true);
                     lines.add(Component.literal("Makes ").append(name).append(", " + rate));
                 }
                 String problem = machine.problem();

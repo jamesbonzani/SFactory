@@ -27,7 +27,10 @@
       "sfactory:craft_transformer",
       "sfactory:craft_power_storage",
       "sfactory:craft_truck",
-      "sfactory:craft_truck_station"
+      "sfactory:craft_route_copier",
+      "sfactory:craft_truck_station",
+      "sfactory:craft_launcher",
+      "sfactory:craft_catcher"
     ]
   }
 }

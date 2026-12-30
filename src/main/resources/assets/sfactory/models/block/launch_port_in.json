@@ -1,0 +1,80 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "metal": "sfactory:block/machine_metal",
+    "pipe": "sfactory:block/machine_pipe",
+    "grille": "sfactory:block/machine_grille",
+    "ceramic": "sfactory:block/machine_ceramic",
+    "power": "sfactory:block/machine_power",
+    "port_in": "sfactory:block/machine_port_in",
+    "port_out": "sfactory:block/machine_port_out",
+    "fluid_in": "sfactory:block/machine_fluid_in",
+    "glass": "sfactory:block/machine_glass",
+    "hull": "sfactory:block/rocket_hull",
+    "band": "sfactory:block/rocket_band",
+    "paint": "sfactory:block/machine_paint_steel",
+    "particle": "#metal"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        0.4,
+        -0.4
+      ],
+      "to": [
+        15,
+        14.4,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            7.0,
+            7.0
+          ],
+          "texture": "#port_in"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0.2,
+            7.0
+          ],
+          "texture": "#metal"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0.2,
+            7.0
+          ],
+          "texture": "#metal"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            7.0,
+            0.2
+          ],
+          "texture": "#metal"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            7.0,
+            0.2
+          ],
+          "texture": "#metal"
+        }
+      }
+    }
+  ]
+}

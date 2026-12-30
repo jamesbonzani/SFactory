@@ -20,6 +20,9 @@ public class ManufacturerBlockEntity extends AbstractMultiblockControllerBE {
     }
 
     @Override
+    protected int amplifierSlots() { return 4; }
+
+    @Override
     public AbstractContainerMenu createMenu(int id, Inventory playerInv, Player player) {
         return new ManufacturerMenu(id, playerInv, worldPosition, inventory, containerData);
     }

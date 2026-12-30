@@ -2,6 +2,7 @@ package com.kingcast25.sfactory;
 
 import com.kingcast25.sfactory.screen.NuclearPowerPlantScreen;
 import com.kingcast25.sfactory.screen.BreakerScreen;
+import com.kingcast25.sfactory.screen.LaunchPadScreen;
 import it.unimi.dsi.fastutil.ints.IntList;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -14,11 +15,16 @@ import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.world.phys.AABB;
 import com.kingcast25.sfactory.network.UndoPayload;
 import com.kingcast25.sfactory.network.TruckRoutePayload;
+import com.kingcast25.sfactory.network.VehiclesPayload;
 import com.kingcast25.sfactory.item.Undo;
 import java.util.Comparator;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.network.chat.Component;
+import com.kingcast25.sfactory.block.entity.TruckStationBlockEntity;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.gizmos.GizmoStyle;
 import net.minecraft.gizmos.Gizmos;
 import com.kingcast25.sfactory.item.NodeScannerItem;
@@ -29,6 +35,7 @@ import com.kingcast25.sfactory.screen.MarketScreen;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
+import com.kingcast25.sfactory.client.renderer.LaunchPadRenderer;
 import com.kingcast25.sfactory.client.renderer.MovingPartsRenderer;
 import com.kingcast25.sfactory.client.renderer.SlidingDoorRenderer;
 import com.kingcast25.sfactory.client.GearOverlay;
@@ -39,6 +46,7 @@ import net.neoforged.neoforge.client.event.RecipesReceivedEvent;
 import net.neoforged.bus.api.EventPriority;
 import net.minecraft.world.item.crafting.RecipeMap;
 import com.kingcast25.sfactory.screen.PackagerScreen;
+import com.kingcast25.sfactory.screen.XeniumMachineScreen;
 import com.kingcast25.sfactory.screen.ResearchBenchScreen;
 import com.kingcast25.sfactory.block.MultiblockTemplates;
 import net.minecraft.client.multiplayer.ClientAdvancements;
@@ -57,6 +65,12 @@ import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import com.kingcast25.sfactory.block.multiblock.AbstractMultiblockControllerBlock;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.level.Level;
+import com.kingcast25.sfactory.block.ConveyorBlock;
+import com.kingcast25.sfactory.block.entity.BeltBlockEntity;
+import net.minecraft.client.color.block.BlockTintSource;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.util.ARGB;
+import java.util.function.ToIntFunction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import com.kingcast25.sfactory.block.MachineTier;
@@ -69,11 +83,13 @@ import com.kingcast25.sfactory.client.renderer.BulkBinRenderer;
 import com.kingcast25.sfactory.client.renderer.PipeMeterRenderer;
 import com.kingcast25.sfactory.client.renderer.DisplayRenderer;
 import com.kingcast25.sfactory.client.renderer.TruckRenderer;
+import com.kingcast25.sfactory.client.renderer.MossbackRenderer;
 import com.kingcast25.sfactory.entity.Truck;
 import com.kingcast25.sfactory.client.renderer.WireRenderer;
 import com.kingcast25.sfactory.init.ModBlockEntities;
 import com.kingcast25.sfactory.init.ModMenuTypes;
 import com.kingcast25.sfactory.item.Blueprint;
+import com.kingcast25.sfactory.item.BlueprintCacheItem;
 import com.kingcast25.sfactory.item.BlueprintItem;
 import com.kingcast25.sfactory.item.BuildGunItem;
 import com.kingcast25.sfactory.item.ConstructionToolItem;
@@ -83,11 +99,13 @@ import com.kingcast25.sfactory.network.CopyMachinePayload;
 import com.kingcast25.sfactory.network.DismantlePayload;
 import com.kingcast25.sfactory.network.RotatePlacementPayload;
 import com.kingcast25.sfactory.network.SelectMachinePayload;
+import com.kingcast25.sfactory.network.BlueprintPayload;
 import com.kingcast25.sfactory.network.CyclePlannerTierPayload;
 import com.kingcast25.sfactory.network.TogglePlannerModePayload;
 import com.kingcast25.sfactory.screen.AssemblerMenu;
 import com.kingcast25.sfactory.screen.BiomassBurnerScreen;
 import com.kingcast25.sfactory.screen.PowerStorageScreen;
+import com.kingcast25.sfactory.screen.BlueprintCacheScreen;
 import com.kingcast25.sfactory.screen.BlueprintScreen;
 import com.kingcast25.sfactory.screen.ConstructionToolScreen;
 import com.kingcast25.sfactory.screen.BuildGunScreen;
@@ -183,6 +201,12 @@ public class SFactoryClient {
             InputConstants.KEY_V,
             SFACTORY_CATEGORY);
 
+    public static final KeyMapping HORN_KEY = new KeyMapping(
+            "key.sfactory.horn",
+            InputConstants.Type.KEYBOARD,
+            InputConstants.KEY_H,
+            SFACTORY_CATEGORY);
+
     /** The machines' recipes, as the server sent them for JEI. */
     public static RecipeMap recipes = RecipeMap.EMPTY;
 
@@ -193,6 +217,8 @@ public class SFactoryClient {
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, (RecipesReceivedEvent event) -> recipes = event.getRecipeMap()); // before JEI looks at them
         NeoForge.EVENT_BUS.addListener(ClientEvents::onSubmitGeometry);
         NeoForge.EVENT_BUS.addListener(WireRenderer::onSubmitGeometry);
+        NeoForge.EVENT_BUS.addListener(LaunchPadRenderer::onSubmitGeometry);
+        NeoForge.EVENT_BUS.addListener(LaunchPadRenderer::onCameraAngles);
     }
 
     /** Held in both hands and aimed, like a loaded crossbow. */
@@ -204,6 +230,12 @@ public class SFactoryClient {
                 return net.minecraft.client.model.HumanoidModel.ArmPose.CROSSBOW_HOLD;
             }
         }, com.kingcast25.sfactory.init.ModItems.REBAR_GUN.get());
+        event.registerItem(new net.neoforged.neoforge.client.extensions.common.IClientItemExtensions() { // held up to the wire
+            @Override
+            public net.minecraft.client.model.HumanoidModel.ArmPose getArmPose(net.minecraft.world.entity.LivingEntity entity, net.minecraft.world.InteractionHand hand, ItemStack stack) {
+                return entity.getVehicle() instanceof com.kingcast25.sfactory.entity.ZiplineRide ? net.minecraft.client.model.HumanoidModel.ArmPose.THROW_TRIDENT : null;
+            }
+        }, com.kingcast25.sfactory.init.ModItems.ZIPLINE.get());
     }
 
     @SubscribeEvent
@@ -214,6 +246,7 @@ public class SFactoryClient {
     @SubscribeEvent
     static void registerStandaloneModels(ModelEvent.RegisterStandalone event) {
         MovingPartsRenderer.registerModels(event);
+        LaunchPadRenderer.registerModels(event);
         SlidingDoorRenderer.registerModels(event);
     }
 
@@ -230,6 +263,10 @@ public class SFactoryClient {
     /** The menu of a Blueprint that is saved or has an area marked. */
     public static void openBlueprint(ItemStack stack) {
         Minecraft mc = Minecraft.getInstance();
+        if (stack.getItem() instanceof BlueprintCacheItem) {
+            mc.gui.setScreen(new BlueprintCacheScreen());
+            return;
+        }
         Blueprint saved = BlueprintItem.saved(stack);
         BoundingBox marked = BlueprintItem.marked(stack, mc.level);
         Blueprint.Scan scan = saved != null ? new Blueprint.Scan(saved, List.of())
@@ -262,6 +299,39 @@ public class SFactoryClient {
         mark(buildings, false);
         buildings.stream().min(Comparator.comparingDouble(player.blockPosition()::distSqr))
                 .ifPresent(nearest -> player.sendOverlayMessage(NodeScannerItem.directions(player, nearest, name)));
+    }
+
+    public static void openLauncher(BlockPos pos) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level.getBlockEntity(pos) instanceof com.kingcast25.sfactory.block.entity.LauncherBlockEntity launcher) mc.gui.setScreen(new com.kingcast25.sfactory.screen.LauncherScreen(launcher));
+    }
+
+    /** Whether a truck's rider held the jump key in the last tick. */
+    private static boolean jumped;
+
+    private static Component describe(Minecraft mc, Truck truck) {
+        Component key = mc.options.keyJump.getTranslatedKeyMessage();
+        return switch (truck.mode()) {
+            case AUTOPILOT -> Component.empty().append(truck.describeFuel()).append("   Autopilot on, ").append(key).append(" to pause");
+            case PAUSED -> Component.empty().append(truck.describeFuel()).append("   Autopilot paused, ").append(key).append(" to resume");
+            case RECORDING -> Component.empty().append(truck.describeFuel()).append("   Recording");
+            case NONE -> truck.describeFuel();
+        };
+    }
+
+    /** While a route is recorded: how far the stations nearby reach, and where the loop has to end. */
+    private static void markStations(Minecraft mc, Truck truck) {
+        truck.recordingStart().ifPresent(start -> Gizmos.circle(Vec3.atBottomCenterOf(start).add(0, 0.1, 0), Truck.CLOSE, GizmoStyle.stroke(Theme.GOOD, 4)).setAlwaysOnTop());
+        ChunkPos at = truck.chunkPosition();
+        for (int x = at.x() - 4; x <= at.x() + 4; x++) {
+            for (int z = at.z() - 4; z <= at.z() + 4; z++) {
+                LevelChunk chunk = mc.level.getChunkSource().getChunkNow(x, z);
+                if (chunk == null) continue;
+                for (var be : chunk.getBlockEntities().values()) {
+                    if (be instanceof TruckStationBlockEntity) Gizmos.cuboid(TruckStationBlockEntity.area(be.getBlockPos()), GizmoStyle.stroke(Theme.ACCENT, 3)).setAlwaysOnTop();
+                }
+            }
+        }
     }
 
     private static void tickMarks(Minecraft mc) {
@@ -315,12 +385,18 @@ public class SFactoryClient {
 
         if ((Undo.applies(main) || Undo.applies(off)) && UNDO_KEY.consumeClick()) ClientPacketDistributor.sendToServer(new UndoPayload());
 
+        VehiclesPayload.ask(mc.level.getGameTime());
+
         // the driver's own client moves a truck, as with boats
-        if (mc.player.getControlledVehicle() instanceof Truck truck) {
+        if (mc.player.getVehicle() instanceof Truck truck) {
             var keys = mc.player.input.keyPresses;
             truck.setInput(keys.forward(), keys.backward(), keys.left(), keys.right());
-            if (mc.player.tickCount % 20 == 0) mc.player.sendOverlayMessage(truck.describeFuel());
-            if (ROTATE_KEY.consumeClick()) ClientPacketDistributor.sendToServer(new TruckRoutePayload());
+            if (mc.player.tickCount % 20 == 0) mc.player.sendOverlayMessage(describe(mc, truck));
+            if (ROTATE_KEY.consumeClick()) ClientPacketDistributor.sendToServer(new TruckRoutePayload(TruckRoutePayload.RECORD));
+            if (keys.jump() && !jumped) ClientPacketDistributor.sendToServer(new TruckRoutePayload(TruckRoutePayload.PAUSE));
+            if (HORN_KEY.consumeClick()) ClientPacketDistributor.sendToServer(new TruckRoutePayload(TruckRoutePayload.HORN));
+            jumped = keys.jump();
+            if (truck.mode() == Truck.Mode.RECORDING) markStations(mc, truck);
         }
 
         tickDismantling(mc, gun);
@@ -337,6 +413,9 @@ public class SFactoryClient {
             if (TOGGLE_PLANNER_MODE_KEY.consumeClick()) {
                 ClientPacketDistributor.sendToServer(new TogglePlannerModePayload());
             }
+        }
+        if (BlueprintItem.saved(BlueprintItem.heldBy(mc.player)) != null && TOGGLE_PLANNER_MODE_KEY.consumeClick()) {
+            ClientPacketDistributor.sendToServer(new BlueprintPayload(BlueprintItem.Action.MIRROR, ""));
         }
         if (main.getItem() instanceof ConstructionToolItem) {
             if (TOGGLE_PLANNER_MODE_KEY.consumeClick()) ClientPacketDistributor.sendToServer(new TogglePlannerModePayload());
@@ -418,9 +497,11 @@ public class SFactoryClient {
         event.register(ModMenuTypes.COAL_GENERATOR_MENU.get(), CoalGeneratorScreen::new);
         event.register(ModMenuTypes.NUCLEAR_POWER_PLANT_MENU.get(), NuclearPowerPlantScreen::new);
         event.register(ModMenuTypes.POWER_STORAGE_MENU.get(), PowerStorageScreen::new);
+        event.register(ModMenuTypes.LAUNCH_PAD_MENU.get(), LaunchPadScreen::new);
         event.register(ModMenuTypes.DRONE_PORT_MENU.get(), DronePortScreen::new);
         event.register(ModMenuTypes.MARKET_MENU.get(), MarketScreen::new);
         event.register(ModMenuTypes.PACKAGER_MENU.get(), PackagerScreen::new);
+        event.register(ModMenuTypes.XENIUM_MACHINE_MENU.get(), XeniumMachineScreen::new);
         event.register(ModMenuTypes.RESEARCH_BENCH_MENU.get(), ResearchBenchScreen::new);
         event.register(ModMenuTypes.VALVE_MENU.get(), ValveScreen::new);
         event.register(ModMenuTypes.BREAKER_MENU.get(), BreakerScreen::new);
@@ -438,6 +519,7 @@ public class SFactoryClient {
         event.registerBlockEntityRenderer(ModBlockEntities.DISPLAY.get(), DisplayRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.CONSTRUCTOR.get(), MovingPartsRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.SLIDING_DOOR.get(), SlidingDoorRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.LAUNCH_PAD.get(), LaunchPadRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.ASSEMBLER.get(), MovingPartsRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.MANUFACTURER.get(), MovingPartsRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.MINER.get(), MovingPartsRenderer::new);
@@ -446,8 +528,14 @@ public class SFactoryClient {
         event.registerEntityRenderer(ModEntities.BLAST_CHARGE.get(), ThrownItemRenderer::new);
         event.registerEntityRenderer(ModEntities.TRUCK.get(), TruckRenderer::new);
         event.registerEntityRenderer(ModEntities.DRONE.get(), DroneRenderer::new);
+        event.registerEntityRenderer(ModEntities.ZIPLINE_RIDE.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
+        event.registerEntityRenderer(ModEntities.LAUNCH_RIDE.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         event.registerEntityRenderer(ModEntities.HOG.get(), com.kingcast25.sfactory.client.renderer.HogRenderer::new);
+        event.registerEntityRenderer(ModEntities.MOSSBACK.get(), MossbackRenderer::new);
     }
+
+    @SubscribeEvent
+    static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) { event.registerLayerDefinition(MossbackRenderer.LAYER, MossbackRenderer.Model::create); }
 
     @SubscribeEvent
     static void registerFluidModels(RegisterFluidModelsEvent event) {
@@ -456,6 +544,7 @@ public class SFactoryClient {
         for (ModFluids.Oil fluid : ModFluids.ALL) {
             event.register(new FluidModel.Unbaked(still, flow, null, FluidTintSources.constant(fluid.color())), fluid.still(), fluid.flowing());
         }
+        event.register(new FluidModel.Unbaked(still, flow, null, FluidTintSources.constant(ModFluids.STEAM_COLOR)), ModFluids.STEAM, ModFluids.FLOWING_STEAM);
     }
 
     @SubscribeEvent
@@ -463,9 +552,29 @@ public class SFactoryClient {
         event.register(Identifier.fromNamespaceAndPath(SFactory.MODID, "fluid"), FluidRendering.ITEM_TINT_CODEC);
     }
 
+    /** The brightest metal, by which belt_rail() in generate_machine_models.py was divided. */
+    private static final int METAL = 0x6A707B;
+    /** The top of a belt's rails, which has the colour of its Mk. without a dye, and their sides (and a lift's posts), which are bare metal then. */
+    private static final List<BlockTintSource> BELT_TINTS = List.of(
+            beltTint(state -> state.getBlock() instanceof ConveyorBlock belt ? belt.tier(state).colour : METAL), beltTint(state -> METAL));
+
+    private static BlockTintSource beltTint(ToIntFunction<BlockState> plain) {
+        return new BlockTintSource() {
+            @Override
+            public int color(BlockState state) { return ARGB.opaque(plain.applyAsInt(state)); }
+
+            @Override
+            public int colorInWorld(BlockState state, BlockAndTintGetter level, BlockPos pos) {
+                return level.getBlockEntity(pos) instanceof BeltBlockEntity belt && belt.colour() != null ? ARGB.opaque(belt.colour().getTextureDiffuseColor()) : color(state);
+            }
+        };
+    }
+
     @SubscribeEvent
     static void registerBlockColors(RegisterColorHandlersEvent.BlockTintSources event) {
         event.register(List.of(FluidRendering.PIPE_TINT), ModBlocks.PIPE.get(), ModBlocks.PIPE_MK2.get());
+        event.register(BELT_TINTS, ModBlocks.CONVEYOR_MK1.get(), ModBlocks.CONVEYOR_MK2.get(), ModBlocks.CONVEYOR_MK3.get(), ModBlocks.CONVEYOR_MK4.get(),
+                ModBlocks.CONVEYOR_MK5.get(), ModBlocks.CONVEYOR_LIFT.get(), ModBlocks.BELT_METER.get());
     }
 
     @SubscribeEvent
@@ -478,5 +587,6 @@ public class SFactoryClient {
         event.register(ROTATE_KEY);
         event.register(TOGGLE_PLANNER_MODE_KEY);
         event.register(TOOL_BELT_KEY);
+        event.register(HORN_KEY);
     }
 }

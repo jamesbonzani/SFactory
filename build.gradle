@@ -27,6 +27,10 @@ repositories {
         forRepository { maven { url = 'https://api.modrinth.com/maven' } }
         filter { includeGroup 'maven.modrinth' }
     }
+    exclusiveContent {
+        forRepository { maven { url = 'https://jm.gserv.me/repository/maven-public/' } }
+        filter { includeGroup 'info.journeymap' }
+    }
     // Add here additional repositories if required by some of the dependencies below.
 }
 
@@ -132,6 +136,8 @@ dependencies {
     // optional: worn gear also works in Curios slots. In the dev game only with -Pcurios
     compileOnly "maven.modrinth:curios:${curios_version}"
     if (project.hasProperty('curios')) localRuntime "maven.modrinth:curios:${curios_version}"
+    // optional: trucks and drones on the map
+    compileOnly "info.journeymap:journeymap-api-neoforge:${journeymap_api_version}"
     // Example optional mod dependency with JEI
     // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime
     // compileOnly "mezz.jei:jei-${mc_version}-common-api:${jei_version}"

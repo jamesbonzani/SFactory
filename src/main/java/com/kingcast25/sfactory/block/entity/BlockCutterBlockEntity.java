@@ -40,6 +40,10 @@ public class BlockCutterBlockEntity extends AbstractMultiblockControllerBE {
         return picked != null && level instanceof ServerLevel server ? VanillaRecipe.find(server, RecipeType.STONECUTTING, picked) : null;
     }
 
+    /** Many cut blocks can be made into the whole block again, so doubling them would double everything. */
+    @Override
+    protected int amplifierSlots() { return 0; }
+
     @Override
     public AbstractContainerMenu createMenu(int id, Inventory playerInv, Player player) {
         return new BlockCutterMenu(id, playerInv, worldPosition, inventory, containerData);

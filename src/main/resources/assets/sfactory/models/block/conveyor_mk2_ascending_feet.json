@@ -1,6 +1,8 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
+    "rail": "sfactory:block/belt_rail",
+    "strip": "sfactory:block/belt_strip",
     "top": "sfactory:block/conveyor_mk2_top",
     "metal": "sfactory:block/machine_metal",
     "pipe": "sfactory:block/machine_pipe",

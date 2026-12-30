@@ -1,0 +1,13 @@
+{
+  "wants": {
+    "id": "sfactory:hard_drive",
+    "count": 1
+  },
+  "gives": {
+    "id": "minecraft:emerald",
+    "count": 8
+  },
+  "max_uses": 4,
+  "reputation_discount": 0.05,
+  "xp": 20
+}

@@ -1,0 +1,20 @@
+{
+  "name": "Hull Repairs",
+  "contract": true,
+  "advancement": "sfactory:reinforced_iron_plate",
+  "wants": [
+    {
+      "item": "sfactory:reinforced_iron_plate",
+      "count": 832
+    }
+  ],
+  "gives": [
+    {
+      "item": "sfactory:xenium",
+      "count": 15
+    },
+    {
+      "item": "sfactory:power_shard"
+    }
+  ]
+}

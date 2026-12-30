@@ -2,6 +2,8 @@ package com.kingcast25.sfactory.screen;
 
 import net.minecraft.world.level.block.Block;
 import com.kingcast25.sfactory.screen.multiblock.AbstractMachineMenu;
+import com.kingcast25.sfactory.block.entity.SteamTurbineBlockEntity;
+import com.kingcast25.sfactory.init.ModBlocks;
 import com.kingcast25.sfactory.init.ModMenuTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
@@ -19,7 +21,7 @@ public class FluidExtractorMenu extends ClockedMenu {
 
     public final ContainerData data;
     public final BlockPos blockPos;
-    /** The Oil Extractor and the Fuel Generator use this menu too. */
+    /** The Oil Extractor, the Fuel Generator and the Steam Turbine use this menu too. */
     public final Block block;
 
     // Client constructor (network)
@@ -47,8 +49,9 @@ public class FluidExtractorMenu extends ClockedMenu {
 
     public int getFluidStored()    { return data.get(0); }
     public int getFluidCapacity()  { return data.get(1); }
-    public int getEnergyStored()   { return data.get(2); }
-    public int getEnergyCapacity() { return data.get(3); }
+    public int getEnergyStored()   { return data.get(2) * powerUnit(); }
+    public int getEnergyCapacity() { return data.get(3) * powerUnit(); }
+    private int powerUnit()        { return block == ModBlocks.STEAM_TURBINE.get() ? SteamTurbineBlockEntity.POWER_UNIT : 1; }
     /** Water sources found, percent of the normal speed, or tenths of a bucket burned per minute. */
     public int getInfo()           { return data.get(4); }
 

@@ -1,0 +1,13 @@
+{
+  "type": "sfactory:infuser",
+  "ingredient": {
+    "ingredient": "minecraft:phantom_membrane",
+    "count": 8
+  },
+  "result": {
+    "id": "minecraft:elytra",
+    "count": 1
+  },
+  "xenium": 4000,
+  "duration": 1200
+}

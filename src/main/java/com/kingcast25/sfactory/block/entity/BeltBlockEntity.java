@@ -10,6 +10,7 @@ import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -49,10 +50,20 @@ public abstract class BeltBlockEntity extends BlockEntity implements WorldlyCont
     // index 0 = furthest along (closest to output), index size-1 = just entered
     public final List<BeltItem> items = new ArrayList<>();
 
+    /** Of the strips along its sides; null is that of its Mk. Drawn by the block model, see {@code SFactoryClient.BELT_TINTS}. */
+    private @Nullable DyeColor colour;
+
     private int pushCooldown = 0;      // ticks to wait before retrying a blocked push
 
     protected BeltBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
+    }
+
+    public @Nullable DyeColor colour() { return colour; }
+
+    public void setColour(@Nullable DyeColor colour) {
+        this.colour = colour;
+        sync();
     }
 
     /** The face through which items are inserted, or null if they only come from another lift. */
@@ -147,6 +158,7 @@ public abstract class BeltBlockEntity extends BlockEntity implements WorldlyCont
         ContainerHelper.saveAllItems(output, stacks);
         for (int i = 0; i < items.size(); i++) output.putFloat("p" + i, items.get(i).progress);
         output.putInt("pushCooldown", pushCooldown);
+        output.storeNullable("color", DyeColor.CODEC, colour);
     }
 
     @Override
@@ -162,6 +174,9 @@ public abstract class BeltBlockEntity extends BlockEntity implements WorldlyCont
             }
         }
         pushCooldown = input.getIntOr("pushCooldown", 0);
+        DyeColor before = colour;
+        colour = input.read("color", DyeColor.CODEC).orElse(null);
+        if (colour != before && level != null && level.isClientSide()) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS); // draws the block again
     }
 
     @Override

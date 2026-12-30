@@ -63,8 +63,7 @@ public class GreenhouseBlockEntity extends RefineryBlockEntity {
         inventory.setItem(SEED, seed);
         if (inventory.getItem(FERTILIZER).isEmpty() || recipe.result() == null || !itemFits(recipe)) return;
         inventory.removeItem(FERTILIZER, 1);
-        ItemStack more = recipe.result().create();
-        inventory.setItem(outputSlot(), more.copyWithCount(inventory.getItem(outputSlot()).getCount() + more.getCount()));
+        output(recipe);
     }
 
     /** Without the seed, which isn't used up. */

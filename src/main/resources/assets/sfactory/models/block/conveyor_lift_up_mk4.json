@@ -17,6 +17,7 @@
     "lift_down_mk4": "sfactory:block/lift_down_mk4",
     "lift_down_mk5": "sfactory:block/lift_down_mk5",
     "paint": "sfactory:block/machine_paint_basic",
+    "rail": "sfactory:block/belt_rail",
     "particle": "#metal"
   },
   "elements": [
@@ -89,7 +90,8 @@
             1.0,
             8.0
           ],
-          "texture": "#metal"
+          "texture": "#rail",
+          "tintindex": 1
         },
         "south": {
           "uv": [
@@ -98,7 +100,8 @@
             1.0,
             8.0
           ],
-          "texture": "#metal"
+          "texture": "#rail",
+          "tintindex": 1
         },
         "east": {
           "uv": [
@@ -107,7 +110,8 @@
             1.0,
             8.0
           ],
-          "texture": "#metal"
+          "texture": "#rail",
+          "tintindex": 1
         },
         "west": {
           "uv": [
@@ -116,7 +120,8 @@
             1.0,
             8.0
           ],
-          "texture": "#metal"
+          "texture": "#rail",
+          "tintindex": 1
         }
       }
     },
@@ -139,7 +144,8 @@
             1.0,
             8.0
           ],
-          "texture": "#metal"
+          "texture": "#rail",
+          "tintindex": 1
         },
         "south": {
           "uv": [
@@ -148,7 +154,8 @@
             1.0,
             8.0
           ],
-          "texture": "#metal"
+          "texture": "#rail",
+          "tintindex": 1
         },
         "east": {
           "uv": [
@@ -157,7 +164,8 @@
             1.0,
             8.0
           ],
-          "texture": "#metal"
+          "texture": "#rail",
+          "tintindex": 1
         },
         "west": {
           "uv": [
@@ -166,7 +174,8 @@
             1.0,
             8.0
           ],
-          "texture": "#metal"
+          "texture": "#rail",
+          "tintindex": 1
         }
       }
     },
@@ -189,7 +198,8 @@
             1.0,
             8.0
           ],
-          "texture": "#metal"
+          "texture": "#rail",
+          "tintindex": 1
         },
         "south": {
           "uv": [
@@ -198,7 +208,8 @@
             1.0,
             8.0
           ],
-          "texture": "#metal"
+          "texture": "#rail",
+          "tintindex": 1
         },
         "east": {
           "uv": [
@@ -207,7 +218,8 @@
             1.0,
             8.0
           ],
-          "texture": "#metal"
+          "texture": "#rail",
+          "tintindex": 1
         },
         "west": {
           "uv": [
@@ -216,7 +228,8 @@
             1.0,
             8.0
           ],
-          "texture": "#metal"
+          "texture": "#rail",
+          "tintindex": 1
         }
       }
     },
@@ -239,7 +252,8 @@
             1.0,
             8.0
           ],
-          "texture": "#metal"
+          "texture": "#rail",
+          "tintindex": 1
         },
         "south": {
           "uv": [
@@ -248,7 +262,8 @@
             1.0,
             8.0
           ],
-          "texture": "#metal"
+          "texture": "#rail",
+          "tintindex": 1
         },
         "east": {
           "uv": [
@@ -257,7 +272,8 @@
             1.0,
             8.0
           ],
-          "texture": "#metal"
+          "texture": "#rail",
+          "tintindex": 1
         },
         "west": {
           "uv": [
@@ -266,7 +282,8 @@
             1.0,
             8.0
           ],
-          "texture": "#metal"
+          "texture": "#rail",
+          "tintindex": 1
         }
       }
     }

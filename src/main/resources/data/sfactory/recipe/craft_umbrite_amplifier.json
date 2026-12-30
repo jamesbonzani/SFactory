@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FRF",
+    " C "
+  ],
+  "key": {
+    "F": "sfactory:umbrite_fluctuator",
+    "C": "sfactory:computer",
+    "R": "sfactory:ancient_relic"
+  },
+  "result": {
+    "id": "sfactory:umbrite_amplifier",
+    "count": 1
+  }
+}

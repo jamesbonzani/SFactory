@@ -1,7 +1,7 @@
 {
   "type": "sfactory:manufacturer",
   "ingredient1": {
-    "ingredient": "sfactory:aurite_wire",
+    "ingredient": "#sfactory:precious_wire",
     "count": 22
   },
   "ingredient2": {
@@ -13,5 +13,5 @@
     "id": "sfactory:high_speed_connector",
     "count": 2
   },
-  "duration": 1000
+  "duration": 1200
 }

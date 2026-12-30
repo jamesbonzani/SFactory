@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "WWW",
+    "PCP",
+    "BBB"
+  ],
+  "key": {
+    "W": "#minecraft:wool",
+    "P": "sfactory:steel_pipe",
+    "C": "sfactory:cable",
+    "B": "sfactory:steel_beam"
+  },
+  "result": {
+    "id": "sfactory:catcher",
+    "count": 1
+  }
+}

@@ -1,5 +1,7 @@
 package com.kingcast25.sfactory.gametest;
 
+import net.minecraft.world.item.crafting.RecipeType;
+import com.kingcast25.sfactory.network.VehiclesPayload;
 import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.level.block.EnchantingTableBlock;
@@ -9,6 +11,8 @@ import com.kingcast25.sfactory.block.MachineFrameBlock;
 import com.kingcast25.sfactory.block.entity.MachineFrameBlockEntity;
 import com.kingcast25.sfactory.block.entity.PoweredBookshelfBlockEntity;
 import com.kingcast25.sfactory.block.entity.NuclearPowerPlantBlockEntity;
+import com.kingcast25.sfactory.block.entity.SteamTurbineBlockEntity;
+import com.kingcast25.sfactory.screen.FluidExtractorMenu;
 import com.kingcast25.sfactory.block.entity.MergerBlockEntity;
 import com.kingcast25.sfactory.block.entity.BreakerBlockEntity;
 import com.kingcast25.sfactory.block.BreakerBlock;
@@ -31,7 +35,13 @@ import com.kingcast25.sfactory.item.ToolBeltItem;
 
 import com.kingcast25.sfactory.block.entity.GreenhouseBlockEntity;
 import com.kingcast25.sfactory.init.ModEntities;
+import com.kingcast25.sfactory.block.LauncherBlock;
+import com.kingcast25.sfactory.block.entity.LauncherBlockEntity;
+import com.kingcast25.sfactory.entity.ZiplineRide;
+import net.minecraft.world.effect.MobEffects;
 import com.kingcast25.sfactory.entity.Truck;
+import com.kingcast25.sfactory.entity.TruckRoute;
+import com.kingcast25.sfactory.item.WireItem;
 import com.kingcast25.sfactory.block.entity.TruckStationBlockEntity;
 import com.kingcast25.sfactory.block.TruckStationBlock;
 import net.minecraft.world.item.component.ItemContainerContents;
@@ -96,6 +106,8 @@ import com.kingcast25.sfactory.screen.StorageMenu;
 import com.kingcast25.sfactory.item.BuildingStock;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import com.kingcast25.sfactory.world.DimensionalStorage;
+import com.kingcast25.sfactory.world.AlienTrade;
+import com.kingcast25.sfactory.block.entity.LaunchPadBlockEntity;
 import com.kingcast25.sfactory.block.entity.DimensionalStorageBlockEntity;
 import com.kingcast25.sfactory.block.LinkBlock;
 import net.minecraft.server.level.ServerLevel;
@@ -104,6 +116,8 @@ import net.minecraft.world.item.crafting.StonecutterRecipe;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import com.kingcast25.sfactory.init.ModBuilding;
 import com.kingcast25.sfactory.item.Painting;
+import com.kingcast25.sfactory.block.SplitterBlock;
+import net.minecraft.world.item.DyeColor;
 import com.kingcast25.sfactory.block.building.RailingBlock;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.crafting.display.SlotDisplayContext;
@@ -117,6 +131,8 @@ import net.minecraft.world.entity.EquipmentSlot;
 import com.kingcast25.sfactory.item.JetpackItem;
 import com.kingcast25.sfactory.item.CanisterItem;
 import com.kingcast25.sfactory.block.entity.PackagerBlockEntity;
+import com.kingcast25.sfactory.block.entity.XeniumMachineBlockEntity;
+import com.kingcast25.sfactory.init.ModDataMaps;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
@@ -187,6 +203,11 @@ import com.kingcast25.sfactory.block.entity.multiblock.MultiblockBE;
 import com.kingcast25.sfactory.init.ModBlocks;
 import com.kingcast25.sfactory.init.ModItems;
 import com.kingcast25.sfactory.init.ModRecipeTypes;
+import com.kingcast25.sfactory.item.BlueprintCacheItem;
+import com.kingcast25.sfactory.block.building.BundleCornerBlock;
+import net.minecraft.world.level.block.state.properties.StairsShape;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import com.kingcast25.sfactory.block.entity.DimensionalInterfaceBlockEntity;
 import com.kingcast25.sfactory.item.Blueprint;
 import com.kingcast25.sfactory.item.BlueprintItem;
 import com.kingcast25.sfactory.item.BuildGunItem;
@@ -202,6 +223,7 @@ import com.kingcast25.sfactory.init.ModWorld;
 import com.kingcast25.sfactory.recipe.Alternates;
 import com.kingcast25.sfactory.recipe.ConstructorRecipe;
 import com.kingcast25.sfactory.world.PoleWires;
+import com.kingcast25.sfactory.world.PowerFlow;
 import com.kingcast25.sfactory.recipe.MachineRecipe;
 import com.kingcast25.sfactory.recipe.MinerRecipe;
 import com.kingcast25.sfactory.recipe.RecipeInfo;
@@ -297,6 +319,10 @@ public class ModGameTests {
         FUNCTIONS.register("burner_makes_power", () -> ModGameTests::burnerMakesPower);
         FUNCTIONS.register("survival_reaches_everything", () -> ModGameTests::survivalReachesEverything);
         FUNCTIONS.register("wires_cost_and_refund", () -> ModGameTests::wiresCostAndRefund);
+        FUNCTIONS.register("wires_suggest_free_ends", () -> ModGameTests::wiresSuggestFreeEnds);
+        FUNCTIONS.register("tiers_keep_exact_time", () -> ModGameTests::tiersKeepExactTime);
+        FUNCTIONS.register("gold_wire_replaces_aurite", () -> ModGameTests::goldWireReplacesAurite);
+        FUNCTIONS.register("trucks_carry_riders", () -> ModGameTests::trucksCarryRiders);
         FUNCTIONS.register("wires_carry_power", () -> ModGameTests::wiresCarryPower);
         FUNCTIONS.register("power_storage_evens_out", () -> ModGameTests::powerStorageEvensOut);
         FUNCTIONS.register("drones_carry_both_ways", () -> ModGameTests::dronesCarryBothWays);
@@ -305,6 +331,7 @@ public class ModGameTests {
         FUNCTIONS.register("splitter_at_machine_outlet", () -> ModGameTests::splitterAtMachineOutlet);
         FUNCTIONS.register("planner_turns_out_of_splitters", () -> ModGameTests::plannerTurnsOutOfSplitters);
         FUNCTIONS.register("tools_use_linked_storage", () -> ModGameTests::toolsUseLinkedStorage);
+        if (ModList.get().isLoaded("ae2")) FUNCTIONS.register("ae2_uses_dimensional_storage", () -> Ae2GameTests::ae2UsesDimensionalStorage);
         if (ModList.get().isLoaded("ae2")) FUNCTIONS.register("tools_use_ae2_network", () -> Ae2GameTests::toolsUseAe2Network);
         FUNCTIONS.register("wire_places_poles", () -> ModGameTests::wirePlacesPoles);
         FUNCTIONS.register("rotate_before_placing", () -> ModGameTests::rotateBeforePlacing);
@@ -367,6 +394,9 @@ public class ModGameTests {
         FUNCTIONS.register("rebar_gun_shoots", () -> ModGameTests::rebarGunShoots);
         FUNCTIONS.register("building_blocks_have_data", () -> ModGameTests::buildingBlocksHaveData);
         FUNCTIONS.register("painting_and_railings", () -> ModGameTests::paintingAndRailings);
+        FUNCTIONS.register("planned_pipes_find_ports", () -> ModGameTests::plannedPipesFindPorts);
+        FUNCTIONS.register("planned_pipes_join_ends", () -> ModGameTests::plannedPipesJoinEnds);
+        FUNCTIONS.register("dyes_colour_belt_lines", () -> ModGameTests::dyesColourBeltLines);
         FUNCTIONS.register("belts_run_through_walls", () -> ModGameTests::beltsRunThroughWalls);
         FUNCTIONS.register("research_teaches_recipes", () -> ModGameTests::researchTeachesRecipes);
         FUNCTIONS.register("engineer_works_and_trades", () -> ModGameTests::engineerWorksAndTrades);
@@ -384,7 +414,19 @@ public class ModGameTests {
         FUNCTIONS.register("scanner_finds_free_nodes", () -> ModGameTests::scannerFindsFreeNodes);
         FUNCTIONS.register("old_names_still_load", () -> ModGameTests::oldNamesStillLoad);
         FUNCTIONS.register("blueprints_build_copies", () -> ModGameTests::blueprintsBuildCopies);
+        FUNCTIONS.register("amplifier_doubles", () -> ModGameTests::amplifierDoubles);
+        FUNCTIONS.register("old_amplifier_stays", () -> ModGameTests::oldAmplifierStays);
+        FUNCTIONS.register("amplifiers_add_up", () -> ModGameTests::amplifiersAddUp);
+        FUNCTIONS.register("zipline_follows_power", () -> ModGameTests::ziplineFollowsPower);
+        FUNCTIONS.register("launcher_throws_to_catcher", () -> ModGameTests::launcherThrowsToCatcher);
+        FUNCTIONS.register("launcher_aims_in_range", () -> ModGameTests::launcherAimsInRange);
+        FUNCTIONS.register("big_water_extractor", () -> ModGameTests::bigWaterExtractor);
+        FUNCTIONS.register("altars_give_relics", () -> ModGameTests::altarsGiveRelics);
+        FUNCTIONS.register("interface_opens_storage", () -> ModGameTests::interfaceOpensStorage);
         FUNCTIONS.register("blueprints_leave_out", () -> ModGameTests::blueprintsLeaveOut);
+        FUNCTIONS.register("blueprints_mirror_lines", () -> ModGameTests::blueprintsMirrorLines);
+        FUNCTIONS.register("blueprints_mirror_machines", () -> ModGameTests::blueprintsMirrorMachines);
+        FUNCTIONS.register("blueprint_cache_builds", () -> ModGameTests::blueprintCacheBuilds);
         FUNCTIONS.register("blocks_drop_themselves", () -> ModGameTests::blocksDropThemselves);
         FUNCTIONS.register("blueprints_link_what_they_build", () -> ModGameTests::blueprintsLinkWhatTheyBuild);
         FUNCTIONS.register("running_buildings_show_it", () -> ModGameTests::runningBuildingsShowIt);
@@ -416,6 +458,12 @@ public class ModGameTests {
         FUNCTIONS.register("machines_collide_like_their_model", () -> ModGameTests::machinesCollideLikeTheirModel);
         FUNCTIONS.register("storage_keeps_and_gives", () -> ModGameTests::storageKeepsAndGives);
         FUNCTIONS.register("trucks_load_and_unload", () -> ModGameTests::trucksLoadAndUnload);
+        FUNCTIONS.register("truck_routes_can_be_copied", () -> ModGameTests::truckRoutesCanBeCopied);
+        FUNCTIONS.register("trucks_queue", () -> ModGameTests::trucksQueue);
+        FUNCTIONS.register("stations_refuel_trucks", () -> ModGameTests::stationsRefuelTrucks);
+        FUNCTIONS.register("stations_refuel_unloaded_trucks", () -> ModGameTests::stationsRefuelUnloadedTrucks);
+        FUNCTIONS.register("stations_serve_beside_loaded_land", () -> ModGameTests::stationsServeBesideLoadedLand);
+        FUNCTIONS.register("powered_stations_hold_trucks", () -> ModGameTests::poweredStationsHoldTrucks);
         FUNCTIONS.register("trucks_drive_their_route", () -> ModGameTests::trucksDriveTheirRoute);
         FUNCTIONS.register("undo_takes_down_builds", () -> ModGameTests::undoTakesDownBuilds);
         FUNCTIONS.register("chainsaw_fells_trees", () -> ModGameTests::chainsawFellsTrees);
@@ -430,9 +478,25 @@ public class ModGameTests {
         FUNCTIONS.register("priority_merger_waits", () -> ModGameTests::priorityMergerWaits);
         FUNCTIONS.register("breakers_trip_in_order", () -> ModGameTests::breakersTripInOrder);
         FUNCTIONS.register("nuclear_power", () -> ModGameTests::nuclearPower);
+        FUNCTIONS.register("plutonium_burns", () -> ModGameTests::plutoniumBurns);
+        FUNCTIONS.register("steam_turns_turbines", () -> ModGameTests::steamTurnsTurbines);
+        FUNCTIONS.register("weak_poles_limit_lines", () -> ModGameTests::weakPolesLimitLines);
+        FUNCTIONS.register("power_flow_adds_up", () -> ModGameTests::powerFlowAddsUp);
+        FUNCTIONS.register("storage_behind_weak_pole", () -> ModGameTests::storageBehindWeakPole);
+        FUNCTIONS.register("hv_line_carries_more", () -> ModGameTests::hvLineCarriesMore);
+        FUNCTIONS.register("alien_trades_are_fair", () -> ModGameTests::alienTradesAreFair);
+        FUNCTIONS.register("rocket_flies", () -> ModGameTests::rocketFlies);
+        FUNCTIONS.register("xenium_infuses", () -> ModGameTests::xeniumInfuses);
+        FUNCTIONS.register("duplicator_copies", () -> ModGameTests::duplicatorCopies);
+        FUNCTIONS.register("augmenter_adds_power", () -> ModGameTests::augmenterAddsPower);
+        FUNCTIONS.register("mossbacks_are_neutral", () -> ModGameTests::mossbacksAreNeutral);
+        FUNCTIONS.register("belts_carry_mobs", () -> ModGameTests::beltsCarryMobs);
+        FUNCTIONS.register("trucks_and_drones_are_told_apart", () -> ModGameTests::trucksAndDronesAreToldApart);
+        FUNCTIONS.register("beacons_follow_line", () -> ModGameTests::beaconsFollowLine);
         FUNCTIONS.register("radiation_hurts", () -> ModGameTests::radiationHurts);
         FUNCTIONS.register("powered_bookshelf", () -> ModGameTests::poweredBookshelf);
         FUNCTIONS.register("charm_doubles_experience", () -> ModGameTests::charmDoublesExperience);
+        FUNCTIONS.register("planner_leaves_line_mode", () -> ModGameTests::plannerLeavesLineMode);
         FUNCTIONS.register("cave_nodes_are_rich", () -> ModGameTests::caveNodesAreRich);
     }
 
@@ -530,8 +594,7 @@ public class ModGameTests {
 
         Player player = helper.makeMockPlayer(GameType.CREATIVE);
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.POWER_WIRE.get(), 16));
-        wire(helper, player, source, minerPos); // too far, so this starts again from the miner
-        wire(helper, player, poleB.above(2));
+        wire(helper, player, minerPos, poleB.above(2));
         wire(helper, player, source, poleA, poleA.above(), poleB);
         wire(helper, player, poleB, smelterPos.above()); // a frame, not the controller
         helper.assertTrue(pole.connections.size() == 3, "expected 3 wires, got " + pole.connections.size());
@@ -735,6 +798,7 @@ public class ModGameTests {
         var recipes = helper.getLevel().recipeAccess().recipeMap().values().stream().filter(r -> !Alternates.is(r.id().identifier())).toList();
         Set<Item> have = new HashSet<>();
         for (Item item : BuiltInRegistries.ITEM) if (!isOurs(item)) have.add(item);
+        have.addAll(List.of(ModItems.XENIUM.get(), ModItems.ANCIENT_RELIC.get())); // from the rocket, and from ruins
         Set<Fluid> fluids = new HashSet<>(Set.of(Fluids.WATER));
         for (int before = 0; before != have.size() + fluids.size(); ) {
             before = have.size() + fluids.size();
@@ -794,7 +858,7 @@ public class ModGameTests {
         }
 
         // no dead ends: every part that can be made goes into something else, or is shot, thrown or burned, or strung as wire
-        Set<Item> used = new HashSet<>(Set.of(ModItems.EXPLOSIVE_REBAR.get(), ModItems.DEPLETED_URANIUM_REBAR.get(), ModItems.URANIUM_FUEL_ROD.get(), ModItems.BLAST_CHARGE.get(), ModItems.SOLID_BIOFUEL.get(), ModItems.ENCASED_URANIUM_CELL.get(), ModItems.POWER_WIRE.get()));
+        Set<Item> used = new HashSet<>(Set.of(ModItems.EXPLOSIVE_REBAR.get(), ModItems.DEPLETED_URANIUM_REBAR.get(), ModItems.URANIUM_FUEL_ROD.get(), ModItems.PLUTONIUM_FUEL_ROD.get(), ModItems.BLAST_CHARGE.get(), ModItems.SOLID_BIOFUEL.get(), ModItems.ENCASED_URANIUM_CELL.get(), ModItems.POWER_WIRE.get(), ModItems.SATELLITE.get()));
         for (RecipeHolder<?> holder : recipes) {
             List<Ingredient> needs = holder.value() instanceof MachineRecipe recipe ? recipe.ingredients().stream().map(SizedIngredient::ingredient).toList()
                     : holder.value() instanceof ShapedRecipe recipe ? recipe.getIngredients().stream().flatMap(Optional::stream).toList() : List.of();
@@ -1504,7 +1568,7 @@ public class ModGameTests {
         helper.assertFalse(helper.getLevel().isLoaded(far), "the far pole is loaded");
         a.addConnection(far);
         b.addConnection(far);
-        PoleWires.set(helper.getLevel(), far, List.of(a.getBlockPos(), b.getBlockPos()));
+        PoleWires.set(helper.getLevel(), far, List.of(a.getBlockPos(), b.getBlockPos()), 1_000);
         helper.onEachTick(() -> a.energyCap.set(1_000));
         helper.succeedWhen(() -> {
             helper.assertTrue(b.energyCap.getAmountAsInt() > 0, "no power came through the unloaded pole");
@@ -1586,6 +1650,39 @@ public class ModGameTests {
     }
 
     private static Block block(String name) { return BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath(SFactory.MODID, name)); }
+
+    /** One click colours a line of belts and lifts up to a splitter; Mk. upgrades and Blueprints keep it, and a wet sponge takes it off. */
+    private static void dyesColourBeltLines(GameTestHelper helper) {
+        BlockState east = ModBlocks.CONVEYOR_MK1.get().defaultBlockState().setValue(ConveyorBlock.FACING, Direction.EAST);
+        BlockState lift = ModBlocks.CONVEYOR_LIFT.get().defaultBlockState().setValue(LiftBlock.IN, Direction.WEST).setValue(LiftBlock.FACING, Direction.EAST);
+        helper.setBlock(new BlockPos(0, 1, 1), east);
+        helper.setBlock(new BlockPos(1, 1, 1), east);
+        helper.setBlock(new BlockPos(2, 1, 1), lift.setValue(LiftBlock.BOTTOM, true).setValue(LiftBlock.TOP, false));
+        helper.setBlock(new BlockPos(2, 2, 1), lift.setValue(LiftBlock.BOTTOM, false).setValue(LiftBlock.TOP, true));
+        helper.setBlock(new BlockPos(3, 2, 1), east);
+        helper.setBlock(new BlockPos(4, 2, 1), ModBlocks.SPLITTER.get().defaultBlockState().setValue(SplitterBlock.FACING, Direction.EAST));
+        helper.setBlock(new BlockPos(5, 2, 1), east);
+        List<BlockPos> line = List.of(new BlockPos(0, 1, 1), new BlockPos(1, 1, 1), new BlockPos(2, 1, 1), new BlockPos(2, 2, 1), new BlockPos(3, 2, 1));
+        Function<BlockPos, DyeColor> colour = pos -> helper.getBlockEntity(pos, BeltBlockEntity.class).colour();
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack dye = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse("minecraft:red_dye")));
+        BlockPos first = helper.absolutePos(line.getFirst());
+        helper.assertTrue(Painting.tryPaint(player, dye, helper.getLevel(), first) && dye.getCount() == 1, "not painted, or used up the dye");
+        for (BlockPos pos : line) helper.assertTrue(colour.apply(pos) == DyeColor.RED, pos + " is " + colour.apply(pos));
+        helper.assertTrue(colour.apply(new BlockPos(5, 2, 1)) == null, "painted beyond the splitter");
+        helper.assertTrue(!Painting.tryPaint(player, dye, helper.getLevel(), first), "painted twice");
+
+        ItemStack mk2 = new ItemStack(ModItems.CONVEYOR_MK2.get());
+        helper.assertTrue(MarkUpgrade.tryUpgrade(player, mk2, helper.getLevel(), first) && colour.apply(line.getFirst()) == DyeColor.RED, "an upgrade lost the colour");
+        Blueprint saved = Blueprint.scan(helper.getLevel(), BoundingBox.fromCorners(first, first), Direction.NORTH).blueprint();
+        BlockPos copy = new BlockPos(0, 1, 4);
+        saved.build(helper.getLevel(), new Blueprint.Placement(helper.absolutePos(copy), Rotation.NONE), true);
+        helper.assertTrue(colour.apply(copy) == DyeColor.RED, "a Blueprint lost the colour");
+
+        helper.assertTrue(Painting.tryPaint(player, new ItemStack(Items.WET_SPONGE), helper.getLevel(), first), "not cleaned");
+        for (BlockPos pos : line) helper.assertTrue(colour.apply(pos) == null, pos + " is still " + colour.apply(pos));
+        helper.succeed();
+    }
 
     /** A wall goes into a belt, also right before a ramp, and can be painted while something is on it. */
     private static void beltsRunThroughWalls(GameTestHelper helper) {
@@ -1681,6 +1778,105 @@ public class ModGameTests {
         helper.setBlock(new BlockPos(1, 2, 1), ModBlocks.RESEARCH_BENCH.get());
         Villager villager = helper.spawn(EntityTypes.VILLAGER, new BlockPos(3, 2, 3));
         helper.succeedWhen(() -> helper.assertTrue(villager.getVillagerData().profession().is(ModWorld.ENGINEER), "has no job yet"));
+    }
+
+    /** Ignores who is near until it is hit; then others of the herd fight too. Drops Alien Meat, as Hogs do, which can be cooked. */
+    private static void mossbacksAreNeutral(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        tickEntities(helper);
+        for (int x = 0; x < 8; x++) for (int z = 0; z < 8; z++) helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
+        var one = helper.spawn(ModEntities.MOSSBACK.get(), new BlockPos(2, 1, 2));
+        var two = helper.spawn(ModEntities.MOSSBACK.get(), new BlockPos(5, 1, 5));
+        var cow = helper.spawnWithNoFreeWill(EntityTypes.COW, new BlockPos(4, 1, 2));
+        helper.startSequence()
+                .thenExecuteAfter(40, () -> {
+                    helper.assertTrue(one.getTarget() == null && two.getTarget() == null, "attacks without a reason");
+                    one.hurtServer(level, level.damageSources().mobAttack(cow), 1);
+                })
+                .thenWaitUntil(() -> helper.assertTrue(one.getTarget() == cow && two.getTarget() == cow && cow.getHealth() < cow.getMaxHealth(), "the herd does not fight back"))
+                .thenExecute(() -> {
+                    helper.assertTrue(one.isFood(new ItemStack(Items.SWEET_BERRIES)) && one.getBreedOffspring(level, two) != null, "can't be bred");
+                    var hog = helper.spawn(ModEntities.HOG.get(), new BlockPos(6, 1, 1));
+                    for (var mob : List.of(one, two, hog)) mob.kill(level);
+                })
+                .thenExecuteAfter(2, () -> {
+                    int meat = level.getEntitiesOfClass(ItemEntity.class, AABB.encapsulatingFullBlocks(helper.absolutePos(BlockPos.ZERO), helper.absolutePos(new BlockPos(7, 3, 7))).inflate(4), item -> item.getItem().is(ModItems.ALIEN_MEAT.get())).stream().mapToInt(item -> item.getItem().getCount()).sum();
+                    helper.assertTrue(meat >= 6, "dropped only " + meat + " Alien Meat");
+                    var recipe = level.recipeAccess().getRecipeFor(RecipeType.SMELTING, new SingleRecipeInput(new ItemStack(ModItems.ALIEN_MEAT.get())), level);
+                    helper.assertTrue(recipe.isPresent(), "can't be cooked");
+                    cow.discard();
+                })
+                .thenSucceed();
+    }
+
+    /** Along a belt, up a slope, around a corner and down again, but not while redstone stops it. */
+    private static void beltsCarryMobs(GameTestHelper helper) {
+        tickEntities(helper);
+        Block belt = ModBlocks.CONVEYOR_MK5.get();
+        BlockState east = belt.defaultBlockState().setValue(ConveyorBlock.FACING, Direction.EAST), south = belt.defaultBlockState().setValue(ConveyorBlock.FACING, Direction.SOUTH);
+        for (int x = 0; x < 4; x++) helper.setBlock(new BlockPos(x, 1, 1), east);
+        for (int x = 4; x < 6; x++) helper.setBlock(new BlockPos(x, 2, 1), east);
+        for (int z = 1; z < 4; z++) helper.setBlock(new BlockPos(6, 2, z), south);
+        for (int z = 4; z < 7; z++) helper.setBlock(new BlockPos(6, 1, z), south);
+        helper.assertBlockProperty(new BlockPos(3, 1, 1), ConveyorBlock.SHAPE, ConveyorShape.ASCENDING);
+        helper.assertBlockProperty(new BlockPos(6, 2, 1), ConveyorBlock.SHAPE, ConveyorShape.CORNER_RIGHT);
+        helper.assertBlockProperty(new BlockPos(6, 1, 4), ConveyorBlock.SHAPE, ConveyorShape.DESCENDING);
+        var sheep = helper.spawnWithNoFreeWill(EntityTypes.SHEEP, new Vec3(0.5, 1.4, 1.5));
+        helper.setBlock(new BlockPos(1, 1, 6), east);
+        helper.setBlock(new BlockPos(1, 1, 7), Blocks.REDSTONE_BLOCK);
+        var chicken = helper.spawnWithNoFreeWill(EntityTypes.CHICKEN, new Vec3(1.5, 1.4, 6.5));
+        Vec3 stood = chicken.position();
+        long start = helper.getTick();
+        helper.succeedWhen(() -> {
+            Vec3 at = helper.relativeVec(sheep.position());
+            helper.assertTrue(at.x > 6 && at.x < 7 && at.z > 6, "the sheep only got to " + at);
+            // 12 blocks at 1/6 of a block a tick
+            helper.assertTrue(helper.getTick() - start > 55, "it was faster than the items");
+            helper.assertTrue(chicken.position().subtract(stood).horizontalDistance() < 0.1, "a stopped belt carries");
+        });
+    }
+
+    /** A truck keeps its colour and name as an item, a drone its name in its port, and maps get all of them. */
+    private static void trucksAndDronesAreToldApart(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        AABB area = AABB.encapsulatingFullBlocks(helper.absolutePos(BlockPos.ZERO), helper.absolutePos(new BlockPos(7, 3, 7)));
+        tickEntities(helper);
+        ServerPlayer player = builder(helper);
+        player.setUUID(UUID.randomUUID());
+        for (int x = 0; x < 8; x++) for (int z = 0; z < 8; z++) helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
+        Truck truck = helper.spawn(ModEntities.TRUCK.get(), new BlockPos(2, 1, 2));
+        ItemStack tag = new ItemStack(Items.NAME_TAG);
+        tag.set(DataComponents.CUSTOM_NAME, Component.literal("Big Red"));
+        for (ItemStack stack : List.of(tag, new ItemStack(Items.DYE.pick(DyeColor.RED)))) {
+            player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+            truck.interact(player, InteractionHand.MAIN_HAND, Vec3.ZERO);
+            helper.assertTrue(stack.getCount() == 1, stack + " was used up");
+        }
+        int red = DyeColor.RED.getTextureDiffuseColor() & 0xFFFFFF;
+        helper.assertTrue(truck.colour() == red && truck.isCustomNameVisible() && !player.isPassenger(), "was not painted and named");
+        BlockPos home = new BlockPos(6, 1, 6);
+        placeAs(helper, level, helper.absolutePos(home), ModBlocks.DRONE_PORT.get(), Direction.NORTH, player);
+        DronePortBlockEntity port = helper.getBlockEntity(home, DronePortBlockEntity.class);
+        port.setItem(DronePortBlockEntity.DRONE, new ItemStack(ModItems.DRONE.get()));
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(!level.getEntitiesOfClass(Drone.class, area).isEmpty(), "no drone"))
+                .thenExecuteAfter(2, () -> {
+                    ItemStack name = new ItemStack(Items.NAME_TAG);
+                    name.set(DataComponents.CUSTOM_NAME, Component.literal("Buzz"));
+                    player.setItemInHand(InteractionHand.MAIN_HAND, name);
+                    level.getEntitiesOfClass(Drone.class, area).getFirst().interact(player, InteractionHand.MAIN_HAND, Vec3.ZERO);
+                })
+                .thenExecuteAfter(2, () -> {
+                    helper.assertTrue(level.getEntitiesOfClass(Drone.class, area).getFirst().getCustomName().getString().equals("Buzz"), "the drone was not named");
+                    helper.assertTrue(port.getItem(DronePortBlockEntity.DRONE).getHoverName().getString().equals("Buzz"), "its item was not named");
+                    var shown = VehiclesPayload.in(level).stream().filter(v -> area.contains(Vec3.atCenterOf(v.pos()))).toList();
+                    helper.assertTrue(shown.size() == 2 && shown.getFirst().colour() == red && shown.getFirst().name().get().getString().equals("Big Red")
+                            && shown.getLast().drone() && shown.getLast().name().get().getString().equals("Buzz"), "maps get " + shown);
+                    truck.destroy(level, level.damageSources().generic());
+                    ItemStack dropped = level.getEntitiesOfClass(ItemEntity.class, area, item -> item.getItem().is(ModItems.TRUCK.get())).getFirst().getItem();
+                    helper.assertTrue(dropped.getHoverName().getString().equals("Big Red") && dropped.get(DataComponents.DYED_COLOR).rgb() == red, "the item forgot its name or colour");
+                })
+                .thenSucceed();
     }
 
     /** Every wreck has a chest with a drive in it, and villages know the Engineer's house. */
@@ -2120,6 +2316,64 @@ public class ModGameTests {
         });
     }
 
+    /** Clicking a Refinery anywhere picks its port: to it the one that takes, from it the one that gives, also when the machine that only takes is clicked first. */
+    private static void plannedPipesFindPorts(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.CREATIVE);
+        for (int i = 0; i < 3; i++) {
+            BlockPos at = new BlockPos(4, 2 + i * 8, 4), tank = new BlockPos(4, 2 + i * 8, 12);
+            build(helper, ModBlocks.REFINERY.get(), MachineTier.STEEL, at, RefineryBlockEntity.class);
+            BlockPos other = tank;
+            if (i == 2) build(helper, ModBlocks.FUEL_GENERATOR.get(), MachineTier.STEEL, tank, FuelGeneratorBlockEntity.class);
+            else helper.setBlock(tank, ModBlocks.FLUID_BUFFER.get());
+            ItemStack planner = new ItemStack(ModItems.PIPE_PLANNER.get());
+            place(helper, player, planner, i == 1 ? at : other, i == 1 ? Direction.UP : Direction.NORTH);
+            place(helper, player, planner, i == 1 ? other : at, i == 1 ? Direction.NORTH : Direction.UP);
+            helper.assertTrue(!ConveyorPlannerItem.hasStart(planner), "no route " + i);
+            MachineFrameBlock.PortType wanted = i == 0 ? MachineFrameBlock.PortType.FLUID_IN : MachineFrameBlock.PortType.FLUID_OUT;
+            Set<MachineFrameBlock.PortType> joined = new HashSet<>();
+            for (BlockPos pos : BlockPos.betweenClosed(-6, at.getY() - 3, -6, 14, at.getY() + 4, 20)) {
+                BlockState pipe = helper.getBlockState(pos);
+                if (!(pipe.getBlock() instanceof PipeBlock)) continue;
+                for (Direction side : Direction.values()) {
+                    BlockState beside = helper.getBlockState(pos.relative(side));
+                    if (pipe.getValue(PipeBlock.SIDES.get(side)) && beside.getBlock() instanceof MachineFrameBlock) joined.add(beside.getValue(MachineFrameBlock.PORT_TYPE));
+                }
+            }
+            helper.assertTrue(joined.equals(i == 2 ? Set.of(wanted, MachineFrameBlock.PortType.FLUID_IN) : Set.of(wanted)), "line " + i + " joined " + joined);
+        }
+        helper.succeed();
+    }
+
+    /** Straight lines join what they stop at, and a click on the ground beside a tank joins the tank. A pipe clicked on top goes on from its end. */
+    private static void plannedPipesJoinEnds(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.CREATIVE);
+        for (BlockPos pos : BlockPos.betweenClosed(0, 1, 0, 8, 1, 8)) helper.setBlock(pos, Blocks.STONE);
+        for (int z = 0; z < 3; z += 2) { // a line east from a tank, up to a tank or a pipe
+            helper.setBlock(new BlockPos(0, 2, z), ModBlocks.FLUID_BUFFER.get());
+            helper.setBlock(new BlockPos(6, 2, z), z == 0 ? ModBlocks.FLUID_BUFFER.get() : ModBlocks.PIPE.get());
+            ItemStack planner = new ItemStack(ModItems.PIPE_PLANNER.get());
+            ConveyorPlannerItem.setMode(planner, RouteMode.ZOOP);
+            place(helper, player, planner, new BlockPos(0, 2, z), Direction.EAST);
+            player.snapTo(helper.absoluteVec(new Vec3(0.5, 3, z + 0.5)));
+            player.lookAt(EntityAnchorArgument.Anchor.EYES, helper.absoluteVec(new Vec3(6.5, 2.5, z + 0.5)));
+            place(helper, player, planner, new BlockPos(6, 2, z), Direction.WEST);
+            helper.assertBlockProperty(new BlockPos(5, 2, z), PipeBlock.SIDES.get(Direction.EAST), true);
+        }
+        helper.assertBlockProperty(new BlockPos(6, 2, 2), PipeBlock.SIDES.get(Direction.WEST), true);
+
+        helper.setBlock(new BlockPos(6, 2, 4), ModBlocks.FLUID_BUFFER.get());
+        ItemStack planner = new ItemStack(ModItems.PIPE_PLANNER.get());
+        place(helper, player, planner, new BlockPos(1, 1, 4), Direction.UP);
+        place(helper, player, planner, new BlockPos(5, 1, 4), Direction.UP);
+        helper.assertBlockProperty(new BlockPos(5, 2, 4), PipeBlock.SIDES.get(Direction.EAST), true);
+
+        place(helper, player, planner, new BlockPos(1, 2, 4), Direction.UP);
+        place(helper, player, planner, new BlockPos(1, 1, 8), Direction.UP);
+        helper.assertBlockProperty(new BlockPos(1, 2, 4), PipeBlock.SIDES.get(Direction.SOUTH), true);
+        helper.assertBlockPresent(Blocks.AIR, new BlockPos(1, 3, 4));
+        helper.succeed();
+    }
+
     /** Direction and contents stay, the old block comes back, and lower marks don't replace higher ones. */
     private static void higherMarksReplaceLower(GameTestHelper helper) {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
@@ -2150,13 +2404,184 @@ public class ModGameTests {
         helper.succeed();
     }
 
+    /** Machines are only suggested while they have no wire, poles only with room, and after the first click only what is in reach and not joined to it. */
+    private static void wiresSuggestFreeEnds(GameTestHelper helper) {
+        Level level = helper.getLevel();
+        BlockPos pole = new BlockPos(0, 120, 0), near = new BlockPos(16, 120, 0), far = new BlockPos(0, 120, 17), burner = new BlockPos(3, 120, 0), free = new BlockPos(3, 120, 3);
+        for (BlockPos pos : List.of(pole, near, far)) helper.setBlock(pos, ModBlocks.POWER_POLE.get());
+        for (BlockPos pos : List.of(burner, free)) helper.setBlock(pos, ModBlocks.SOLAR_PANEL.get());
+        Player player = helper.makeMockPlayer(GameType.CREATIVE);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.POWER_WIRE.get(), 16));
+        wire(helper, player, pole, burner, pole, near);
+        PowerPoleBlockEntity first = helper.getBlockEntity(pole, PowerPoleBlockEntity.class);
+        helper.assertTrue(first.connections.size() == 2, "a wire of 16 blocks doesn't hold: " + first.connections);
+        BlockPos a = helper.absolutePos(pole), b = helper.absolutePos(near), c = helper.absolutePos(far), used = helper.absolutePos(burner), unused = helper.absolutePos(free);
+        Set<BlockPos> wired = Set.copyOf(first.connections);
+        helper.assertTrue(!WireItem.suggests(level, used, null, wired) && WireItem.suggests(level, unused, null, wired) && WireItem.suggests(level, a, null, wired), "wrong before the first click");
+        helper.assertTrue(!WireItem.suggests(level, used, a, wired) && WireItem.suggests(level, unused, a, wired) && !WireItem.suggests(level, b, a, wired)
+                && !WireItem.suggests(level, c, a, wired), "wrong from the pole");
+        helper.assertTrue(WireItem.suggests(level, a, unused, wired) && !WireItem.suggests(level, used, unused, wired), "wrong from a machine");
+        first.connections.add(helper.absolutePos(new BlockPos(1, 121, 1)));
+        first.connections.add(helper.absolutePos(new BlockPos(1, 121, 2)));
+        helper.assertTrue(!WireItem.suggests(level, a, null, wired), "a full pole is suggested");
+        for (BlockPos pos : List.of(pole, near, far, burner, free)) helper.setBlock(pos, Blocks.AIR);
+        helper.succeed();
+    }
+
+    /** A craft that takes 26 2/3 ticks isn't cut to 26: the rate is the tier's speed times the recipe's, in the screen and in fact. */
+    private static void tiersKeepExactTime(GameTestHelper helper) {
+        FoundryBlockEntity foundry = build(helper, ModBlocks.FOUNDRY.get(), MachineTier.STEEL, new BlockPos(4, 1, 4), FoundryBlockEntity.class);
+        foundry.selectRecipe(Identifier.fromNamespaceAndPath(SFactory.MODID, "found_steel_ingot"));
+        helper.assertTrue(foundry.making().rate(3).equals("135"), "shows " + foundry.making().rate(3) + " a minute");
+        int[] made = {0};
+        helper.onEachTick(() -> {
+            foundry.energyCap.set(foundry.energyCap.getCapacityAsInt());
+            foundry.inventory.setItem(0, new ItemStack(Items.RAW_IRON, 64));
+            foundry.inventory.setItem(1, new ItemStack(Items.COAL, 64));
+            made[0] += foundry.inventory.removeItemNoUpdate(foundry.outputSlot()).getCount();
+        });
+        helper.runAfterDelay(796, () -> { // 29.85 crafts; with 26 ticks each it would be 30.6
+            helper.assertTrue(made[0] == 29 * 3, "made " + made[0]);
+            helper.succeed();
+        });
+    }
+
+    /** Every machine recipe and crafting recipe that takes aurite wire takes gold wire as well. */
+    private static void goldWireReplacesAurite(GameTestHelper helper) {
+        ItemStack aurite = new ItemStack(ModItems.AURITE_WIRE.get()), gold = new ItemStack(ModItems.GOLD_WIRE.get());
+        int found = 0;
+        for (RecipeHolder<?> holder : helper.getLevel().recipeAccess().getRecipes()) {
+            if (!holder.id().identifier().getNamespace().equals(SFactory.MODID)) continue;
+            List<net.minecraft.world.item.crafting.Ingredient> takes = holder.value() instanceof MachineRecipe machine
+                    ? machine.ingredients().stream().map(net.neoforged.neoforge.common.crafting.SizedIngredient::ingredient).toList() : holder.value().placementInfo().ingredients();
+            for (var ingredient : takes) {
+                if (!ingredient.test(aurite)) continue;
+                found++;
+                helper.assertTrue(ingredient.test(gold), holder.id().identifier() + " takes no gold wire");
+            }
+        }
+        helper.assertTrue(found >= 18, "only " + found + " take aurite wire");
+        helper.succeed();
+    }
+
+    /** A destroyed truck's item keeps its route, and a Route Copier brings it to other trucks. Far from it, or in another dimension, they wait. */
+    private static void truckRoutesCanBeCopied(GameTestHelper helper) {
+        tickEntities(helper);
+        List<Vec3> route = floorWithLoop(helper);
+        ServerLevel level = helper.getLevel();
+        AABB area = new AABB(helper.absolutePos(new BlockPos(4, 1, 4))).inflate(6);
+        Truck truck = helper.spawn(ModEntities.TRUCK.get(), new BlockPos(7, 1, 4));
+        truck.setRoute(route);
+        Player player = builder(helper);
+        ItemStack copier = new ItemStack(ModItems.ROUTE_COPIER.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, copier);
+        truck.interact(player, InteractionHand.MAIN_HAND, Vec3.ZERO);
+        TruckRoute copied = copier.get(ModDataComponents.TRUCK_ROUTE);
+        helper.assertTrue(copied != null && copied.points().equals(route), "not copied");
+
+        truck.setFuel(5_000);
+        truck.destroy(level, level.damageSources().generic());
+        ItemEntity dropped = level.getEntitiesOfClass(ItemEntity.class, area, item -> item.getItem().is(ModItems.TRUCK.get())).getFirst();
+        ItemStack item = dropped.getItem().copy();
+        dropped.discard();
+        helper.assertTrue(copied.equals(item.get(ModDataComponents.TRUCK_ROUTE)), "the item forgot the route");
+        var ops = level.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+        helper.assertTrue(ItemStack.matches(item, ItemStack.CODEC.parse(ops, ItemStack.CODEC.encodeStart(ops, item).getOrThrow()).getOrThrow()), "the route is not saved");
+
+        player.setItemInHand(InteractionHand.MAIN_HAND, item);
+        BlockPos floor = helper.absolutePos(new BlockPos(1, 0, 4)); // across from where the route starts
+        item.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atBottomCenterOf(floor.above()), Direction.UP, floor, false)));
+        Truck placed = level.getEntitiesOfClass(Truck.class, area, other -> !other.isRemoved()).getFirst();
+        helper.assertTrue(placed.mode() == Truck.Mode.AUTOPILOT && placed.route().equals(route) && placed.fuel() == 5_000, "the placed truck does not go on");
+
+        Truck far = helper.spawn(ModEntities.TRUCK.get(), new BlockPos(4, 40, 4));
+        player.setItemInHand(InteractionHand.MAIN_HAND, copier);
+        far.interact(player, InteractionHand.MAIN_HAND, Vec3.ZERO);
+        helper.assertTrue(far.mode() == Truck.Mode.PAUSED && far.route().equals(route), "drives though it is far away");
+        helper.assertTrue(!far.follow(new TruckRoute(Level.NETHER, List.of(far.position()))) && far.savedRoute().dimension() == Level.NETHER, "follows a route of the Nether");
+        far.discard();
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(placed.next() > 13 && placed.next() < 20, "starts at point " + placed.next())) // the nearest one is 12
+                .thenSucceed();
+    }
+
+    /** A truck behind one that a station holds waits, and does not jump past it. */
+    private static void trucksQueue(GameTestHelper helper) {
+        tickEntities(helper);
+        floorWithLoop(helper);
+        List<Vec3> route = new ArrayList<>();
+        for (int z = 1; z < 8; z++) route.add(helper.absoluteVec(new Vec3(4.5, 1, z + 0.5)));
+        Truck first = helper.spawn(ModEntities.TRUCK.get(), new Vec3(4.5, 1, 6)), second = helper.spawn(ModEntities.TRUCK.get(), new Vec3(4.5, 1, 1.5));
+        for (Truck truck : List.of(first, second)) {
+            truck.setYRot(0);
+            truck.setFuel(5_000);
+            truck.follow(new TruckRoute(helper.getLevel().dimension(), route));
+        }
+        helper.onEachTick(first::hold);
+        helper.runAfterDelay(150, () -> {
+            double gap = first.position().distanceTo(second.position());
+            helper.assertTrue(second.position().z < first.position().z && gap > 1.5 && gap < 4.4 && second.isHeld(), "the second is " + gap + " away");
+            helper.succeed();
+        });
+    }
+
+    /** Clears the space of a test and returns a round route in it, which starts in the east. */
+    private static List<Vec3> floorWithLoop(GameTestHelper helper) {
+        for (BlockPos pos : BlockPos.betweenClosed(0, 1, 0, 8, 4, 8)) helper.setBlock(pos, Blocks.AIR);
+        for (BlockPos pos : BlockPos.betweenClosed(0, 0, 0, 8, 0, 8)) helper.setBlock(pos, Blocks.STONE);
+        List<Vec3> route = new ArrayList<>();
+        for (int i = 0; i < 24; i++) route.add(helper.absoluteVec(new Vec3(4.5 + 3 * Math.cos(i * Math.PI / 12), 1, 4.5 + 3 * Math.sin(i * Math.PI / 12))));
+        return route;
+    }
+
+    /** With a rider the autopilot goes on until it is paused, then the rider drives; it stays paused, and goes on when it is told to. */
+    private static void trucksCarryRiders(GameTestHelper helper) {
+        tickEntities(helper);
+        for (BlockPos pos : BlockPos.betweenClosed(0, 1, 0, 8, 4, 8)) helper.setBlock(pos, Blocks.AIR);
+        for (BlockPos pos : BlockPos.betweenClosed(0, 0, 0, 8, 0, 8)) helper.setBlock(pos, Blocks.STONE);
+        List<Vec3> route = new ArrayList<>();
+        for (int i = 0; i < 24; i++) route.add(helper.absoluteVec(new Vec3(4.5 + 3 * Math.cos(i * Math.PI / 12), 1, 4.5 + 3 * Math.sin(i * Math.PI / 12))));
+        Truck truck = helper.spawn(ModEntities.TRUCK.get(), new BlockPos(7, 1, 4));
+        truck.setRoute(route);
+        truck.setFuel(10_000);
+        ServerPlayer rider = builder(helper); // the other mock players count as local ones, which move what they ride
+        helper.assertTrue(rider.startRiding(truck, true, false) && truck.getControllingPassenger() == null, "the rider drives");
+        truck.toggleRecording(rider);
+        helper.assertTrue(truck.route().size() == 24, "recording wiped the route of a truck on autopilot");
+        int[] fuel = {0};
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(truck.next() > 2 && truck.hasPassenger(rider), "didn't drive with a rider: point " + truck.next())) // once the chunk ticks
+                .thenExecute(() -> {
+                    truck.togglePause(rider);
+                    helper.assertTrue(truck.mode() == Truck.Mode.PAUSED && truck.getControllingPassenger() == rider, "the rider can't drive");
+                })
+                .thenIdle(5)
+                .thenExecute(() -> {
+                    rider.stopRiding();
+                    fuel[0] = truck.fuel();
+                })
+                .thenIdle(20)
+                .thenExecute(() -> {
+                    helper.assertTrue(truck.fuel() >= fuel[0] - 1, "drives though it is paused: " + (fuel[0] - truck.fuel()));
+                    Vec3 stopped = truck.position();
+                    truck.setPos(stopped.add(0, 30, 0));
+                    truck.togglePause(rider);
+                    helper.assertTrue(truck.mode() == Truck.Mode.PAUSED, "goes on far from its route");
+                    truck.setPos(stopped);
+                    truck.togglePause(rider);
+                })
+                .thenIdle(20)
+                .thenExecute(() -> helper.assertTrue(truck.mode() == Truck.Mode.AUTOPILOT && truck.fuel() < fuel[0] - 10, "didn't go on"))
+                .thenSucceed();
+    }
+
     /**
-     * Towers wire 32 blocks, for a Power Wire every 8, but only to towers and to a Transformer, which takes one of their wires.
+     * Towers wire 64 blocks, for a Power Wire every 8, but only to towers and to a Transformer, which takes one of their wires.
      * Power goes from a tower line through the Transformer to an ordinary pole. High up, because the line is longer than the space of a test.
      */
     private static void transmissionLines(GameTestHelper helper) {
         BlockPos a = new BlockPos(0, 120, 0), b = new BlockPos(30, 120, 0), transformer = new BlockPos(30, 120, 20), pole = new BlockPos(30, 120, 26);
-        BlockPos near = new BlockPos(2, 120, 0), other = new BlockPos(30, 120, 40);
+        BlockPos near = new BlockPos(2, 120, 0), other = new BlockPos(30, 120, 60);
         for (BlockPos pos : List.of(a, b, other)) helper.setBlock(pos, ModBlocks.TRANSMISSION_TOWER.get());
         helper.setBlock(transformer, ModBlocks.TRANSFORMER.get());
         for (BlockPos pos : List.of(pole, near)) helper.setBlock(pos, ModBlocks.POWER_POLE.get());
@@ -2421,6 +2846,257 @@ public class ModGameTests {
     }
 
     /** A plant burns a rod with water, puts its waste out at its output port and stops when that is full. */
+    /** Every trade fits into the rocket, and costs what the balance is made for. */
+    private static void alienTradesAreFair(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Map<Item, Market.Offer> offers = Market.offers(level);
+        int contracts = 0;
+        for (var entry : AlienTrade.all(level).entrySet()) {
+            AlienTrade trade = entry.getValue();
+            String id = entry.getKey().identifier().toString();
+            helper.assertTrue(!trade.isTooMuch(), id + " does not fit into one rocket");
+            if (trade.wants().stream().allMatch(goods -> goods.item().value() == ModItems.PLUTONIUM_WASTE.get())) { // has no value, the trade is a way to get rid of it
+                helper.assertTrue(trade.gives().stream().noneMatch(goods -> isOurs(goods.item().value())), id + " pays for waste");
+                continue;
+            }
+            double value = 0;
+            for (AlienTrade.Goods goods : trade.wants()) value += (double) offers.get(goods.item().value()).value() * goods.count();
+            int xenium = trade.gives().stream().filter(goods -> goods.item().value() == ModItems.XENIUM.get()).mapToInt(AlienTrade.Goods::count).sum();
+            if (trade.contract()) {
+                contracts++;
+                helper.assertTrue(value >= 60_000 && value <= 250_000, id + " is worth " + value);
+                helper.assertTrue(trade.advancement().filter(a -> level.getServer().getAdvancements().get(a) != null).isPresent(), id + " has no advancement");
+            } else helper.assertTrue(value / xenium >= 13_000, id + " costs only " + value / xenium + " for each Xenium");
+        }
+        helper.assertTrue(contracts >= 15, "only " + contracts + " contracts");
+        helper.succeed();
+    }
+
+    /** Belts bring coal blocks and Xenium, diamonds come out, and what is left of the Xenium stays. */
+    private static void xeniumInfuses(GameTestHelper helper) {
+        BlockPos at = new BlockPos(2, 1, 2);
+        helper.setBlock(at, ModBlocks.XENIUM_INFUSER.get());
+        helper.setBlock(at.north(), Blocks.CHEST);
+        belt(helper, at.south(), Direction.NORTH);
+        belt(helper, at.east(), Direction.WEST);
+        XeniumMachineBlockEntity infuser = helper.getBlockEntity(at, XeniumMachineBlockEntity.class);
+        helper.assertTrue(infuser.canPlaceItem(XeniumMachineBlockEntity.IN, new ItemStack(Items.RAW_IRON)) && !infuser.canPlaceItem(XeniumMachineBlockEntity.IN, new ItemStack(Items.STICK))
+                && !infuser.canPlaceItem(XeniumMachineBlockEntity.IN, new ItemStack(ModItems.XENIUM.get())), "takes the wrong items");
+        infuser.setItem(XeniumMachineBlockEntity.IN, new ItemStack(Items.COAL_BLOCK));
+        helper.getBlockEntity(at.south(), ConveyorBlockEntity.class).setItem(0, new ItemStack(Items.COAL_BLOCK));
+        helper.onEachTick(() -> infuser.energyCap.set(infuser.energyCap.getCapacityAsInt()));
+        helper.runAfterDelay(20, () -> {
+            helper.assertTrue(!infuser.getBlockState().getValue(Running.LIT), "works without Xenium");
+            helper.getBlockEntity(at.east(), ConveyorBlockEntity.class).setItem(0, new ItemStack(ModItems.XENIUM.get()));
+        });
+        helper.runAfterDelay(100, () -> helper.assertTrue(infuser.getBlockState().getValue(Running.LIT) && !infuser.flows().isEmpty(), "does nothing"));
+        helper.runAfterDelay(520, () -> {
+            helper.assertTrue(helper.getBlockEntity(at.north(), ChestBlockEntity.class).countItem(Items.DIAMOND) == 2, "did not make two diamonds");
+            helper.assertTrue(infuser.getItem(XeniumMachineBlockEntity.IN).isEmpty() && infuser.getItem(XeniumMachineBlockEntity.XENIUM).isEmpty(), "something is left");
+            helper.assertTrue(infuser.saveWithoutMetadata(helper.getLevel().registryAccess()).getIntOr("units", 0) == 700, "used the wrong amount of Xenium");
+            helper.succeed();
+        });
+    }
+
+    /** One Xenium becomes as much as the balance says, the item stays, and what is hard to get can't be copied. */
+    private static void duplicatorCopies(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        for (Item item : List.of(ModItems.XENIUM.get(), ModItems.POWER_SHARD.get(), ModItems.ANCIENT_RELIC.get(), ModItems.UMBRITE_AMPLIFIER.get(), ModItems.HARD_DRIVE.get(),
+                ModItems.MATTER_DUPLICATOR.get(), ModItems.URANIUM_WASTE.get(), Items.NETHER_STAR, Items.WITHER_SKELETON_SKULL, Items.ELYTRA, Items.TOTEM_OF_UNDYING, Items.DRAGON_EGG, Items.SHULKER_BOX, Items.WRITTEN_BOOK)) {
+            helper.assertTrue(XeniumMachineBlockEntity.copyCost(level, new ItemStack(item)) == 0, item + " can be copied");
+        }
+        ItemStack named = new ItemStack(Items.DIAMOND);
+        named.set(DataComponents.CUSTOM_NAME, Component.literal("Mine"));
+        helper.assertTrue(XeniumMachineBlockEntity.copyCost(level, named) == 0, "a named item can be copied");
+        List<Item> twice = BuiltInRegistries.ITEM.getDataMap(ModDataMaps.DUPLICATOR_VALUE).keySet().stream().map(BuiltInRegistries.ITEM::getValue).filter(Market.offers(level)::containsKey).toList();
+        helper.assertTrue(twice.isEmpty(), "two values for " + twice);
+
+        BlockPos at = new BlockPos(2, 1, 2), other = new BlockPos(6, 1, 2);
+        Map<BlockPos, Item> copied = Map.of(at, Items.REDSTONE, other, Items.DIAMOND);
+        copied.forEach((pos, item) -> {
+            helper.setBlock(pos, ModBlocks.MATTER_DUPLICATOR.get());
+            helper.setBlock(pos.north(), Blocks.CHEST);
+            XeniumMachineBlockEntity machine = helper.getBlockEntity(pos, XeniumMachineBlockEntity.class);
+            machine.setItem(XeniumMachineBlockEntity.IN, new ItemStack(item));
+            machine.setItem(XeniumMachineBlockEntity.XENIUM, new ItemStack(ModItems.XENIUM.get()));
+            machine.clock().shards.setItem(0, new ItemStack(ModItems.POWER_SHARD.get(), 2));
+            machine.clock().set(2 * Clock.NORMAL);
+            helper.assertTrue(!machine.canPlaceItemThroughFace(XeniumMachineBlockEntity.IN, new ItemStack(item), Direction.UP), "a belt can change what is copied");
+            helper.onEachTick(() -> machine.energyCap.set(machine.energyCap.getCapacityAsInt()));
+        });
+        helper.runAfterDelay(720, () -> { // a minute at normal speed
+            helper.assertTrue(helper.getBlockEntity(at.north(), ChestBlockEntity.class).countItem(Items.REDSTONE) == 300, "made " + helper.getBlockEntity(at.north(), ChestBlockEntity.class).countItem(Items.REDSTONE) + " redstone");
+            helper.assertTrue(helper.getBlockEntity(other.north(), ChestBlockEntity.class).countItem(Items.DIAMOND) == 6, "made the wrong number of diamonds");
+            copied.forEach((pos, item) -> helper.assertTrue(helper.getBlockEntity(pos, XeniumMachineBlockEntity.class).getItem(XeniumMachineBlockEntity.IN).getCount() == 1, "used up the item it copies"));
+            helper.succeed();
+        });
+    }
+
+    /** A burner with an augmenter on its line burns less for the same work, and a second augmenter adds nothing. */
+    private static void augmenterAddsPower(GameTestHelper helper) {
+        BlockPos source = new BlockPos(0, 1, 0), poleA = new BlockPos(2, 1, 0), poleB = new BlockPos(6, 1, 2), first = new BlockPos(3, 1, 2), second = new BlockPos(8, 1, 0);
+        BiomassBurnerBlockEntity burner = burner(helper, source);
+        burner.inventory.setItem(0, new ItemStack(Items.COAL, 64));
+        for (BlockPos pole : List.of(poleA, poleB)) helper.setBlock(pole, ModBlocks.POWER_POLE.get());
+        for (BlockPos pos : List.of(first, second)) helper.setBlock(pos, ModBlocks.POWER_AUGMENTER.get());
+        SmelterBlockEntity smelter = build(helper, ModBlocks.SMELTER_MK1.get(), MachineTier.BASIC, new BlockPos(5, 1, 5), SmelterBlockEntity.class);
+        smelter.inventory.setItem(0, new ItemStack(Items.RAW_IRON, 64));
+        smelter.energyCap.set(2_000);
+        Player player = helper.makeMockPlayer(GameType.CREATIVE);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.POWER_WIRE.get(), 16));
+        wire(helper, player, source, poleA, poleA, poleB, poleB, clickAt(helper, smelter), poleA, first, poleB, second);
+        helper.runAfterDelay(600, () -> {
+            double made = 0, added = 0;
+            for (BlockPos pos : List.of(poleA, poleB)) {
+                for (var meter : helper.getBlockEntity(pos, PowerPoleBlockEntity.class).meters.entrySet()) {
+                    double power = meter.getValue().power.get();
+                    if (meter.getKey().equals(helper.absolutePos(first)) || meter.getKey().equals(helper.absolutePos(second))) added += power;
+                    else if (power > 0) made += power;
+                }
+            }
+            helper.assertTrue(added > 0.12 * made && added <= 0.2 * made + 0.01, "adds " + added + " to " + made);
+            helper.assertTrue(made < smelter.mostPower(), "the burner still makes all of it: " + made);
+            helper.assertTrue(helper.getBlockState(first).getValue(Running.LIT) != helper.getBlockState(second).getValue(Running.LIT), "not one of the two works");
+            helper.succeed();
+        });
+    }
+
+    /** Beacons follow the wires through unloaded chunks up to their limit, share a line, and let go of it when it is cut or they are broken. */
+    private static void beaconsFollowLine(GameTestHelper helper) {
+        ServerPlayer player = builder(helper);
+        player.setUUID(UUID.randomUUID());
+        ServerLevel level = helper.getLevel();
+        BlockPos at = BlockPos.ZERO.above(), pos = helper.absolutePos(at), other = helper.absolutePos(at.above());
+        int most = ModBlocks.FACTORY_BEACON.get().most();
+        // one pole in each chunk of a far area, which no other run of this test uses, and something wired to the last one
+        int row = 40 + 10 * (pos.getX() >> 4 & 15);
+        List<BlockPos> poles = IntStream.range(0, most + 2).mapToObj(i -> pos.offset(16 * (40 + i % 10), 0, 16 * (row + i / 10))).toList();
+        BlockPos machine = poles.getLast().offset(0, 0, 16);
+        for (int i = 0; i < poles.size(); i++) {
+            List<BlockPos> wires = new ArrayList<>(i == 0 ? List.of(pos, other) : List.of(poles.get(i - 1)));
+            wires.add(i == poles.size() - 1 ? machine : poles.get(i + 1));
+            PoleWires.set(level, poles.get(i), wires, 1_000);
+        }
+        // its own chunk and all but the last three of the line, and the machine
+        ChunkPos first = ChunkPos.containing(poles.getFirst()), inside = ChunkPos.containing(poles.get(most - 2)), outside = ChunkPos.containing(poles.get(most - 1)), end = ChunkPos.containing(machine);
+        beacon(helper, at, player, 2_000);
+        helper.startSequence()
+                .thenExecuteFor(most + 20, () -> helper.getBlockEntity(at, FactoryBeaconBlockEntity.class).energyCap.set(2_000))
+                .thenExecute(() -> {
+                    helper.assertTrue(holds(level, pos, ChunkPos.containing(pos)) && holds(level, pos, first) && holds(level, pos, inside), "does not hold its line");
+                    helper.assertTrue(!holds(level, pos, outside) && !holds(level, pos, end), "holds more than it may");
+                    helper.assertTrue(!holds(level, pos, ChunkPos.containing(pos.offset(16 * 20, 0, 16 * 20))), "holds a chunk that is not on its line");
+                    beacon(helper, at.above(), player, 2_000);
+                })
+                .thenExecuteAfter(10, () -> {
+                    helper.assertTrue(holds(level, other, outside) && holds(level, other, end) && !holds(level, other, first), "the second does not hold what the first leaves");
+                    helper.destroyBlock(at.above());
+                    helper.assertTrue(!holds(level, other, outside) && !holds(level, other, end), "still holds chunks although it was broken");
+                    helper.assertTrue(MarkUpgrade.tryUpgrade(player, new ItemStack(ModBlocks.FACTORY_BEACON_MK2.get()), level, pos), "was not upgraded");
+                })
+                .thenExecuteFor(10, () -> helper.getBlockEntity(at, FactoryBeaconBlockEntity.class).energyCap.set(2_000))
+                .thenExecute(() -> {
+                    helper.assertTrue(holds(level, pos, first) && holds(level, pos, outside) && holds(level, pos, end), "the Mk.2 does not hold all of it");
+                    PoleWires.remove(level, poles.get(1));
+                })
+                .thenExecuteFor(45, () -> helper.getBlockEntity(at, FactoryBeaconBlockEntity.class).energyCap.set(2_000))
+                .thenExecute(() -> {
+                    helper.assertTrue(holds(level, pos, first) && !holds(level, pos, inside) && !holds(level, pos, end), "still holds what is behind the cut");
+                    helper.destroyBlock(at);
+                    helper.assertTrue(!holds(level, pos, first), "still holds chunks although it was broken");
+                    poles.forEach(pole -> PoleWires.remove(level, pole));
+                })
+                .thenSucceed();
+    }
+
+    /** The satellite first, then a trade by itself, then a contract. */
+    private static void rocketFlies(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = builder(helper);
+        player.setUUID(UUID.randomUUID());
+        LaunchPadBlockEntity pad = build(helper, ModBlocks.LAUNCH_PAD.get(), MachineTier.ALUMINUM, new BlockPos(3, 1, 3), LaunchPadBlockEntity.class);
+        pad.createMenu(1, player.getInventory(), player);
+        DimensionalStorage.Store store = pad.store();
+        helper.assertTrue(store.contracts().isEmpty(), "asks for what was never made: " + store.contracts());
+        for (String made : List.of("motor", "computer", "rubber", "turbo_motor", "modular_frame")) {
+            AdvancementHolder advancement = level.getServer().getAdvancements().get(Identifier.parse("sfactory:" + made));
+            for (String criterion : advancement.value().criteria().keySet()) player.getAdvancements().award(advancement, criterion);
+        }
+        pad.createMenu(1, player.getInventory(), player);
+        helper.assertTrue(store.contracts().size() == 3 && Set.copyOf(store.contracts()).size() == 3, "offers " + store.contracts());
+        List<Identifier> before = List.copyOf(store.contracts());
+        store.swapContract(player, 0);
+        store.swapContract(player, 1);
+        helper.assertTrue(!store.contracts().get(0).equals(before.get(0)) && store.contracts().get(1).equals(before.get(1)), "swaps not once a day");
+
+        Identifier motors = Identifier.parse("sfactory:motor");
+        pad.order(player, motors);
+        ItemStack motor = new ItemStack(ModItems.MOTOR.get(), 64);
+        helper.assertTrue(!pad.inventory.canPlaceItem(0, motor), "takes cargo before the satellite");
+        pad.inventory.setItem(0, new ItemStack(ModItems.SATELLITE.get()));
+        helper.assertTrue(pad.problem() == LaunchPadBlockEntity.Problem.FUEL && !pad.launch(), "starts without fuel: " + pad.problem());
+        Runnable fuel = () -> pad.fuel.set(0, FluidResource.of(ModFluids.TURBOFUEL.still().get()), LaunchPadBlockEntity.FUEL);
+        fuel.run();
+        helper.assertTrue(pad.launch() && pad.inventory.isEmpty() && !pad.isFueled(), "does not start: " + pad.problem());
+        helper.startSequence()
+                .thenIdle(LaunchPadBlockEntity.LIFTOFF + 5)
+                .thenExecute(() -> {
+                    helper.assertTrue(store.hasSatellite() && LaunchPadBlockEntity.height(pad.flight(0)) > 0, "no satellite");
+                    skipFlight(helper, pad);
+                })
+                .thenIdle(3)
+                .thenExecute(() -> {
+                    helper.assertTrue(pad.problem() == LaunchPadBlockEntity.Problem.CARGO, "not back: " + pad.problem());
+                    helper.assertTrue(pad.inventory.canPlaceItem(0, motor) && !pad.inventory.canPlaceItem(0, new ItemStack(ModItems.COMPUTER.get())), "takes the wrong cargo");
+                    for (int slot = 0; slot < AlienTrade.CARGO; slot++) pad.inventory.setItem(slot, motor.copy());
+                    fuel.run();
+                    pad.setAuto(true);
+                })
+                .thenWaitUntil(() -> helper.assertTrue(pad.problem() == LaunchPadBlockEntity.Problem.FLYING, "does not leave by itself: " + pad.problem()))
+                .thenExecute(() -> {
+                    helper.assertTrue(count(pad, ModItems.MOTOR.get()) == 27 * 64 - 34 * 50, "left " + count(pad, ModItems.MOTOR.get()));
+                    pad.setAuto(false);
+                    skipFlight(helper, pad);
+                })
+                .thenIdle(3)
+                .thenExecute(() -> {
+                    helper.assertTrue(pad.inventory.getItem(27).is(ModItems.XENIUM.get()) && pad.inventory.getItem(27).getCount() == 34, "brings " + pad.inventory.getItem(27));
+                    helper.assertTrue(pad.problem() == LaunchPadBlockEntity.Problem.UNLOADING, "leaves without unloading");
+                    pad.inventory.clearContent();
+                    Identifier contract = store.contracts().get(1);
+                    pad.order(player, contract);
+                    int slot = 0;
+                    for (AlienTrade.Goods goods : pad.trade().wants()) {
+                        for (int left = goods.count(); left > 0; left -= 64) {
+                            ItemStack stack = goods.stack();
+                            stack.setCount(Math.min(left, 64));
+                            pad.inventory.setItem(slot++, stack);
+                        }
+                    }
+                    fuel.run();
+                })
+                .thenIdle(3)
+                .thenExecute(() -> {
+                    Identifier contract = store.contracts().get(1);
+                    helper.assertTrue(pad.launch() && pad.inventory.isEmpty(), "does not fly the contract: " + pad.problem());
+                    helper.assertTrue(!store.contracts().contains(contract) && store.contracts().size() == 2, "the contract is still open");
+                    skipFlight(helper, pad);
+                })
+                .thenIdle(3)
+                .thenExecute(() -> helper.assertTrue(pad.inventory.getItem(27).is(ModItems.XENIUM.get()) && pad.inventory.getItem(27).getCount() > 10, "brings " + pad.inventory.getItem(27)))
+                .thenSucceed();
+    }
+
+    private static int count(LaunchPadBlockEntity pad, Item item) { return pad.inventory.countItem(item); }
+
+    /** Saves the pad and loads it with an earlier launch, as if the time had passed. */
+    private static void skipFlight(GameTestHelper helper, LaunchPadBlockEntity pad) {
+        CompoundTag saved = pad.saveWithFullMetadata(helper.getLevel().registryAccess());
+        saved.putLong("launched", helper.getLevel().getGameTime() - LaunchPadBlockEntity.END);
+        pad.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, helper.getLevel().registryAccess(), saved));
+        helper.assertTrue(pad.problem() == LaunchPadBlockEntity.Problem.FLYING, "forgets its flight: " + pad.problem());
+    }
+
     private static void nuclearPower(GameTestHelper helper) {
         NuclearPowerPlantBlockEntity plant = build(helper, ModBlocks.NUCLEAR_POWER_PLANT.get(), MachineTier.ALUMINUM, new BlockPos(3, 2, 3), NuclearPowerPlantBlockEntity.class);
         helper.assertTrue(!plant.inventory.canPlaceItem(0, new ItemStack(ModItems.ENCASED_URANIUM_CELL.get())) && !plant.inventory.canPlaceItem(1, new ItemStack(ModItems.URANIUM_FUEL_ROD.get())), "takes what it should not");
@@ -2459,6 +3135,237 @@ public class ModGameTests {
                     plant.inventory.setItem(1, ItemStack.EMPTY);
                 })
                 .thenSucceed();
+    }
+
+    /** A plutonium rod waits until the uranium waste is gone, burns twice as long, and survives saving. */
+    private static void plutoniumBurns(GameTestHelper helper) {
+        NuclearPowerPlantBlockEntity plant = build(helper, ModBlocks.NUCLEAR_POWER_PLANT.get(), MachineTier.ALUMINUM, new BlockPos(3, 2, 3), NuclearPowerPlantBlockEntity.class);
+        plant.inventory.setItem(0, new ItemStack(ModItems.PLUTONIUM_FUEL_ROD.get()));
+        plant.inventory.setItem(1, new ItemStack(ModItems.URANIUM_WASTE.get()));
+        helper.onEachTick(() -> {
+            plant.fluidCap.set(0, FluidResource.of(Fluids.WATER), 4_000);
+            plant.energyCap.set(0);
+        });
+        long[] start = {0};
+        helper.startSequence()
+                .thenIdle(10)
+                .thenExecute(() -> {
+                    helper.assertTrue(!plant.inventory.getItem(0).isEmpty() && plant.running().stop() == Running.Stop.NO_ROOM, "mixes the waste");
+                    plant.inventory.setItem(1, ItemStack.EMPTY);
+                })
+                .thenIdle(5)
+                .thenExecute(() -> {
+                    helper.assertTrue(plant.inventory.getItem(0).isEmpty() && plant.containerData.get(5) == 2 * NuclearPowerPlantBlockEntity.ROD_TICKS, "does not burn plutonium");
+                    CompoundTag saved = plant.saveWithFullMetadata(helper.getLevel().registryAccess());
+                    plant.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, helper.getLevel().registryAccess(), saved));
+                    helper.assertTrue(plant.containerData.get(5) == 2 * NuclearPowerPlantBlockEntity.ROD_TICKS && plant.containerData.get(0) > NuclearPowerPlantBlockEntity.ROD_TICKS, "forgets its rod");
+                    int perWaste = 2 * NuclearPowerPlantBlockEntity.ROD_TICKS / NuclearPowerPlantBlockEntity.WASTE_PER_ROD;
+                    helper.assertTrue(perWaste == 1_200, "waste every " + perWaste);
+                    saved.putInt("burn_time", 9 * perWaste + 20); // so that the test does not take a minute
+                    plant.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, helper.getLevel().registryAccess(), saved));
+                    start[0] = helper.getTick();
+                })
+                .thenWaitUntil(() -> helper.assertTrue(plant.inventory.getItem(1).is(ModItems.PLUTONIUM_WASTE.get()), "no plutonium waste"))
+                .thenExecute(() -> {
+                    helper.assertTrue(Math.abs(helper.getTick() - start[0] - 20) < 5, "waste after " + (helper.getTick() - start[0]));
+                })
+                .thenSucceed();
+    }
+
+    /**
+     * A plant switched to steam makes no power but steam, which comes out of its port, also of a plant from before it had one.
+     * A pipe takes it to a turbine, which makes three times the power that plant would have, and gives 80% of the water back.
+     */
+    private static void steamTurnsTurbines(GameTestHelper helper) {
+        BlockPos plantAt = new BlockPos(9, 2, 3), turbineAt = new BlockPos(3, 2, 3);
+        NuclearPowerPlantBlockEntity plant = build(helper, ModBlocks.NUCLEAR_POWER_PLANT.get(), MachineTier.ALUMINUM, plantAt, NuclearPowerPlantBlockEntity.class);
+        SteamTurbineBlockEntity turbine = build(helper, ModBlocks.STEAM_TURBINE.get(), MachineTier.ALUMINUM, turbineAt, SteamTurbineBlockEntity.class);
+        BlockPos out = port(helper, plantAt, MachineFrameBlock.PortType.FLUID_OUT), in = port(helper, turbineAt, MachineFrameBlock.PortType.FLUID_IN), water = port(helper, turbineAt, MachineFrameBlock.PortType.FLUID_OUT);
+        helper.setBlock(out, helper.getBlockState(out).setValue(MachineFrameBlock.PORT_TYPE, MachineFrameBlock.PortType.NONE)); // as older plants are
+        plant.toggleSteam();
+        helper.assertTrue(helper.getBlockState(out).getValue(MachineFrameBlock.PORT_TYPE) == MachineFrameBlock.PortType.FLUID_OUT, "an old plant gets no steam port");
+        helper.assertTrue(out.getZ() == in.getZ() && Math.abs(out.getX() - in.getX()) > 1, "ports at " + out + " and " + in);
+        for (int x = Math.min(out.getX(), in.getX()) + 1; x < Math.max(out.getX(), in.getX()); x++) {
+            helper.setBlock(new BlockPos(x, out.getY(), out.getZ()), ModBlocks.PIPE_MK2.get().defaultBlockState().setValue(BlockStateProperties.EAST, true).setValue(BlockStateProperties.WEST, true));
+        }
+        plant.inventory.setItem(0, new ItemStack(ModItems.URANIUM_FUEL_ROD.get()));
+        long[] made = {0}, back = {0};
+        boolean[] count = {false};
+        helper.onEachTick(() -> {
+            plant.fluidCap.set(0, FluidResource.of(Fluids.WATER), 4_000);
+            helper.assertTrue(plant.energyCap.getAmountAsInt() == 0, "makes power and steam");
+            if (count[0]) {
+                made[0] += turbine.energyCap.getAmountAsInt();
+                back[0] += turbine.waterCap.getAmountAsInt(0);
+            }
+            turbine.energyCap.set(0);
+            turbine.waterCap.set(0, FluidResource.EMPTY, 0);
+        });
+        helper.startSequence()
+                .thenIdle(60)
+                .thenExecute(() -> count[0] = true)
+                .thenIdle(200)
+                .thenExecute(() -> {
+                    long perTick = made[0] / 200, whole = Config.powerMade(SteamTurbineBlockEntity.FE_PER_TICK);
+                    helper.assertTrue(Math.abs(perTick - whole / 2) < whole / 20, "the steam of one plant makes " + perTick + " FE/t");
+                    helper.assertTrue(Math.abs(back[0] / 200 - 160) < 16, "gives back " + back[0] / 200 + " mB/t");
+                    helper.assertTrue(helper.getBlockEntity(water, MachineFrameBlockEntity.class).tank() == turbine.waterCap, "the water port is something else");
+                    helper.assertTrue(plant.mostPower() == 0 && plant.flows().stream().anyMatch(f -> f.thing().isFluid() && f.perMinute() > 0), "the overview does not know about the steam");
+                    FluidExtractorMenu menu = (FluidExtractorMenu) turbine.createMenu(0, helper.makeMockPlayer(GameType.SURVIVAL).getInventory(), helper.makeMockPlayer(GameType.SURVIVAL));
+                    helper.assertTrue(menu.getEnergyCapacity() == turbine.energyCap.getCapacityAsInt(), "the menu shows " + menu.getEnergyCapacity());
+                })
+                .thenSucceed();
+    }
+
+    /** The one port of this type of the building around a block, three blocks wide. */
+    private static BlockPos port(GameTestHelper helper, BlockPos centre, MachineFrameBlock.PortType type) {
+        return BlockPos.betweenClosedStream(centre.offset(-1, -1, -1), centre.offset(1, 1, 1)).map(BlockPos::immutable)
+                .filter(p -> helper.getBlockState(p).getValueOrElse(MachineFrameBlock.PORT_TYPE, MachineFrameBlock.PortType.NONE) == type).findFirst().orElseThrow(() -> helper.assertionException("no " + type));
+    }
+
+    /** Places poles and wires them as {@code wires} says, two numbers of poles for each. */
+    private static List<PowerPoleBlockEntity> poles(GameTestHelper helper, List<? extends Block> blocks, int... wires) {
+        List<PowerPoleBlockEntity> poles = new ArrayList<>();
+        for (int i = 0; i < blocks.size(); i++) {
+            BlockPos pos = new BlockPos(2 * i, 1, 3);
+            helper.setBlock(pos, blocks.get(i));
+            poles.add(helper.getBlockEntity(pos, PowerPoleBlockEntity.class));
+        }
+        for (int i = 0; i < wires.length; i += 2) {
+            poles.get(wires[i]).addConnection(poles.get(wires[i + 1]).getBlockPos());
+            poles.get(wires[i + 1]).addConnection(poles.get(wires[i]).getBlockPos());
+        }
+        return poles;
+    }
+
+    /** A Mk.1 pole between Mk.2 ones lets 1,000 FE/t through and says so. A stronger way around it is used, and so is any without limits. */
+    private static void weakPolesLimitLines(GameTestHelper helper) {
+        List<PowerPoleBlockEntity> poles = poles(helper, List.of(ModBlocks.POWER_POLE_MK2.get(), ModBlocks.POWER_POLE.get(), ModBlocks.POWER_POLE_MK2.get(), ModBlocks.POWER_POLE_MK3.get()), 0, 1, 1, 2);
+        PowerPoleBlockEntity from = poles.get(0), weak = poles.get(1), to = poles.get(2), strong = poles.get(3);
+        long[] got = {0};
+        helper.onEachTick(() -> {
+            from.energyCap.set(5_000);
+            try (Transaction tx = Transaction.openRoot()) {
+                got[0] += to.energyCap.extract(5_000, tx);
+                tx.commit();
+            }
+        });
+        helper.startSequence()
+                .thenIdle(100)
+                .thenExecute(() -> got[0] = 0)
+                .thenIdle(40)
+                .thenExecute(() -> {
+                    long limit = 40L * Config.poleCapacity(1_000);
+                    helper.assertTrue(got[0] <= limit * 1.03 && got[0] >= limit * 0.95, got[0] / 40 + " FE/t through a Mk.1 pole");
+                    helper.assertTrue(weak.isOverloaded() && !from.isOverloaded() && !to.isOverloaded(), "the wrong pole is overloaded");
+                    helper.assertTrue(Overview.of(to).groups().getFirst().positions().equals(List.of(weak.getBlockPos())), "the overview does not show the weak pole");
+                    boolean limits = Config.POLE_LIMITS.get();
+                    try {
+                        Config.POLE_LIMITS.set(false);
+                        helper.assertTrue(Config.poleCapacity(1_000) > 100_000_000, "limited though that is off");
+                    } finally {
+                        Config.POLE_LIMITS.set(limits);
+                    }
+                    for (PowerPoleBlockEntity end : List.of(from, to)) {
+                        end.addConnection(strong.getBlockPos());
+                        strong.addConnection(end.getBlockPos());
+                    }
+                })
+                .thenIdle(100)
+                .thenExecute(() -> got[0] = 0)
+                .thenIdle(40)
+                .thenExecute(() -> {
+                    helper.assertTrue(got[0] >= 40L * Config.poleCapacity(5_000) * 0.95, got[0] / 40 + " FE/t with a Mk.3 pole beside it");
+                    helper.assertTrue(!weak.isOverloaded(), "still overloaded");
+                })
+                .thenSucceed();
+    }
+
+    /** In random lines nothing appears or gets lost, nobody gets more than they lack, and no pole passes on more than it can. */
+    private static void powerFlowAddsUp(GameTestHelper helper) {
+        java.util.Random random = new java.util.Random(4);
+        for (int round = 0; round < 2_000; round++) {
+            int n = 1 + random.nextInt(12);
+            List<Integer> parents = new ArrayList<>();
+            List<Long> capacities = new ArrayList<>();
+            long[] spare = new long[n], lacking = new long[n];
+            for (int i = 0; i < n; i++) {
+                parents.add(i == 0 ? 0 : random.nextInt(i));
+                capacities.add(round % 2 == 0 ? 100_000L : (long) random.nextInt(1_000));
+                if (random.nextBoolean()) spare[i] = random.nextInt(3_000);
+                if (random.nextInt(3) == 0) lacking[i] = random.nextInt(3_000);
+            }
+            PowerFlow.Moved moved = new PowerFlow(parents, capacities).move(spare, lacking);
+            long given = 0, got = 0;
+            long[] behind = new long[n]; // what each and those behind it gave more than they got
+            for (int i = n - 1; i >= 0; i--) {
+                helper.assertTrue(moved.given()[i] >= 0 && moved.given()[i] <= spare[i] && moved.got()[i] >= 0 && moved.got()[i] <= lacking[i], "round " + round + ": wrong amount at " + i);
+                helper.assertTrue(Math.max(moved.given()[i], moved.got()[i]) <= capacities.get(i), "round " + round + ": too much at " + i);
+                given += moved.given()[i];
+                got += moved.got()[i];
+                behind[i] += moved.given()[i] - moved.got()[i];
+                helper.assertTrue(i == 0 || Math.abs(behind[i]) <= Math.min(capacities.get(i), capacities.get(parents.get(i))), "round " + round + ": too much through " + i);
+                if (i > 0) behind[parents.get(i)] += behind[i];
+            }
+            helper.assertTrue(given == got, "round " + round + ": gave " + given + ", got " + got);
+            long most = Math.min(java.util.stream.LongStream.of(spare).sum(), java.util.stream.LongStream.of(lacking).sum());
+            helper.assertTrue(round % 2 == 1 || got == most, "round " + round + ": moved " + got + " of " + most);
+        }
+        helper.succeed();
+    }
+
+    /** Power Storage pays for exactly what machines get from it, also at its own pole, and not faster than a weak pole lets it through. */
+    private static void storageBehindWeakPole(GameTestHelper helper) {
+        PowerStorageBlockEntity storage = build(helper, ModBlocks.POWER_STORAGE.get(), MachineTier.REINFORCED, new BlockPos(3, 5, 5), PowerStorageBlockEntity.class);
+        List<PowerPoleBlockEntity> poles = poles(helper, List.of(ModBlocks.POWER_POLE_MK2.get(), ModBlocks.POWER_POLE.get(), ModBlocks.POWER_POLE_MK2.get()), 0, 1, 1, 2);
+        poles.getFirst().addConnection(storage.getBlockPos());
+        storage.energyCap.set(3_000_000);
+        long[] got = {0, 0};
+        helper.onEachTick(() -> {
+            for (int end = 0; end < 2; end++) {
+                try (Transaction tx = Transaction.openRoot()) {
+                    got[end] += poles.get(2 * end).energyCap.extract(end == 0 ? 700 : 5_000, tx);
+                    tx.commit();
+                }
+            }
+        });
+        helper.runAfterDelay(200, () -> {
+            long held = poles.stream().mapToLong(pole -> pole.energyCap.getAmountAsInt()).sum(), gave = 3_000_000 - storage.energyCap.getAmountAsInt();
+            helper.assertTrue(got[0] > 100_000 && got[1] > 100_000 && got[1] <= 200L * Config.poleCapacity(1_000), "got " + got[0] + " and " + got[1]);
+            helper.assertTrue(gave == got[0] + got[1] + held, "gave " + gave + ", but " + (got[0] + got[1]) + " were used and " + held + " are left");
+            helper.succeed();
+        });
+    }
+
+    /** An HV Transformer takes all that a turbine makes, which a Mk.3 pole can't, and its towers wire 128 blocks, but not to MV ones. */
+    private static void hvLineCarriesMore(GameTestHelper helper) {
+        BlockPos turbineAt = new BlockPos(3, 122, 3), near = new BlockPos(8, 121, 4), a = new BlockPos(8, 121, 10), b = new BlockPos(8, 121, 100), mv = new BlockPos(12, 121, 10), far = new BlockPos(8, 121, 106);
+        SteamTurbineBlockEntity turbine = build(helper, ModBlocks.STEAM_TURBINE.get(), MachineTier.ALUMINUM, turbineAt, SteamTurbineBlockEntity.class);
+        for (BlockPos pos : List.of(near, far)) helper.setBlock(pos, ModBlocks.HV_TRANSFORMER.get());
+        for (BlockPos pos : List.of(a, b)) helper.setBlock(pos, ModBlocks.HV_TRANSMISSION_TOWER.get());
+        helper.setBlock(mv, ModBlocks.TRANSMISSION_TOWER.get());
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.POWER_WIRE.get(), 64));
+        wire(helper, player, turbineAt, near, near, a, a, b, b, far);
+        PowerPoleBlockEntity first = helper.getBlockEntity(near, PowerPoleBlockEntity.class), last = helper.getBlockEntity(far, PowerPoleBlockEntity.class);
+        helper.assertTrue(first.connections.size() == 2 && last.connections.size() == 1 && helper.getBlockEntity(a, PowerPoleBlockEntity.class).connections.size() == 2, "wrong wires");
+        Level level = helper.getLevel();
+        helper.assertTrue(!WireItem.canConnect(level, helper.absolutePos(mv), helper.absolutePos(b)) && WireItem.reach(level, helper.absolutePos(mv), helper.absolutePos(a)) == 0
+                && WireItem.reach(level, helper.absolutePos(mv), helper.absolutePos(near)) == 0, "MV and HV join");
+        long[] got = {0};
+        helper.onEachTick(() -> {
+            turbine.steamCap.set(0, FluidResource.of(ModFluids.STEAM.get()), 8_000);
+            try (Transaction tx = Transaction.openRoot()) { // a very hungry machine at the far end
+                int taken = last.energyCap.extract(Integer.MAX_VALUE, tx);
+                if (helper.getTick() > 100) got[0] += taken;
+                tx.commit();
+            }
+        });
+        helper.runAfterDelay(200, () -> {
+            long perTick = got[0] / (helper.getTick() - 100);
+            helper.assertTrue(perTick > Config.powerMade(SteamTurbineBlockEntity.FE_PER_TICK) * 0.95, "only " + perTick + " FE/t arrive");
+            helper.succeed();
+        });
     }
 
     /** Waste hurts whoever carries it or stands near a chest of it, but not in a full suit. */
@@ -2695,6 +3602,31 @@ public class ModGameTests {
         helper.succeedWhen(() -> helper.assertTrue(helper.getBlockEntity(end, ChestBlockEntity.class).countItem(Items.COAL) == 1, "the item did not arrive"));
     }
 
+    /** While a line goes on from its end, the mode key still gets back to Default, and sneak-clicking its last belt stops it. */
+    private static void plannerLeavesLineMode(GameTestHelper helper) {
+        ServerPlayer player = builder(helper);
+        ItemStack planner = new ItemStack(ModItems.CONVEYOR_PLANNER.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, planner);
+        BlockPos belt = new BlockPos(1, 2, 1);
+        helper.setBlock(belt, ModBlocks.CONVEYOR_MK2.get());
+        Runnable click = () -> planner.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(helper.absoluteVec(Vec3.atCenterOf(belt)), Direction.UP, helper.absolutePos(belt), false)));
+
+        ConveyorPlannerItem.setMode(planner, RouteMode.ZOOP);
+        click.run();
+        helper.assertTrue(ConveyorPlannerItem.nextMode(planner, false) == RouteMode.VERTICAL && ConveyorPlannerItem.hasStart(planner), "turning up stops the line");
+        helper.assertTrue(ConveyorPlannerItem.nextMode(planner, true) == RouteMode.ZOOP && ConveyorPlannerItem.hasStart(planner), "turning back stops the line");
+        ConveyorPlannerItem.nextMode(planner, false);
+        helper.assertTrue(ConveyorPlannerItem.nextMode(planner, false) == RouteMode.DEFAULT && !ConveyorPlannerItem.hasStart(planner), "does not get back to Default");
+
+        click.run();
+        player.setShiftKeyDown(true);
+        click.run();
+        helper.assertTrue(!ConveyorPlannerItem.hasStart(planner) && ConveyorPlannerItem.getTier(planner) == 0, "sneak-clicking a belt does not stop");
+        click.run();
+        helper.assertTrue(ConveyorPlannerItem.getTier(planner) == 1, "does not copy the belt's Mk.");
+        helper.succeed();
+    }
+
     private static void magnetPullsItems(GameTestHelper helper) {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         player.snapTo(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(5, 2, 0))));
@@ -2786,7 +3718,7 @@ public class ModGameTests {
 
     /** Wire used on the ground: places poles along the way and wires them up. */
     private static void wirePlacesPoles(GameTestHelper helper) {
-        for (BlockPos pos : BlockPos.betweenClosed(0, 0, 0, 14, 5, 0)) helper.setBlock(pos, pos.getY() == 0 ? Blocks.STONE : Blocks.AIR);
+        for (BlockPos pos : BlockPos.betweenClosed(0, 0, 0, 18, 5, 0)) helper.setBlock(pos, pos.getY() == 0 ? Blocks.STONE : Blocks.AIR);
         BlockPos burner = new BlockPos(0, 1, 0), poleA = new BlockPos(4, 1, 0), poleB = new BlockPos(10, 1, 0);
         burner(helper, burner);
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
@@ -2797,8 +3729,8 @@ public class ModGameTests {
         place(helper, player, wires, poleA.below(), Direction.UP);
         helper.assertBlockPresent(Blocks.AIR, poleA); // no poles in the inventory
         player.getInventory().setItem(10, new ItemStack(ModItems.POWER_POLE.get(), 2));
-        place(helper, player, wires, new BlockPos(14, 0, 0), Direction.UP);
-        helper.assertBlockPresent(Blocks.AIR, new BlockPos(14, 1, 0)); // too far
+        place(helper, player, wires, new BlockPos(18, 0, 0), Direction.UP);
+        helper.assertBlockPresent(Blocks.AIR, new BlockPos(18, 1, 0)); // too far
         place(helper, player, wires, poleA.below(), Direction.UP);
         place(helper, player, wires, poleB.below(), Direction.UP);
         assertHas(helper, player, ModItems.POWER_POLE.get(), 0);
@@ -3178,6 +4110,427 @@ public class ModGameTests {
         }
         helper.assertTrue(level.getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(BlockPos.ZERO)).inflate(9, 40, 9)).isEmpty(), "something fell off");
         helper.succeedWhen(() -> chests.forEach(chest -> helper.assertContainerContains(chest, ModItems.IRON_PLATE.get())));
+    }
+
+    /** A line and everything with a left and a right side is built mirrored, once for each axis, and still runs. */
+    private static void blueprintsMirrorLines(GameTestHelper helper) {
+        for (BlockPos pos : BlockPos.betweenClosed(-5, 0, -5, 5, 24, 5)) helper.setBlock(pos, Blocks.AIR);
+        BlockPos in = new BlockPos(-3, 1, 0), machineAt = new BlockPos(0, 1, 0), splitter = new BlockPos(3, 1, 0), out = new BlockPos(3, 1, 2), bundle = new BlockPos(-3, 1, 2), stairs = new BlockPos(-1, 1, 3), power = new BlockPos(0, 1, 2);
+        for (BlockPos pos : BlockPos.betweenClosed(-3, 0, -1, 4, 0, 3)) helper.setBlock(pos, Blocks.SMOOTH_STONE);
+        helper.setBlock(in, Blocks.CHEST);
+        helper.setBlock(in.east(), ModBlocks.CONVEYOR_MK1.get().defaultBlockState().setValue(ConveyorBlock.FACING, Direction.EAST).setValue(ConveyorBlock.IMPORTING, true));
+        build(helper, ModBlocks.CONSTRUCTOR_MK1.get(), MachineTier.STEEL, machineAt, Direction.SOUTH, ConstructorBlockEntity.class).selectRecipe(IRON_PLATE_RECIPE);
+        belt(helper, new BlockPos(2, 1, 0), Direction.EAST);
+        helper.setBlock(splitter, ModBlocks.FILTER_SPLITTER.get().defaultBlockState().setValue(BeltJunctionBlock.FACING, Direction.EAST));
+        helper.getBlockEntity(splitter, FilterSplitterBlockEntity.class).filters.setItem(1, new ItemStack(ModItems.IRON_PLATE.get()));
+        belt(helper, splitter.south(), Direction.EAST);
+        belt(helper, splitter.south().east(), Direction.SOUTH);
+        belt(helper, out.east(), Direction.WEST);
+        helper.setBlock(out, Blocks.CHEST);
+        helper.setBlock(power, ModBlocks.POWER_POLE.get());
+        helper.setBlock(bundle, BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath(SFactory.MODID, "pipe_bundle_corner")).defaultBlockState().setValue(BundleCornerBlock.TURN, BundleCornerBlock.Turn.SIDE));
+        helper.setBlock(stairs, Blocks.OAK_STAIRS.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST)); // makes an inner corner with the next
+        helper.setBlock(stairs.west(), Blocks.OAK_STAIRS.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
+        helper.setBlock(stairs, helper.getBlockState(stairs).setValue(BlockStateProperties.STAIRS_SHAPE, StairsShape.INNER_RIGHT));
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.POWER_WIRE.get()));
+        wire(helper, player, power, machineAt);
+
+        BlockPos min = new BlockPos(-3, 0, -1), max = new BlockPos(4, 3, 3);
+        Level level = helper.getLevel();
+        List<BlockPos> chests = new ArrayList<>();
+        for (Direction front : List.of(Direction.NORTH, Direction.EAST)) {
+            Blueprint blueprint = Blueprint.scan(level, BoundingBox.fromCorners(helper.absolutePos(min), helper.absolutePos(max)), front).blueprint(), mirrored = blueprint.mirrored();
+            Blueprint back = mirrored.mirrored();
+            helper.assertTrue(back.blocks().equals(blueprint.blocks()) && back.wires().equals(blueprint.wires()) && back.settings().equals(blueprint.settings())
+                    && !mirrored.blocks().equals(blueprint.blocks()) && mirrored.parts().equals(blueprint.parts()), "mirrored twice is not the same");
+            int up = front == Direction.NORTH ? 8 : 16;
+            Blueprint.Placement at = new Blueprint.Placement(helper.absolutePos(min.above(up)), Rotation.NONE);
+            mirrored.build(level, at, true);
+            mirrored.forEachBlock(at, (pos, state) -> helper.assertTrue(Blueprint.clean(level.getBlockState(pos)).equals(Blueprint.clean(state)),
+                    front + ": " + state + " became " + level.getBlockState(pos)));
+            Function<BlockPos, BlockPos> copyOf = pos -> front == Direction.NORTH ? new BlockPos(min.getX() + max.getX() - pos.getX(), pos.getY() + up, pos.getZ())
+                    : new BlockPos(pos.getX(), pos.getY() + up, min.getZ() + max.getZ() - pos.getZ());
+            BlockState bend = helper.getBlockState(copyOf.apply(bundle)); // it went out to the north and the east
+            Set<Direction> sides = Set.of(bend.getValue(BundleCornerBlock.FACING), bend.getValue(BundleCornerBlock.FACING).getClockWise());
+            helper.assertTrue(sides.equals(front == Direction.NORTH ? Set.of(Direction.NORTH, Direction.WEST) : Set.of(Direction.SOUTH, Direction.EAST)), "bundle goes out to " + sides);
+            PowerPoleBlockEntity pole = helper.getBlockEntity(copyOf.apply(power), PowerPoleBlockEntity.class);
+            helper.assertTrue(pole.connections.size() == 1, "not wired");
+            helper.getBlockEntity(copyOf.apply(in), ChestBlockEntity.class).setItem(0, new ItemStack(Items.IRON_INGOT, 12));
+            helper.onEachTick(() -> pole.energyCap.set(20_000));
+            chests.add(copyOf.apply(out));
+        }
+        helper.assertTrue(level.getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(BlockPos.ZERO)).inflate(6, 26, 6)).isEmpty(), "something fell off");
+        helper.succeedWhen(() -> chests.forEach(chest -> helper.assertContainerContains(chest, ModItems.IRON_PLATE.get())));
+    }
+
+    /** Every machine has its ports and its shape on the other side. */
+    private static void blueprintsMirrorMachines(GameTestHelper helper) {
+        Level level = helper.getLevel();
+        for (MultiblockTemplate template : MultiblockTemplates.ALL) {
+            for (Direction facing : List.of(Direction.NORTH, Direction.EAST)) {
+                boolean large = template == MultiblockTemplates.LAUNCH_PAD;
+                int reach = large ? 3 : 1, apart = 2 * reach + 2;
+                BlockPos min = new BlockPos(-reach, 1, -reach), max = new BlockPos(reach, large ? 12 : 3, reach);
+                for (BlockPos pos : BlockPos.betweenClosed(min.offset(-1, 0, -1), max.offset(apart + 1, 1, 1))) helper.setBlock(pos, Blocks.AIR);
+                AbstractMultiblockControllerBlock block = BuildGunItem.machineBlock(template);
+                build(helper, block, block.hasOneTier() ? block.getMinTier() : MachineTier.ALUMINUM, new BlockPos(0, large ? 1 : 2, 0), facing, MultiblockBE.class);
+                Blueprint.scan(level, BoundingBox.fromCorners(helper.absolutePos(min), helper.absolutePos(max)), Direction.NORTH).blueprint().mirrored()
+                        .build(level, new Blueprint.Placement(helper.absolutePos(min.east(apart)), Rotation.NONE), true);
+                for (BlockPos pos : BlockPos.betweenClosed(min, max)) {
+                    BlockPos other = new BlockPos(apart - pos.getX(), pos.getY(), pos.getZ());
+                    BlockState was = helper.getBlockState(pos), is = helper.getBlockState(other);
+                    helper.assertTrue(is.is(was.getBlock()) && is.getOptionalValue(MachineFrameBlock.PORT_TYPE).equals(was.getOptionalValue(MachineFrameBlock.PORT_TYPE)),
+                            template.name() + " facing " + facing + ": " + was + " at " + pos.toShortString() + " became " + is);
+                    VoxelShape before = was.getCollisionShape(level, helper.absolutePos(pos)), after = is.getCollisionShape(level, helper.absolutePos(other));
+                    helper.assertTrue(before.isEmpty() == after.isEmpty() && (before.isEmpty() || Math.abs(before.min(Direction.Axis.X) - 1 + after.max(Direction.Axis.X)) < 0.01),
+                            template.name() + " facing " + facing + ": other shape at " + pos.toShortString());
+                }
+            }
+        }
+        helper.succeed();
+    }
+
+    /** It takes in saved Blueprints only, builds and mirrors the chosen one, and gives them back. */
+    private static void blueprintCacheBuilds(GameTestHelper helper) {
+        for (BlockPos pos : BlockPos.betweenClosed(-3, 1, -3, 3, 5, 3)) helper.setBlock(pos, Blocks.AIR);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack cache = new ItemStack(ModItems.BLUEPRINT_CACHE.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, cache);
+        BlockPos at = new BlockPos(0, 1, 0);
+        List<Blueprint> saved = new ArrayList<>();
+        for (Block block : List.of(Blocks.STONE, Blocks.OAK_PLANKS)) {
+            helper.setBlock(at, block);
+            helper.setBlock(at.east(), Blocks.GLASS);
+            saved.add(Blueprint.scan(helper.getLevel(), BoundingBox.fromCorners(helper.absolutePos(at), helper.absolutePos(at.east())), Direction.NORTH).blueprint());
+            ItemStack sheet = new ItemStack(ModItems.BLUEPRINT.get());
+            sheet.set(ModDataComponents.BLUEPRINT.get(), saved.getLast());
+            player.getInventory().add(sheet);
+        }
+        helper.setBlock(at, Blocks.AIR);
+        helper.setBlock(at.east(), Blocks.AIR);
+        player.getInventory().add(new ItemStack(ModItems.BLUEPRINT.get())); // blank
+        helper.assertTrue(BlueprintItem.saved(cache) == null, "not empty");
+        BlueprintItem.act(player, BlueprintItem.Action.STORE, "0");
+        assertHas(helper, player, ModItems.BLUEPRINT.get(), 1);
+        helper.assertTrue(BlueprintCacheItem.contents(cache).size() == 2 && saved.getFirst().equals(BlueprintItem.saved(cache)), "not stored");
+        for (String wrong : List.of("2", "-1", "x", "99999999999")) BlueprintItem.act(player, BlueprintItem.Action.TAKE, wrong);
+        BlueprintItem.act(player, BlueprintItem.Action.CHOOSE, "1");
+        helper.assertTrue(saved.getLast().equals(BlueprintItem.saved(cache)), "not chosen");
+        BlueprintItem.act(player, BlueprintItem.Action.MIRROR, "");
+        helper.assertTrue(saved.getLast().mirrored().equals(BlueprintItem.saved(cache)), "not mirrored");
+
+        player.getInventory().add(new ItemStack(Items.OAK_PLANKS));
+        player.getInventory().add(new ItemStack(Items.GLASS));
+        helper.setBlock(at.below(), Blocks.STONE);
+        PlacementRotation.choose(player, Direction.NORTH);
+        BlockPos floor = helper.absolutePos(at.below());
+        ModItems.BLUEPRINT_CACHE.get().onItemUseFirst(cache, new UseOnContext(helper.getLevel(), player, InteractionHand.MAIN_HAND, cache, new BlockHitResult(Vec3.atCenterOf(floor), Direction.UP, floor, false)));
+        helper.assertBlockPresent(Blocks.OAK_PLANKS, at);
+        helper.assertBlockPresent(Blocks.GLASS, at.west());
+        assertHas(helper, player, Items.OAK_PLANKS, 0);
+
+        BlueprintItem.act(player, BlueprintItem.Action.TAKE, "0");
+        BlueprintItem.act(player, BlueprintItem.Action.TAKE, "0");
+        assertHas(helper, player, ModItems.BLUEPRINT.get(), 3);
+        helper.assertTrue(BlueprintCacheItem.contents(cache).isEmpty() && BlueprintItem.saved(cache) == null, "not taken out");
+        helper.succeed();
+    }
+
+    /** Twice the items and fluids from the same ingredients for 4 times the power, and it comes back when the machine is broken. */
+    private static void amplifierDoubles(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(0, 1, 0), oil = new BlockPos(5, 2, 0);
+        ConstructorBlockEntity constructor = build(helper, ModBlocks.CONSTRUCTOR_MK1.get(), MachineTier.BASIC, pos, ConstructorBlockEntity.class);
+        constructor.selectRecipe(IRON_PLATE_RECIPE);
+        RefineryBlockEntity refinery = build(helper, ModBlocks.REFINERY.get(), MachineTier.STEEL, oil, RefineryBlockEntity.class);
+        refinery.selectRecipe(Identifier.fromNamespaceAndPath(SFactory.MODID, "refine_fuel"));
+        int plates = constructor.making().resultStack().getCount(), resin = refinery.making().resultStack().getCount(), fuel = refinery.making().fluidOut().getAmount(), used = refinery.making().fluidIn().getAmount();
+        int power = constructor.mostPower();
+
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.getInventory().setItem(0, new ItemStack(ModItems.UMBRITE_AMPLIFIER.get(), 3));
+        AbstractContainerMenu menu = constructor.createMenu(1, player.getInventory(), player);
+        menu.quickMoveStack(player, 2 + 27); // first slot of the hotbar
+        assertHas(helper, player, ModItems.UMBRITE_AMPLIFIER.get(), 2);
+        menu.quickMoveStack(player, 2 + 27);
+        assertHas(helper, player, ModItems.UMBRITE_AMPLIFIER.get(), 2);
+        helper.assertTrue(constructor.clock().amplifiers() == 1 && constructor.making().resultStack().getCount() == 2 * plates, "not amplified");
+        helper.assertTrue(Math.abs(constructor.mostPower() - 4 * power) <= 4, "takes " + constructor.mostPower() + " instead of 4 times " + power);
+        refinery.clock().shards.setItem(1, new ItemStack(ModItems.UMBRITE_AMPLIFIER.get(), 2));
+        BlockCutterBlockEntity cutter = new BlockCutterBlockEntity(helper.absolutePos(pos), ModBlocks.BLOCK_CUTTER.get().defaultBlockState());
+        helper.assertTrue(cutter.clock().shards.getContainerSize() == 1, "a Block Cutter can be amplified");
+
+        CompoundTag saved = constructor.saveWithoutMetadata(helper.getLevel().registryAccess());
+        constructor.clock().shards.clearContent();
+        constructor.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, helper.getLevel().registryAccess(), saved));
+        helper.assertTrue(constructor.clock().amplifiers() == 1, "lost when saved");
+
+        ItemStack iron = constructor.making().ingredientIcon(0);
+        constructor.inventory.setItem(0, iron.copy());
+        refinery.tank(false).set(0, FluidResource.of(refinery.making().fluidIn()), used);
+        helper.onEachTick(() -> {
+            constructor.energyCap.set(100_000);
+            refinery.energyCap.set(100_000);
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(constructor.inventory.getItem(1).getCount() == 2 * plates && constructor.inventory.getItem(0).isEmpty(), "made " + constructor.inventory.getItem(1));
+            helper.assertTrue(refinery.inventory.getItem(1).getCount() == 2 * resin && refinery.tank(true).getAmountAsInt(0) == 2 * fuel && refinery.tank(false).getAmountAsInt(0) == 0,
+                    "refined " + refinery.inventory.getItem(1) + " and " + refinery.tank(true).getAmountAsInt(0));
+            helper.setBlock(pos, Blocks.AIR);
+            helper.assertItemEntityPresent(ModItems.UMBRITE_AMPLIFIER.get(), pos, 3);
+        });
+    }
+
+    /** One of a Manufacturer's four amplifiers makes one more computer in four crafts, also when it is saved in between, but not of another item. */
+    private static void amplifiersAddUp(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(0, 1, 0);
+        ManufacturerBlockEntity machine = build(helper, ModBlocks.MANUFACTURER.get(), MachineTier.ALUMINUM, pos, ManufacturerBlockEntity.class);
+        Identifier computer = Identifier.fromNamespaceAndPath(SFactory.MODID, "manufacture_computer"), motor = Identifier.fromNamespaceAndPath(SFactory.MODID, "manufacture_turbo_motor");
+        machine.selectRecipe(computer);
+        int power = machine.mostPower();
+        machine.clock().shards.setItem(0, new ItemStack(ModItems.POWER_SHARD.get(), 2));
+        machine.clock().shards.setItem(1, new ItemStack(ModItems.UMBRITE_AMPLIFIER.get()));
+        helper.assertTrue(Math.abs(machine.mostPower() - power * 25 / 16) <= 1, "takes " + machine.mostPower() + " instead of 25/16 of " + power);
+        helper.assertTrue(machine.making().resultStack().getCount() == 1 && machine.making().resultCount() == 1.25, "shows " + machine.making().resultCount());
+        machine.clock().set(20_000);
+        fill(machine, 3);
+        helper.onEachTick(() -> machine.energyCap.set(1_000_000));
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(machine.inventory.getItem(3).getCount() == 3 && machine.inventory.getItem(0).isEmpty(), "made " + machine.inventory.getItem(3)))
+                .thenExecute(() -> {
+                    CompoundTag saved = machine.saveWithoutMetadata(helper.getLevel().registryAccess());
+                    machine.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, helper.getLevel().registryAccess(), saved));
+                    machine.inventory.setItem(3, ItemStack.EMPTY);
+                    machine.selectRecipe(motor);
+                    fill(machine, 1);
+                })
+                .thenWaitUntil(() -> helper.assertTrue(machine.inventory.getItem(3).is(ModItems.TURBO_MOTOR.get()), "no motor"))
+                .thenExecute(() -> helper.assertTrue(machine.inventory.getItem(3).getCount() == 1, "computers became a motor"))
+                .thenSucceed();
+    }
+
+    /** Worlds from when a machine took one amplifier keep it. */
+    private static void oldAmplifierStays(GameTestHelper helper) {
+        ManufacturerBlockEntity machine = build(helper, ModBlocks.MANUFACTURER.get(), MachineTier.ALUMINUM, new BlockPos(0, 1, 0), ManufacturerBlockEntity.class);
+        CompoundTag saved = machine.saveWithoutMetadata(helper.getLevel().registryAccess());
+        saved.putBoolean("amplifier", true);
+        machine.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, helper.getLevel().registryAccess(), saved));
+        helper.assertTrue(machine.clock().amplifiers() == 1, "the amplifier is gone");
+        helper.succeed();
+    }
+
+    private static void fill(ManufacturerBlockEntity machine, int crafts) {
+        for (int i = 0; i < 3; i++) {
+            ItemStack needed = machine.making().ingredientIcon(i);
+            machine.inventory.setItem(i, needed.copyWithCount(crafts * needed.getCount()));
+        }
+    }
+
+    /** A ride goes around a corner to the last pole. Without power there is none, and when it stops, the ride ends at the next pole. */
+    private static void ziplineFollowsPower(GameTestHelper helper) {
+        tickEntities(helper);
+        BlockPos[] at = {new BlockPos(0, 1, 0), new BlockPos(7, 1, 0), new BlockPos(7, 1, 7)};
+        for (BlockPos pos : BlockPos.betweenClosed(0, 1, 0, 8, 5, 8)) helper.setBlock(pos, Blocks.AIR);
+        for (BlockPos pos : at) helper.setBlock(pos, ModBlocks.POWER_POLE.get());
+        Player player = helper.makeMockPlayer(GameType.CREATIVE);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.POWER_WIRE.get(), 16));
+        wire(helper, player, at[0], at[1], at[1], at[2]);
+        PowerPoleBlockEntity pole = helper.getBlockEntity(at[0], PowerPoleBlockEntity.class);
+        boolean[] on = {false};
+        helper.onEachTick(() -> {
+            if (!on[0]) return;
+            pole.energyCap.set(100);
+            pole.energyCap.set(0); // as if a machine took it
+        });
+        Runnable hook = () -> {
+            player.snapTo(helper.absoluteVec(new Vec3(1.5, 1, 0.5)), -90, -20); // to the east, and up at the wire
+            new ItemStack(ModItems.ZIPLINE.get()).use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+        };
+        helper.startSequence().thenIdle(5)
+                .thenExecute(() -> {
+                    hook.run();
+                    helper.assertFalse(player.isPassenger(), "rides a line without power");
+                    on[0] = true;
+                })
+                .thenIdle(5)
+                .thenExecute(() -> {
+                    hook.run();
+                    helper.assertTrue(player.getVehicle() instanceof ZiplineRide, "does not ride");
+                })
+                .thenWaitUntil(() -> helper.assertFalse(player.isPassenger(), "still rides"))
+                .thenExecute(() -> {
+                    double left = helper.relativeVec(player.position()).distanceTo(new Vec3(7.5, 2, 7.5));
+                    helper.assertTrue(left < 2, "ended " + left + " blocks from the last pole, at " + helper.relativeVec(player.position()));
+                    hook.run();
+                    on[0] = false;
+                })
+                .thenIdle(3)
+                .thenExecute(() -> helper.assertTrue(player.isPassenger(), "the power was there a moment ago"))
+                .thenWaitUntil(() -> helper.assertFalse(player.isPassenger(), "still rides"))
+                .thenSucceed();
+    }
+
+    /** High up, where no other test is in the way. A wall on the way ends the flight, and the player falls slowly. */
+    private static void launcherThrowsToCatcher(GameTestHelper helper) {
+        BlockPos from = new BlockPos(0, 40, 0), to = new BlockPos(20, 44, 1), wall = new BlockPos(8, 40, 0);
+        for (int x = 0; x <= 32; x += 8) for (int z = 0; z <= 2; z++) { // it can cross into the next chunk to the side as well
+            BlockPos at = helper.absolutePos(new BlockPos(x, 0, z));
+            helper.getLevel().setChunkForced(at.getX() >> 4, at.getZ() >> 4, true);
+        }
+        helper.setBlock(from, ModBlocks.LAUNCHER.get().defaultBlockState().setValue(LauncherBlock.FACING, Direction.EAST));
+        LauncherBlockEntity launcher = helper.getBlockEntity(from, LauncherBlockEntity.class);
+        launcher.aim(1, 0);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        launcher.energyCap.set(launcher.energyCap.getCapacityAsInt());
+        helper.assertFalse(launcher.launch(player), "throws without a Catcher");
+        helper.setBlock(to, ModBlocks.CATCHER.get());
+        int before = launcher.energyCap.getAmountAsInt();
+        helper.assertTrue(launcher.launch(player) && before - launcher.energyCap.getAmountAsInt() == launcher.cost(), "does not throw");
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertFalse(player.isPassenger(), "still flies at " + helper.relativeVec(player.position())))
+                .thenExecute(() -> {
+                    Vec3 end = helper.relativeVec(player.position());
+                    helper.assertTrue(end.distanceTo(new Vec3(20.5, 44.5, 1.5)) < 0.1, "landed at " + end);
+                    helper.assertFalse(player.hasEffect(MobEffects.SLOW_FALLING), "still falls slowly");
+                    for (int y = 0; y < 20; y++) helper.setBlock(wall.above(y), Blocks.STONE);
+                    helper.assertTrue(launcher.launch(player), "does not throw again");
+                })
+                .thenWaitUntil(() -> helper.assertFalse(player.isPassenger(), "still flies at " + helper.relativeVec(player.position())))
+                .thenExecute(() -> {
+                    helper.assertTrue(helper.relativeVec(player.position()).x < 8 && player.hasEffect(MobEffects.SLOW_FALLING), "went through the wall, to " + helper.relativeVec(player.position()) + " with " + player.getActiveEffects());
+                    for (int y = 0; y < 20; y++) helper.setBlock(wall.above(y), Blocks.AIR);
+                    helper.setBlock(to, Blocks.AIR);
+                    helper.assertFalse(launcher.launch(player), "aims at a Catcher that is gone");
+                    launcher.setNeedsCatcher(false);
+                    player.removeEffect(MobEffects.SLOW_FALLING);
+                    helper.assertTrue(launcher.launch(player), "still needs a Catcher");
+                })
+                .thenWaitUntil(() -> helper.assertFalse(player.isPassenger(), "still flies at " + helper.relativeVec(player.position())))
+                .thenExecute(() -> {
+                    helper.assertTrue(helper.relativeVec(player.position()).x > 8 && !player.hasEffect(MobEffects.SLOW_FALLING), "slowed down, at " + helper.relativeVec(player.position()));
+                    helper.assertTrue(player.fallDistance > 20 && player.getDeltaMovement().y < -1 && player.getDeltaMovement().x > 1, "lands too softly: fell " + player.fallDistance + ", moves " + player.getDeltaMovement());
+                    CompoundTag saved = launcher.saveWithFullMetadata(helper.getLevel().registryAccess());
+                    helper.setBlock(from, ModBlocks.LAUNCHER_MK2.get());
+                    LauncherBlockEntity second = helper.getBlockEntity(from, LauncherBlockEntity.class);
+                    helper.assertTrue(second.problem().startsWith("Needs a Catcher"), "a Mk.2 throws without a Catcher");
+                    second.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, helper.getLevel().registryAccess(), saved));
+                    helper.assertFalse(second.needsCatcher(), "forgets what it was set to");
+                })
+                .thenSucceed();
+    }
+
+    private static void launcherAimsInRange(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(0, 1, 0);
+        helper.setBlock(pos, ModBlocks.LAUNCHER.get().defaultBlockState().setValue(LauncherBlock.FACING, Direction.EAST));
+        LauncherBlockEntity launcher = helper.getBlockEntity(pos, LauncherBlockEntity.class);
+        launcher.aim(30, 40);
+        helper.assertTrue(launcher.aimed().equals(helper.absolutePos(pos).east(50)), "a Mk.1 aims at " + launcher.aimed());
+        launcher.aim(0, 5000);
+        helper.assertTrue(launcher.distance() == 256, "a Mk.1 throws " + launcher.distance());
+        ItemStack second = new ItemStack(ModItems.LAUNCHER_MK2.get());
+        helper.assertTrue(MarkUpgrade.tryUpgrade(helper.makeMockPlayer(GameType.SURVIVAL), second, helper.getLevel(), helper.absolutePos(pos)), "not upgraded");
+        launcher = helper.getBlockEntity(pos, LauncherBlockEntity.class);
+        launcher.aim(-300, 400);
+        helper.assertTrue(launcher.aimed().equals(helper.absolutePos(pos).offset(-300, 0, 400)), "a Mk.2 aims at " + launcher.aimed());
+        launcher.aim(-3000, 4000);
+        helper.assertTrue(launcher.distance() == 1024, "a Mk.2 throws " + launcher.distance());
+        launcher.aim(1, 0);
+        helper.assertTrue(launcher.distance() == 102, "the least is " + launcher.distance());
+        helper.succeed();
+    }
+
+    /** A Mk.2 put on a Mk.1 pumps four times as much. */
+    private static void bigWaterExtractor(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(4, 2, 4);
+        for (BlockPos p : BlockPos.betweenClosed(3, 1, 3, 5, 1, 5)) helper.setBlock(p, Blocks.WATER);
+        helper.setBlock(pos, ModBlocks.FLUID_EXTRACTOR.get());
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack big = new ItemStack(ModItems.FLUID_EXTRACTOR_MK2.get());
+        helper.assertTrue(MarkUpgrade.tryUpgrade(player, big, helper.getLevel(), helper.absolutePos(pos)) && big.isEmpty(), "not upgraded");
+        FluidExtractorBlockEntity pump = helper.getBlockEntity(pos, FluidExtractorBlockEntity.class);
+        helper.onEachTick(() -> pump.energyCap.set(100_000));
+        helper.succeedWhen(() -> helper.assertTrue(pump.flows().getFirst().perMinute() == 480_000 && pump.fluidCap.getAmountAsInt(0) == FluidExtractorBlockEntity.MAX_FLUID, "pumps " + pump.flows().getFirst().perMinute()));
+    }
+
+    /** The ruin has a full altar that the scanner finds until its relic is taken, and wrecks have relics only in the End. */
+    private static void altarsGiveRelics(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        var ruin = level.getServer().getStructureTemplateManager().get(Identifier.fromNamespaceAndPath(SFactory.MODID, "relic_ruin")).orElseThrow();
+        BlockPos corner = helper.absolutePos(new BlockPos(0, 1, 0)), end = corner.offset(ruin.getSize());
+        ruin.placeInWorld(level, corner, corner, new StructurePlaceSettings(), level.getRandom(), Block.UPDATE_CLIENTS);
+        List<BlockPos> altars = BlockPos.betweenClosedStream(corner, end).filter(p -> level.getBlockState(p).is(ModBlocks.RELIC_ALTAR.get())).map(BlockPos::immutable).toList();
+        helper.assertTrue(altars.size() == 1, altars.size() + " altars");
+        var hogs = level.getEntitiesOfClass(com.kingcast25.sfactory.entity.Hog.class, AABB.encapsulatingFullBlocks(corner, end));
+        helper.assertTrue(hogs.size() == 3 && hogs.stream().allMatch(hog -> hog.isPersistenceRequired() && level.noCollision(hog)), hogs.size() + " guards, or one is stuck");
+        hogs.forEach(hog -> hog.discard());
+
+        ServerPlayer player = builder(helper);
+        player.snapTo(Vec3.atBottomCenterOf(corner));
+        ItemStack scanner = new ItemStack(ModItems.NODE_SCANNER_MK2.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, scanner);
+        player.setShiftKeyDown(true);
+        for (int i = 0; i < 11; i++) scanner.getItem().use(level, player, InteractionHand.MAIN_HAND); // the altar is the last it looks for
+        player.setShiftKeyDown(false);
+        scanner.getItem().use(level, player, InteractionHand.MAIN_HAND);
+
+        var loot = level.getServer().reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE, Identifier.fromNamespaceAndPath("sfactory", "chests/crash_site")));
+        for (var key : List.of(Level.OVERWORLD, Level.NETHER, Level.END)) {
+            boolean relic = loot.getRandomItems(new LootParams.Builder(level.getServer().getLevel(key)).withParameter(LootContextParams.ORIGIN, Vec3.ZERO).create(LootContextParamSets.CHEST))
+                    .stream().anyMatch(stack -> stack.is(ModItems.ANCIENT_RELIC.get()));
+            helper.assertTrue(relic == (key == Level.END), "wrong loot in " + key);
+        }
+        helper.startSequence().thenWaitUntil(() -> helper.assertTrue(altars.getFirst().equals(NodeScannerItem.target(scanner)), "found " + NodeScannerItem.target(scanner))).thenExecute(() -> {
+            BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(altars.getFirst()), Direction.UP, altars.getFirst(), false);
+            for (int i = 0; i < 2; i++) level.getBlockState(altars.getFirst()).useWithoutItem(level, player, hit);
+            assertHas(helper, player, ModItems.ANCIENT_RELIC.get(), 1);
+            helper.assertTrue(Block.getDrops(level.getBlockState(altars.getFirst()), level, altars.getFirst(), null).isEmpty(), "an empty altar drops a relic");
+            scanner.getItem().use(level, player, InteractionHand.MAIN_HAND);
+        }).thenWaitUntil(() -> helper.assertTrue(NodeScannerItem.target(scanner) == null, "finds an empty altar")).thenExecute(() -> {
+            for (BlockPos p : BlockPos.betweenClosed(corner, end)) level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_SUPPRESS_DROPS);
+        }).thenSucceed();
+    }
+
+    /** Other mods see all of the storage through it, nothing is kept or lost if they change their mind, and tools don't count it twice. */
+    private static void interfaceOpensStorage(GameTestHelper helper) {
+        ServerPlayer player = builder(helper);
+        player.setUUID(UUID.randomUUID());
+        BlockPos pos = new BlockPos(1, 1, 1);
+        placeAs(helper, helper.getLevel(), helper.absolutePos(pos), ModBlocks.DIMENSIONAL_INTERFACE.get(), Direction.NORTH, player);
+        DimensionalInterfaceBlockEntity block = helper.getBlockEntity(pos, DimensionalInterfaceBlockEntity.class);
+        DimensionalStorage.Store store = DimensionalStorage.of(player);
+        ItemResource screw = ItemResource.of(ModItems.SCREW.get()), plate = ItemResource.of(ModItems.IRON_PLATE.get());
+        store.insert(screw, 40);
+        var items = helper.getLevel().getCapability(Capabilities.Item.BLOCK, helper.absolutePos(pos), Direction.UP);
+        helper.assertTrue(items.size() == 0, "open without power");
+        helper.onEachTick(() -> block.energyCap.set(100_000));
+        helper.runAfterDelay(60, () -> {
+            helper.assertTrue(items.size() == 2 && items.getResource(0).equals(screw) && items.getAmountAsInt(0) == 40, "does not show the storage");
+            int version = store.version();
+            try (Transaction tx = Transaction.openRoot()) {
+                helper.assertTrue(items.extract(screw, 40, tx) == 40 && items.insert(plate, 10, tx) == 10 && store.count(screw) == 0, "nothing moved");
+                try (Transaction inner = Transaction.open(tx)) {
+                    helper.assertTrue(items.extract(plate, 4, inner) == 4, "nothing moved");
+                }
+                helper.assertTrue(store.count(plate) == 10, "the inner one was not taken back");
+            }
+            helper.assertTrue(store.count(screw) == 40 && store.count(plate) == 0 && store.version() == version && store.entries().size() == 1, "not taken back");
+            try (Transaction tx = Transaction.openRoot()) {
+                int in = items.insert(plate, 64, tx);
+                helper.assertTrue(in > 10 && in < 40 && items.insert(plate, 64, tx) == 0, "took " + in + " in 3 seconds");
+                helper.assertTrue(items.extract(screw, 10, tx) == 10, "nothing came out");
+                tx.commit();
+            }
+            helper.assertTrue(store.count(screw) == 30 && store.count(plate) > 10, "not moved");
+
+            player.setShiftKeyDown(true);
+            place(helper, player, new ItemStack(ModItems.BUILD_GUN.get()), pos, Direction.UP);
+            helper.assertTrue(BuildingStock.count(player, ModItems.SCREW.get()) == 30, "not linked");
+            player.getInventory().setItem(5, new ItemStack(ModItems.DIMENSIONAL_BAG.get()));
+            helper.assertTrue(BuildingStock.count(player, ModItems.SCREW.get()) == 30, "counted twice: " + BuildingStock.count(player, ModItems.SCREW.get()));
+            BuildingStock.take(player, ModItems.SCREW.get(), 20);
+            helper.assertTrue(store.count(screw) == 10 && BuildingStock.count(player, ModItems.SCREW.get()) == 10, "took a wrong number");
+            helper.succeed();
+        });
     }
 
     /** What needs a node, or is only half inside, is not saved. Water and grass are ignored. A pipe that ends at the edge joins what is there. */
@@ -3651,10 +5004,11 @@ public class ModGameTests {
         store.insert(ItemResource.of(named), 5);
         store.insert(ItemResource.of(ModItems.SCREW.get()), 7);
         store.upgrade(true);
+        for (int i = 0; i < 5; i++) helper.assertTrue(store.addNexus() == i < 4, "wrong number of nexuses");
         helper.assertTrue(store.entries().size() == 2, "named items are mixed with others");
         DimensionalStorage again = DimensionalStorage.copyForTest(helper.getLevel().getServer());
         DimensionalStorage.Store loaded = again.storeOf(player.getUUID());
-        helper.assertTrue(loaded.entries().equals(store.entries()) && loaded.kinds() == 32 && loaded.stacks() == 1, "not the same after loading: " + loaded.entries());
+        helper.assertTrue(loaded.entries().equals(store.entries()) && loaded.kinds() == 32 + 4 * 64 && loaded.stacks() == 1 + 4 * 16, "not the same after loading: " + loaded.entries());
         helper.succeed();
     }
 
@@ -3821,10 +5175,17 @@ public class ModGameTests {
         pole.energyCap.set(10_000);
         second.run();
         helper.assertTrue(player.mayFly(), "does not fly near a powered pole");
+        float slow = player.getAbilities().getFlyingSpeed();
+        ItemStack fast = new ItemStack(ModItems.HOVER_PACK_MK2.get());
+        fast.set(ModDataComponents.ENERGY.get(), 10_000);
+        player.setItemSlot(EquipmentSlot.CHEST, fast);
+        second.run();
+        helper.assertTrue(player.mayFly() && player.getAbilities().getFlyingSpeed() == 2 * slow, "Mk.2 flies at " + player.getAbilities().getFlyingSpeed());
         player.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
         player.setItemSlot(EquipmentSlot.FEET, ItemStack.EMPTY);
         second.run();
         helper.assertTrue(!player.mayFly() && player.getAttributeValue(Attributes.MOVEMENT_SPEED) < speed * 1.4, "still works after taking it off");
+        helper.assertTrue(player.getAbilities().getFlyingSpeed() == slow, "keeps the speed of Mk.2");
         helper.succeed();
     }
 
@@ -3956,13 +5317,20 @@ public class ModGameTests {
         ServerPlayer player = builder(helper);
         player.setUUID(UUID.randomUUID());
         ServerLevel level = helper.getLevel();
-        int most = Config.BEACONS.get(), radius = FactoryBeaconBlockEntity.RADIUS;
-        ChunkPos corner = ChunkPos.containing(helper.absolutePos(BlockPos.ZERO).offset(16 * radius, 0, 16 * radius));
+        int most = Config.BEACONS.get();
         BlockPos first = BlockPos.ZERO.above();
-        beacon(helper, first, player, 300);
+        ChunkPos own = ChunkPos.containing(helper.absolutePos(first)), last = ChunkPos.containing(helper.absolutePos(first.east(most)));
+        FactoryBeaconBlockEntity old = beacon(helper, first, player, 2 * Config.powerUse(FactoryBeaconBlockEntity.POWER));
+        // one from 1.0.0 held 5 by 5 chunks and didn't save which
+        CompoundTag saved = old.saveWithoutMetadata(level.registryAccess());
+        saved.remove("held");
+        old.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), saved));
+        ChunkPos corner = new ChunkPos(own.x() + 2, own.z() + 2);
+        FactoryBeaconBlockEntity.TICKETS.forceChunk(level, helper.absolutePos(first), corner.x(), corner.z(), true, false);
         helper.runAfterDelay(5, () -> {
             helper.assertBlockProperty(first, Running.LIT, true);
-            helper.assertTrue(holds(level, helper.absolutePos(first), corner), "does not hold the chunk in the corner");
+            helper.assertTrue(holds(level, helper.absolutePos(first), own), "does not hold its own chunk");
+            helper.assertTrue(!holds(level, helper.absolutePos(first), corner), "still holds a chunk from before");
             // one more than allowed
             for (int i = 1; i <= most; i++) beacon(helper, first.east(i), player, 2_000);
         });
@@ -3974,10 +5342,10 @@ public class ModGameTests {
         helper.runAfterDelay(150, () -> helper.assertBlockProperty(first, Running.LIT, true));
         helper.runAfterDelay(230, () -> {
             helper.assertBlockProperty(first, Running.LIT, false);
-            helper.assertTrue(!holds(level, helper.absolutePos(first), corner), "still holds chunks without power");
+            helper.assertTrue(!holds(level, helper.absolutePos(first), own), "still holds chunks without power");
             helper.assertBlockProperty(first.east(most), Running.LIT, true);
             helper.destroyBlock(first.east(most));
-            helper.assertTrue(!holds(level, helper.absolutePos(first.east(most)), corner), "still holds chunks although it was broken");
+            helper.assertTrue(!holds(level, helper.absolutePos(first.east(most)), last), "still holds chunks although it was broken");
             for (int i = 0; i < most; i++) helper.destroyBlock(first.east(i));
             helper.succeed();
         });
@@ -4052,6 +5420,7 @@ public class ModGameTests {
         helper.assertTrue(!offers.containsKey(ModItems.POWER_SHARD.get()), "takes Power Shards");
         for (RecipeHolder<?> holder : helper.getLevel().recipeAccess().recipeMap().values()) {
             if (!(holder.value() instanceof MachineRecipe recipe) || recipe.result() == null || !isOurs(recipe.result().create().getItem())) continue;
+            if (recipe.ingredients().stream().anyMatch(i -> i.ingredient().test(new ItemStack(ModItems.XENIUM.get())))) continue; // has no price itself
             ItemStack made = recipe.result().create();
             helper.assertTrue(offers.containsKey(made.getItem()), "no value for " + made.getItem());
             if (recipe instanceof RefineryRecipe) continue; // the fluid is not bought
@@ -4332,6 +5701,117 @@ public class ModGameTests {
                     "not unloaded: " + truck.countItem(Items.COBBLESTONE) + " left, " + chested + " in the chest, truck at " + helper.relativeVec(truck.position()));
             helper.succeed();
         });
+    }
+
+    /** Sneaking and using a station switches it from loading to unloading to refueling, which only fills the tank, never the cargo. */
+    private static void stationsRefuelTrucks(GameTestHelper helper) {
+        tickEntities(helper);
+        for (BlockPos pos : BlockPos.betweenClosed(0, 1, 0, 8, 4, 8)) helper.setBlock(pos, Blocks.AIR);
+        for (BlockPos pos : BlockPos.betweenClosed(0, 0, 0, 8, 0, 8)) helper.setBlock(pos, Blocks.STONE);
+        BlockPos pump = new BlockPos(1, 1, 4);
+        helper.setBlock(pump, ModBlocks.TRUCK_STATION.get().defaultBlockState());
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setShiftKeyDown(true);
+        helper.useBlock(pump, player);
+        helper.assertTrue(helper.getBlockState(pump).getValue(TruckStationBlock.UNLOADING), "doesn't unload after one click");
+        helper.useBlock(pump, player);
+        helper.assertTrue(helper.getBlockState(pump).getValue(TruckStationBlock.REFUELING) && !helper.getBlockState(pump).getValue(TruckStationBlock.UNLOADING), "doesn't refuel after two");
+        TruckStationBlockEntity station = helper.getBlockEntity(pump, TruckStationBlockEntity.class);
+        station.setItem(0, new ItemStack(Items.COBBLESTONE, 5));
+        station.setItem(1, new ItemStack(Items.LAVA_BUCKET));
+        station.setItem(2, new ItemStack(Items.COAL, 30));
+        Truck truck = helper.spawn(ModEntities.TRUCK.get(), new BlockPos(3, 1, 4));
+        helper.runAfterDelay(10, () -> {
+            helper.assertTrue(truck.fuel() == Truck.FUEL_CAPACITY && truck.isEmpty(), "fuel " + truck.fuel() + ", cargo empty: " + truck.isEmpty());
+            helper.assertTrue(station.countItem(Items.COAL) == 10 && station.countItem(Items.COBBLESTONE) == 5 && station.countItem(Items.LAVA_BUCKET) == 1,
+                    "station kept " + station.countItem(Items.COAL) + " coal");
+            helper.assertTrue(helper.absolutePos(pump).equals(truck.refuelStop()), "the truck forgot its station");
+            helper.useBlock(pump, player);
+            BlockState loads = helper.getBlockState(pump);
+            helper.assertTrue(!loads.getValue(TruckStationBlock.UNLOADING) && !loads.getValue(TruckStationBlock.REFUELING), "doesn't load after three");
+            helper.succeed();
+        });
+    }
+
+    /** A truck in unloaded land takes fuel from the station it knows, once, and only what fits. */
+    private static void stationsRefuelUnloadedTrucks(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos pump = helper.absolutePos(new BlockPos(4, 1, 4)).north(3000);
+        level.setBlockAndUpdate(pump, ModBlocks.TRUCK_STATION.get().defaultBlockState().setValue(TruckStationBlock.REFUELING, true));
+        ((TruckStationBlockEntity) level.getBlockEntity(pump)).setItem(0, new ItemStack(Items.COAL, 64));
+        List<Vec3> route = new ArrayList<>();
+        for (int i = 0; i < 24; i++) route.add(Vec3.atBottomCenterOf(pump).add(3 * Math.cos(i * Math.PI / 12) + 3, 0, 3 * Math.sin(i * Math.PI / 12)));
+        Truck truck = helper.spawn(ModEntities.TRUCK.get(), new BlockPos(3, 1, 4));
+        truck.setRoute(route);
+        truck.setFuel(100); // for less than two loops
+        truck.setRefuelStop(pump);
+        helper.runAfterDelay(20, () -> {
+            helper.assertTrue(!level.isLoaded(pump), "the station is still loaded");
+            truck.leave(level);
+        });
+        helper.runAfterDelay(200, () -> {
+            helper.assertTrue(!level.isLoaded(pump), "the station stays loaded");
+            int left = ((TruckStationBlockEntity) level.getBlockEntity(pump)).countItem(Items.COAL);
+            helper.assertTrue(left == 45, left + " coal left"); // 19 fit beside what it still had
+            helper.succeed();
+        });
+    }
+
+    /** In the chunks around those of a Factory Beacon blocks run but entities don't: the stations there serve a truck all the same. */
+    private static void stationsServeBesideLoadedLand(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ChunkPos chunk = ChunkPos.containing(helper.absolutePos(BlockPos.ZERO).south(3000));
+        BlockPos corner = new BlockPos(chunk.getMinBlockX(), helper.absolutePos(BlockPos.ZERO).getY() + 1, chunk.getMinBlockZ());
+        BlockPos loader = corner.offset(2, 0, 8), unloader = corner.offset(14, 0, 8), pump = corner.offset(8, 0, 2);
+        BlockState station = ModBlocks.TRUCK_STATION.get().defaultBlockState();
+        level.setBlockAndUpdate(loader, station);
+        level.setBlockAndUpdate(unloader, station.setValue(TruckStationBlock.UNLOADING, true));
+        level.setBlockAndUpdate(pump, station.setValue(TruckStationBlock.REFUELING, true));
+        ((TruckStationBlockEntity) level.getBlockEntity(loader)).setItem(0, new ItemStack(Items.COBBLESTONE, 64));
+        ((TruckStationBlockEntity) level.getBlockEntity(pump)).setItem(0, new ItemStack(Items.COAL, 64));
+        FactoryBeaconBlockEntity.TICKETS.forceChunk(level, corner, chunk.x() + 1, chunk.z(), true, false);
+        List<Vec3> route = new ArrayList<>();
+        for (int i = 0; i < 28; i++) route.add(Vec3.atBottomCenterOf(corner.offset(8, 0, 8)).add(4.5 * Math.cos(i * Math.PI / 14), 0, 4.5 * Math.sin(i * Math.PI / 14)));
+        Truck truck = helper.spawn(ModEntities.TRUCK.get(), new BlockPos(3, 1, 4));
+        truck.setRoute(route);
+        truck.setFuel(100);
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(level.shouldTickBlocksAt(loader), "blocks don't run there yet"))
+                .thenExecute(() -> {
+                    helper.assertTrue(!level.isPositionEntityTicking(loader), "entities run there");
+                    truck.leave(level);
+                })
+                .thenWaitUntil(() -> {
+                    int coal = ((TruckStationBlockEntity) level.getBlockEntity(pump)).countItem(Items.COAL);
+                    int left = ((TruckStationBlockEntity) level.getBlockEntity(loader)).countItem(Items.COBBLESTONE);
+                    int there = ((TruckStationBlockEntity) level.getBlockEntity(unloader)).countItem(Items.COBBLESTONE);
+                    helper.assertTrue(coal < 64 && left == 0 && there == 64, coal + " coal left, " + left + " items not loaded, " + there + " unloaded");
+                })
+                .thenExecute(() -> FactoryBeaconBlockEntity.TICKETS.forceChunk(level, corner, chunk.x() + 1, chunk.z(), false, false))
+                .thenSucceed();
+    }
+
+    /** A truck on its route waits at an empty station with a redstone signal, and goes on without it. */
+    private static void poweredStationsHoldTrucks(GameTestHelper helper) {
+        tickEntities(helper);
+        for (BlockPos pos : BlockPos.betweenClosed(0, 1, 0, 8, 4, 8)) helper.setBlock(pos, Blocks.AIR);
+        for (BlockPos pos : BlockPos.betweenClosed(0, 0, 0, 8, 0, 8)) helper.setBlock(pos, Blocks.STONE);
+        helper.setBlock(new BlockPos(4, 1, 4), ModBlocks.TRUCK_STATION.get().defaultBlockState());
+        BlockPos power = new BlockPos(4, 2, 4);
+        helper.setBlock(power, Blocks.REDSTONE_BLOCK);
+        List<Vec3> route = new ArrayList<>();
+        for (int i = 0; i < 24; i++) route.add(helper.absoluteVec(new Vec3(4.5 + 3 * Math.cos(i * Math.PI / 12), 1, 4.5 + 3 * Math.sin(i * Math.PI / 12))));
+        Truck truck = helper.spawn(ModEntities.TRUCK.get(), new BlockPos(7, 1, 4));
+        truck.setRoute(route);
+        truck.setFuel(10_000);
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(truck.tickCount > 40, "the chunk doesn't tick yet"))
+                .thenExecute(() -> {
+                    helper.assertTrue(!truck.isRemoved() && truck.fuel() > 9_990, "drove off a powered station: fuel " + truck.fuel());
+                    helper.setBlock(power, Blocks.AIR);
+                })
+                .thenWaitUntil(() -> helper.assertTrue(truck.fuel() < 9_970, "still held without a signal: fuel " + truck.fuel()))
+                .thenSucceed();
     }
 
     /** A truck with a route and no driver drives it, also after it was taken out of the world and brought back, with its cargo. */

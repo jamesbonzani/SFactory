@@ -1,0 +1,13 @@
+{
+  "type": "sfactory:infuser",
+  "ingredient": {
+    "ingredient": "minecraft:emerald_block",
+    "count": 1
+  },
+  "result": {
+    "id": "minecraft:totem_of_undying",
+    "count": 1
+  },
+  "xenium": 2000,
+  "duration": 1200
+}

@@ -107,5 +107,50 @@
         "volume": 0.4
       }
     ]
+  },
+  "siren": {
+    "subtitle": "subtitles.sfactory.siren",
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.didgeridoo",
+        "type": "event",
+        "volume": 1,
+        "pitch": 1.4
+      }
+    ]
+  },
+  "truck_horn": {
+    "subtitle": "subtitles.sfactory.truck_horn",
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.didgeridoo",
+        "type": "event",
+        "volume": 1,
+        "pitch": 1
+      }
+    ]
+  },
+  "rocket": {
+    "subtitle": "subtitles.sfactory.rocket",
+    "sounds": [
+      {
+        "name": "minecraft:entity.generic.explode",
+        "type": "event",
+        "volume": 0.35,
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:entity.firework_rocket.launch",
+        "type": "event",
+        "volume": 0.7,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:item.firecharge.use",
+        "type": "event",
+        "volume": 0.7,
+        "pitch": 0.5
+      }
+    ]
   }
 }

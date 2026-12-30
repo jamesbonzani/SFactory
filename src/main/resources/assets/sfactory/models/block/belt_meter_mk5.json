@@ -1,6 +1,8 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
+    "rail": "sfactory:block/belt_rail",
+    "strip": "sfactory:block/belt_strip",
     "top": "sfactory:block/conveyor_mk5_top",
     "metal": "sfactory:block/machine_metal",
     "pipe": "sfactory:block/machine_pipe",
@@ -84,6 +86,65 @@
       ],
       "to": [
         5,
+        3,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            1.0,
+            0.5,
+            2.5
+          ],
+          "texture": "#metal"
+        },
+        "south": {
+          "uv": [
+            0,
+            1.0,
+            0.5,
+            2.5
+          ],
+          "texture": "#metal"
+        },
+        "east": {
+          "uv": [
+            0,
+            1.0,
+            8.0,
+            2.5
+          ],
+          "texture": "#metal"
+        },
+        "west": {
+          "uv": [
+            0,
+            1.0,
+            8.0,
+            2.5
+          ],
+          "texture": "#metal"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0.5,
+            8.0
+          ],
+          "texture": "#metal"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        3,
+        0
+      ],
+      "to": [
+        5,
         5,
         16
       ],
@@ -93,6 +154,70 @@
             0,
             0,
             0.5,
+            1.0
+          ],
+          "texture": "#rail",
+          "tintindex": 1
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0.5,
+            1.0
+          ],
+          "texture": "#rail",
+          "tintindex": 1
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            8.0,
+            1.0
+          ],
+          "texture": "#rail",
+          "tintindex": 1
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            8.0,
+            1.0
+          ],
+          "texture": "#rail",
+          "tintindex": 1
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0.5,
+            8.0
+          ],
+          "texture": "#strip",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        11,
+        0,
+        0
+      ],
+      "to": [
+        12,
+        3,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            1.0,
+            0.5,
             2.5
           ],
           "texture": "#metal"
@@ -100,7 +225,7 @@
         "south": {
           "uv": [
             0,
-            0,
+            1.0,
             0.5,
             2.5
           ],
@@ -109,7 +234,7 @@
         "east": {
           "uv": [
             0,
-            0,
+            1.0,
             8.0,
             2.5
           ],
@@ -118,20 +243,11 @@
         "west": {
           "uv": [
             0,
-            0,
+            1.0,
             8.0,
             2.5
           ],
           "texture": "#metal"
-        },
-        "up": {
-          "uv": [
-            2.0,
-            0.0,
-            2.5,
-            8.0
-          ],
-          "texture": "#top"
         },
         "down": {
           "uv": [
@@ -147,7 +263,7 @@
     {
       "from": [
         11,
-        0,
+        3,
         0
       ],
       "to": [
@@ -161,54 +277,50 @@
             0,
             0,
             0.5,
-            2.5
+            1.0
           ],
-          "texture": "#metal"
+          "texture": "#rail",
+          "tintindex": 1
         },
         "south": {
           "uv": [
             0,
             0,
             0.5,
-            2.5
+            1.0
           ],
-          "texture": "#metal"
+          "texture": "#rail",
+          "tintindex": 1
         },
         "east": {
           "uv": [
             0,
             0,
             8.0,
-            2.5
+            1.0
           ],
-          "texture": "#metal"
+          "texture": "#rail",
+          "tintindex": 1
         },
         "west": {
           "uv": [
             0,
             0,
             8.0,
-            2.5
+            1.0
           ],
-          "texture": "#metal"
+          "texture": "#rail",
+          "tintindex": 1
         },
         "up": {
-          "uv": [
-            5.5,
-            0.0,
-            6.0,
-            8.0
-          ],
-          "texture": "#top"
-        },
-        "down": {
           "uv": [
             0,
             0,
             0.5,
             8.0
           ],
-          "texture": "#metal"
+          "texture": "#strip",
+          "tintindex": 0
         }
       }
     },

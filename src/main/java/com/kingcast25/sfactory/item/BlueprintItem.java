@@ -49,14 +49,24 @@ public class BlueprintItem extends Item {
 
     private static final String TAG_FROM = "from", TAG_TO = "to", TAG_DIMENSION = "dimension";
 
-    /** {@code TEXT} copies it to the clipboard and is only for the client. */
-    public enum Action { SAVE, RENAME, COPY, TEXT, PASTE, CLEAR }
+    /** {@code TEXT} copies it to the clipboard and is only for the client. The last three are for a {@link BlueprintCacheItem}. */
+    public enum Action { SAVE, RENAME, COPY, TEXT, PASTE, CLEAR, MIRROR, CHOOSE, STORE, TAKE }
 
     public BlueprintItem(Properties props) {
         super(props.stacksTo(1));
     }
 
-    public static @Nullable Blueprint saved(ItemStack stack) { return stack.get(ModDataComponents.BLUEPRINT.get()); }
+    public static @Nullable Blueprint saved(ItemStack stack) { return sheet(stack).get(ModDataComponents.BLUEPRINT.get()); }
+
+    /** The Blueprint itself, or a copy of the one that is chosen in a cache (empty if there is none). */
+    public static ItemStack sheet(ItemStack stack) {
+        if (!(stack.getItem() instanceof BlueprintCacheItem)) return stack;
+        List<ItemStack> contents = BlueprintCacheItem.contents(stack);
+        int chosen = BlueprintCacheItem.chosen(stack);
+        return chosen < contents.size() ? contents.get(chosen) : ItemStack.EMPTY;
+    }
+
+    static void mirror(ItemStack sheet) { sheet.set(ModDataComponents.BLUEPRINT.get(), saved(sheet).mirrored()); }
 
     /** The Blueprint in either hand, or empty. */
     public static ItemStack heldBy(Player player) {
@@ -117,11 +127,18 @@ public class BlueprintItem extends Item {
     public static void act(Player player, Action action, String name) {
         ItemStack stack = heldBy(player);
         if (stack.isEmpty()) return;
+        if (stack.getItem() instanceof BlueprintCacheItem) {
+            BlueprintCacheItem.act(player, stack, action, name);
+            return;
+        }
         switch (action) {
             case SAVE -> save(player, stack, name);
             case RENAME -> rename(stack, name);
             case COPY -> copy(player, stack);
-            case TEXT -> {}
+            case TEXT, CHOOSE, STORE, TAKE -> {}
+            case MIRROR -> {
+                if (saved(stack) != null) mirror(stack);
+            }
             case PASTE -> paste(player, stack, name);
             case CLEAR -> {
                 stack.remove(ModDataComponents.BLUEPRINT.get());
@@ -221,10 +238,10 @@ public class BlueprintItem extends Item {
         });
         List<BlockPos> placed = new ArrayList<>();
         blueprint.forEachBlock(at, (pos, state) -> placed.add(pos));
-        Undo.remember(player, stack.getHoverName(), placed);
+        Undo.remember(player, sheet(stack).getHoverName(), placed);
         player.level().playSound(null, at.origin(), ModSounds.BUILD.get(), SoundSource.BLOCKS, 1, 1);
         if (player instanceof ServerPlayer server) CriteriaTriggers.PLACED_BLOCK.trigger(server, at.origin(), stack);
-        player.sendOverlayMessage(Component.empty().append(stack.getHoverName()).append(" built"));
+        player.sendOverlayMessage(Component.empty().append(sheet(stack).getHoverName()).append(" built"));
         return InteractionResult.SUCCESS;
     }
 
@@ -251,7 +268,7 @@ public class BlueprintItem extends Item {
 
     private static InteractionResult click(Level level, Player player, InteractionHand hand, BlockPos pos, Direction face) {
         if (!player.mayBuild()) return InteractionResult.PASS;
-        if (player.isShiftKeyDown()) return openMenu(level, player, hand);
+        if (player.isShiftKeyDown() || player.getItemInHand(hand).getItem() instanceof BlueprintCacheItem && saved(player.getItemInHand(hand)) == null) return openMenu(level, player, hand);
         if (level.isClientSide()) return InteractionResult.SUCCESS;
         ItemStack stack = player.getItemInHand(hand);
         Blueprint blueprint = saved(stack);
@@ -281,6 +298,11 @@ public class BlueprintItem extends Item {
         }
         tooltipAdder.accept(Component.literal(describe(blueprint.size())).withStyle(ChatFormatting.GRAY));
         tooltipAdder.accept(Component.literal("Click to build it, sneak and click for its parts").withStyle(ChatFormatting.GRAY));
-        tooltipAdder.accept(BuildGunItem.keyHint("key.sfactory.rotate", "Rotate  ").append(BuildGunItem.keyHint("key.sfactory.undo", "Undo last build")).withStyle(ChatFormatting.DARK_GRAY));
+        tooltipAdder.accept(keys());
+    }
+
+    static Component keys() {
+        return BuildGunItem.keyHint("key.sfactory.rotate", "Rotate  ").append(BuildGunItem.keyHint("key.sfactory.toggle_planner_mode", "Mirror  "))
+                .append(BuildGunItem.keyHint("key.sfactory.undo", "Undo last build")).withStyle(ChatFormatting.DARK_GRAY);
     }
 }

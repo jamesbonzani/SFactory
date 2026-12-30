@@ -1,0 +1,22 @@
+{
+  "parent": "sfactory:xenium",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sfactory:power_augmenter"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "sfactory:power_augmenter"
+    },
+    "title": "Something from Nothing",
+    "description": "Craft a Power Augmenter"
+  }
+}

@@ -23,12 +23,17 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Water Extractor: takes water from the water around it, see {@link FluidExtractorBlockEntity}.
- * Requires FE power (100 FE/t) to operate. Opens a GUI showing water/FE/source info.
+ * Opens a GUI showing water/FE/source info.
  */
 public class FluidExtractorBlock extends BaseEntityBlock {
 
-    public FluidExtractorBlock(BlockBehaviour.Properties props) {
+    /** Millibuckets and FE per tick, at normal speed. */
+    public final int fluidPerTick, powerPerTick;
+
+    public FluidExtractorBlock(BlockBehaviour.Properties props, int fluidPerTick, int powerPerTick) {
         super(props);
+        this.fluidPerTick = fluidPerTick;
+        this.powerPerTick = powerPerTick;
         registerDefaultState(defaultBlockState().setValue(Running.LIT, false));
     }
 

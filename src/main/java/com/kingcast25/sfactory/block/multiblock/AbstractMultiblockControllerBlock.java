@@ -51,6 +51,8 @@ public abstract class AbstractMultiblockControllerBlock extends BaseEntityBlock 
 
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty FORMED = BooleanProperty.create("formed");
+    /** Left and right are swapped, which only a mirrored Blueprint does. */
+    public static final BooleanProperty MIRRORED = BooleanProperty.create("mirrored");
     public static final EnumProperty<MachineTier> TIER = EnumProperty.create("tier", MachineTier.class);
 
     protected AbstractMultiblockControllerBlock(BlockBehaviour.Properties props) {
@@ -58,13 +60,14 @@ public abstract class AbstractMultiblockControllerBlock extends BaseEntityBlock 
         this.registerDefaultState(this.stateDefinition.any()
                 .setValue(FACING, Direction.NORTH)
                 .setValue(FORMED, false)
+                .setValue(MIRRORED, false)
                 .setValue(TIER, MachineTier.BASIC)
                 .setValue(Running.LIT, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, FORMED, TIER, Running.LIT);
+        builder.add(FACING, FORMED, MIRRORED, TIER, Running.LIT);
     }
 
     @Override
@@ -101,6 +104,9 @@ public abstract class AbstractMultiblockControllerBlock extends BaseEntityBlock 
     // -------------------------------------------------------------------------
 
     public abstract MultiblockTemplate getTemplate();
+
+    /** The template of a machine in the world, which may be mirrored. */
+    public MultiblockTemplate getTemplate(BlockState state) { return state.getValue(MIRRORED) ? getTemplate().mirrored() : getTemplate(); }
 
     public MachineTier getMinTier() { return MachineTier.BASIC; }
 
@@ -145,7 +151,7 @@ public abstract class AbstractMultiblockControllerBlock extends BaseEntityBlock 
      */
     public boolean tryForm(Level level, BlockPos controllerPos, Direction facing,
                               MultiblockBE controller) {
-        List<MultiblockTemplate.WorldEntry> entries = getTemplate().getWorldEntries(controllerPos, facing);
+        List<MultiblockTemplate.WorldEntry> entries = getTemplate(level.getBlockState(controllerPos)).getWorldEntries(controllerPos, facing);
 
         // First pass: verify every non-controller position is a Machine Frame block
         for (MultiblockTemplate.WorldEntry entry : entries) {
